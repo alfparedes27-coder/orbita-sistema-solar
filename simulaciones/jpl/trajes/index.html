@@ -219,6 +219,9 @@ const flagTex=(kind)=>{ const c=document.createElement('canvas'); c.width=190; c
   if(kind==='us'){ for(let i=0;i<13;i++){ g.fillStyle=i%2?'#f4f1ea':'#b22234'; g.fillRect(0,i*100/13,190,100/13+.5); }
     g.fillStyle='#3c3b6e'; g.fillRect(0,0,76,54); g.fillStyle='#f4f1ea';
     for(let r=0;r<9;r++)for(let k=0;k<(r%2?5:6);k++){ g.beginPath(); g.arc(6+k*12.6+(r%2?6.3:0),4+r*5.6,1.5,0,7); g.fill(); } }
+  else if(kind==='cn'){ g.fillStyle='#de2910'; g.fillRect(0,0,190,100); g.fillStyle='#ffde00';
+    const star=(x,y,r,a)=>{ g.beginPath(); for(let k=0;k<10;k++){ const q=a+k*Math.PI/5, rr=k%2?r*.382:r; g.lineTo(x+rr*Math.sin(q),y-rr*Math.cos(q)); } g.closePath(); g.fill(); };
+    star(32,25,15,0); [[63,10],[76,20],[76,35],[63,45]].forEach(([x,y])=>star(x,y,5,Math.atan2(x-32,25-y)+Math.PI)); }
   else { const cs=['#f4f4f4','#0039a6','#d52b1e']; cs.forEach((cl,i)=>{ g.fillStyle=cl; g.fillRect(0,i*100/3,190,100/3+.5); }); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
 
@@ -272,6 +275,18 @@ const M={
   merc: new THREE.MeshPhysicalMaterial({color:0xc9ccd2,metalness:.75,roughness:.38,map:grime('#e4e6ea',.05,81),normalMap:TX.weave,normalScale:new THREE.Vector2(.5,.5),side:THREE.DoubleSide}),
   gem: fabric('#ecebe6',{seed:91,nscale:.5}),
   gemGlove: fabric('#dcdad2',{seed:92,nscale:.4}),
+  ftW: fabric('#efeee9',{seed:101,nscale:.45}),
+  ftGray: fabric('#8b9098',{seed:102,nscale:.5}),
+  bbBlue: fabric('#3d6fc4',{seed:111,nscale:.4,weave:TX.weaveFine,grimeAmt:.03}),
+  bbBlueDk: fabric('#24427a',{seed:112,nscale:.45}),
+  bbGlove: fabric('#2c4f8f',{seed:113,nscale:.4}),
+  bbCap: fabric('#e9e6dc',{seed:114,nscale:.3}),
+  axW: fabric('#f1f0ec',{seed:121,nscale:.5}),
+  axGray: fabric('#6c717a',{seed:122,nscale:.5,grimeAmt:.03}),
+  axDark: fabric('#141518',{seed:123,nscale:.5,grimeAmt:.02,sheen:.4}),
+  axOrange: fabric('#d9682a',{seed:124,nscale:.45}),
+  axBlue: fabric('#2d5ea8',{seed:125,nscale:.45}),
+  axVisor: new THREE.MeshPhysicalMaterial({color:0xc9d6e6,metalness:.9,roughness:.06,envMapIntensity:1.3,transparent:true,opacity:.92}),
   ghost: new THREE.MeshPhysicalMaterial({color:0x7f93b5,roughness:.25,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}),
 };
 
@@ -534,14 +549,16 @@ function buildOrlan(){
   const shellB=mesh(new RoundedBoxGeometry(.4,.14,.28,5,.06),M.orlanW,g,{y:1.08,z:0});
   add('torso',[shellT,shellB],g,V3(-.16,1.2,.17));
   // casco integrado al torso: no se quita, es parte de la «carcasa»
-  const helm=mesh(new THREE.SphereGeometry(.19,48,32,0,Math.PI*2,0,Math.PI*.62),M.orlanW,g,{y:1.6,z:.02}); helm.scale.set(1,1.05,1.05);
+  const helm=mesh(new THREE.SphereGeometry(.19,48,32,Math.PI*.82,Math.PI*1.36,0,Math.PI*.62),M.orlanW,g,{y:1.6,z:.02}); helm.scale.set(1,1.05,1.05);
+  const hTop=mesh(new THREE.SphereGeometry(.19,48,12,0,Math.PI*2,0,Math.PI*.24),M.orlanW,g,{y:1.6,z:.02}); hTop.scale.copy(helm.scale);
+  const hLow=mesh(new THREE.SphereGeometry(.19,48,6,0,Math.PI*2,Math.PI*.54,Math.PI*.08),M.orlanW,g,{y:1.6,z:.02}); hLow.scale.copy(helm.scale);
   const hring=mesh(new THREE.CylinderGeometry(.2,.21,.06,48),M.orlanW,g,{y:1.56,z:.02});
-  const win=mesh(new THREE.SphereGeometry(.193,48,24,Math.PI*.18,Math.PI*.64,Math.PI*.24,Math.PI*.3),M.visorClear,g,{y:1.6,z:.02,cast:false});
+  const win=mesh(new THREE.SphereGeometry(.193,48,24,Math.PI*.18,Math.PI*.64,Math.PI*.24,Math.PI*.3),M.visorClear,g,{y:1.6,z:.02,cast:false}); win.scale.set(1,1.05,1.05);
   const face=mesh(new THREE.SphereGeometry(.09,32,24),M.mannequin,g,{y:1.63,z:.04}); face.scale.set(.9,1.1,1);
   const winRim=mesh(new THREE.TorusGeometry(.16,.01,8,48,Math.PI*1.1),M.plasticGray,g,{y:1.6,z:.15,rx:-.25,rz:-Math.PI*.05}); winRim.scale.set(1,.62,1);
   const topWin=mesh(new THREE.CircleGeometry(.05,32),M.visorClear,g,{y:1.78,z:.09,rx:-1.05,cast:false});
   const topRim=mesh(new THREE.TorusGeometry(.05,.008,8,32),M.plasticGray,g,{y:1.78,z:.09,rx:-1.05});
-  add('casco',[helm,hring,winRim],g,V3(-.15,1.72,.06));
+  add('casco',[helm,hTop,hLow,hring,winRim],g,V3(-.15,1.72,.06));
   add('ventana',[win,topWin,topRim],g,V3(.07,1.66,.2));
   const filtVis=new THREE.Group(); filtVis.position.set(0,1.6,.02); g.add(filtVis);
   const filt=mesh(new THREE.SphereGeometry(.198,48,24,Math.PI*.2,Math.PI*.6,Math.PI*.24,Math.PI*.29),M.gold,filtVis);
@@ -843,6 +860,180 @@ function buildGemini(){
   return {g,P,parts,inflate,anim:{visorPivot:vp,puff},order:['casco','visorOro','pecho','umbilical','pistola','guantes','cubierta','bandera','botas']};
 }
 
+/* ================= TRAJE 9: FEITIAN (China, estación Tiangong) ================= */
+function buildFeitian(){
+  const {g,P,inflate}=body({mat:M.ftW,seed:101,bulk:1.05,kneeRibs:[[.42,.6,3,.05]],elbowRibs:[[.42,.6,3,.05]],wr:.01});
+  const parts={}; const add=(k,meshes,anchorObj,anchorPos)=>{ parts[k]={meshes:[].concat(meshes),obj:anchorObj,pos:anchorPos}; };
+  // torso rígido y casco unido a él (como el Orlan)
+  const shellT=mesh(new RoundedBoxGeometry(.46,.42,.32,6,.1),M.ftW,g,{y:1.33,z:-.01});
+  const shellB=mesh(new RoundedBoxGeometry(.4,.14,.28,5,.06),M.ftW,g,{y:1.08,z:0});
+  add('torso',[shellT,shellB],g,V3(-.16,1.2,.17));
+  const helm=mesh(new THREE.SphereGeometry(.19,48,32,Math.PI*.84,Math.PI*1.32,0,Math.PI*.62),M.ftW,g,{y:1.6,z:.02}); helm.scale.set(1,1.05,1.05);
+  const hTop=mesh(new THREE.SphereGeometry(.19,48,12,0,Math.PI*2,0,Math.PI*.22),M.ftW,g,{y:1.6,z:.02}); hTop.scale.copy(helm.scale);
+  const hLow=mesh(new THREE.SphereGeometry(.19,48,6,0,Math.PI*2,Math.PI*.54,Math.PI*.08),M.ftW,g,{y:1.6,z:.02}); hLow.scale.copy(helm.scale);
+  const hring=mesh(new THREE.CylinderGeometry(.2,.21,.06,48),M.ftW,g,{y:1.56,z:.02});
+  mesh(new THREE.SphereGeometry(.09,32,24),M.mannequin,g,{y:1.63,z:.04}).scale.set(.9,1.1,1);
+  add('casco',[helm,hTop,hLow,hring],g,V3(-.15,1.74,.04));
+  const win=mesh(new THREE.SphereGeometry(.193,48,24,Math.PI*.16,Math.PI*.68,Math.PI*.22,Math.PI*.32),M.visorClear,g,{y:1.6,z:.02,cast:false}); win.scale.set(1,1.05,1.05);
+  const winRim=mesh(new THREE.TorusGeometry(.165,.011,8,48,Math.PI*1.1),M.plasticDark,g,{y:1.6,z:.15,rx:-.25,rz:-Math.PI*.05}); winRim.scale.set(1,.64,1);
+  add('visor',[win,winRim],g,V3(.07,1.66,.2));
+  // cámara, luz para iluminar y luz de alarma
+  const lamps=[], lampL=[];
+  const camB=mesh(new RoundedBoxGeometry(.05,.05,.08,2,.012),M.plasticDark,g,{x:-.17,y:1.74,z:.08});
+  const camL=mesh(new THREE.CircleGeometry(.016,20),M.mirror,g,{x:-.17,y:1.74,z:.121});
+  const lb=mesh(new RoundedBoxGeometry(.06,.05,.08,2,.012),M.plasticGray,g,{x:.17,y:1.74,z:.08});
+  const lens=mesh(new THREE.CircleGeometry(.02,20),new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xfff2c8,emissiveIntensity:0}),g,{x:.17,y:1.74,z:.121}); lampL.push(lens);
+  const alarm=mesh(new THREE.SphereGeometry(.014,14,10),new THREE.MeshStandardMaterial({color:0x7a1c18,emissive:0xff3020,emissiveIntensity:0}),g,{x:.2,y:1.68,z:.1});
+  lamps.push(camB,camL,lb,lens,alarm);
+  add('luces',lamps,g,V3(.22,1.76,.1));
+  // consola del pecho con pantalla
+  const pan=mesh(new RoundedBoxGeometry(.26,.12,.07,3,.012),M.plasticGray,g,{y:1.24,z:.2,rx:-.25});
+  const scr=mesh(new THREE.PlaneGeometry(.1,.05),new THREE.MeshStandardMaterial({color:0x0c1420,emissive:0x2f7fd0,emissiveIntensity:.55,roughness:.3}),g,{x:-.05,y:1.25,z:.236,rx:-.25});
+  const kn=[]; for(let i=0;i<3;i++) kn.push(mesh(new THREE.CylinderGeometry(.013,.013,.02,16),i===1?M.anoRed:M.plasticDark,g,{x:.035+i*.032,y:1.25,z:.24,rx:Math.PI/2-.25}));
+  add('panel',[pan,scr,...kn],g,V3(0,1.3,.25));
+  // mochila-puerta con bisagra al costado
+  const door=new THREE.Group(); door.position.set(.23,1.02,-.17); g.add(door);
+  const pack=mesh(new RoundedBoxGeometry(.46,.62,.25,6,.06),M.ftW,door,{x:-.23,y:.31,z:-.125});
+  const pBand=mesh(new RoundedBoxGeometry(.47,.06,.255,3,.02),M.ftGray,door,{x:-.23,y:.5,z:-.125});
+  const pRim=mesh(new THREE.TorusGeometry(.27,.008,8,40),M.alu,door,{x:-.23,y:.31,z:0}); pRim.scale.set(.85,1.1,1);
+  const lever=mesh(tube([[-.47,.25,-.1],[-.5,.3,-.08],[-.5,.38,-.08]],.012),M.alu,door);
+  add('mochila',[pack,pBand,pRim,lever],g,V3(0,1.42,-.4));
+  const hatch=mesh(new THREE.CircleGeometry(.24,40),M.rubberDark,g,{y:1.33,z:-.172,ry:Math.PI}); hatch.scale.set(.85,1.1,1);
+  add('entrada',[hatch],g,V3(-.08,1.33,-.2));
+  // ajuste de largo en brazos y piernas
+  const adj=[];
+  for(const ag of P.arms) adj.push(mesh(sweep([[0,-.12,.008],[0,-.145,.01]],{nT:3,wr:0,r:()=>[.091,.089],ref:V3(1,0,0)}),M.alu,ag));
+  for(const lg of P.legs) adj.push(mesh(sweep([[0,-.2,.015],[0,-.225,.018]],{nT:3,wr:0,r:()=>[.108,.112]}),M.alu,lg));
+  add('ajuste',adj,P.legs[1],V3(0,-.22,.15));
+  // cordón umbilical eléctrico, desde la cintura
+  const ub=mesh(new THREE.CylinderGeometry(.028,.028,.04,20),M.plasticDark,g,{x:-.19,y:1.06,z:.08,rz:Math.PI/2});
+  const uh=mesh(tube([[-.21,1.06,.08],[-.3,.98,.12],[-.34,.8,.2],[-.3,.6,.32],[-.36,.4,.4]],.011,30),M.ftGray,g);
+  add('umbilical',[ub,uh],g,V3(-.3,.86,.2));
+  // franjas (rojas o azules)
+  const stripes=[];
+  for(const ag of P.arms) stripes.push(mesh(sweep([[0,-.2,.025],[0,-.26,.035]],{nT:4,wr:0,r:()=>[.09,.087],ref:V3(1,0,0)}),M.red,ag));
+  for(const lg of P.legs){ stripes.push(mesh(sweep([[0,-.33,.025],[0,-.4,.03]],{nT:4,wr:0,r:()=>[.106,.112]}),M.red,lg)); stripes.push(mesh(sweep([[0,-.06,.012],[0,-.1,.014]],{nT:4,wr:0,r:()=>[.113,.118]}),M.red,lg)); }
+  add('franjas',stripes,P.arms[1],V3(.09,-.23,.05));
+  // guantes
+  const gl=[], rings=[];
+  P.wrists.forEach((wr,i)=>{ const s=i?1:-1; const hh=hand(wr,s,{shell:M.glove,tips:M.plasticGray,ring:M.alu}); gl.push(...hh.parts.filter(p=>p!==hh.ring)); rings.push(hh.ring); });
+  add('guantes',[...gl,...rings],P.wrists[0],V3(0,-.14,.06));
+  // cuerdas de seguridad
+  const teth=[]; for(const s of[-1,1]){ teth.push(mesh(tube([[s*.12,1.02,.14],[s*.16,.9,.17],[s*.15,.8,.15]],.006,16),M.webBlue,g)); teth.push(mesh(new THREE.TorusGeometry(.025,.006,8,20),M.alu,g,{x:s*.15,y:.78,z:.15,ry:Math.PI/2})); }
+  add('cuerdas',teth,g,V3(.17,.84,.19));
+  // botas
+  const boots=[];
+  P.legs.forEach((lg,i)=>{ const s=i?1:-1; const b=new THREE.Group(); b.position.set(s*.02,-.86,.03); lg.add(b);
+    boots.push(mesh(new RoundedBoxGeometry(.14,.13,.29,4,.05),M.ftW,b,{y:-.045,z:.03}));
+    boots.push(mesh(new RoundedBoxGeometry(.145,.028,.3,3,.012),M.rubberDark,b,{y:-.108,z:.03})); });
+  add('botas',boots,P.legs[0],V3(-.03,-.92,.2));
+  const flag=mesh(new THREE.PlaneGeometry(.09,.06),new THREE.MeshPhysicalMaterial({map:flagTex('cn'),roughness:.8,sheen:.6}),P.arms[1],{x:.093,y:-.06,z:.01,ry:Math.PI/2-.1});
+  add('bandera',[flag],P.arms[1],V3(.1,-.04,.01));
+  return {g,P,parts,inflate,anim:{door,stripes,lampL,alarm},order:['casco','visor','luces','panel','torso','mochila','entrada','ajuste','umbilical','guantes','cuerdas','bandera','botas','franjas']};
+}
+
+/* ================= TRAJE 10: BOEING «AZUL» (cápsula Starliner) ================= */
+function buildBoeing(){
+  const {g,P,inflate}=body({mat:M.bbBlue,seed:111,bulk:.9,wr:.016});
+  const parts={}; const add=(k,meshes,anchorObj,anchorPos)=>{ parts[k]={meshes:[].concat(meshes),obj:anchorObj,pos:anchorPos}; };
+  add('tela',[P.torso],g,V3(.11,1.05,.13));
+  // cabeza con la gorra de comunicaciones (se ve cuando la capucha cuelga atrás)
+  const head=new THREE.Group(); head.position.y=.16; P.neck.add(head);
+  const man=mesh(new THREE.SphereGeometry(.095,32,24),M.mannequin,head,{y:-.005}); man.scale.set(.9,1.12,1);
+  const cap=mesh(new THREE.SphereGeometry(.102,32,20,0,Math.PI*2,0,Math.PI*.55),M.bbCap,head,{y:.01}); cap.scale.set(.95,1.12,1.05);
+  const mic=mesh(tube([[.08,-.02,.04],[.06,-.06,.09],[.02,-.07,.105]],.004,12),M.plasticDark,head);
+  add('gorra',[cap,mic],P.neck,V3(-.1,.27,.06));
+  // capucha blanda con visor amplio; bisagra en la nuca
+  const hp=new THREE.Group(); hp.position.set(0,.02,-.12); P.neck.add(hp);
+  const hood=mesh(new THREE.SphereGeometry(.165,56,36,Math.PI*1.08,Math.PI*.84,0,Math.PI*.82),M.bbBlue,hp,{y:.13,z:.12}); hood.scale.set(1,1.08,1.08);
+  const crown=mesh(new THREE.SphereGeometry(.166,56,14,0,Math.PI*2,0,Math.PI*.16),M.bbBlue,hp,{y:.13,z:.12}); crown.scale.set(1,1.08,1.08);
+  const visor=mesh(new THREE.SphereGeometry(.167,56,30,Math.PI*.08,Math.PI*.84,Math.PI*.16,Math.PI*.6),M.visorClear,hp,{y:.13,z:.12,cast:false}); visor.scale.set(1,1.08,1.08);
+  const vrim=mesh(new THREE.TorusGeometry(.168,.006,8,64,Math.PI*.84),M.plasticDark,hp,{y:.13,z:.12,rx:Math.PI/2,rz:Math.PI*.08}); vrim.scale.set(1,1.08,1);
+  add('capucha',[hood,crown],P.neck,V3(-.15,.2,.02));
+  add('visor',[visor,vrim],P.neck,V3(.06,.18,.17));
+  // cremalleras: cuello, pecho en diagonal y brazos
+  const zips=[];
+  zips.push(mesh(new THREE.TorusGeometry(.13,.005,8,48),M.alu,P.neck,{y:-.01,rx:Math.PI/2}));
+  zips.push(mesh(tube([[-.1,1.5,.13],[-.02,1.34,.155],[.08,1.12,.145]],.004,24),M.alu,g));
+  for(const ag of P.arms) zips.push(mesh(sweep([[0,-.18,.012],[0,-.19,.014]],{nT:2,wr:0,r:()=>[.079,.076],ref:V3(1,0,0)}),M.alu,ag));
+  for(const lg of P.legs) zips.push(mesh(sweep([[0,-.1,.012],[0,-.11,.014]],{nT:2,wr:0,r:()=>[.104,.108]}),M.alu,lg));
+  add('cremalleras',zips,g,V3(-.02,1.34,.17));
+  // ventilaciones del pecho y conexión
+  const vents=[]; for(const s of[-1,1]){ vents.push(mesh(new THREE.CylinderGeometry(.026,.026,.016,24),M.plasticGray,g,{x:s*.09,y:1.2,z:.168,rx:Math.PI/2}));
+    vents.push(mesh(new THREE.TorusGeometry(.019,.004,6,20),M.plasticDark,g,{x:s*.09,y:1.2,z:.177})); }
+  add('ventilacion',vents,g,V3(.12,1.2,.19));
+  // guantes táctiles y botas tipo zapatilla
+  const gl=[], rings=[];
+  P.wrists.forEach((wr,i)=>{ const s=i?1:-1; const hh=hand(wr,s,{shell:M.bbGlove,tips:M.sxGray,ring:M.bbBlueDk}); gl.push(...hh.parts.filter(p=>p!==hh.ring)); rings.push(hh.ring); });
+  add('guantes',[...gl,...rings],P.wrists[0],V3(0,-.14,.06));
+  const boots=[];
+  P.legs.forEach((lg,i)=>{ const s=i?1:-1; const b=new THREE.Group(); b.position.set(s*.02,-.86,.02); lg.add(b);
+    boots.push(mesh(new RoundedBoxGeometry(.1,.1,.26,4,.04),M.bbBlueDk,b,{y:-.05,z:.035}));
+    boots.push(mesh(new RoundedBoxGeometry(.105,.03,.27,3,.012),M.sxBoot,b,{y:-.105,z:.035}));
+    boots.push(mesh(new THREE.CylinderGeometry(.064,.068,.12,28),M.bbBlueDk,b,{y:.03})); });
+  add('botas',boots,P.legs[0],V3(-.03,-.9,.2));
+  const flag=mesh(new THREE.PlaneGeometry(.09,.048),new THREE.MeshPhysicalMaterial({map:flagTex('us'),roughness:.8,sheen:.6}),P.arms[1],{x:.083,y:-.1,z:.01,ry:Math.PI/2-.1});
+  add('bandera',[flag],P.arms[1],V3(.09,-.08,.01));
+  return {g,P,parts,inflate,anim:{hood:hp},order:['capucha','visor','gorra','cremalleras','ventilacion','tela','guantes','bandera','botas']};
+}
+
+/* ================= TRAJE 11: AxEMU (Axiom Space, programa Artemis) ================= */
+function buildAxEMU(){
+  const {g,P,inflate}=body({mat:M.axW,seed:121,bulk:1.08,kneeRibs:[[.4,.62,4,.05]],elbowRibs:[[.42,.6,3,.04]],wr:.01});
+  const parts={}; const add=(k,meshes,anchorObj,anchorPos)=>{ parts[k]={meshes:[].concat(meshes),obj:anchorObj,pos:anchorPos}; };
+  const cover=[P.torso,...inflate.filter(m=>m!==P.torso)], accent=[];
+  // torso superior rígido (HUT) y cintura con cojinete
+  const hut=mesh(new RoundedBoxGeometry(.5,.4,.33,6,.11),M.axW,g,{y:1.36,z:-.01}); cover.push(hut);
+  const chestP=mesh(new RoundedBoxGeometry(.3,.12,.04,3,.015),M.axGray,g,{y:1.3,z:.16}); accent.push(chestP);
+  add('hut',[hut,chestP],g,V3(-.19,1.42,.15));
+  // casco de burbuja con visor protector, luces y cámara
+  const ring=mesh(new THREE.CylinderGeometry(.14,.145,.04,48),M.alu,P.neck,{y:0});
+  const head=new THREE.Group(); head.position.y=.16; P.neck.add(head);
+  mesh(new THREE.SphereGeometry(.095,32,24),M.mannequin,head,{y:-.005}).scale.set(.9,1.12,1);
+  const bubble=mesh(new THREE.SphereGeometry(.175,64,40,0,Math.PI*2,0,Math.PI*.78),M.bubble,P.neck,{y:.15,cast:false});
+  add('casco',[bubble,ring],P.neck,V3(-.13,.2,.1));
+  const ev=new THREE.Group(); ev.position.y=.15; P.neck.add(ev);
+  const shell=mesh(new THREE.SphereGeometry(.19,64,40,Math.PI*1.12,Math.PI*.76,0,Math.PI*.7),M.shellWhite,ev); accent.push(shell);
+  const vp=new THREE.Group(); ev.add(vp);
+  const visor=mesh(new THREE.SphereGeometry(.187,64,40,Math.PI*.12,Math.PI*.76,Math.PI*.18,Math.PI*.46),M.axVisor,vp,{cast:false});
+  add('visor',[visor,shell],P.neck,V3(.06,.26,.16));
+  const lamps=[], lampL=[];
+  for(const s of[-1,1]){ const b=mesh(new RoundedBoxGeometry(.04,.05,.12,2,.012),M.plasticDark,ev,{x:s*.17,y:.13,z:.04,rz:-s*.5});
+    const lens=mesh(new THREE.CircleGeometry(.016,20),new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xfff2c8,emissiveIntensity:0}),ev,{x:s*.17,y:.13,z:.101}); lamps.push(b,lens); lampL.push(lens); }
+  const camB=mesh(new RoundedBoxGeometry(.045,.04,.06,2,.01),M.plasticDark,ev,{x:0,y:.2,z:.02}); const camL=mesh(new THREE.CircleGeometry(.012,20),M.mirror,ev,{x:0,y:.2,z:.051});
+  add('luces',[...lamps,camB,camL],P.neck,V3(.2,.3,.06));
+  // mochila de soporte vital = escotilla trasera (bisagra a un costado)
+  const door=new THREE.Group(); door.position.set(.25,1.02,-.17); g.add(door);
+  const pack=mesh(new RoundedBoxGeometry(.52,.66,.26,6,.05),M.axW,door,{x:-.25,y:.3,z:-.13}); cover.push(pack);
+  const pTop=mesh(new RoundedBoxGeometry(.46,.08,.2,4,.03),M.axGray,door,{x:-.25,y:.66,z:-.13}); accent.push(pTop);
+  const lever=mesh(tube([[-.52,.22,-.1],[-.55,.3,-.08],[-.55,.4,-.08]],.012),M.alu,door);
+  add('plss',[pack,pTop,lever],g,V3(.22,1.45,-.4));
+  const ant=mesh(new THREE.CylinderGeometry(.006,.006,.16,8),M.plasticDark,door,{x:-.08,y:.75,z:-.18}); const antT=mesh(new THREE.SphereGeometry(.012,10,8),M.plasticDark,door,{x:-.08,y:.83,z:-.18});
+  add('comunicaciones',[ant,antT],g,V3(.12,1.88,-.32));
+  const hatch=mesh(new THREE.CircleGeometry(.25,40),M.rubberDark,g,{y:1.3,z:-.175,ry:Math.PI}); hatch.scale.set(.85,1.1,1);
+  add('entrada',[hatch],g,V3(-.08,1.3,-.2));
+  // articulaciones con cojinetes: hombros, cintura y caderas
+  const brg=[]; for(const ag of P.arms){ brg.push(mesh(new THREE.TorusGeometry(.09,.012,10,40),M.alu,ag,{y:-.04,rx:Math.PI/2})); brg.push(mesh(new THREE.TorusGeometry(.08,.01,10,40),M.alu,ag,{y:-.2,rx:Math.PI/2})); }
+  const waist=mesh(new THREE.TorusGeometry(.19,.016,10,48),M.alu,g,{y:1.0,rx:Math.PI/2}); waist.scale.set(1,.75,1); brg.push(waist);
+  for(const lg of P.legs) brg.push(mesh(new THREE.TorusGeometry(.112,.012,10,40),M.alu,lg,{y:-.03,rx:Math.PI/2}));
+  add('articulaciones',brg,P.arms[0],V3(-.06,-.1,.06));
+  // guantes y botas lunares
+  const gl=[], rings=[];
+  P.wrists.forEach((wr,i)=>{ const s=i?1:-1; const hh=hand(wr,s,{shell:M.glove,tips:M.axGray,ring:M.alu}); gl.push(...hh.parts.filter(p=>p!==hh.ring)); rings.push(hh.ring); });
+  add('guantes',[...gl,...rings],P.wrists[0],V3(0,-.14,.06));
+  const boots=[];
+  P.legs.forEach((lg,i)=>{ const s=i?1:-1; const b=new THREE.Group(); b.position.set(s*.02,-.86,.03); lg.add(b);
+    const up=mesh(new RoundedBoxGeometry(.15,.15,.31,4,.05),M.axW,b,{y:-.04,z:.035}); cover.push(up); boots.push(up);
+    const sole=mesh(new RoundedBoxGeometry(.16,.045,.33,3,.015),M.axGray,b,{y:-.11,z:.035}); accent.push(sole); boots.push(sole); });
+  add('botas',boots,P.legs[0],V3(-.03,-.92,.22));
+  // tallas: marcas en el torso superior
+  const sz=mesh(new THREE.PlaneGeometry(.06,.03),M.dial,g,{x:-.2,y:1.45,z:.15,ry:-.5});
+  add('tallas',[sz],g,V3(-.22,1.48,.16));
+  const flag=mesh(new THREE.PlaneGeometry(.1,.053),new THREE.MeshPhysicalMaterial({map:flagTex('us'),roughness:.8,sheen:.6}),P.arms[1],{x:.095,y:-.07,z:.01,ry:Math.PI/2-.1});
+  add('bandera',[flag],P.arms[1],V3(.1,-.04,.01));
+  return {g,P,parts,inflate,anim:{door,visorPivot:vp,lampL,cover,accent},order:['casco','visor','luces','hut','tallas','plss','entrada','comunicaciones','articulaciones','guantes','bandera','botas']};
+}
+
 /* ================= FANTASMAS: los trajes que vendrán en los próximos pares ================= */
 function buildGhost(o){
   const {g,P}=body({mat:M.ghost,seed:o.seed||50,bulk:o.bulk||1,wr:.008});
@@ -1046,7 +1237,32 @@ const SUITS=[
    <p><b>El escape por pértiga.</b> Si el transbordador no podía llegar a una pista, se lo dejaba planeando con el piloto automático, se despresurizaba la cabina y se expulsaba la escotilla. Por debajo de unos 7.600 m (25.000 pies), cada astronauta enganchaba su arnés a una pértiga curva de casi 3 m que salía por la escotilla, y saltaba: la pértiga lo guiaba para no chocar con el ala. Prueba el botón <b>Escape por pértiga</b>. Nunca hizo falta usarlo en una misión real.</p>
    <p>El último vuelo con ACES fue el STS‑135, en julio de 2011. Los trajes naranjas de Orion, para el programa Artemis, siguen la misma idea: naranja para el mar, ahora hechos a medida y con guantes para pantallas táctiles.</p>`,
   src:[['Museo de la Fuerza Aérea de EE. UU. · ACES','https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/1860483/space-shuttle-advanced-crew-escape-suit-1994-2011/'],['David Clark Company · ACES','https://www.davidclarkcompany.com/aerospace/advanced-crew-escape-suit'],['NASA NTRS · Trajes del transbordador (PDF)','https://ntrs.nasa.gov/api/citations/20140010572/downloads/20140010572.pdf'],['NASA · Supervivencia de la tripulación (PDF)','https://www.nasa.gov/wp-content/uploads/2015/07/crew-survival.pdf'],['NASA · Trajes hechos para la presión','https://www.nasa.gov/humans-in-space/spacesuits-built-to-handle-pressure'],['Smithsonian · Escapar de un transbordador','https://www.smithsonianmag.com/air-space-magazine/escape-speeding-shuttle-180975606/'],['NASA · El traje de Orion (Artemis)','https://www.nasa.gov/missions/artemis/orion-suit-equipped-to-expect-the-unexpected-on-artemis-missions']]},
- {id:'feitian',name:'Feitian (China)',year:2008,soon:true,pack:true,desc:'El traje chino para caminatas espaciales, estrenado en la Shenzhou 7.'},
+ {id:'feitian',name:'Feitian (China)',year:2008,build:buildFeitian,
+  kick:'2008–hoy · China · caminatas espaciales (Shenzhou y estación Tiangong)',
+  sum:'El traje chino para salir al espacio. Igual que el Orlan ruso, no se «viste»: se entra por una puerta en la espalda, que es la mochila. El primero se estrenó en 2008; desde 2021 se usa una nueva generación en la estación espacial china Tiangong. «Feitian» es el nombre de las figuras que vuelan por el cielo en las pinturas antiguas de las cuevas de Dunhuang.',
+  parts:{
+   casco:['Casco integrado','Está unido al torso rígido y no se quita: por eso se entra por la espalda. Adentro hay un tubo para beber agua y un hueco con una barra de comida, porque una caminata puede durar más de 8 horas.'],
+   visor:['Visor de 4 capas','Dos capas que aguantan la presión, una del medio llena de nitrógeno para que no se empañe y una exterior que se puede cambiar en órbita si se raya.'],
+   luces:['Cámara, luz y luz de alarma','En el casco van una cámara, una luz para trabajar en la noche orbital y una luz de alarma. Prueba el botón <b>Luces</b>.'],
+   panel:['Consola del pecho','Con pantalla y botones para manejar el traje: oxígeno, temperatura y radio.'],
+   torso:['Torso rígido','Una carcasa dura que forma la espalda y el pecho. El traje es de talla única: sirve para personas de entre 1,60 y 1,80 m, aproximadamente, hombres o mujeres.'],
+   mochila:['Mochila-puerta de soporte vital','Oxígeno, enfriamiento con agua, radio y baterías para unas 8 horas de trabajo fuera. Es también la puerta: se abre hacia un costado. Ponerse el traje toma unos 5 minutos. Prueba el botón <b>Entrar por la espalda</b>.'],
+   entrada:['La abertura de entrada','Por aquí entran primero las piernas y luego los brazos y la cabeza. Después se cierra la mochila.'],
+   ajuste:['Ajuste de largo','Brazos y piernas se pueden alargar o acortar para cada astronauta; por eso un mismo traje sirve para varias personas.'],
+   umbilical:['Cordón eléctrico','Un cordón que une el traje a la nave o la estación mientras el astronauta se prepara para salir.'],
+   guantes:['Guantes','Se hicieron a partir de escaneos en 3D de las manos. Según sus diseñadores, permiten agarrar objetos de unos 5 mm de ancho.'],
+   cuerdas:['Cuerdas de seguridad','Con ganchos para estar siempre atado a la estación.'],
+   bandera:['Bandera','La bandera de China en el brazo.'],
+   botas:['Botas','Suela rígida para trabar los pies en los anclajes y trabajar con las dos manos.'],
+   franjas:['Franjas de color','Hay trajes con franjas rojas y con franjas azules, para distinguir en las cámaras a los dos astronautas que salen juntos. Los diseñadores contaron que las franjas también hacen que el traje se vea menos abultado. Cambia el color con el botón.'],
+  },
+  layers:[['#e9e4d8','Forro cómodo','con recolector de orina'],['#b8c4d4','Capa de ventilación y enfriamiento','tubitos con agua'],['#55524c','Capa hermética','retiene el aire y mantiene la presión'],['#cfc7b5','Capa de sujeción','tela de poliéster que no deja que el traje se infle como un globo'],['#d9dde3','Aislante térmico','contra el Sol y el frío: diferencias de más de 200 °C'],['#f3f3f0','Capa protectora exterior','fibras resistentes contra micrometeoritos y rayos ultravioleta']],
+  layersNote:'Así describieron las 6 capas del traje de nueva generación los medios chinos (China News, 2021).',
+  data:[['Fabricante (nueva generación)','Centro de Investigación y Entrenamiento de Astronautas de China'],['Primera caminata china','27 sep 2008, Zhai Zhigang (Shenzhou 7): unos 20 minutos (19 min 35 s)'],['Masa','~120 kg (2008) · ~130 kg (nueva generación)'],['Autonomía','4 h (2008) · 8 h (nueva generación)'],['Vida útil','3 años o 15 caminatas; los trajes que llegaron en 2025, 4 años o 20 caminatas'],['Talla','única, para estaturas de ~1,60 a ~1,80 m'],['Costo','unos 30 millones de yuanes, según medios chinos'],['Presión','no encontramos una cifra oficial publicada']],
+  hist:`<p>El 27 de septiembre de 2008, <b>Zhai Zhigang</b> hizo la primera caminata espacial de China, desde la nave Shenzhou 7, con el primer Feitian. Duró unos 20 minutos. Su compañero <b>Liu Boming</b> se asomaba por la escotilla vestido con un Orlan ruso para ayudarlo, y le pasó una bandera china que Zhai hizo ondear.</p>
+   <p>El 4 de julio de 2021, Liu Boming y Tang Hongbo estrenaron el <b>Feitian de nueva generación</b>, saliendo del módulo Tianhe de la estación Tiangong. Ese traje ya duraba 8 horas, el doble que el de 2008.</p>
+   <p>El 17 de diciembre de 2024 (hora de China), <b>Cai Xuzhe y Song Lingdong</b> (Shenzhou 19) hicieron una caminata de <b>9 h 6 min</b>, la más larga de la historia hasta entonces: superó las 8 h 56 min de Jim Voss y Susan Helms en 2001. En 2025 llegaron a la estación dos trajes nuevos, que se estrenaron el 9 de diciembre de 2025. Prueba el botón <b>Caminatas chinas</b>.</p>`,
+  src:[['Space.com · Primera caminata china (2008)','https://www.space.com/5902-chinese-astronauts-complete-spacewalk.html'],['Spaceflight Now · Shenzhou 7','https://spaceflightnow.com/news/n0809/27shenzhou7'],['SCMP · Feitian y Orlan','https://www.scmp.com/article/654202/subtle-differences-between-chinese-russian-spacesuits'],['CGTN · Diseño del traje nuevo (2021)','https://news.cgtn.com/news/2021-07-21/China-Space-Station-Industrial-design-behind-the-new-space-suit-1253d6hKeXu/index.html'],['CGTN · Los Feitian baten récords (2025)','https://news.cgtn.com/news/2025-03-23/China-s-Feitian-spacesuits-break-records-boost-spacewalks-1BYeeBnkwEw/share_amp.html'],['China News · Capas y vida útil (2021)','https://www.chinanews.com.cn/gn/2021/08-26/9551444.shtml'],['The Paper · Puerta en la espalda y casco','https://m.thepaper.cn/newsDetail_forward_14153696'],['Space.com · Caminata récord de 9 h 6 min','https://www.space.com/space-exploration/human-spaceflight/chinese-astronauts-conduct-record-breaking-9-hour-spacewalk-outside-tiangong-space-station-photos'],['Universe Today · Trajes nuevos de Shenzhou 21','https://www.universetoday.com/articles/chinas-shenzhou-21s-crew-test-new-spacesuits-during-spacewalk']]},
  {id:'spacex',name:'Traje de SpaceX',year:2020,build:buildSpaceX,
   kick:'2020–hoy · SpaceX (EE. UU.) · cápsula Dragon',
   sum:'El traje de la cápsula Crew Dragon. Lo diseñó al principio un diseñador de vestuario de Hollywood y después los ingenieros de SpaceX lo hicieron funcionar. Como el Sokol, es un salvavidas: si la cápsula pierde el aire, se infla y mantiene vivo al astronauta. Se conecta al asiento por un solo cable en el muslo.',
@@ -1069,8 +1285,51 @@ const SUITS=[
    <p>El 30 de mayo de 2020 Bob Behnken y Doug Hurley lo estrenaron en el primer vuelo tripulado de la Crew Dragon, desde la plataforma 39A de Cabo Cañaveral. Fue el primer viaje de astronautas desde EE. UU. desde el final del transbordador en 2011.</p>
    <p>El 12 de septiembre de 2024, en la misión Polaris Dawn, Jared Isaacman y Sarah Gillis salieron al espacio con la versión EVA: la primera caminata espacial privada. Como la Dragon no tiene esclusa, se vació el aire de toda la cabina con los cuatro tripulantes dentro, con el traje puesto.</p>`,
   src:[['Smithsonian · Los trajes de SpaceX','https://www.smithsonianmag.com/blogs/air-space-museum/2020/05/27/spacex-dragon-launch-and-entry-suits/'],['Space.com · Los trajes de Crew Dragon','https://www.space.com/spacex-crew-dragon-spacesuits-explained.html'],['NASA · Lanzamiento de Demo‑2','https://www.nasa.gov/news-release/nasa-astronauts-launch-from-america-in-historic-test-flight-of-spacex-crew-dragon/'],['TechCrunch · De cerca, los nuevos trajes','https://techcrunch.com/2020/05/27/up-close-with-the-fresh-new-spacesuits-astronauts-will-soon-wear-in-orbit-for-the-first-time/'],['Hackaday · Noguchi muestra el traje','https://hackaday.com/2021/04/06/iss-astronaut-shows-off-spacexs-stylish-spacesuit'],['Space.com · Primera caminata privada','https://www.space.com/spacex-polaris-dawn-first-private-spacewalk'],['Popular Science · El traje EVA de SpaceX','https://www.popsci.com/science/spacex-eva-suits']]},
- {id:'boeing',name:'Boeing «azul»',year:2024,soon:true,tint:0x4e7fd0,desc:'El traje azul de la Starliner, más liviano que los anteriores y con guantes que funcionan en pantallas táctiles.'},
- {id:'axemu',name:'AxEMU (Artemis)',year:'futuro',soon:true,pack:true,tint:0x8892a3,desc:'El traje lunar de Axiom para volver a la Luna con el programa Artemis.'},
+ {id:'boeing',name:'Boeing «azul»',year:2024,build:buildBoeing,
+  kick:'2017–hoy · David Clark Company para Boeing · Starliner, despegue y regreso',
+  sum:'El traje azul («Boeing Blue») de los astronautas de la cápsula Starliner. Se presentó el 25 de enero de 2017. Es un traje para el despegue y el regreso, no para caminatas: solo se infla si la cápsula pierde el aire. Con todo puesto pesa unos 9 kg, según la NASA, unos 4,5 kg menos que los trajes del transbordador.',
+  parts:{
+   capucha:['Casco blando (capucha)','No tiene casco duro separado: el casco es una capucha blanda unida al traje, que cuelga atrás y se sube y se cierra con cremallera. Prueba el botón <b>Capucha</b>.'],
+   visor:['Visor amplio','Una ventana grande de policarbonato, para ver mejor los paneles de la cabina y a los compañeros.'],
+   gorra:['Gorra de comunicaciones','Debajo de la capucha: audífonos y micrófono, y un casco acolchado que protege la cabeza de golpes.'],
+   cremalleras:['Cremalleras','Puestas en lugares elegidos para que el traje cambie de forma al estar de pie o sentado. Tienen doble fila de dientes que encajan entre sí.'],
+   ventilacion:['Ventilaciones','Mantienen fresco al astronauta y aun así dejan que el traje se infle enseguida si hace falta.'],
+   tela:['Tela que respira','Deja salir el vapor del sudor pero retiene el aire: así no se siente como una bolsa de plástico.'],
+   guantes:['Guantes táctiles','Funcionan con pantallas táctiles, porque la Starliner se maneja con pantallas. Se ponen y quitan con un giro.'],
+   bandera:['Bandera','La bandera de EE. UU. en el brazo.'],
+   botas:['Botas integradas','Parte del mismo traje, livianas y parecidas a zapatillas deportivas. Se hicieron en 10 tallas.'],
+  },
+  layers:[['#55524c','Capa que retiene el aire','por si la cabina pierde la presión'],['#4e7fd0','Tela azul exterior','deja salir el vapor del sudor']],
+  layersNote:'Boeing y David Clark no publicaron el detalle de las capas. Lo que sí dijeron: la tela deja salir el vapor de agua pero retiene el aire.',
+  data:[['Fabricante','David Clark Company (Massachusetts), para Boeing'],['Presentado','25 ene 2017'],['Masa','~9 kg (20 lb) con accesorios, según la NASA; otras fuentes dan ~5,4 kg para el traje solo'],['Presión','no publicada'],['Primer vuelo con astronautas','5 jun 2024, Crew Flight Test'],['Uso','despegue y regreso; no sirve para caminatas'],['Color','«Boeing Blue»']],
+  hist:`<p>En los vuelos de prueba sin tripulación, el asiento del comandante lo ocupaba un maniquí con sensores llamado <b>Rosie the Rocketeer</b>; en el segundo, en mayo de 2022, llevaba el traje azul.</p>
+   <p>El 5 de junio de 2024, <b>Butch Wilmore y Suni Williams</b> despegaron en la primera Starliner con astronautas (Crew Flight Test), en un cohete Atlas V, hacia la Estación Espacial. En el viaje hubo fallas en los propulsores y fugas de helio, y la NASA decidió que la cápsula volviera vacía: aterrizó en el desierto de Nuevo México el 7 de septiembre de 2024 (hora UTC).</p>
+   <p>Wilmore y Williams volvieron en una Crew Dragon de SpaceX (Crew‑9), que amerizó frente a Florida el 18 de marzo de 2025, después de <b>286 días</b> en el espacio. Volvieron con <b>trajes de SpaceX</b>: el traje azul no se conecta a la Dragon. Prueba el botón <b>Del despegue a casa</b>.</p>`,
+  src:[['NASA · Nuevo traje para la Starliner (2017)','https://www.nasa.gov/feature/new-spacesuit-unveiled-for-starliner-astronauts'],['Spaceflight Now · Los trajes «Boeing Blue»','https://spaceflightnow.com/2017/02/01/astronauts-will-ride-on-starliner-capsules-in-boeing-blue-spacesuits/'],['collectSPACE · Boeing Blue','https://www.collectspace.com/news/news-013017c-boeing-blue-starliner-spacesuit.html'],['Space.com · Los trajes del Crew Flight Test','https://space.com/boeing-starliner-astronaut-spacesuit-fashion-safety'],['Space.com · Rosie en OFT‑2','https://www.space.com/rosie-rocketeer-dummy-boeing-starliner-oft-2'],['NASA · Starliner vuelve a la Tierra','https://www.nasa.gov/news-release/nasa-boeing-welcome-starliner-spacecraft-to-earth-close-mission/'],['NASA · Regreso de Crew‑9','https://www.nasa.gov/news-release/welcome-home-nasas-spacex-crew-9-back-on-earth-after-science-mission/'],['NASA · Wilmore y Williams pasan a Crew‑9','https://www.nasa.gov/blogs/crew-9/2024/10/01/nasa-astronauts-wilmore-williams-complete-move-to-crew-9-spacecraft/']]},
+ {id:'axemu',name:'AxEMU (Artemis)',year:'futuro',build:buildAxEMU,
+  kick:'2023–futuro · Axiom Space (Houston, EE. UU.) · caminatas en la Luna',
+  sum:'El traje que se prepara para volver a caminar en la Luna con el programa Artemis. Axiom Space lo construye a partir del diseño xEMU de la NASA; la NASA no lo compra, sino que paga por usarlo, como un servicio. Se entra por una escotilla en la espalda. Todavía no ha ido al espacio.',
+  parts:{
+   casco:['Casco de burbuja','Una burbuja transparente con recubrimientos para ver mejor, sobre un anillo de metal en el cuello.'],
+   visor:['Visor protector','Una cubierta con visor que se baja contra la luz fuerte del Sol. Prueba el botón <b>Visor</b>.'],
+   luces:['Luces y cámara HD','Integradas en el casco: en el polo sur de la Luna el Sol está muy bajo y hay sombras muy oscuras. Prueba el botón <b>Luces</b>.'],
+   hut:['Torso superior rígido','La pieza dura a la que se unen el casco, los brazos y la mochila. Las tallas se basan en ella, con varios tamaños, parecidos a S, M, L y XL.'],
+   tallas:['Tallas para casi todos','Axiom dice que el traje sirve del percentil 1 al 99 de mujeres y hombres: de personas muy bajas a muy altas.'],
+   plss:['Mochila-puerta de soporte vital','Oxígeno, enfriamiento y limpieza del CO₂, con sistemas de repuesto y autodiagnóstico, para al menos 8 horas de caminata. Se abre como una puerta: prueba el botón <b>Entrar por la espalda</b>.'],
+   entrada:['Escotilla trasera','El astronauta se mete por aquí y la cierra él solo, sin ayuda.'],
+   comunicaciones:['Comunicaciones 4G/LTE','El traje habla con el módulo lunar por una red como la de los celulares, también para enviar datos y video.'],
+   articulaciones:['Articulaciones con cojinetes','Para poder arrodillarse, agacharse a recoger rocas y caminar, cosas que con los trajes del Apollo costaban mucho.'],
+   guantes:['Guantes','Los fabrica la propia Axiom. Las manos son lo que más trabaja en una caminata.'],
+   bandera:['Bandera','La bandera del país del astronauta.'],
+   botas:['Botas lunares','Para caminar en suelo duro y con polvo. La suela aísla del frío del suelo: Axiom habla de unos −157 °C (aproximado).'],
+  },
+  layers:[['#b8c4d4','Prenda de enfriamiento','con tubitos de agua; la diseñó Prada junto con Axiom'],['#55524c','Traje de presión','retiene el oxígeno'],['#f3f3f0','Cubierta exterior blanca','refleja el calor del Sol y protege del polvo lunar, que es filoso']],
+  layersNote:'Axiom no ha publicado el detalle de todas las capas; esta es la estructura general.',
+  data:[['Fabricante','Axiom Space, Houston (Texas)'],['Contrato con la NASA','sep 2022, US$228,5 millones'],['Presentado','15 mar 2023 (prototipo con cubierta oscura)'],['Cubierta final','16 oct 2024, Congreso Internacional de Astronáutica, Milán, con Prada'],['Caminata','al menos 8 h'],['Tallas','del percentil 1 al 99, mujeres y hombres'],['Frío más extremo','sombras del polo sur: ~40 K (≈ −233 °C)'],['Masa','Axiom no la ha publicado'],['Pruebas con personas dentro','más de 850 h (feb 2026)'],['Primer uso','todavía no ha volado; fecha por confirmar']],
+  hist:`<p>Axiom presentó el traje el 15 de marzo de 2023 en Houston con una <b>cubierta oscura</b>, con detalles azules y naranjas, diseñada por Esther Marquis, diseñadora de vestuario de la serie «For All Mankind». Era solo para la presentación: escondía los detalles del diseño. La <b>cubierta final, blanca</b>, se mostró en octubre de 2024 en Milán. Prueba el botón <b>Cubierta 2023</b>.</p>
+   <p>Se probó en la piscina gigante de la NASA (con astronautas dentro y hasta simulacros de rescate), en ARGOS, una grúa que imita la gravedad de la Luna (1/6 de la de la Tierra), y en una cámara de vacío en San Antonio (noviembre de 2025).</p>
+   <p>Los planes cambiaron varias veces. Artemis II (abril de 2026) voló alrededor de la Luna con trajes naranjas, no con este. En abril de 2026, un informe de la oficina del inspector general de la NASA dijo que el traje iba al menos un año y medio atrasado. En noviembre de 2026 la NASA contó su plan nuevo: <b>Artemis III</b> (2027) será una prueba en órbita de la Tierra y el primer alunizaje será <b>Artemis IV</b>, en 2028. Para las primeras caminatas, la NASA pidió a Axiom además un traje más simple («Sortie»), de más o menos la mitad del peso, que no reemplaza a este. Prueba el botón <b>Camino a la Luna</b>.</p>`,
+  src:[['Axiom Space · Presentación del AxEMU (2023)','https://axiomspace.com/release/axemu'],['Axiom Space · Diseño final con Prada (2024)','https://axiomspace.com/release/axiom-space-prada-unveil-spacesuit-design-for-moon-return'],['Axiom Space · Prueba de vacío térmico (2025)','https://axiomspace.com/release/axemu-first-uncrewed-thermal-vacuum-test'],['Axiom Space · Preguntas sobre el AxEMU (2026)','https://axiomspace.com/news/axiom-space-celebrates-national-moon-day-hosts-reddit-ama-on-axemu-spacesuit'],['NASA · El traje lunar se acerca a un hito (feb 2026)','https://www.nasa.gov/missions/artemis/nasa-moon-mission-spacesuit-nears-milestone/'],['NASA OIG · Atrasos en los trajes (abr 2026)','https://oig.nasa.gov/news/spacesuit-development-delays-could-impact-artemis-timeline-and-iss-operations/'],['NASA · Plan para acelerar el regreso a la Luna (nov 2026)','https://www.nasa.gov/missions/artemis/nasa-shares-plans-to-accelerate-artemis-return-to-moon/'],['SpaceNews · Presentación del traje (2023)','https://spacenews.com/?p=146950'],['Space.com · El traje lunar de Axiom (2024)','https://www.space.com/space-exploration/artemis/a-21st-century-moon-suit-axiom-spaces-lunar-spacesuit-sports-4g-comms-prada-looks-and-oakley-visors-for-artemis-astronauts']]},
 ];
 
 /* ================= LA SALA ================= */
@@ -1172,6 +1431,24 @@ function renderActs(){
     btn('Pistola de maniobra',()=>{ F.puffT=1.2; pickPart('pistola'); });
     btn('Presurizar 3,7 psi',b=>{ const on=F.pT<.5; F.pT=on?1:0; b.setAttribute('aria-pressed',on); gaugeGen(on,'Gemini G4C',3.7,'Inflado en el vacío, el traje se ponía muy rígido: por eso Cernan se agotó en 1966. La solución fueron los apoyos, las pausas y el entrenamiento bajo el agua.'); },F.pT>.5);
   }
+  if(s.id==='feitian'){
+    btn('Entrar por la espalda',b=>{ F.dT=F.dT>.5?0:1; b.setAttribute('aria-pressed',F.dT>.5); if(F.dT>.5){ pickPart('mochila'); flyBack(); } else flyTo(cur); },F.dT>.5);
+    btn('Luces',b=>{ F.lights=!F.lights; b.setAttribute('aria-pressed',F.lights); if(F.lights) pickPart('luces'); },!!F.lights);
+    btn(F.blue?'Franjas azules':'Franjas rojas',b=>{ F.blue=!F.blue; F.f.anim.stripes.forEach(m=>m.material=F.blue?M.blueStripe:M.red); b.textContent=F.blue?'Franjas azules':'Franjas rojas'; pickPart('franjas'); });
+    btn('Caminatas chinas',()=>stepsSim('Caminatas espaciales chinas',FEITIAN_EVA)).classList.add('go');
+  }
+  if(s.id==='boeing'){
+    btn('Capucha',b=>{ F.hT=(F.hT??1)>.5?0:1; b.setAttribute('aria-pressed',F.hT>.5); pickPart(F.hT>.5?'capucha':'gorra'); },(F.hT??1)>.5);
+    btn('Inflar',b=>{ const on=F.pT<.5; F.pT=on?1:0; b.setAttribute('aria-pressed',on); $('gauge').hidden=!on; if(on){ $('gk').textContent='Traje Boeing «azul»'; sim={kind:'pct',t:0}; $('glog').textContent='Solo si la Starliner pierde el aire: la capucha cerrada y el traje se inflan. Boeing no publicó la presión exacta.'; } },F.pT>.5);
+    btn('Del despegue a casa',()=>stepsSim('Crew Flight Test · 2024–2025',BOEING_CFT)).classList.add('go');
+  }
+  if(s.id==='axemu'){
+    btn('Entrar por la espalda',b=>{ F.dT=F.dT>.5?0:1; b.setAttribute('aria-pressed',F.dT>.5); if(F.dT>.5){ pickPart('entrada'); flyBack(); } else flyTo(cur); },F.dT>.5);
+    btn('Visor',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
+    btn('Luces',b=>{ F.lights=!F.lights; b.setAttribute('aria-pressed',F.lights); },!!F.lights);
+    btn('Cubierta 2023',b=>{ F.dark=!F.dark; axCover(F); b.setAttribute('aria-pressed',F.dark); },!!F.dark);
+    btn('Camino a la Luna',()=>stepsSim('El AxEMU, camino a la Luna',AXEMU_PLAN)).classList.add('go');
+  }
   btn('Vista general',()=>flyTo(cur,true));
 }
 function showTab(t){
@@ -1216,6 +1493,10 @@ function flyBack(){ const r=FIG[cur].root, target=r.localToWorld(V3(0,1.35,-.2))
   if(innerWidth<=860) pos.sub(target).multiplyScalar(1.4).add(target);
   fly={t:0,p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:target}; }
 const ESCAPE=[[0,'1. A unos 18.000 m (60.000 pies) el transbordador planea solo con el piloto automático, sin poder llegar a una pista.'],[3,'2. Se despresuriza la cabina y la escotilla sale disparada con explosivos.'],[6,'3. Por debajo de ~7.600 m sale por la escotilla una pértiga curva de casi 3 m.'],[9,'4. Cada astronauta engancha su arnés a la pértiga y salta: la pértiga curva lo aleja del ala izquierda.'],[12,'5. El paracaídas se abre solo a unos 4.300 m.'],[15,'6. Al tocar el agua, el paracaídas se suelta y el salvavidas se infla. A esperar el rescate en la balsa naranja.'],[19,null]];
+const FEITIAN_EVA=[[0,'1. 27 sep 2008 · Shenzhou 7: Zhai Zhigang sale unos 20 minutos con el primer Feitian. Liu Boming lo ayuda desde la escotilla con un Orlan ruso.'],[4,'2. 4 jul 2021 · Liu Boming y Tang Hongbo estrenan el Feitian de nueva generación en la estación Tiangong: hasta 8 h de trabajo fuera.'],[8,'3. 28 may 2024 · Shenzhou 18: una caminata de 8 h 23 min.'],[12,'4. 17 dic 2024 · Cai Xuzhe y Song Lingdong: 9 h 6 min, la caminata más larga de la historia hasta entonces.'],[16,'5. 9 dic 2025 · Shenzhou 21 estrena dos trajes nuevos, hechos para 4 años o 20 caminatas.'],[20,null]];
+const BOEING_CFT=[[0,'1. 5 jun 2024 · Wilmore y Williams despegan en un Atlas V con el traje azul puesto y la capucha cerrada.'],[4,'2. 6 jun 2024 · Se acoplan a la Estación Espacial, con fallas en algunos propulsores y fugas de helio.'],[8,'3. 7 sep 2024 (UTC) · La Starliner vuelve vacía y aterriza en Nuevo México.'],[12,'4. Los dos se quedan en la Estación. El traje azul no se conecta a la Dragon: usarán trajes de SpaceX.'],[16,'5. 18 mar 2025 · Amerizan frente a Florida en la Crew Dragon de Crew‑9, después de 286 días en el espacio.'],[20,null]];
+const AXEMU_PLAN=[[0,'1. Sep 2022 · La NASA contrata a Axiom para hacer el traje lunar.'],[3,'2. 15 mar 2023 · Presentación del prototipo con cubierta oscura.'],[6,'3. 16 oct 2024 · Se muestra la cubierta final blanca, en Milán.'],[9,'4. 2025 · Pruebas en la piscina de la NASA y en una cámara de vacío.'],[12,'5. Feb 2026 · Más de 850 horas de pruebas con personas dentro.'],[15,'6. Nov 2026 · Plan nuevo de la NASA: Artemis III (2027) en órbita de la Tierra; primer alunizaje con Artemis IV, en 2028.'],[19,null]];
+function axCover(F){ const A=F.f.anim, k=partSel; hl.forEach((m,x)=>{ x.material=m; }); hl.clear(); A.cover.forEach(m=>m.material=F.dark?M.axDark:M.axW); A.accent.forEach((m,i)=>m.material=F.dark?(i===1?M.axDark:i%2?M.axBlue:M.axOrange):(i===1?M.shellWhite:M.axGray)); if(k) pickPart(k); }
 function stepsSim(title,steps){ $('gauge').hidden=false; $('gk').textContent=title; $('gv').innerHTML=''; $('gb').style.width='0%'; sim={kind:'steps',steps,t:0,step:-1}; }
 function leakTest(){
   const F=FIG[cur]; F.vT=1; $('acts').querySelectorAll('.tb')[1]?.setAttribute('aria-pressed',true);
@@ -1274,6 +1555,10 @@ function tick(){
     if(F.s.id==='aces'||F.s.id==='spacex') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.1;
     if(F.s.id==='mercury'){ F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.1; F.f.anim.lights.forEach(l=>l.material.emissiveIntensity=F.lights?5:0); }
     if(F.s.id==='gemini'){ F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.0; F.puffT=Math.max(0,(F.puffT||0)-dt); F.f.anim.puff.material.opacity=Math.min(.7,F.puffT)*.8; F.f.anim.puff.scale.setScalar(1+(1.2-F.puffT)*2); }
+    if(F.s.id==='feitian'||F.s.id==='axemu'){ F.d=(F.d||0)+((F.dT||0)-(F.d||0))*Math.min(1,dt*2.2); F.f.anim.door.rotation.y=-1.5*F.d; }
+    if(F.s.id==='feitian') F.f.anim.alarm.material.emissiveIntensity=F.lights&&Math.sin(now*6)>0?3:0;
+    if(F.s.id==='axemu') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.0;
+    if(F.s.id==='boeing'){ F.h=(F.h??1)+((F.hT??1)-(F.h??1))*Math.min(1,dt*2.5); F.f.anim.hood.rotation.x=-(1-F.h)*2.3; }
     if(F.s.id==='orlan'){ F.d=(F.d||0)+((F.dT||0)-(F.d||0))*Math.min(1,dt*2.2); F.f.anim.door.rotation.y=-1.5*F.d; F.f.anim.filtVis.rotation.x=-(1-F.v)*.75; }
     if(F.f.anim.lampL) F.f.anim.lampL.forEach(l=>{ l.material.emissiveIntensity+=((F.lights?6:0)-l.material.emissiveIntensity)*Math.min(1,dt*6); });
   }
@@ -1283,7 +1568,7 @@ function tick(){
   // números sobre las piezas
   if(cur>=0&&!SUITS[cur].soon&&tab==='partes'){ const F=FIG[cur], w=innerWidth, h=innerHeight; const cd=camera.getWorldDirection(V3());
     for(const t of tags.children){ const pt=F.f.parts[t.dataset.k]; if(!pt){ t.style.display='none'; continue; }
-      if((t.dataset.k==='franjas'&&!F.stripes&&F.s.id!=='orlan')||(t.dataset.k==='eva'&&!F.eva)){ t.style.display='none'; continue; }
+      if((t.dataset.k==='franjas'&&!F.stripes&&F.s.id!=='orlan'&&F.s.id!=='feitian')||(t.dataset.k==='eva'&&!F.eva)){ t.style.display='none'; continue; }
       pt.obj.localToWorld(tmp.copy(pt.pos)); const loc=F.root.worldToLocal(tmp.clone()), camL=F.root.worldToLocal(camera.position.clone());
       const back=(loc.z<-.05&&camL.z>0)||(loc.z>.08&&camL.z<0);
       tmp.project(camera); const vis=tmp.z<1;
@@ -1291,7 +1576,7 @@ function tick(){
   }
   requestAnimationFrame(tick);
 }
-FIG.forEach(F=>{ if(F.f.anim.stripes&&F.s.id!=='orlan') F.f.anim.stripes.forEach(m=>m.visible=false); });
+FIG.forEach(F=>{ if(F.f.anim.stripes&&F.s.id!=='orlan'&&F.s.id!=='feitian') F.f.anim.stripes.forEach(m=>m.visible=false); });
 // arranque: vista de toda la sala y luego vuela al traje del enlace (o al A7L)
 camera.position.set(0,3,11); controls.target.set(0,1.3,0);
 const hi=SUITS.findIndex(s=>'#'+s.id===location.hash); select(hi>=0?hi:2);

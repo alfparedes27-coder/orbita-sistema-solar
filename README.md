@@ -40,14 +40,14 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   El mismo visor tiene un entorno lunar y se abre desde el mapa de la Luna: Luna 9, Surveyor 3, Chang'e 3 con Yutu y Chang'e 4 con Yutu‑2
   (su CSS está en `simulaciones/marte/rovers.css`)
   usan el mismo visor: en «En acción» su brazo trabaja con cinemática inversa (la zanja con hielo, o SEIS, el escudo y el topo con el sismograma en vivo).
-- `simulaciones/luna/`: mapa 3D de la Luna con relieve LOLA y la cara oculta; fichas completas (modelo 3D, cómo funciona, historia con fuentes y animación del alunizaje) de Apollo 11 a 17, Luna 9, 13, 16, 17, 20, 21 y 24, Surveyor 1, 5, 6 y 7, Chang'e 3 a 6, Chandrayaan‑3, SLIM, Odysseus (IM‑1), Blue Ghost 1 y Athena (IM‑2), y de los impactos de Luna 2, Ranger 7, 8 y 9, LCROSS (con la etapa Centaur y el agua de Cabeus), Beresheet, Vikram de Chandrayaan‑2, Hakuto‑R M1, Luna 25 y Ranger 4 (animación del choque con cráter o mancha, restos, destello y polvo; tras el choque la cámara mira al cráter); `paseo/` (caminata del Apolo 11 y rover del Apolo 17),
+- `simulaciones/luna/`: mapa 3D de la Luna con relieve LOLA y la cara oculta; fichas completas (modelo 3D, cómo funciona, historia con fuentes y animación del alunizaje) de Apollo 11 a 17, Luna 9, 13, 16, 17, 20, 21 y 24, Surveyor 1, 3, 5, 6 y 7 (Surveyor 3 con sus dos rebotes, la pala y el eclipse visto desde la Luna), Chang'e 3 a 6, Chandrayaan‑3, SLIM, Odysseus (IM‑1), Blue Ghost 1 y Athena (IM‑2), y de los impactos de Luna 2, Ranger 7, 8 y 9, LCROSS (con la etapa Centaur y el agua de Cabeus), Beresheet, Vikram de Chandrayaan‑2, Hakuto‑R M1, Luna 25 y Ranger 4 (animación del choque con cráter o mancha, restos, destello y polvo; tras el choque la cámara mira al cráter); `paseo/` (caminata del Apolo 11 y rover del Apolo 17),
   `lunojod/` (el Lunojod 1 manejado desde la Tierra con 1,3 s de retraso y TV de una imagen cada pocos segundos) y
   `fases/` (la Luna de cada noche desde Ecuador, por qué cambia y los próximos eclipses, todo calculado con Astronomy Engine) y
   `regreso-libre/` (Apolo 13 y Artemis II por detrás de la Luna, con trayectorias integradas por `tools/hornear_regreso_libre.py`
   y desafíos: encender el Aquarius, la «caja de correo», el encendido a mano y el pilotaje de Orión junto a su etapa).
 - `simulaciones/jpl/`: visita al JPL de la NASA. `trajes/` es la sala de trajes espaciales: línea del tiempo en 3D con modelos
   procedurales (tela con relieve de hilos, metal, visores con transparencia real), qué es cada pieza, capas, datos y fuentes.
-  Se agregan trajes de dos en dos (listos: Mercury, Gemini G4C, Apollo A7L, Sokol KV‑2, Orlan‑MKS, EMU, ACES y SpaceX).
+  Están los 11 trajes: Mercury, Gemini G4C, Apollo A7L, Sokol KV‑2, Orlan‑MKS, EMU, ACES, Feitian, SpaceX, Boeing «azul» y AxEMU.
 - `simulaciones/starbase/`: Starbase (Texas) en 3D: los cohetes de SpaceX en fila con su historia, la torre con los palillos,
   una galería para recorrer a pie (Dragon, motores, aletas, losetas, Starlink, trajes) y la línea del tiempo de Tesla.
   `starbase/dragon/`: el interior de la Crew Dragon, desde los asientos.
