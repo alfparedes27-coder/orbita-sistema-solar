@@ -51,6 +51,10 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/starbase/`: Starbase (Texas) en 3D: los cohetes de SpaceX en fila con su historia, la torre con los palillos,
   una galería para recorrer a pie (Dragon, motores, aletas, losetas, Starlink, trajes) y la línea del tiempo de Tesla.
   `starbase/dragon/`: el interior de la Crew Dragon, desde los asientos.
+- `simulaciones/saturno/`: los anillos de Saturno con los radios de PDS Ring-Moon Systems Node (textura de 4096 px, transparencia según el ángulo,
+  cara iluminada y oscura, sombra del planeta sobre los anillos y de los anillos sobre las nubes), los huecos (resonancia 2:1 de Mimas, Pan en Encke,
+  Prometeo y Pandora en el anillo F), el hexágono del polo norte (~14 500 km de lado a 77° N, azul en 2013 y dorado en 2017), un recorrido dentro del anillo A
+  con la cizalla kepleriana real y la inclinación de los anillos vista desde la Tierra de 1975 a 2060 (elementos de JPL y polo de la IAU).
 - `simulaciones/estaciones/`: estaciones espaciales, una por tanda. `iss/` es la Estación Espacial Internacional: órbita en vivo con SGP4
   (TLE de CelesTrak, `comun/satellite.min.js`) y pasos visibles desde Guayaquil; interior recorrible de los 18 módulos (`interior.js`, con volúmenes
   de colisión y rutas entre escotillas) con la Tierra real en las ventanas; armado de 1998 a 2026 (`datos.js`) y el lanzamiento de cada pieza

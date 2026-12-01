@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Anillos y hexágono · Saturno</title>
+<meta name="description" content="Los anillos de Saturno con sus radios reales, los huecos que abren Mimas, Pan y las lunas pastoras, el hexágono del polo norte y cómo se ven los anillos desde la Tierra en cada fecha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: Saturno a pantalla completa, controles del tiempo a la izquierda, explicación por pestañas a la derecha
+   (mismo esquema que «El baile 1:2:4» de Júpiter). */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.88); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --sat:#e9d4a0; --sat-ink:#1d1606;
+  --hex:#7fd0c8; --gold:#f2c660; --mimas:#c8c6c2; --pan:#ffb547; --shep:#7fc8ff; --ok:#7ee2a8; --warn:#ff9b7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--sat)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--sat);border-color:var(--sat);color:var(--sat-ink)}
+.chip:hover{border-color:var(--line2)}
+/* controles */
+.ctrlp{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:280px;z-index:4;padding:12px}
+.ctrlp h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.date{font:500 13px var(--f-data);color:var(--ink);margin:2px 0 8px}
+.speed,.row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.speed .chip,.row .chip{padding:4px 8px;font-size:12px}
+.hud{margin-top:10px;padding:8px 10px;border-radius:8px;border:1px dashed var(--line2);font-size:12.5px;line-height:1.45;color:var(--dim)}
+.hud b{color:var(--ink);font-weight:600}
+.hud output{font:500 13px var(--f-data);color:var(--ok)}
+/* tarjeta */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:400px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--sat);border-color:var(--sat);color:var(--sat-ink)}
+.say{margin-left:auto}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--sat)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);text-align:right;white-space:nowrap}
+.src a{color:var(--shep)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.btnrow .chip{font-size:12px;padding:5px 9px}
+/* perfil de los anillos */
+#prof{width:100%;height:auto;display:block;margin:6px 0 2px;cursor:pointer;touch-action:manipulation}
+#prof rect.seg:hover{stroke:#fff;stroke-width:1}
+.rinfo{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;min-height:64px;background:rgba(255,255,255,.02)}
+.rinfo b{font-family:var(--f-display);font-size:14px}
+canvas.mini{width:100%;display:block;background:#07080d;border-radius:8px;border:1px solid var(--line)}
+input[type=range]{width:100%;accent-color:var(--sat)}
+.big{font:500 22px var(--f-data);color:var(--ok)}
+/* etiquetas y avisos */
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-170%);z-index:2;pointer-events:none}
+.lbl.ring{font-weight:500;font-size:11px;color:#ffe9b8;transform:translate(-50%,-50%)}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--pan)}
+@media (max-width:980px){
+  .ctrlp{width:auto;right:var(--gr);top:calc(122px + var(--top));padding:8px 10px}
+  .ctrlp h2,.hud{display:none}
+  .date{margin:0 0 4px;font-size:12px}
+  .speed,.row{margin:4px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .speed .chip,.row .chip{flex:none;padding:4px 7px;font-size:11.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .views .chip{flex:none}
+  .title h1{font-size:15px}
+  .card{width:auto;left:var(--gl);top:auto;height:40vh}
+  .toast{bottom:calc(40vh + 26px + var(--bot))}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Saturno con sus anillos y el hexágono del polo norte"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Saturno · datos reales</div><h1>Los anillos y el hexágono</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="tilt" aria-pressed="true">Inclinada</button>
+    <button class="chip" data-view="pole" aria-pressed="false">Polo norte</button>
+    <button class="chip" data-view="earth" aria-pressed="false">Desde la Tierra</button>
+    <button class="chip" data-view="inside" aria-pressed="false">Dentro del anillo</button>
+  </div>
+</div>
+
+<section class="ctrlp panel" aria-label="Tiempo y opciones">
+  <h2>Tiempo</h2>
+  <div class="date" id="date">—</div>
+  <div class="speed" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" data-spd="0" aria-pressed="false">Pausa</button>
+    <button class="chip" data-spd="0.000278" aria-pressed="false">Real</button>
+    <button class="chip" data-spd="0.1667" aria-pressed="false">10 min/s</button>
+    <button class="chip" data-spd="1" aria-pressed="true">1 h/s</button>
+    <button class="chip" data-spd="6" aria-pressed="false">6 h/s</button>
+  </div>
+  <div class="row">
+    <button class="chip" id="now">Volver a hoy</button>
+    <button class="chip" id="names" aria-pressed="true">Nombres</button>
+    <button class="chip" id="moons" aria-pressed="true">Lunas</button>
+    <button class="chip" id="faint" aria-pressed="false">Anillos G y E</button>
+    <button class="chip" id="help" aria-pressed="false">Luz de ayuda</button>
+  </div>
+  <div class="hud" id="hud"></div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="anillos" aria-pressed="true">Anillos</button>
+    <button data-tab="huecos" aria-pressed="false">Huecos</button>
+    <button data-tab="hex" aria-pressed="false">Hexágono</button>
+    <button data-tab="tierra" aria-pressed="false">Desde la Tierra</button>
+    <button data-tab="datos" aria-pressed="false">Datos</button>
+    <button class="say" id="say" aria-pressed="false" hidden>Escuchar</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const RS = 60268;                 // radio ecuatorial de Saturno a 1 bar (km) · NSSDC
+const FLAT = 0.09796, CPOL = 1 - FLAT;   // achatamiento · NSSDC (radio polar 54 364 km)
+const GM = 37931207;              // km³/s² · JPL
+// números como en el resto del sitio: 1 062 km, 17,1 km/s
+const fmtN = (x, d=0) => { const [i, f] = Math.abs(x).toFixed(d).split('.'); return (x < 0 && +Math.abs(x).toFixed(d) ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (f ? ',' + f : ''); };
+
+/* ---------- Anillos: radios de PDS Ring-Moon Systems Node (km) ----------
+   tau = espesor óptico normal típico (cuánto bloquean la luz que los atraviesa de frente). */
+const RINGS = [
+  { id:'D', name:'Anillo D', r0:66900,  r1:74491,  tau:'10⁻⁵ a 10⁻³', col:'#8d8478',
+    txt:'El más cercano a Saturno. Es tan tenue que casi no se ve: polvo fino que va cayendo poco a poco hacia el planeta.' },
+  { id:'C', name:'Anillo C', r0:74491,  r1:91975,  tau:'0,05 a 0,35', col:'#9c8d78',
+    txt:'Semitransparente y algo más oscuro: tiene menos hielo limpio y más polvo. Por eso se le llamó «anillo de crespón». Dentro están los huecos de Maxwell y de Bond.' },
+  { id:'B', name:'Anillo B', r0:91975,  r1:117570, tau:'0,4 a 5', col:'#e3d2ad',
+    txt:'El más grande, brillante y pesado. En su parte más densa casi no deja pasar la luz de una estrella. Su borde de afuera lo marca Mimas con una resonancia 2:1 (pestaña Huecos).' },
+  { id:'CD', name:'División de Cassini', r0:117570, r1:122050, tau:'0 a 0,2', col:'#6f685e',
+    txt:'El «hueco» que Giovanni Cassini vio con un telescopio en 1675. No está vacío: tiene partículas, solo que muchas menos. Empieza con el hueco de Huygens.' },
+  { id:'A', name:'Anillo A', r0:122050, r1:136770, tau:'0,4 a 1', col:'#d2c19c',
+    txt:'El de afuera de los brillantes. Tiene dos huecos limpios abiertos por lunitas que viven dentro: Encke (Pan) y Keeler (Dafnis).' },
+  { id:'RD', name:'División de Roche', r0:136770, r1:139826, tau:'casi 0', col:'#3d3934',
+    txt:'Espacio casi vacío entre el anillo A y el anillo F. Por aquí orbita la lunita Atlas.' },
+  { id:'F', name:'Anillo F', r0:139826, r1:140612, tau:'0,01 a 0,2', col:'#f0e2c0',
+    txt:'Un anillo finito y retorcido, con nudos y hebras. Lo mantienen en su sitio dos «lunas pastoras»: Prometeo por dentro y Pandora por fuera.' },
+];
+const GAPS = [ // huecos dentro de los anillos (km)
+  { name:'Hueco de Maxwell', r0:87343, r1:87610 }, { name:'Hueco de Bond', r0:88686, r1:88723 },
+  { name:'Hueco de Huygens', r0:117570, r1:117930 }, { name:'Hueco de Encke', r0:133423, r1:133745 },
+  { name:'Hueco de Keeler', r0:136487, r1:136522 },
+];
+const FAINT = [ { name:'Anillo G', r0:166000, r1:173200 }, { name:'Anillo E', r0:180000, r1:480000 } ];
+const TEX_R0 = 66900, TEX_R1 = 141000;   // lo que cubre la textura de los anillos principales
+
+/* ---------- Lunas (km, días) · NSSDC / JPL SSD. Posición dentro de la órbita: ilustrativa. ---------- */
+const MOONS = [
+  { id:'pan',  name:'Pan',      a:133584, P:0.57505,  R:14,  col:'#ffb547', ph:0.3 },
+  { id:'daf',  name:'Dafnis',   a:136505, P:0.59408,  R:4,   col:'#ffd27a', ph:2.2 },
+  { id:'pro',  name:'Prometeo', a:139380, P:0.61299,  R:43,  col:'#7fc8ff', ph:4.0 },
+  { id:'pdo',  name:'Pandora',  a:141720, P:0.62850,  R:41,  col:'#9fd8ff', ph:4.6 },
+  { id:'mim',  name:'Mimas',    a:185539, P:0.942422, R:198, col:'#d8d6d2', ph:1.0 },
+  { id:'enc',  name:'Encélado', a:238042, P:1.370218, R:252, col:'#ffffff', ph:5.3 },
+];
+const MID = Object.fromEntries(MOONS.map(m => [m.id, m]));
+
+/* ---------- Efemérides: elementos keplerianos aproximados de JPL (E. M. Standish, válidos 1800–2050) ----------
+   a (UA), e, I, L, ϖ, Ω (grados) y sus cambios por siglo. Los mismos que usa el sistema solar del sitio. */
+const EARTH = { el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] };
+const SATURN = { el:[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448], rate:[-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794] };
+function helio(p, jd){
+  const T = (jd - 2451545)/36525, [a,e,I,L,w,O] = p.el.map((v,i) => v + p.rate[i]*T);
+  let M = ((L - w) % 360 + 540) % 360 - 180; M *= D2R;
+  let E = M + e*Math.sin(M); for (let k=0;k<8;k++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+  const xp = a*(Math.cos(E) - e), yp = a*Math.sqrt(1-e*e)*Math.sin(E), om = (w-O)*D2R, Om = O*D2R, In = I*D2R;
+  const co=Math.cos(om), so=Math.sin(om), cO=Math.cos(Om), sO=Math.sin(Om), cI=Math.cos(In), sI=Math.sin(In);
+  return [(co*cO - so*sO*cI)*xp + (-so*cO - co*sO*cI)*yp, (co*sO + so*cO*cI)*xp + (-so*sO + co*cO*cI)*yp, so*sI*xp + co*sI*yp];
+}
+// Polo norte de Saturno (IAU WGCCRE): α = 40,589°, δ = 83,537° → a coordenadas eclípticas J2000
+const EPS = 23.4392911*D2R;
+function eqToEcl([x,y,z]){ return [x, Math.cos(EPS)*y + Math.sin(EPS)*z, -Math.sin(EPS)*y + Math.cos(EPS)*z]; }
+const POLE_ECL = eqToEcl([Math.cos(83.537*D2R)*Math.cos(40.589*D2R), Math.cos(83.537*D2R)*Math.sin(40.589*D2R), Math.sin(83.537*D2R)]);
+const NCP_ECL = eqToEcl([0,0,1]);       // norte celeste: hacia arriba en la vista «Desde la Tierra»
+const toThree = ([x,y,z]) => new THREE.Vector3(x, z, -y);   // eclíptica → escena (y arriba = norte de la eclíptica)
+const dot3 = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+/* B = inclinación de los anillos vista desde la Tierra; B' = la del Sol (las estaciones de Saturno). */
+function geometry(jd){
+  const s = helio(SATURN, jd), e = helio(EARTH, jd);
+  const toE = [e[0]-s[0], e[1]-s[1], e[2]-s[2]], dE = Math.hypot(...toE), dS = Math.hypot(...s);
+  const toS = s.map(v => -v/dS);
+  return { s, toE: toE.map(v => v/dE), toS, dE, dS,
+    B: Math.asin(dot3(toE, POLE_ECL)/dE)/D2R, Bs: Math.asin(dot3(toS, POLE_ECL))/D2R };
+}
+const jdOf = ms => ms/86400000 + 2440587.5, msOf = jd => (jd - 2440587.5)*86400000;
+
+/* ---------- Escena ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 4000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.minDistance = 1.25; controls.maxDistance = 60;
+
+function starfield(sc, r){ const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3);
+  for (let i=0;i<N;i++){ const u = Math.random()*2-1, t = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u);
+    p[i*3]=r*s*Math.cos(t); p[i*3+1]=r*u; p[i*3+2]=r*s*Math.sin(t); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  sc.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa6c8, size:1.2, sizeAttenuation:false }))); }
+starfield(scene, 1500);
+
+// tilt = marco del ecuador de Saturno (y local = eje de rotación). Todo lo de Saturno cuelga de aquí.
+const tilt = new THREE.Group(); scene.add(tilt);
+tilt.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), toThree(POLE_ECL).normalize());
+
+function rnd(seed){ let s = seed; return () => (s = (s*16807) % 2147483647) / 2147483647; }
+
+/* Textura de los anillos: una tira de 4096 px de 66 900 a 141 000 km (18 km por píxel).
+   rgb = color, a = 1 − e^(−τ) con τ el espesor óptico normal; en el shader se corrige por el ángulo. */
+const RING_W = 4096;
+function ringProfile(){
+  const c = document.createElement('canvas'); c.width = RING_W; c.height = 1; const x = c.getContext('2d');
+  const img = x.createImageData(RING_W, 1), r = rnd(11);
+  const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+  let wob = 0;
+  for (let i=0;i<RING_W;i++){
+    const km = TEX_R0 + (i+.5)/RING_W*(TEX_R1-TEX_R0);
+    wob = wob*.82 + (r()-.5)*.18;                       // estructura fina: miles de «surcos» como en un disco
+    let tau = 0, col = '#000000';
+    if (km < 74491){ tau = 0.0015 + 0.002*Math.sin(km/700); col = '#8d8478'; }
+    else if (km < 91975){ const u = (km-74491)/17484; tau = 0.07 + 0.06*u + (u > .55 && u < .85 ? .14 : 0) + .03*Math.sin(km/310) + wob*.08; col = '#9a8b76'; }
+    else if (km < 117570){ const u = (km-91975)/25595;
+      tau = u < .12 ? .7 + 2*u : u < .3 ? 1.6 + 1.5*Math.sin(km/260) : u < .92 ? 2.4 + 1.6*Math.sin(km/900) + 1.2*Math.sin(km/140) : 1.4;
+      tau += wob*.9; col = u < .12 ? '#cbbb98' : '#e3d2ad'; }
+    else if (km < 122050){ const u = (km-117570)/4480; tau = .08 + .05*Math.sin(km/90) + (u > .8 ? .12*(u-.8)/.2 : 0) + wob*.05; col = '#78705f'; }
+    else if (km < 136770){ const u = (km-122050)/14720; tau = .45 + .25*Math.sin(u*Math.PI) + wob*.18; if (u > .93) tau += .15; col = '#d2c19c'; }
+    else if (km < 139826){ tau = .004; col = '#3d3934'; }
+    else if (km < 140612){ const d = Math.abs(km - 140220); tau = d < 25 ? .9 : d < 120 ? .12 : .04; col = '#f0e2c0'; }
+    for (const g of GAPS) if (km >= g.r0 && km <= g.r1) tau = (g.name==='Hueco de Encke' && Math.abs(km-133584) < 18) ? .05 : .002;
+    tau = Math.max(0, tau);
+    const a = Math.min(.995, 1 - Math.exp(-tau)), [R,G,B] = hex(col), k = 1 + wob*.4;
+    img.data.set([Math.min(255,R*k), Math.min(255,G*k), Math.min(255,B*k), a*255], i*4);
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+const ringTex = ringProfile();
+const RIN = TEX_R0/RS, ROUT = TEX_R1/RS;
+
+/* Hexágono: textura vista desde arriba del polo (proyección polar). Radio de la textura = 0,36 R (≈ 21 700 km).
+   El hexágono tiene ~14 500 km de lado (= distancia del centro a cada vértice) → 0,2406 R, a ~77° N. */
+const CAP = 0.36, HEX_R = 14500/RS;
+function hexTex(golden){
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), r = rnd(golden ? 5 : 9);
+  const k = N/2/CAP, cx = N/2, cy = N/2;
+  const inner = golden ? ['#c9a660','#d8b670','#b89150'] : ['#5f8f93','#6fa3a3','#4f7f88'];
+  const outer = golden ? '#d6bd88' : '#b6ab88';
+  const hexPath = (R, wav=0, ph=0) => { x.beginPath();
+    for (let i=0;i<=360;i++){ const t = i*D2R, sec = ((t + Math.PI/6) % (Math.PI/3)) - Math.PI/6;
+      const rr = R*Math.cos(Math.PI/6)/Math.cos(sec) * (1 + wav*Math.sin(t*24 + ph));
+      const px = cx + rr*k*Math.cos(t), py = cy + rr*k*Math.sin(t); i ? x.lineTo(px,py) : x.moveTo(px,py); }
+    x.closePath(); };
+  // fondo: bandas de afuera, con desvanecido hacia el borde de la textura
+  const g = x.createRadialGradient(cx,cy,0,cx,cy,N/2);
+  g.addColorStop(0, outer); g.addColorStop(.7, outer); g.addColorStop(.8, 'rgba(214,189,136,.55)'); g.addColorStop(1, 'rgba(214,189,136,0)');
+  x.fillStyle = g; x.fillRect(0,0,N,N);
+  x.globalAlpha = .06;
+  for (let i=0;i<40;i++){ x.strokeStyle = r() > .5 ? '#fff4dc' : '#7a6440'; x.lineWidth = 2 + r()*6; x.beginPath(); x.arc(cx, cy, (0.25 + r()*0.1)*k, 0, 7); x.stroke(); }
+  x.globalAlpha = 1;
+  // interior del hexágono
+  hexPath(HEX_R); x.fillStyle = inner[0]; x.fill();
+  x.save(); hexPath(HEX_R); x.clip();
+  for (let i=0;i<220;i++){ const rr = (0.02 + r()*0.22)*k, a0 = r()*7, len = .3 + r()*1.2;
+    x.strokeStyle = inner[1 + (i%2)]; x.globalAlpha = .35; x.lineWidth = 1 + r()*4;
+    x.beginPath(); x.arc(cx, cy, rr, a0, a0 + len); x.stroke(); }
+  x.restore(); x.globalAlpha = 1;
+  // la corriente en chorro: banda clara y oscura siguiendo el hexágono, con pequeñas ondas
+  for (const [d, cl, w] of [[0.012,'#f4ead0',7],[0,'#8a7550',9],[-0.012,'#f8f0dc',5],[-0.022,'#6e5c40',4]]){
+    hexPath(HEX_R + d, .004, d*500); x.strokeStyle = cl; x.globalAlpha = .75; x.lineWidth = w; x.stroke(); }
+  x.globalAlpha = 1;
+  // vórtice polar: ojo de ~2 000 km (NASA SVS), con nubes en espiral alrededor
+  const eye = 2000/RS;
+  for (let i=0;i<14;i++){ x.strokeStyle = i%2 ? 'rgba(255,250,235,.55)' : 'rgba(60,40,25,.45)'; x.lineWidth = 3;
+    x.beginPath(); for (let t=0;t<9;t+=.05){ const rr = (eye + t*0.006)*k, a = t + i*0.45; const px = cx + rr*Math.cos(a), py = cy + rr*Math.sin(a); t ? x.lineTo(px,py) : x.moveTo(px,py); } x.stroke(); }
+  const eg = x.createRadialGradient(cx,cy,0,cx,cy,eye*k); eg.addColorStop(0,'#2a1c14'); eg.addColorStop(.7,'#5a3c28'); eg.addColorStop(1,'rgba(90,60,40,0)');
+  x.fillStyle = eg; x.beginPath(); x.arc(cx,cy,eye*k,0,7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const HEX_BLUE = hexTex(false), HEX_GOLD = hexTex(true);
+
+// Saturno: primero bandas dibujadas (instantáneo); luego el mapa real de Solar System Scope (CC BY 4.0).
+function saturnTex(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0,0,0,512);
+  [[0,'#b9a77e'],[.12,'#cdb98c'],[.22,'#e3cf9f'],[.3,'#d4bd8a'],[.4,'#ecdcb0'],[.47,'#f2e4bd'],[.53,'#efdfb5'],[.6,'#dcc597'],[.7,'#e6d3a5'],[.8,'#cbb68a'],[.9,'#bca97f'],[1,'#a8976f']].forEach(([o,cl]) => gr.addColorStop(o,cl));
+  x.fillStyle = gr; x.fillRect(0,0,1024,512);
+  const r = rnd(3); x.globalAlpha = .07;
+  for (let i=0;i<500;i++){ x.fillStyle = r() > .5 ? '#fff6e0' : '#7a6440'; x.fillRect(0, r()*512, 1024, 1 + r()*3); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const satTex = saturnTex();
+{ const im = new Image(); im.onload = () => { satTex.dispose(); satTex.image = im; satTex.needsUpdate = true; }; im.src = '../tex/saturno.webp'; }
+
+const U = {   // uniformes compartidos
+  sunW:   { value: new THREE.Vector3(1,0,0) },   // dirección al Sol (escena)
+  sunL:   { value: new THREE.Vector3(1,0,0) },   // dirección al Sol en el marco del ecuador de Saturno
+  ringTex:{ value: ringTex }, rIn:{ value: RIN }, rOut:{ value: ROUT },
+  hexTex: { value: HEX_GOLD }, hexTex2:{ value: HEX_BLUE }, hexMix:{ value: 0 },
+  hexAng: { value: 0 }, spin:{ value: 0 }, amb:{ value: 0.03 }, cpol:{ value: CPOL },
+  hl:     { value: new THREE.Vector2(-1,-1) }, camL:{ value: new THREE.Vector3() },
+};
+
+/* Planeta: sombra de los anillos sobre las nubes (rayo hacia el Sol que cruza el plano de los anillos)
+   y el hexágono pintado encima en el polo norte, girando con su propio período. */
+const planetMat = new THREE.ShaderMaterial({
+  uniforms: { map:{ value: satTex }, ...U },
+  vertexShader: `
+    uniform float cpol; varying vec2 vUv; varying vec3 vN; varying vec3 vObj; varying vec3 vL;
+    void main(){ vUv = uv; vObj = position;
+      vec3 nO = normalize(vec3(normal.x, normal.y/cpol, normal.z));          // normal del elipsoide
+      vN = normalize(mat3(modelMatrix) * vec3(nO.x, nO.y/cpol, nO.z));       // quita la escala y aplica la rotación
+      vec4 wp = modelMatrix * vec4(position,1.0);
+      vL = position; // posición en la esfera unidad (antes del achatamiento)
+      gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: `
+    uniform sampler2D map, ringTex, hexTex, hexTex2; uniform vec3 sunW, sunL; uniform float rIn, rOut, hexMix, hexAng, amb, cpol, spin;
+    varying vec2 vUv; varying vec3 vN; varying vec3 vObj; varying vec3 vL;
+    void main(){
+      vec3 col = texture2D(map, vUv).rgb;
+      // hexágono: proyección polar del hemisferio norte
+      if (vL.y > 0.0){
+        float c = cos(hexAng), s = sin(hexAng);
+        vec2 p = vec2(c*vL.x - s*vL.z, s*vL.x + c*vL.z) / ${CAP.toFixed(4)};
+        if (dot(p,p) < 1.0){
+          vec2 uv = p*0.5 + 0.5;
+          vec4 h = mix(texture2D(hexTex, uv), texture2D(hexTex2, uv), hexMix);
+          col = mix(col, h.rgb, h.a);
+        }
+      }
+      // posición en el marco del ecuador (con achatamiento) para la sombra de los anillos
+      float cs = cos(spin), sn = sin(spin);
+      vec3 P = vec3(vL.x*cs + vL.z*sn, vL.y*cpol, -vL.x*sn + vL.z*cs);   // del marco que gira al del ecuador
+      float shade = 1.0;
+      if (abs(sunL.y) > 1e-4){
+        float t = -P.y / sunL.y;
+        if (t > 0.0){ vec2 hit = P.xz + t*sunL.xz; float r = length(hit);
+          if (r > rIn && r < rOut){ float a = texture2D(ringTex, vec2((r - rIn)/(rOut - rIn), 0.5)).a;
+            float tau = -log(max(1.0 - a, 0.005)); shade = exp(-tau / max(abs(sunL.y), 0.02)); } }
+      }
+      vec3 N = normalize(vN);
+      float d = dot(N, sunW);
+      float lit = smoothstep(-0.04, 0.25, d) * (0.35 + 0.65*max(d,0.0));
+      float rim = pow(1.0 - abs(d), 3.0) * 0.08 * step(0.0, d);
+      gl_FragColor = vec4(col * (amb + lit*1.15*mix(0.12, 1.0, shade)) + rim*vec3(1.0,0.95,0.85), 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
+const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), planetMat);
+planet.scale.y = CPOL; tilt.add(planet);
+
+/* Anillos: transparencia según el ángulo (de canto se ven como una línea opaca), cara iluminada vs. cara
+   oscura (de noche brillan los anillos finos y se oscurecen los densos), y la sombra de Saturno encima. */
+function ringMaterial(tex, r0, r1, faint){
+  return new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, side:THREE.DoubleSide,
+    uniforms: { tex:{ value: tex }, a0:{ value: r0 }, a1:{ value: r1 }, faint:{ value: faint ? 1 : 0 }, sunL:U.sunL, camL:U.camL, hl:U.hl, cpol:U.cpol },
+    vertexShader: `varying vec3 vP; void main(){ vP = vec3(position.x, 0.0, -position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform sampler2D tex; uniform float a0, a1, faint, cpol; uniform vec3 sunL, camL; uniform vec2 hl; varying vec3 vP;
+      void main(){
+        float r = length(vP.xz); float u = (r - a0)/(a1 - a0); if (u < 0.0 || u > 1.0) discard;
+        vec4 t = texture2D(tex, vec2(u, 0.5));
+        float tau = -log(max(1.0 - t.a, 0.005));
+        vec3 view = normalize(camL - vP);
+        float mu = max(abs(view.y), 0.015), mus = max(abs(sunL.y), 0.002);
+        float alpha = 1.0 - exp(-tau/mu);
+        bool sameSide = sign(view.y) == sign(sunL.y);
+        float scat = 1.0 - exp(-tau/mus);
+        float b = sameSide ? 0.25 + 0.85*scat : 2.6*exp(-tau/mus)*scat + 0.02;
+        b *= min(1.0, mus*9.0) + 0.02;                                 // en el equinoccio el Sol los alumbra de canto
+        // sombra de Saturno: rayo hacia el Sol contra el elipsoide
+        vec3 p = vec3(vP.x, vP.y/cpol, vP.z), d = vec3(sunL.x, sunL.y/cpol, sunL.z);
+        float B = dot(p,d), C = dot(p,p) - 1.0, D = B*B - C*dot(d,d);
+        if (D > 0.0 && -B - sqrt(D) > 0.0) b *= 0.03;
+        vec3 col = t.rgb * b;
+        if (faint > 0.5) { col = vec3(0.75,0.82,0.95) * 0.9; alpha = t.a * (0.4 + 0.6*min(1.0, 0.1/mu)); }
+        if (r*${RS.toFixed(1)} > hl.x && r*${RS.toFixed(1)} < hl.y){ col = mix(col, vec3(1.0,0.75,0.3), 0.45); alpha = max(alpha, 0.35); }
+        gl_FragColor = vec4(col, alpha);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+function ringMesh(r0, r1, mat){ const g = new THREE.RingGeometry(r0, r1, 512, 1); const m = new THREE.Mesh(g, mat); m.rotation.x = -Math.PI/2; m.renderOrder = 2; return m; }
+const rings = ringMesh(RIN, ROUT, ringMaterial(ringTex, RIN, ROUT, false)); tilt.add(rings);
+// anillos tenues: G (166 000–173 200 km) y E (180 000–480 000 km, el más ancho, hecho del hielo de Encélado)
+function faintTex(prof){ const c = document.createElement('canvas'); c.width = 512; c.height = 1; const x = c.getContext('2d'), img = x.createImageData(512,1);
+  for (let i=0;i<512;i++) img.data.set([255,255,255, 255*prof(i/511)], i*4); x.putImageData(img,0,0); const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; }
+const gRing = ringMesh(166000/RS, 173200/RS, ringMaterial(faintTex(u => .10*Math.sin(Math.PI*u)**.6), 166000/RS, 173200/RS, true));
+const eRing = ringMesh(180000/RS, 480000/RS, ringMaterial(faintTex(u => { const km = 180000 + u*300000; return .10*Math.exp(-(((km - 238042)/60000)**2)) + .02*(1-u); }), 180000/RS, 480000/RS, true));
+gRing.visible = eRing.visible = false; tilt.add(gRing, eRing);
+
+const DOT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'#fff'); g.addColorStop(.25,'rgba(255,255,255,.9)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+// lunas: puntos brillantes (son diminutas: Pan mide 28 km) con su órbita
+const moonGroup = new THREE.Group(); tilt.add(moonGroup);
+for (const m of MOONS){
+  const seg = 256, pts = [];
+  for (let i=0;i<=seg;i++){ const t = i/seg*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(t)*m.a/RS, 0, -Math.sin(t)*m.a/RS)); }
+  m.orbit = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:m.col, transparent:true, opacity:.25 }));
+  m.mesh = new THREE.Mesh(new THREE.SphereGeometry(Math.max(m.R/RS, 0.006), 16, 12), new THREE.MeshBasicMaterial({ color:m.col }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:DOT, color:m.col, transparent:true, opacity:.9, depthWrite:false, sizeAttenuation:false }));
+  halo.scale.setScalar(0.012); m.mesh.add(halo);
+  moonGroup.add(m.orbit, m.mesh);
+  m.lbl = document.createElement('div'); m.lbl.className = 'lbl'; m.lbl.textContent = m.name; m.lbl.style.color = m.col; document.body.appendChild(m.lbl);
+}
+// partículas de prueba para la demostración de la resonancia (pestaña Huecos)
+const res2 = 185539 * Math.pow(0.5, 2/3);   // radio de la resonancia 2:1 con Mimas (km)
+const TEST = [
+  { id:'t21', name:'Grano en la resonancia 2:1', a:res2, col:'#ff6b6b' },
+  { id:'tfree', name:'Grano sin resonancia', a:108000, col:'#7ee2a8' },
+];
+for (const p of TEST){
+  p.P = 2*Math.PI*Math.sqrt(p.a**3/GM)/86400;
+  p.mesh = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), new THREE.MeshBasicMaterial({ color:p.col }));
+  p.mesh.visible = false; tilt.add(p.mesh);
+  p.lbl = document.createElement('div'); p.lbl.className = 'lbl'; p.lbl.textContent = p.name; p.lbl.style.color = p.col; p.lbl.hidden = true; document.body.appendChild(p.lbl);
+}
+// el período del grano 2:1 es exactamente la mitad del de Mimas (así se define la resonancia)
+TEST[0].P = MID.mim.P/2;
+const conjMarks = new THREE.Group(); tilt.add(conjMarks);
+
+// la Tierra a escala, para comparar con el hexágono
+const earthBall = new THREE.Mesh(new THREE.SphereGeometry(6371/RS, 48, 32), new THREE.MeshStandardMaterial({ color:0x3d7bd9, roughness:.8, emissive:0x0a1a33 }));
+earthBall.position.set(0, CPOL + 6371/RS + 0.01, 0); earthBall.visible = false; tilt.add(earthBall);
+const fill = new THREE.DirectionalLight(0xffffff, 1.2); scene.add(fill); scene.add(new THREE.AmbientLight(0xffffff, .25));
+
+// nombres de los anillos
+const ringLbls = [...RINGS.filter(r => r.id!=='RD' && r.id!=='D'), { name:'Encke', r0:133423, r1:133745 }].map(r => {
+  const el = document.createElement('div'); el.className = 'lbl ring'; el.textContent = r.name.replace('Anillo ','').replace('División de ','Div. '); document.body.appendChild(el);
+  return { el, r: (r.r0 + r.r1)/2/RS }; });
+
+/* ---------- Dentro del anillo A: escena aparte, a escala de metros ----------
+   Caja de 160 m × 14 m × 200 m que viaja con el anillo a 130 000 km de Saturno.
+   Por la 3.ª ley de Kepler, los de adentro van más rápido: respecto al centro, un grano a x metros
+   hacia afuera se atrasa a 1,5·Ω·x. Ω = √(GM/r³). */
+const IN = { r:130000 };
+IN.omega = Math.sqrt(GM/IN.r**3);           // rad/s
+IN.v = Math.sqrt(GM/IN.r);                 // km/s
+const scene2 = new THREE.Scene(); scene2.background = new THREE.Color(0x020308);
+const cam2 = new THREE.PerspectiveCamera(60, 1, 0.3, 4e6);
+const KS = 1/130;   // Saturno y el disco se dibujan 130 veces más cerca y más chicos: mismo tamaño en el cielo
+const ctl2 = new OrbitControls(cam2, canvas); ctl2.enableDamping = true; ctl2.enabled = false; ctl2.minDistance = 2; ctl2.maxDistance = 90;
+starfield(scene2, 3e6);
+const sun2 = new THREE.DirectionalLight(0xfff4e6, 2.4); scene2.add(sun2); scene2.add(new THREE.AmbientLight(0x8899bb, .18));
+const NP = 2200, BOX = { x:120, y:8, z:160 };
+const ice = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color:0xe8e4da, roughness:.55, flatShading:true }), NP);
+const P2 = []; { const r = rnd(21);
+  for (let i=0;i<NP;i++){ const s = 0.05*Math.pow(80, r()**2); // de 5 cm a 4 m, con muchos más chicos que grandes
+    P2.push({ x:(r()*2-1)*BOX.x, y:(r()*2-1)*BOX.y*(.3+.7*r()), z:(r()*2-1)*BOX.z, s, rx:r()*6, ry:r()*6, w:(r()-.5)*.3,
+      sx: s*(0.8+0.4*r()), sy: s*(0.7+0.4*r()), sz: s*(0.8+0.4*r()) }); } }
+scene2.add(ice);
+// Saturno en el cielo, en el horizonte (estamos en el plano del ecuador): radio angular = asin(60 268/130 000) ≈ 27,6°
+const sat2 = new THREE.Mesh(new THREE.SphereGeometry(RS*1000*KS, 96, 64), new THREE.MeshStandardMaterial({ map:satTex, roughness:1 }));
+sat2.scale.y = CPOL; sat2.position.set(-IN.r*1000*KS, 0, 0); scene2.add(sat2);
+// el anillo hasta el horizonte: disco enorme con la misma textura
+{ const g = new THREE.RingGeometry((IN.r-55000)*1000*KS, (IN.r+11000)*1000*KS, 1024, 8);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide,
+    uniforms:{ tex:{ value:ringTex }, a0:{ value:TEX_R0*1000*KS }, a1:{ value:TEX_R1*1000*KS } },
+    vertexShader:`varying vec2 vP; varying vec3 vW; void main(){ vP = position.xy; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader:`uniform sampler2D tex; uniform float a0,a1; varying vec2 vP; varying vec3 vW; void main(){ float u = (length(vP)-a0)/(a1-a0); vec4 t = texture2D(tex, vec2(u,.5));
+      float near = smoothstep(150.0, 1500.0, length(vW.xz));   // cerca, los granos de verdad; lejos, el disco
+      gl_FragColor = vec4(t.rgb*0.8, t.a*0.9*near);
+      #include <colorspace_fragment>
+    }` }));
+  m.rotation.x = -Math.PI/2; m.position.set(-IN.r*1000*KS, 0, 0); scene2.add(m); }
+const dummy = new THREE.Object3D();
+
+/* ---------- Estado ---------- */
+const st = { jd: jdOf(Date.now()), hps: 1, view:'tilt', tab:'anillos', demo:null, names:true, help:false, earth:false, hexYear:null };
+let geo = geometry(st.jd);
+
+/* ---------- Vistas ---------- */
+const v3 = new THREE.Vector3(), q3 = new THREE.Quaternion();
+function localToWorld(v){ return v.clone().applyQuaternion(tilt.quaternion); }
+function setView(v, instant){
+  st.view = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view===v));
+  controls.enabled = v !== 'earth' && v !== 'inside'; ctl2.enabled = v === 'inside';
+  moonGroup.visible = v !== 'earth' && $('moons').getAttribute('aria-pressed') === 'true';
+  earthBall.visible = st.earth && st.tab === 'hex';
+  const sunW = U.sunW.value.clone();
+  if (v==='tilt'){
+    // desde el lado del Sol, algo por encima del plano de los anillos
+    const side = new THREE.Vector3().crossVectors(localToWorld(new THREE.Vector3(0,1,0)), sunW).normalize();
+    const pos = sunW.clone().multiplyScalar(4).add(side.multiplyScalar(5)).add(localToWorld(new THREE.Vector3(0, 2.4*Math.sign(geo.Bs || 1), 0)));
+    camera.up.set(0,1,0); flyCam(pos.setLength(7.2*fitK()), new THREE.Vector3(), instant);
+  } else if (v==='pole'){
+    const up = localToWorld(new THREE.Vector3(0,1,0));
+    camera.up.copy(localToWorld(new THREE.Vector3(0,0,-1)));
+    flyCam(up.clone().multiplyScalar(3.4*Math.max(1, 1.15/camera.aspect)).add(localToWorld(new THREE.Vector3(0.08,0,0.08))), up.clone().multiplyScalar(0.8), instant);
+    if (geo.Bs < 5 && !st.help) toast(`Ahora es <b>invierno en el norte de Saturno</b>: el Sol está casi en el horizonte del hexágono. Prueba «Ver en 2013» o «Luz de ayuda».`);
+  } else if (v==='earth'){
+    earthCam(instant);
+  } else if (v==='inside'){
+    cam2.position.set(30, 5, 26); ctl2.target.set(0, 1, 0); cam2.up.set(0,1,0); ctl2.update();
+    toast(`Estás <b>dentro del anillo A</b>, a 130 000 km de Saturno. Los granos de hielo dan la vuelta a 17 km/s, pero entre vecinos se mueven a centímetros por segundo.`);
+  }
+}
+function earthCam(){
+  const dir = toThree(geo.toE).normalize();
+  camera.up.copy(toThree(NCP_ECL).normalize());
+  camera.position.copy(dir.multiplyScalar(30)); controls.target.set(0,0,0); camera.lookAt(0,0,0);
+  camera.fov = camera.aspect < 1.3 ? Math.min(40, 15/camera.aspect) : 11.5; camera.updateProjectionMatrix(); fly = null;
+}
+let fly = null;
+function flyCam(pos, target, instant){
+  if (camera.fov !== 40){ camera.fov = 40; camera.updateProjectionMatrix(); }
+  if (instant){ camera.position.copy(pos); controls.target.copy(target); fly = null; return; }
+  fly = { p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: target, k: 0 };
+}
+
+/* ---------- Tiempo y actualización ---------- */
+function updateGeometry(){
+  geo = geometry(st.jd);
+  const sunW = toThree(geo.toS).normalize();
+  U.sunW.value.copy(sunW);
+  U.sunL.value.copy(sunW).applyQuaternion(q3.copy(tilt.quaternion).invert());
+  fill.position.copy(sunW).multiplyScalar(10);
+  // color del hexágono: azul verdoso en 2012–2013, dorado hacia el solsticio de 2017 (Cassini)
+  const yr = 2000 + (st.jd - 2451545)/365.25;
+  U.hexMix.value = st.hexYear ?? (yr < 2013.5 ? 1 : yr > 2016.5 ? 0 : 1 - (yr - 2013.5)/3);
+}
+// rotación: Saturno (System III, NSSDC) 10,656 h; el hexágono 10 h 39 min 23 s (Voyager, Godfrey 1990)
+const P_SAT = 10.656/24, P_HEX = (10 + 39/60 + 23/3600)/24;
+function spinAt(jd, P){ return ((jd - 2451545)/P % 1) * Math.PI*2; }
+
+let last = performance.now(), lastConj = null, conjCount = 0;
+const fmtD = new Intl.DateTimeFormat('es-EC', { dateStyle:'medium', timeStyle:'short', timeZone:'America/Guayaquil' });
+function frame(now){
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  st.jd += dt*st.hps/24;
+  if (Math.floor(now/250) !== Math.floor((now - dt*1000)/250)) { updateGeometry(); if (st.view==='earth') earthCam(); refreshLive(); }
+  const sp = spinAt(st.jd, P_SAT), hx = spinAt(st.jd, P_HEX);
+  planet.rotation.y = sp; U.spin.value = sp; U.hexAng.value = hx - sp;
+  U.amb.value = st.help ? 0.35 : 0.03;
+  $('date').textContent = fmtD.format(new Date(msOf(st.jd)));
+
+  if (st.view === 'inside'){ renderInside(dt); requestAnimationFrame(frame); return; }
+
+  // lunas y granos de prueba
+  for (const m of MOONS){
+    const th = m.ph + (st.jd - 2451545)/m.P*Math.PI*2;
+    m.mesh.position.set(Math.cos(th)*m.a/RS, 0, -Math.sin(th)*m.a/RS); m.th = th;
+  }
+  for (const p of TEST){ const th = (st.jd - 2451545)/p.P*Math.PI*2 + MID.mim.ph; p.mesh.position.set(Math.cos(th)*p.a/RS, 0, -Math.sin(th)*p.a/RS); p.th = th;
+    p.mesh.visible = st.demo === 'mimas' && st.view !== 'earth'; }
+  conjMarks.visible = st.view !== 'earth';
+  if (st.demo === 'mimas') checkConj();
+
+  if (fly){ fly.k = Math.min(1, fly.k + dt/1.2); const e = fly.k*fly.k*(3 - 2*fly.k);
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.k >= 1) fly = null; }
+  if (controls.enabled) controls.update(); else camera.lookAt(controls.target);
+  U.camL.value.copy(camera.position).applyQuaternion(q3.copy(tilt.quaternion).invert());
+  renderer.render(scene, camera);
+  labels();
+  requestAnimationFrame(frame);
+}
+function checkConj(){
+  // conjunción: el grano alcanza a Mimas (misma longitud). En la 2:1 siempre ocurre en el mismo lugar.
+  for (const p of TEST){
+    const d = ((p.th - MID.mim.th) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
+    if (p.lastD !== undefined && d < p.lastD - Math.PI){
+      const mk = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.045, 32), new THREE.MeshBasicMaterial({ color:p.col, side:THREE.DoubleSide, transparent:true, opacity:.9 }));
+      mk.rotation.x = -Math.PI/2; mk.position.copy(p.mesh.position); mk.userData.born = performance.now(); conjMarks.add(mk);
+      if (p.id === 't21'){ conjCount++; toast(`<b>Mimas jala al grano rojo</b> (vez ${conjCount}). Fíjate: siempre en el mismo punto, así que los jalones se suman.`); }
+    }
+    p.lastD = d;
+  }
+  while (conjMarks.children.length > 40) conjMarks.remove(conjMarks.children[0]);
+}
+function renderInside(dt){
+  const sim = dt*st.hps*3600;                 // segundos simulados
+  for (let i=0;i<NP;i++){ const p = P2[i];
+    p.z += -1.5*IN.omega*p.x*sim;             // m/s → m (cizalla kepleriana)
+    if (p.z > BOX.z) p.z -= 2*BOX.z; if (p.z < -BOX.z) p.z += 2*BOX.z;
+    p.rx += p.w*dt; p.ry += p.w*.7*dt;
+    dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(p.rx, p.ry, 0); dummy.scale.set(p.sx, p.sy, p.sz); dummy.updateMatrix(); ice.setMatrixAt(i, dummy.matrix); }
+  ice.instanceMatrix.needsUpdate = true;
+  // la luz llega con la inclinación real del Sol sobre los anillos (B')
+  sun2.position.set(Math.cos(geo.Bs*D2R)*.5, Math.sin(geo.Bs*D2R) + (st.help ? .5 : 0), .8);
+  ctl2.update(); renderer.render(scene2, cam2);
+  for (const m of MOONS) m.lbl.hidden = true; for (const p of TEST) p.lbl.hidden = true; for (const l of ringLbls) l.el.hidden = true;
+}
+function project(vLocal){ v3.copy(vLocal).applyQuaternion(tilt.quaternion).project(camera);
+  return { x:(v3.x*.5+.5)*innerWidth, y:(-v3.y*.5+.5)*innerHeight, ok: v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 }; }
+function labels(){
+  const showM = moonGroup.visible && st.names;
+  for (const m of MOONS){ const s = project(m.mesh.position); m.lbl.hidden = !showM || !s.ok || (st.view==='earth');
+    if (!m.lbl.hidden){ m.lbl.style.left = s.x+'px'; m.lbl.style.top = s.y+'px'; } }
+  for (const p of TEST){ const s = project(p.mesh.position); p.lbl.hidden = !p.mesh.visible || !s.ok || st.view==='earth'; if (!p.lbl.hidden){ p.lbl.style.left = s.x+'px'; p.lbl.style.top = s.y+'px'; } }
+  // nombres de los anillos sobre el lado que mira a la cámara
+  const cl = U.camL.value, ang = Math.atan2(-cl.z, cl.x) + 0.35;
+  const show = st.names && st.view !== 'earth' && (st.tab==='anillos' || st.tab==='huecos');
+  for (const l of ringLbls){ const s = project(new THREE.Vector3(Math.cos(ang)*l.r, 0, -Math.sin(ang)*l.r)); l.el.hidden = !show || !s.ok;
+    if (!l.el.hidden){ l.el.style.left = s.x+'px'; l.el.style.top = s.y+'px'; } }
+  const now = performance.now();
+  for (const mk of conjMarks.children){ mk.material.opacity = Math.max(.15, 1 - (now - mk.userData.born)/20000); }
+}
+// la tarjeta tapa la derecha (computadora) o la parte de abajo (celular): se corre el centro de la imagen
+function fitK(){ return Math.max(1, 0.8/camera.aspect); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = cam2.aspect = w/h;
+  for (const c of [camera, cam2]){ if (w > 980) c.setViewOffset(w, h, 190, 0, w, h); else c.setViewOffset(w, h, 0, h*0.16, w, h); c.updateProjectionMatrix(); } }
+addEventListener('resize', resize); resize();
+
+/* ---------- Avisos y voz ---------- */
+let toastT;
+function toast(html){ const t = $('toast'); t.innerHTML = html; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 7000); }
+const VOICE = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let speaking = false;
+function stopSpeak(){ if (VOICE) try { speechSynthesis.cancel(); } catch(e){} speaking = false; $('say').setAttribute('aria-pressed', false); $('say').textContent = 'Escuchar'; }
+if (VOICE){ $('say').hidden = false; $('say').onclick = () => { if (speaking) return stopSpeak();
+  const txt = [...$('body').querySelectorAll('h3,p,li')].map(e => e.textContent).join('. ');
+  const u = new SpeechSynthesisUtterance(txt), v = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)); u.lang = 'es-ES'; if (v) u.voice = v; u.rate = .98;
+  u.onend = stopSpeak; speechSynthesis.speak(u); speaking = true; $('say').setAttribute('aria-pressed', true); $('say').textContent = 'Detener'; }; }
+
+/* ---------- Pestañas ---------- */
+const kv = rows => `<div class="kv">${rows.map(([k,v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+function hexNoon(){ return 13 + geo.Bs; }   // altura del Sol a mediodía a 77° N (latitud del hexágono) ≈ 90° − 77° + B'
+const TABS = {
+  anillos: () => `
+    <h3>Hielo en fila: los anillos</h3>
+    <p>Los anillos son miles de millones de pedazos de <b>hielo de agua</b>, desde granitos como arena hasta bloques del tamaño de una casa, cada uno dando vueltas a Saturno como una lunita.</p>
+    <svg id="prof" viewBox="0 0 372 62" role="img" aria-label="Perfil de los anillos desde Saturno hacia afuera"></svg>
+    <div class="rinfo" id="rinfo">Toca una parte del perfil para ver cada anillo en el 3D.</div>
+    ${kv([['Ancho (D hasta F)', fmtN(140612-66900)+' km'],['De lado a lado (anillo A)', fmtN(2*136770)+' km'],['Grosor típico','~10 m (unos 30 pies)'],['De qué son','más del 95 % hielo de agua'],['Masa total','~1,5 × 10¹⁹ kg (40 % de Mimas)']])}
+    <h4>Más delgados que una hoja de papel</h4>
+    <p>Si los anillos fueran una hoja de papel de 0,1 mm de grosor, la hoja tendría <b>2,7 km</b> de ancho.</p>
+    <h4>¿Por qué no se juntan en una luna?</h4>
+    <p>Muy cerca de Saturno, su gravedad jala más fuerte el lado cercano de un pedazo que el lejano. Esa diferencia (la marea) deshace cualquier montón de hielo antes de que se pegue. Ese límite se llama <b>límite de Roche</b> y para el hielo está a unos 134 000 km: casi todos los anillos brillantes están adentro y las lunas grandes, afuera.</p>
+    <div class="btnrow"><button class="chip" id="goInside">Entrar al anillo A</button><button class="chip" id="goFaint">Ver los anillos G y E</button></div>
+    <p class="note">La edad de los anillos todavía se discute: con los datos de Cassini (2017) se estimó que son jóvenes, unos cientos de millones de años, pero otros estudios dicen que podrían ser casi tan viejos como Saturno.</p>`,
+  huecos: () => `
+    <h3>¿Quién abre los huecos?</h3>
+    <p>Los huecos no son casualidad: los abren las lunas con su gravedad. Elige uno:</p>
+    <div class="btnrow">
+      <button class="chip" data-demo="mimas" aria-pressed="${st.demo==='mimas'}">Mimas y Cassini</button>
+      <button class="chip" data-demo="pan" aria-pressed="${st.demo==='pan'}">Pan y Encke</button>
+      <button class="chip" data-demo="shep" aria-pressed="${st.demo==='shep'}">Las pastoras del F</button>
+    </div>
+    <div id="demoTxt">${demoText()}</div>`,
+  hex: () => `
+    <h3>Una figura geométrica en el polo norte</h3>
+    <p>Alrededor del polo norte de Saturno sopla una <b>corriente en chorro</b> (un río de viento) que no da la vuelta en círculo sino en forma de <b>hexágono</b>: seis lados casi rectos. Lo descubrieron las Voyager en 1980–1981 y la sonda Cassini lo fotografió de cerca entre 2004 y 2017.</p>
+    ${kv([['Lados','6'],['Cada lado','~14 500 km (más que el diámetro de la Tierra)'],['De lado a lado','~30 000 km (más de 2 Tierras)'],['Latitud','~77° norte'],['Viento del chorro','~360 a 480 km/h'],['Ojo del vórtice','~2 000 km de ancho'],['Una vuelta','10 h 39 min (Voyager)']])}
+    <div class="btnrow">
+      <button class="chip" id="hx2013" aria-pressed="${st.hexYear===1}">Ver en 2013 (azul)</button>
+      <button class="chip" id="hx2017" aria-pressed="${st.hexYear===0}">Ver en 2017 (dorado)</button>
+      <button class="chip" id="hxEarth" aria-pressed="${st.earth}">Poner la Tierra encima</button>
+    </div>
+    <h4>¿Por qué cambió de color?</h4>
+    <p>En 2013 el interior del hexágono era azul verdoso; hacia el verano del norte (solsticio del 24 de mayo de 2017) se volvió dorado. La luz del Sol de verano fabrica una neblina en la parte alta de la atmósfera, como el smog de una ciudad.</p>
+    <h4>¿Por qué seis lados?</h4>
+    <p>Una corriente en chorro que gira no es perfectamente estable: se ondula. En Saturno caben justo seis ondas alrededor del polo y la figura se queda casi quieta durante décadas. En 2010, en la Universidad de Oxford hicieron girar un tanque de agua con un anillo que giraba más rápido y aparecieron polígonos con distinto número de lados según la diferencia de velocidad.</p>
+    <canvas class="mini" id="tank" width="720" height="300" aria-label="Chorro con ondas"></canvas>
+    <label style="display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--dim);margin-top:6px">Ondas que caben <input type="range" id="mw" min="2" max="8" step="1" value="6"><output id="mwo" class="big" style="font-size:16px">6</output></label>
+    <p class="note">El tanque es un modelo simplificado para ver la idea: al cambiar el número de ondas, el chorro forma otro polígono. Saturno tiene 6.</p>
+    <p class="note" id="hexNow"></p>`,
+  tierra: () => `
+    <h3>¿Cómo vemos los anillos desde la Tierra?</h3>
+    <p>El eje de Saturno está inclinado 26,7° y siempre apunta al mismo lugar del cielo. Mientras Saturno da su vuelta al Sol (29,5 años), lo vemos primero desde arriba, luego de canto, luego desde abajo. De canto, los anillos casi desaparecen porque miden solo decenas de metros de grosor.</p>
+    <div class="kv" id="tierraKV"></div>
+    <canvas class="mini" id="bplot" width="740" height="300" aria-label="Inclinación de los anillos de 1975 a 2060"></canvas>
+    <input type="range" id="yr" min="1975" max="2060" step="0.01" aria-label="Año">
+    <div class="btnrow">
+      <button class="chip" data-go="now">Hoy</button>
+      <button class="chip" data-go="2025.22">Cruce de 2025</button>
+      <button class="chip" data-go="2017.39">2017 (Cassini)</button>
+      <button class="chip" data-go="2032.4">Máxima apertura</button>
+      <button class="chip" data-go="2038.8">Próximos cruces</button>
+    </div>
+    <p>La línea dorada es la inclinación vista desde la Tierra (B) y la punteada la del Sol (B′), que marca las estaciones de Saturno. Cuando B = 0 cruzamos el plano de los anillos; cuando B′ = 0 es el equinoccio de Saturno.</p>
+    <p class="note">Calculado aquí con los elementos orbitales de JPL y el polo de Saturno de la IAU. Da el cruce de 2025 el 24 de marzo (el real fue el 23 de marzo de 2025) y el equinoccio el 5 de mayo (real: 6 de mayo de 2025).</p>`,
+  datos: () => `
+    <h3>Datos y fuentes</h3>
+    <table><tr><th>Anillo o hueco</th><th class="n">Desde (km)</th><th class="n">Hasta (km)</th></tr>
+      ${[...RINGS, ...GAPS.filter(g => g.name!=='Hueco de Huygens'), ...FAINT].sort((a,b) => a.r0-b.r0).map(r => `<tr><td>${r.name}</td><td class="n">${fmtN(r.r0)}</td><td class="n">${fmtN(r.r1)}</td></tr>`).join('')}
+    </table>
+    ${kv([['Radio ecuatorial','60 268 km'],['Radio polar','54 364 km'],['Achatamiento','0,098'],['Inclinación del eje','26,73°'],['Día (System III)','10,656 h'],['Año','29,45 años'],['GM','37 931 207 km³/s²']])}
+    <h4>Lunas que aparecen</h4>
+    <table><tr><th>Luna</th><th class="n">Distancia (km)</th><th class="n">Vuelta (días)</th><th class="n">Radio (km)</th></tr>
+      ${MOONS.map(m => `<tr><td>${m.name}</td><td class="n">${fmtN(m.a)}</td><td class="n">${fmtN(m.P,3)}</td><td class="n">${m.R}</td></tr>`).join('')}</table>
+    <p class="note">Los radios, el período de rotación y las órbitas son reales. Dónde está cada luna dentro de su órbita es ilustrativo. La estructura fina de cada anillo (los «surcos») es dibujada; los bordes y los huecos están en su lugar real.</p>
+    <ul class="src">
+      <li><a href="https://pds-rings.seti.org/saturn/saturn_rings_table.html" target="_blank" rel="noopener">PDS Ring-Moon Systems Node (NASA/SETI): tabla de los anillos de Saturno</a></li>
+      <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html" target="_blank" rel="noopener">NASA NSSDC: ficha de Saturno</a> y <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html" target="_blank" rel="noopener">de sus satélites</a></li>
+      <li><a href="https://science.nasa.gov/mission/cassini/science/saturn/hexagon-in-motion/" target="_blank" rel="noopener">NASA: Saturn's Hexagon in Motion</a> · <a href="https://www.jpl.nasa.gov/news/saturns-mysterious-hexagon-emerges-from-winter-darkness/" target="_blank" rel="noopener">JPL (2009)</a> · <a href="https://svs.gsfc.nasa.gov/11468" target="_blank" rel="noopener">NASA SVS: A Mighty Wind</a></li>
+      <li>Masa de los anillos: Iess et al. (2019), <i>Science</i> 364, con la gravedad medida en las últimas órbitas de Cassini.</li>
+      <li>Hexágono en laboratorio: Barbosa Aguiar et al. (2010), <i>Icarus</i> 206. Período del hexágono: Godfrey (1990), <i>Icarus</i> 89.</li>
+      <li>Órbitas: elementos keplerianos de JPL (Standish). Polo de Saturno: IAU WGCCRE.</li>
+      <li>Mapa de Saturno: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0).</li>
+    </ul>`,
+};
+function demoText(){
+  if (st.demo === 'mimas') return `
+    <h4>Mimas y la División de Cassini</h4>
+    <p>Mimas da una vuelta a Saturno en 22,6 horas. Un grano de hielo a ${fmtN(res2)} km tarda <b>justo la mitad</b>: da 2 vueltas por cada vuelta de Mimas. Eso es una <b>resonancia 2:1</b>.</p>
+    <p>El grano rojo alcanza a Mimas siempre en el mismo lugar, así que los jalones de Mimas se suman vuelta tras vuelta, como cuando empujas un columpio siempre en el mismo momento. Por eso ahí termina el anillo B y empieza la División de Cassini.</p>
+    <p>El grano verde no está en resonancia: alcanza a Mimas cada vez en un lugar distinto y los jalones se cancelan. Mira las marcas que deja cada encuentro (usa 1 h/s o 6 h/s).</p>
+    ${kv([['Radio de la resonancia 2:1', fmtN(res2)+' km'],['Borde de afuera del anillo B','117 570 km'],['Encuentros del grano rojo', `<span id="cc">${conjCount}</span>`]])}`;
+  if (st.demo === 'pan') return `
+    <h4>Pan barre el hueco de Encke</h4>
+    <p>Pan es una lunita de 28 km con forma de empanada que vive <b>dentro</b> del anillo A, a 133 584 km de Saturno. Con su gravedad empuja los granos que se le acercan y mantiene abierto un hueco de unos 320 km de ancho.</p>
+    <p>En los bordes del hueco deja «olas» en el anillo, que Cassini fotografió. Más afuera, Dafnis (8 km) hace lo mismo en el hueco de Keeler, de solo 35 km.</p>
+    ${kv([['Hueco de Encke','133 423 a 133 745 km'],['Pan','r = 14 km · vuelta en 13,8 h'],['Hueco de Keeler','136 487 a 136 522 km'],['Dafnis','r ≈ 4 km']])}`;
+  if (st.demo === 'shep') return `
+    <h4>Prometeo y Pandora, las pastoras</h4>
+    <p>El anillo F es finito (unos cientos de km) y está entre dos lunas: <b>Prometeo</b> por dentro y <b>Pandora</b> por fuera. Como perros pastores con un rebaño, sus jalones no dejan que los granos se escapen hacia adentro ni hacia afuera.</p>
+    <p>Prometeo pasa tan cerca que en cada vuelta arrastra hebras de hielo del anillo, y por eso el F se ve retorcido y con nudos.</p>
+    ${kv([['Prometeo','139 380 km · vuelta en 14,7 h'],['Anillo F','139 826 a 140 612 km'],['Pandora','141 720 km · vuelta en 15,1 h']])}`;
+  return `<p class="note">Elige una luna arriba. La cámara se acercará y la simulación mostrará cómo trabaja.</p>`;
+}
+function setDemo(d){
+  st.demo = st.demo === d ? null : d;
+  conjMarks.clear(); conjCount = 0; TEST.forEach(p => { p.mesh.visible = st.demo === 'mimas'; p.lbl.hidden = !p.mesh.visible; p.lastD = undefined; });
+  for (const m of MOONS) m.orbit.material.opacity = .25;
+  const focus = { mimas: ['mim'], pan: ['pan','daf'], shep: ['pro','pdo'] }[st.demo] || [];
+  for (const id of focus) MID[id].orbit.material.opacity = .9;
+  U.hl.value.set(...({ mimas:[117000,122050], pan:[133423,133745], shep:[139826,140612] }[st.demo] || [-1,-1]));
+  if (st.view !== 'tilt') setView('tilt', true);
+  const up = localToWorld(new THREE.Vector3(0,1,0)), s = Math.sign(geo.Bs) || 1;
+  if (st.demo === 'mimas'){ camera.up.copy(up); flyCam(up.clone().multiplyScalar(8*s).add(localToWorld(new THREE.Vector3(0,0,1.5))), new THREE.Vector3()); if (st.hps < 1) setSpeed(1); }
+  else if (st.demo){ const m = MID[focus[0]]; const ang = m.th + 0.12;
+    const p = new THREE.Vector3(Math.cos(ang)*m.a/RS, 0, -Math.sin(ang)*m.a/RS);
+    camera.up.copy(up); flyCam(localToWorld(p.clone().multiplyScalar(1.12).add(new THREE.Vector3(0, 0.35*s, 0))), localToWorld(p.clone().multiplyScalar(0.98))); }
+  renderTab();
+}
+let tankRAF = 0;
+function renderTab(){
+  stopSpeak(); cancelAnimationFrame(tankRAF);
+  earthBall.visible = st.earth && st.tab === 'hex';
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===st.tab));
+  $('body').innerHTML = TABS[st.tab]();
+  if (st.tab === 'anillos') drawProfile();
+  if (st.tab === 'huecos') document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => setDemo(b.dataset.demo));
+  if (st.tab === 'hex'){
+    $('hx2013').onclick = () => { st.hexYear = st.hexYear===1 ? null : 1; if (st.hexYear===1){ st.jd = jdOf(Date.UTC(2013,3,2,12)); toast('Fecha: <b>abril de 2013</b>, cuando Cassini vio el hexágono azul verdoso con el Sol de primavera.'); } updateGeometry(); renderTab(); };
+    $('hx2017').onclick = () => { st.hexYear = st.hexYear===0 ? null : 0; if (st.hexYear===0){ st.jd = jdOf(Date.UTC(2017,4,24,12)); toast('Fecha: <b>24 de mayo de 2017</b>, solsticio de verano en el norte de Saturno.'); } updateGeometry(); renderTab(); };
+    $('hxEarth').onclick = () => { st.earth = !st.earth; earthBall.visible = st.earth; renderTab(); if (st.earth) toast('La Tierra a escala (12 742 km) sobre el polo: <b>cabe dentro de un solo lado</b> del hexágono.'); };
+    $('mw').oninput = e => { $('mwo').textContent = e.target.value; };
+    tank();
+    if (st.view !== 'pole') setView('pole');
+  }
+  if (st.tab === 'tierra'){
+    $('yr').oninput = e => { const y = +e.target.value; st.jd = 2451545 + (y - 2000)*365.25; st.hexYear = null; updateGeometry(); if (st.view==='earth') earthCam(); refreshLive(); };
+    document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { st.jd = b.dataset.go==='now' ? jdOf(Date.now()) : 2451545 + (+b.dataset.go - 2000)*365.25; st.hexYear = null; updateGeometry(); if (st.view !== 'earth') setView('earth'); else earthCam(); refreshLive(); });
+    if (st.view !== 'earth') setView('earth');
+  }
+  if (st.tab === 'anillos' || st.tab === 'huecos'){ if (st.view === 'earth' || st.view === 'pole') setView('tilt'); }
+  refreshLive();
+}
+function drawProfile(){
+  const svg = $('prof'), W = 372, k0 = RS, k1 = 141000, X = km => (km - k0)/(k1 - k0)*W;
+  let h = `<rect x="0" y="8" width="${X(66900)}" height="30" fill="#c9b07a" opacity=".55"/><text x="4" y="27" fill="#1d1606" font-size="9" font-family="Jost">Saturno</text>`;
+  for (const r of RINGS) h += `<rect class="seg" data-id="${r.id}" x="${X(r.r0)}" y="8" width="${Math.max(1.5, X(r.r1)-X(r.r0))}" height="30" fill="${r.col}" opacity="${r.id==='RD'?.5:.95}"/>`;
+  for (const g of GAPS) h += `<rect x="${X(g.r0)}" y="8" width="${Math.max(.8, X(g.r1)-X(g.r0))}" height="30" fill="#04060c"/>`;
+  for (const r of RINGS) if (r.id!=='RD') h += `<text x="${(X(r.r0)+X(r.r1))/2}" y="52" fill="#9a9fb3" font-size="9" text-anchor="middle" font-family="Jost">${r.id==='CD'?'Cassini':r.id}</text>`;
+  h += `<text x="${W}" y="61" fill="#646b82" font-size="7.5" text-anchor="end" font-family="IBM Plex Mono">141 000 km del centro</text>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll('.seg').forEach(el => el.onclick = () => {
+    const r = RINGS.find(x => x.id === el.dataset.id);
+    U.hl.value.set(r.r0, r.r1);
+    $('rinfo').innerHTML = `<b>${r.name}</b> · ${fmtN(r.r0)}–${fmtN(r.r1)} km · ancho ${fmtN(r.r1-r.r0)} km · τ ${r.tau}<br>${r.txt}`;
+  });
+  $('goInside').onclick = () => setView('inside');
+  $('goFaint').onclick = () => { setFaint(true); if (st.view!=='tilt') setView('tilt'); flyCam(camera.position.clone().setLength(26), new THREE.Vector3()); toast('El <b>anillo E</b> llega a 480 000 km y lo alimentan los géiseres de Encélado.'); };
+}
+function tank(){
+  const c = $('tank'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height;
+  const t0 = performance.now();
+  (function draw(now){
+    const t = (now - t0)/1000, m = +$('mw').value;
+    x.fillStyle = '#07080d'; x.fillRect(0,0,W,H);
+    const cx = W/2, cy = H/2, R = H*0.36;
+    x.strokeStyle = '#232a3d'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, H*0.46, 0, 7); x.stroke();
+    // chorro: polígono redondeado de m lados que gira despacio; trazadores que lo recorren rápido
+    const rot = t*0.15, poly = a => { const sec = ((a - rot) % (2*Math.PI/m) + 2*Math.PI/m) % (2*Math.PI/m) - Math.PI/m; return R*Math.cos(Math.PI/m)/Math.cos(sec); };
+    x.strokeStyle = 'rgba(242,198,96,.9)'; x.lineWidth = 10; x.beginPath();
+    for (let i=0;i<=360;i++){ const a = i*D2R, r = poly(a); i ? x.lineTo(cx + r*Math.cos(a), cy + r*Math.sin(a)) : x.moveTo(cx + r*Math.cos(a), cy + r*Math.sin(a)); }
+    x.stroke();
+    x.fillStyle = '#fff';
+    for (let k=0;k<24;k++){ const a = k/24*2*Math.PI + t*1.2, r = poly(a); x.beginPath(); x.arc(cx + r*Math.cos(a), cy + r*Math.sin(a), 3, 0, 7); x.fill(); }
+    x.fillStyle = '#9a9fb3'; x.font = '15px IBM Plex Sans'; x.fillText(`${m} ondas → ${['','','óvalo','triángulo','cuadrado','pentágono','hexágono','heptágono','octágono'][m]}`, 14, 24);
+    if (m === 6){ x.fillStyle = '#7ee2a8'; x.fillText('¡como Saturno!', 14, 46); }
+    tankRAF = requestAnimationFrame(draw);
+  })(performance.now());
+}
+function plotB(){
+  const c = $('bplot'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height, L = 44, Rr = 10, T = 14, Bm = 30;
+  const X = y => L + (y - 1975)/(2060 - 1975)*(W - L - Rr), Y = b => T + (30 - b)/60*(H - T - Bm);
+  x.fillStyle = '#07080d'; x.fillRect(0,0,W,H);
+  x.font = '13px IBM Plex Mono'; x.fillStyle = '#646b82'; x.strokeStyle = '#1c2233'; x.lineWidth = 1;
+  for (const b of [-30,-15,0,15,30]){ x.beginPath(); x.moveTo(L, Y(b)); x.lineTo(W-Rr, Y(b)); x.stroke(); x.fillText((b>0?'+':'')+b+'°', 2, Y(b)+4); }
+  for (let y=1980;y<=2060;y+=10){ x.fillText(y, X(y)-18, H-8); }
+  x.strokeStyle = '#33405c'; x.beginPath(); x.moveTo(L, Y(0)); x.lineTo(W-Rr, Y(0)); x.stroke();
+  for (const [key, col, dash] of [['Bs','#9a9fb3',[5,5]],['B','#f2c660',[]]]){
+    x.strokeStyle = col; x.setLineDash(dash); x.lineWidth = 2; x.beginPath();
+    for (let i=0;i<=600;i++){ const y = 1975 + i/600*85, g = geometry(2451545 + (y-2000)*365.25); i ? x.lineTo(X(y), Y(g[key])) : x.moveTo(X(y), Y(g[key])); }
+    x.stroke(); }
+  x.setLineDash([]);
+  const y = 2000 + (st.jd - 2451545)/365.25;
+  if (y >= 1975 && y <= 2060){ x.strokeStyle = '#7ee2a8'; x.beginPath(); x.moveTo(X(y), T); x.lineTo(X(y), H-Bm); x.stroke();
+    x.fillStyle = '#7ee2a8'; x.beginPath(); x.arc(X(y), Y(geo.B), 5, 0, 7); x.fill(); }
+  x.fillStyle = '#9a9fb3'; x.fillText('vemos la cara norte ↑', L+6, T+14); x.fillText('vemos la cara sur ↓', L+6, H-Bm-6);
+}
+function refreshLive(){
+  // panel de la izquierda
+  const hud = st.view === 'inside'
+    ? `Velocidad alrededor de Saturno: <output>${fmtN(IN.v,1)} km/s</output><br>Un grano 50 m más afuera se atrasa <output>${fmtN(1.5*IN.omega*50*100,2)} cm/s</output><br><span style="font-size:11.5px">Granos de 5 cm a 4 m. En el anillo real hay muchísimos más granos chicos que bloques grandes.</span>`
+    : `Anillos vistos desde la Tierra: <output>${fmtN(geo.B,1)}°</output><br>Sol sobre los anillos: <output>${fmtN(geo.Bs,1)}°</output><br>${geo.Bs >= 0 ? 'Verano en el norte de Saturno' : 'Verano en el sur de Saturno'} · Saturno a <b>${fmtN(geo.dE*149.5978707,0)}</b> millones de km de la Tierra`;
+  $('hud').innerHTML = hud;
+  if (st.tab === 'tierra' && $('tierraKV')){
+    const face = Math.abs(geo.B) < 0.5 ? 'de canto' : geo.B > 0 ? 'la cara norte' : 'la cara sur';
+    const lit = Math.sign(geo.B) === Math.sign(geo.Bs) ? 'iluminada' : 'oscura (la luz pasa a través)';
+    $('tierraKV').innerHTML = kv([['Inclinación vista desde la Tierra (B)', fmtN(geo.B,1)+'°'],['Inclinación del Sol (B′)', fmtN(geo.Bs,1)+'°'],['Vemos', `${face}${Math.abs(geo.B) < .5 ? '' : ', ' + lit}`],['Abiertos', fmtN(Math.abs(Math.sin(geo.B*D2R))*100,0)+' % de lo que serían de frente'],['Luz de Saturno a la Tierra', fmtN(geo.dE*149.5978707e6/299792.458/60,0)+' min']]);
+    const y = 2000 + (st.jd - 2451545)/365.25; if (document.activeElement !== $('yr')) $('yr').value = y.toFixed(2);
+    plotB();
+  }
+  if (st.tab === 'hex' && $('hexNow')){
+    const h = hexNoon(), d = new Date(msOf(st.jd)).toLocaleDateString('es-EC', { year:'numeric', month:'long' });
+    $('hexNow').innerHTML = h <= 0 ? `En ${d} el hexágono está en la <b>noche polar</b>: el Sol no sale a 77° N (le faltan ${fmtN(-h,1)}°). Activa «Luz de ayuda» para verlo.`
+      : `En ${d}, a mediodía, el Sol sube solo <b>${fmtN(h,1)}°</b> sobre el horizonte del hexágono${h < 10 ? ' (muy bajito: es invierno en el norte)' : ''}.`;
+  }
+  if ($('cc')) $('cc').textContent = conjCount;
+}
+
+/* ---------- Controles ---------- */
+function setSpeed(h){ st.hps = h; document.querySelectorAll('[data-spd]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.spd === h)); }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpeed(+b.dataset.spd));
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { st.tab = b.dataset.tab; renderTab(); });
+$('now').onclick = () => { st.jd = jdOf(Date.now()); st.hexYear = null; updateGeometry(); if (st.view==='earth') earthCam(); renderTab(); };
+const toggle = (id, key, fn) => $(id).onclick = () => { st[key] = !st[key]; $(id).setAttribute('aria-pressed', st[key]); fn && fn(st[key]); };
+toggle('names', 'names');
+toggle('help', 'help');
+$('moons').onclick = () => { moonGroup.visible = !moonGroup.visible; $('moons').setAttribute('aria-pressed', moonGroup.visible); };
+function setFaint(on){ gRing.visible = eRing.visible = on; $('faint').setAttribute('aria-pressed', on); }
+$('faint').onclick = () => setFaint(!gRing.visible);
+
+updateGeometry();
+setView('tilt', true);
+renderTab();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
