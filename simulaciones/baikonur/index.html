@@ -75,6 +75,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { iniciarSitio, distM, lerp, DEG } from '../sitio/motor.js';
+import { materiales as matVenus, makeMolniya, makeProton } from '../venus/naves.js';
 
 // centro de la escena: entre el Arranque de Gagarin, el Sitio 31 y las plataformas del Protón
 const SITE = { lat: 45.95, lon: 63.33 };
@@ -87,21 +88,21 @@ const PLACES = [
   { id: 'site31', label: 'Sitio 31', name: 'Plataforma 31 (Sitio 31/6)', short: 'Soyuz con tripulación hacia la Estación Espacial', ops: ['ros'], link: { href: 'soyuz/', label: 'Subir a la cabina de la Soyuz →' }, lat: 45.99611, lon: 63.56417, lh: 70, view: { dist: 520, el: 0.24, az: 3.5 }, major: true,
     desc: 'Desde 2019 es la única plataforma de Baikonur para vuelos con tripulación: de aquí salen las Soyuz MS hacia la Estación Espacial Internacional y las naves de carga Progress. El 27 de noviembre de 2025, durante el lanzamiento de la Soyuz MS‑28, la plataforma de servicio móvil cayó al foso de llamas. Se reparó en marzo de 2026, y el 14 de julio despegó la Soyuz MS‑29, que se acopló a la estación unas tres horas después.',
     spec: [['Operador', 'Roscosmos'], ['Cohete', 'Soyuz‑2.1a'], ['Primer uso', '14 ene. 1961 (R‑7A)'], ['Accidente', '27 nov. 2025'], ['Reparada', 'marzo de 2026'], ['Soyuz MS‑29', '14 jul. 2026']] },
-  { id: 'gagarin', label: 'Arranque de Gagarin', name: 'Arranque de Gagarin (Sitio 1/5)', short: 'Sputnik 1 y Yuri Gagarin salieron de aquí', ops: ['hist'], lat: 45.92028, lon: 63.34222, lh: 50, view: { dist: 480, el: 0.3, az: 3.3 }, major: true,
+  { id: 'gagarin', label: 'Arranque de Gagarin', name: 'Arranque de Gagarin (Sitio 1/5)', short: 'Sputnik 1 y Yuri Gagarin salieron de aquí', ops: ['hist'], lat: 45.92028, lon: 63.34222, lh: 50, view: { dist: 480, el: 0.3, az: 3.3 }, major: true, link: { href: '../venus/?m=v4', label: 'Ver el viaje de la Venera 4 a Venus →' },
     desc: 'La plataforma más famosa de la historia. De aquí partieron el Sputnik 1, el primer satélite artificial, el 4 de octubre de 1957, y Yuri Gagarin en la Vostok 1, el primer ser humano en el espacio, el 12 de abril de 1961. Tuvo 520 lanzamientos; el último fue la Soyuz MS‑15, en septiembre de 2019. Rusia y Kazajistán acordaron convertirla en museo, un proyecto que dirige Kazajistán porque la plataforma está en su territorio.',
-    spec: [['Primer lanzamiento', '15 may. 1957 (R‑7)'], ['Sputnik 1', '4 oct. 1957'], ['Vostok 1 (Gagarin)', '12 abr. 1961'], ['Lanzamientos', '520'], ['Último', '25 sep. 2019 (Soyuz MS‑15)'], ['Hoy', 'inactiva · futuro museo']] },
+    spec: [['Primer lanzamiento', '15 may. 1957 (R‑7)'], ['Sputnik 1', '4 oct. 1957'], ['Vostok 1 (Gagarin)', '12 abr. 1961'], ['Venera 4, 5 y 6 a Venus', '1967 y 1969 (Molniya‑M)'], ['Lanzamientos', '520'], ['Último', '25 sep. 2019 (Soyuz MS‑15)'], ['Hoy', 'inactiva · futuro museo']] },
   { id: 'site110', label: 'Sitio 110', name: 'Sitio 110 · N1 y Energia‑Buran', short: 'El cohete lunar N1 y el transbordador Buran', ops: ['hist'], lat: 45.9650, lon: 63.3050, lh: 60, view: { dist: 1500, el: 0.35, az: 3.1 }, major: true,
     desc: 'Plataformas gemelas construidas para el N1, el cohete con el que la URSS quería llegar a la Luna: falló en sus cuatro lanzamientos, entre 1969 y 1972. Después se adaptaron para el cohete Energia. El 15 de noviembre de 1988 despegó de aquí el transbordador Buran, sin tripulación: dio dos vueltas a la Tierra y aterrizó solo, guiado por su computadora. Fue su único vuelo.',
     spec: [['N1', '4 intentos (1969–1972), todos fallidos'], ['Buran', '15 nov. 1988, 2 órbitas'], ['Inactivo desde', '1988']] },
   { id: 'site250', label: 'Sitio 250', name: 'Sitio 250 · Energia', short: 'Primer vuelo del cohete más potente de la URSS', ops: ['hist'], lat: 46.00806, lon: 63.3050, lh: 50, view: { dist: 1200, el: 0.35, az: 3.0 }, minor: true,
     desc: 'Banco de pruebas y plataforma del Energia, el cohete más potente que construyó la Unión Soviética. Su primer vuelo, el 15 de mayo de 1987, llevó una enorme carga militar llamada Polyus, que no llegó a la órbita por una falla de su propio motor.',
     spec: [['Primer vuelo del Energia', '15 may. 1987'], ['Carga', 'Polyus (no llegó a órbita)'], ['Inactivo desde', '1987']] },
-  { id: 'site81', label: 'Sitio 81', name: 'Sitio 81 · Protón', short: 'El cohete pesado de las estaciones espaciales', ops: ['ros'], lat: 46.07389, lon: 62.98500, lh: 50, view: { dist: 1600, el: 0.35, az: 3.0 }, minor: true,
-    desc: 'Plataformas del Protón, el cohete pesado que puso en órbita las estaciones Saliut, los módulos de la Mir y los primeros módulos rusos de la Estación Espacial Internacional (Zariá y Zvezdá). Hoy vuela poco y será reemplazado por el Angará.',
-    spec: [['Cohete', 'Protón‑M'], ['Zariá (1.er módulo de la ISS)', '20 nov. 1998']] },
-  { id: 'site200', label: 'Sitio 200', name: 'Sitio 200 · Protón', short: 'De aquí salió el módulo Nauka', ops: ['ros'], lat: 46.0400, lon: 63.03194, lh: 50, view: { dist: 1500, el: 0.35, az: 3.0 }, minor: true,
-    desc: 'Segunda área de plataformas del Protón. De aquí despegó en julio de 2021 el módulo Nauka, el laboratorio ruso más reciente de la Estación Espacial Internacional.',
-    spec: [['Cohete', 'Protón‑M'], ['Nauka', '21 jul. 2021']] },
+  { id: 'site81', label: 'Sitio 81', name: 'Sitio 81 · Protón', short: 'El cohete pesado de las estaciones espaciales y de las Venera', ops: ['ros'], lat: 46.07389, lon: 62.98500, lh: 50, view: { dist: 900, el: 0.3, az: 3.0 }, minor: true, link: { href: '../venus/?m=v9', label: 'Ver el viaje de la Venera 9 a Venus →' },
+    desc: 'Plataformas del Protón, el cohete pesado que puso en órbita las estaciones Saliut, los módulos de la Mir y los primeros módulos rusos de la Estación Espacial Internacional (Zariá y Zvezdá). De aquí salieron también hacia Venus las Venera 9 y 10 (1975), que mandaron las primeras fotos desde la superficie de otro planeta, y las Venera 11 y 12 (1978). El modelo muestra un Protón‑K con Bloque D como el de esos años. Hoy vuela poco y será reemplazado por el Angará.',
+    spec: [['Cohete', 'Protón‑M (antes Protón‑K)'], ['Venera 9 y 10', 'jun. 1975 · plataforma 81/24'], ['Venera 11 y 12', 'sep. 1978 · 81/23 y 81/24'], ['Zariá (1.er módulo de la ISS)', '20 nov. 1998']] },
+  { id: 'site200', label: 'Sitio 200', name: 'Sitio 200 · Protón', short: 'De aquí salieron las últimas Venera y las Vega', ops: ['ros'], lat: 46.0400, lon: 63.03194, lh: 50, view: { dist: 900, el: 0.3, az: 3.0 }, minor: true, link: { href: '../venus/?m=v13', label: 'Ver el viaje de la Venera 13 a Venus →' },
+    desc: 'Segunda área de plataformas del Protón. De aquí salieron hacia Venus las Venera 13 y 14 (1981), que tomaron las primeras fotos en color de su superficie, las Venera 15 y 16 (1983), que la mapearon con radar, y las Vega 1 y 2 (1984), que soltaron globos en su atmósfera y después visitaron el cometa Halley. En julio de 2021 despegó de aquí el módulo Nauka, el laboratorio ruso más reciente de la Estación Espacial Internacional.',
+    spec: [['Cohete', 'Protón‑M (antes Protón‑K)'], ['Venera 13 y 14', 'oct.–nov. 1981'], ['Venera 15 y 16', 'jun. 1983'], ['Vega 1 y 2', 'dic. 1984'], ['Nauka', '21 jul. 2021']] },
   { id: 'city', label: 'Ciudad de Baikonur', name: 'Ciudad de Baikonur', short: 'La antigua ciudad secreta de Leninsk', ops: ['pub'], lat: 45.61667, lon: 63.31667, lh: 40, view: { dist: 5500, el: 0.5, az: 3.0 }, major: true,
     desc: 'Nació en 1955 como Leninsk, la ciudad secreta de los ingenieros y militares del cosmódromo, y en 1995 tomó el nombre de Baikonur. El nombre venía de un pueblo minero a unos 300 km de aquí, elegido para despistar. Está en Kazajistán, pero Rusia la administra junto con el cosmódromo hasta 2050, por un arriendo de 115 millones de dólares al año. Antes de volar, las tripulaciones viven aquí, en el Hotel Cosmonauta.',
     spec: [['Fundada', '1955 (como Leninsk)'], ['Nombre actual', 'desde 1995'], ['Habitantes', '≈ 39 000 (2020)'], ['Arriendo', 'hasta 2050, 115 M US$/año']] },
@@ -115,7 +116,7 @@ const CFG = {
   decl: -16.6, eot: 16.1, tzMer: 75,            // 8 de noviembre; Kazajistán usa UTC+5 (meridiano 75° E)
   tod: { dia: { hour: 10 }, tarde: { hour: 16.92 }, noche: { hour: 19 } },
   osmBoxes: ['45.90,63.27,46.02,63.60', '46.02,62.95,46.09,63.07', '45.59,63.26,45.65,63.37'],
-  modelClear: [['site31', 0, 0, 60], ['gagarin', 0, 0, 60]],
+  modelClear: [['site31', 0, 0, 60], ['gagarin', 0, 0, 60], ['site81', 0, 0, 70], ['site200', 0, 0, 70]],
   home: { lat: 45.97, lon: 63.42, az: 2.9, el: 0.55, dist: 34000 },
   ops: { ros: { name: 'Roscosmos', color: '#ff8a7a' }, hist: { name: 'Historia soviética', short: 'Historia', color: '#e8c27a' }, pub: { name: 'Abierto al público', short: 'Público', color: '#7ee2a8' } },
   groups: [['ros', 'Roscosmos · en servicio'], ['hist', 'Historia soviética'], ['pub', 'Ciudad']],
@@ -137,6 +138,12 @@ const CFG = {
       { p: 'site250', t: '1987: primer vuelo del Energia, el cohete más potente de la URSS, preparado para llevar al transbordador Buran.' },
       { p: 'site110', t: '15 de noviembre de 1988: el Buran vuela sin tripulación, da dos vueltas a la Tierra y aterriza solo en una pista a unos kilómetros de aquí. Con el fin de la Unión Soviética, el programa se cancela.' },
       { p: 'site31', t: 'Hoy: la Soyuz, heredera directa del R‑7 del Sputnik, sigue llevando tripulaciones a la Estación Espacial desde la plataforma 31.' },
+    ] },
+    { id: 'venus', title: 'Rumbo a Venus: las Venera y las Vega', steps: [
+      { p: 'gagarin', t: 'Entre 1965 y 1985 la Unión Soviética lanzó desde Baikonur sus naves a Venus: hasta hoy son las únicas que han aterrizado allá y tomado fotos del suelo. Las primeras salieron en un Molniya‑M: el mismo R‑7 de Gagarin con dos etapas más arriba.' },
+      { p: 'gagarin', t: '12 de junio de 1967: la Venera 4 despega de esta plataforma. Cuatro meses después su cápsula entra en la atmósfera de Venus y descubre que es casi toda dióxido de carbono. Las Venera 5 y 6 salieron de aquí mismo en enero de 1969.' },
+      { p: 'site81', t: 'Desde 1975 las naves pesaban unos 5 000 kg y hizo falta el Protón‑K con Bloque D. Las Venera 9 y 10 salieron de este sitio en junio de 1975 y mandaron las primeras fotos tomadas en la superficie de otro planeta.' },
+      { p: 'site200', t: 'Del Sitio 200 salieron las Venera 13 y 14 (1981), con las primeras fotos en color del suelo de Venus, las Venera 15 y 16 (1983), con radar, y las Vega 1 y 2 (1984), que siguieron hacia el cometa Halley. Toca cada sitio para abrir la órbita que hizo su nave hasta Venus.' },
     ] },
   ],
 };
@@ -177,6 +184,8 @@ function makeSoyuz() {
 CFG.models = function ({ THREE, M_STEEL, M_DARK, M_RED, M_CONC, M_WHITE, M_WHITE_PLAIN, M_BLACK, M_SOOT, M_PANEL, M_CABLE, lattice, placeAt, redLight, flood, cables, makeF9, PLACE, distM, canvasTex, maxAniso, TEX_BODY_N, lerp, clamp, smooth, DEG }) {
   // relieve de paneles y soldaduras del motor compartido, también en el casco de la Soyuz
   for (const m of [M_SOY, M_FAIR]) { m.normalMap = TEX_BODY_N; m.normalScale.set(0.3, 0.3); m.needsUpdate = true; }
+  const MV = matVenus(THREE);
+  for (const m of [MV.gris, MV.blanco]) { m.normalMap = TEX_BODY_N; m.normalScale.set(0.3, 0.3); m.needsUpdate = true; }
   // --- Sitio 31: Soyuz‑2.1a sobre el foso, colgada de los 4 brazos; torre de servicio abierta ---
   {
     const g = new THREE.Group();
@@ -202,12 +211,27 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_RED, M_CONC, M_WHITE, M_WHITE
     const deck = new THREE.Mesh(new THREE.BoxGeometry(44, 2, 50), M_CONC); deck.position.y = 1; deck.receiveShadow = true; g.add(deck);
     const pit = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 70), new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 })); pit.position.set(0, 2.05, 22); g.add(pit);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(6, 0.6, 8, 40), M_STEEL); ring.rotation.x = Math.PI / 2; ring.position.y = 2.6; g.add(ring);
+    // Molniya‑M como el de la Venera 4 (12 jun. 1967), colgado de los 4 brazos sobre el foso
+    const mol = makeMolniya(THREE, MV); mol.position.y = 4.5; mol.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(mol);
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
       const arm = new THREE.Mesh(lattice(1.6, 16, 2, 0.35, 0.18), M_STEEL); arm.position.set(c * 6.5, 2, s * 6.5);
-      arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(c * 6, 15, s * 6).normalize()); arm.castShadow = true; g.add(arm);
+      arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-c * 3.4, 15, -s * 3.4).normalize()); arm.castShadow = true; g.add(arm);
     }
+    redLight(g, 0, 50, 0);
     placeAt(g, PLACE.gagarin.lat, PLACE.gagarin.lon);
+  }
+  // --- Sitios 81 y 200: Protón‑K con Bloque D como los de las Venera 9 a 16 y las Vega; torre de servicio retirada ---
+  for (const id of ['site81', 'site200']) {
+    const g = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(36, 2, 36), M_CONC); deck.position.y = 1; deck.receiveShadow = true; g.add(deck);
+    const pit = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 50), new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 })); pit.position.set(0, 2.05, 22); g.add(pit);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 2.4, 32, 1, true), M_STEEL); ped.position.y = 3.2; g.add(ped);   // mesa de lanzamiento
+    const pr = makeProton(THREE, MV); pr.position.y = 4.6; pr.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(pr);
+    const tower = new THREE.Mesh(lattice(14, 62, 5, 0.7, 0.35), M_GANTRY); tower.position.set(0, 2, -70); tower.castShadow = true; g.add(tower);  // torre de servicio, retirada sobre sus rieles
+    for (const k of [-1, 1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 90), M_STEEL); rail.position.set(k * 6, 2.2, -45); g.add(rail); }
+    redLight(g, 0, 63, 0); flood(g, 26, 20, 26, 0, 25, 0, 6000); flood(g, -26, 20, 26, 0, 25, 0, 6000);
+    placeAt(g, PLACE[id].lat, PLACE[id].lon);
   }
 };
 

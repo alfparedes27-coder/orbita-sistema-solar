@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Rumbo a Venus · Venera y Vega</title>
+<meta name="description" content="Las 16 naves soviéticas que llegaron a Venus (Venera 3 a 16, Vega 1 y 2): su cohete, su plataforma en Baikonur y la órbita real que siguieron alrededor del Sol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: diagrama de órbitas a pantalla completa, lista de misiones y tiempo a la izquierda,
+   vitrina 3D (cohete / nave) y ficha a la derecha. Mismo esquema que Júpiter y Saturno. */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.88); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --ven:#f2c66d; --ven-ink:#1d1606; --earth:#6fa8ff; --craft:#ff8a5c; --ok:#7ee2a8; --mol:#b8d0a8; --pro:#c9d3e6;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ven)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ven);border-color:var(--ven);color:var(--ven-ink)}
+.chip:hover{border-color:var(--line2)}
+/* lista y tiempo */
+.left{position:fixed;left:var(--gl);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:290px;z-index:4;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.left h2{margin:0;font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.grp{font:500 11.5px var(--f-body);color:var(--faint);margin:2px 0 -2px}
+.mis{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mis button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 4px;font-size:12px;line-height:1.2;text-align:center}
+.mis button small{display:block;color:var(--faint);font:400 10.5px var(--f-data)}
+.mis button[aria-pressed=true]{background:var(--ven);border-color:var(--ven);color:var(--ven-ink)}
+.mis button[aria-pressed=true] small{color:var(--ven-ink)}
+.date{font:500 13px var(--f-data)}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+.row .chip{padding:4px 8px;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--ven)}
+.hud{padding:8px 10px;border-radius:8px;border:1px dashed var(--line2);font-size:12.5px;line-height:1.5;color:var(--dim)}
+.hud output{font:500 12.5px var(--f-data);color:var(--ok)}
+/* tarjeta */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:400px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.vit{position:relative;height:250px;flex:none;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 30%,#1a1f30,#07080d 70%)}
+#vit{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.vbtn{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+.vbtn .chip{padding:3px 8px;font-size:12px;background:rgba(10,12,20,.7)}
+.vbtn .chip[aria-pressed=true]{background:var(--ven);color:var(--ven-ink)}
+.vlab{position:absolute;left:10px;bottom:8px;font:500 11.5px var(--f-data);color:var(--dim)}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--ven);border-color:var(--ven);color:var(--ven-ink)}
+.say{margin-left:auto}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 2px;font:600 19px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--ven)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.badge{display:inline-block;font:600 10.5px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);border-radius:99px;padding:2px 8px;color:var(--dim);margin:2px 4px 2px 0}
+.badge.first{border-color:var(--ven);color:var(--ven)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:11.5px;margin:6px 0}
+th,td{text-align:left;padding:3px 5px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a,.body a{color:var(--earth)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.golink{display:block;margin:8px 0;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;text-decoration:none;color:var(--ink)!important}
+.golink:hover{border-color:var(--ven)}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-160%);z-index:2;pointer-events:none}
+.lbl.ev{font-weight:500;font-size:11px;color:var(--dim);transform:translate(-50%,40%)}
+@media (max-width:980px){
+  .left{width:auto;right:var(--gr);bottom:auto;top:calc(116px + var(--top));padding:8px 10px;gap:5px;max-height:30vh}
+  .title h1{font-size:15px}
+  .left h2,.grp,.hud{display:none}
+  .mis{grid-template-columns:repeat(8,minmax(56px,1fr));overflow-x:auto}
+  .mis{display:flex;overflow-x:auto;scrollbar-width:none} .mis button{flex:none;min-width:62px}
+  .card{width:auto;left:var(--gl);top:auto;height:44vh}
+  .vit{height:150px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Órbitas de la Tierra y Venus con la trayectoria de la nave"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Venus · Unión Soviética, 1965–1985</div><h1>Rumbo a Venus: las Venera y las Vega</h1></div>
+</div>
+
+<section class="left panel" aria-label="Misiones y tiempo">
+  <h2>Misiones que llegaron a Venus</h2>
+  <div class="grp">Cohete Molniya</div>
+  <div class="mis" id="misA"></div>
+  <div class="grp">Cohete Protón</div>
+  <div class="mis" id="misB"></div>
+  <div class="date" id="date">—</div>
+  <input type="range" id="tl" min="0" max="1000" value="0" aria-label="Fecha del viaje">
+  <div class="row">
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+    <button class="chip" data-spd="2" aria-pressed="false">2 d/s</button>
+    <button class="chip" data-spd="6" aria-pressed="true">6 d/s</button>
+    <button class="chip" data-spd="15" aria-pressed="false">15 d/s</button>
+    <button class="chip" id="all" aria-pressed="false">Todas las rutas</button>
+  </div>
+  <div class="hud" id="hud"></div>
+</section>
+
+<aside class="card panel" aria-label="Ficha">
+  <div class="vit">
+    <canvas id="vit" aria-label="El cohete y la nave en 3D"></canvas>
+    <div class="vbtn"><button class="chip" data-v="rocket" aria-pressed="true">Cohete</button><button class="chip" data-v="craft" aria-pressed="false">Nave</button></div>
+    <div class="vlab" id="vlab"></div>
+  </div>
+  <div class="tabs">
+    <button data-tab="mision" aria-pressed="true">La misión</button>
+    <button data-tab="cohete" aria-pressed="false">El cohete</button>
+    <button data-tab="viaje" aria-pressed="false">La órbita</button>
+    <button data-tab="datos" aria-pressed="false">Datos</button>
+    <button class="say" id="say" aria-pressed="false" hidden>Escuchar</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { materiales, makeMolniya, makeProton, makeVenera } from './naves.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, AU = 149597870.7, MU = 0.01720209895**2;   // UA³/día² (constante de Gauss)
+const KMS = AU/86400;
+
+/* ---------- Misiones ----------
+   Fechas: NASA NSSDC (Venera Mission Summaries / Soviet Venus Missions) y NASA Science «Venus Exploration».
+   Cohete y plataforma: Gunter's Space Page (space.skyrocket.de) cuando la da; «sin confirmar» cuando no.
+   Llegada = entrada en la atmósfera, aterrizaje o entrada en órbita, según la misión. */
+const MIS = [
+  { id:'v3',  n:'Venera 3',  l:'1965-11-16', a:'1966-03-01', r:'mol0', pad:null, nave:'3MV', tipo:'Impacto',
+    first:'Primer objeto humano en tocar otro planeta',
+    txt:'Perdió la comunicación antes de llegar, así que no mandó datos de Venus, pero su cápsula chocó contra el planeta el 1 de marzo de 1966.',
+    kv:[] },
+  { id:'v4',  n:'Venera 4',  l:'1967-06-12', a:'1967-10-18', r:'mol', pad:'Sitio 1/5 (Arranque de Gagarin)', padId:'gagarin', nave:'3MV', tipo:'Sonda en la atmósfera',
+    first:'Primera nave que midió la atmósfera de otro planeta',
+    txt:'Su cápsula de 383 kg bajó en paracaídas durante unos 94 minutos y mandó datos hasta unos 25 km de altura, donde la presión y el calor la aplastaron. Descubrió que la atmósfera es casi toda dióxido de carbono.',
+    kv:[['Dióxido de carbono','90–95 %'],['Datos hasta','≈ 25 km de altura'],['Descenso','≈ 94 min'],['Masa total','1 106 kg']] },
+  { id:'v5',  n:'Venera 5',  l:'1969-01-05', a:'1969-05-16', r:'mol', pad:'Sitio 1/5 (Arranque de Gagarin)', padId:'gagarin', nave:'3MV', tipo:'Sonda en la atmósfera',
+    txt:'Cápsula reforzada de 405 kg, con un paracaídas más chico para bajar más rápido. Transmitió 53 minutos antes de ser destruida por la presión.',
+    kv:[['Transmitió','53 min'],['Cápsula','405 kg'],['Atmósfera','93–97 % CO₂, 2–5 % N₂']] },
+  { id:'v6',  n:'Venera 6',  l:'1969-01-10', a:'1969-05-17', r:'mol', pad:'Sitio 1/5 (Arranque de Gagarin)', padId:'gagarin', nave:'3MV', tipo:'Sonda en la atmósfera',
+    txt:'Gemela de la Venera 5: llegó un día después a otro lugar del planeta y transmitió 51 minutos.',
+    kv:[['Transmitió','51 min'],['Cápsula','405 kg']] },
+  { id:'v7',  n:'Venera 7',  l:'1970-08-17', a:'1970-12-15', r:'mol', pad:null, nave:'3MV', tipo:'Aterrizaje',
+    first:'Primer aterrizaje con datos desde otro planeta',
+    txt:'La primera nave en mandar datos desde la superficie de otro planeta. El paracaídas se rompió y cayó fuerte, pero su señal, muy débil, siguió llegando 23 minutos después de tocar el suelo.',
+    kv:[['Temperatura','475 °C'],['Presión','90 bar (90 veces la de la Tierra)'],['Desde la superficie','23 min'],['Módulo','495 kg']] },
+  { id:'v8',  n:'Venera 8',  l:'1972-03-27', a:'1972-07-22', r:'mol', pad:null, nave:'3MV', tipo:'Aterrizaje',
+    first:'Primer aterrizaje en el lado de día',
+    txt:'Aterrizó en el lado iluminado y midió cuánta luz llega al suelo a través de las nubes. Funcionó 50 minutos.',
+    kv:[['En la superficie','50 min'],['Midió','luz, suelo y viento']] },
+  { id:'v9',  n:'Venera 9',  l:'1975-06-08', a:'1975-10-22', r:'pro', pad:'Sitio 81/24', padId:'site81', nave:'4V1', tipo:'Orbitador + aterrizaje',
+    first:'Primeras fotos desde la superficie de otro planeta · primer satélite de Venus',
+    txt:'Una nave nueva y mucho más pesada. El módulo aterrizó en una ladera llena de rocas y mandó la primera foto tomada en la superficie de otro planeta, en blanco y negro. La parte orbital se quedó dando vueltas a Venus.',
+    kv:[['Temperatura','485 °C'],['Presión','≈ 90 atm'],['En la superficie','53 min'],['Nubes','capa de 30–40 km de grosor']] },
+  { id:'v10', n:'Venera 10', l:'1975-06-14', a:'1975-10-25', r:'pro', pad:'Sitio 81/24', padId:'site81', nave:'4V1', tipo:'Orbitador + aterrizaje',
+    txt:'Gemela de la Venera 9, a unos 2 000 km de distancia: fotografió rocas planas, como losas, y midió el viento en el suelo.',
+    kv:[['Temperatura','465 °C'],['Presión','92 atm'],['Viento en el suelo','3,5 m/s'],['En la superficie','65 min']] },
+  { id:'v11', n:'Venera 11', l:'1978-09-09', a:'1978-12-25', r:'pro1', pad:'Sitio 81/23', padId:'site81', nave:'4V1', tipo:'Sobrevuelo + aterrizaje',
+    txt:'Llegó el 25 de diciembre. Aterrizó a 7–8 m/s y funcionó 95 minutos, pero las tapas de sus cámaras no se abrieron y no hubo fotos.',
+    kv:[['En la superficie','95 min'],['Cámaras','fallaron']] },
+  { id:'v12', n:'Venera 12', l:'1978-09-14', a:'1978-12-21', r:'pro1', pad:'Sitio 81/24', padId:'site81', nave:'4V1', tipo:'Sobrevuelo + aterrizaje',
+    txt:'Salió 5 días después que la Venera 11 pero llegó 4 días antes, por una ruta más rápida (puedes compararlas con «Todas las rutas»). Registró descargas eléctricas, señal de rayos en la atmósfera.',
+    kv:[['En la superficie','110 min'],['Descubrió','descargas eléctricas (rayos)']] },
+  { id:'v13', n:'Venera 13', l:'1981-10-30', a:'1982-03-01', r:'pro1', pad:'Sitio 200/40', padId:'site200', nave:'4V1', tipo:'Sobrevuelo + aterrizaje',
+    first:'Primeras fotos en color de la superficie de Venus',
+    txt:'Tomó las primeras fotos en color del suelo de Venus: un cielo anaranjado y rocas planas. Con un taladro sacó una muestra del suelo y la analizó adentro: basalto, una roca volcánica. Resistió 2 horas y 7 minutos.',
+    kv:[['Temperatura','457 °C'],['Presión','89 atm'],['En la superficie','2 h 7 min'],['Lugar','7,5° S · 303° E'],['Suelo','basalto']] },
+  { id:'v14', n:'Venera 14', l:'1981-11-04', a:'1982-03-05', r:'pro1', pad:'Sitio 200/39', padId:'site200', nave:'4V1', tipo:'Sobrevuelo + aterrizaje',
+    txt:'Gemela de la Venera 13, a unos 1 000 km. También tomó fotos en color y analizó el suelo: otro tipo de basalto.',
+    kv:[['Temperatura','465 °C'],['Presión','94 atm'],['Lugar','13,25° S · 310° E'],['Suelo','basalto toleítico']] },
+  { id:'v15', n:'Venera 15', l:'1983-06-02', a:'1983-10-10', r:'pro1', pad:'Sitio 200/39', padId:'site200', nave:'4V2', tipo:'Orbitador con radar',
+    first:'Primer mapa por radar desde órbita de Venus',
+    txt:'No llevaba módulo de aterrizaje: en su lugar, un radar que «ve» a través de las nubes. Junto con la Venera 16 hizo el mapa del norte de Venus, desde el polo hasta 30° N.',
+    kv:[['Detalle del radar','1–2 km'],['Mapa','del polo norte a 30° N']] },
+  { id:'v16', n:'Venera 16', l:'1983-06-07', a:'1983-10-14', r:'pro1', pad:'Sitio 200/40', padId:'site200', nave:'4V2', tipo:'Orbitador con radar',
+    txt:'Gemela de la Venera 15: llegó 4 días después y se repartieron el trabajo de mapear el norte del planeta.',
+    kv:[['Mapa','del polo norte a 30° N']] },
+  { id:'g1',  n:'Vega 1',    l:'1984-12-15', a:'1985-06-11', r:'pro1', pad:'Sitio 200/39', padId:'site200', nave:'5VK', tipo:'Aterrizaje + globo + cometa Halley',
+    first:'Primer globo en la atmósfera de otro planeta',
+    txt:'Al pasar por Venus soltó un módulo de aterrizaje y un globo que flotó unas 48 horas a 54 km de altura, llevado por el viento. Después siguió de largo y pasó junto al cometa Halley el 6 de marzo de 1986.',
+    kv:[['Globo','≈ 48 h a 54 km'],['Cometa Halley','6 mar. 1986']] },
+  { id:'g2',  n:'Vega 2',    l:'1984-12-21', a:'1985-06-15', r:'pro1', pad:'Sitio 200/40', padId:'site200', nave:'5VK', tipo:'Aterrizaje + globo + cometa Halley',
+    txt:'Igual que la Vega 1: módulo, globo y luego el cometa Halley (9 de marzo de 1986). Su módulo analizó el suelo y su globo midió ráfagas y vientos de hasta 240 km/h.',
+    kv:[['Globo','≈ 48 h a 54 km'],['Vientos','hasta 240 km/h'],['Cometa Halley','9 mar. 1986']] },
+];
+const ROCKET = {
+  mol0: { name:'Molniya (8K78)', fam:'mol' }, mol: { name:'Molniya‑M (8K78M)', fam:'mol' },
+  pro: { name:'Protón‑K / Bloque D (8K82K)', fam:'pro' }, pro1: { name:'Protón‑K / Bloque D‑1', fam:'pro' },
+};
+const MID = Object.fromEntries(MIS.map(m => [m.id, m]));
+
+/* ---------- Efemérides y trayectorias ----------
+   Tierra y Venus: elementos keplerianos de JPL (Standish, 1800–2050).
+   Trayectoria: problema de Lambert (algoritmo de Curtis con variables universales): la única órbita alrededor del Sol
+   que sale de donde estaba la Tierra el día del lanzamiento y llega a donde estaba Venus el día de llegada.
+   Después se integra con la gravedad del Sol (Runge‑Kutta) para dibujarla. No incluye las correcciones de rumbo. */
+const EARTH = { el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] };
+const VENUS = { el:[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255], rate:[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418] };
+function helio(p, jd){
+  const T = (jd - 2451545)/36525, [a,e,I,L,w,O] = p.el.map((v,i) => v + p.rate[i]*T);
+  let M = ((L - w) % 360 + 540) % 360 - 180; M *= D2R;
+  let E = M + e*Math.sin(M); for (let k=0;k<10;k++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+  const xp = a*(Math.cos(E) - e), yp = a*Math.sqrt(1-e*e)*Math.sin(E), om = (w-O)*D2R, Om = O*D2R, In = I*D2R;
+  const co=Math.cos(om), so=Math.sin(om), cO=Math.cos(Om), sO=Math.sin(Om), cI=Math.cos(In), sI=Math.sin(In);
+  return [(co*cO - so*sO*cI)*xp + (-so*cO - co*sO*cI)*yp, (co*sO + so*cO*cI)*xp + (-so*sO + co*cO*cI)*yp, so*sI*xp + co*sI*yp];
+}
+const sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k), dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], norm=a=>Math.sqrt(dot(a,a)), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const stC = z => z > 0 ? (1 - Math.cos(Math.sqrt(z)))/z : z < 0 ? (Math.cosh(Math.sqrt(-z)) - 1)/(-z) : 1/2;
+const stS = z => z > 0 ? (Math.sqrt(z) - Math.sin(Math.sqrt(z)))/z**1.5 : z < 0 ? (Math.sinh(Math.sqrt(-z)) - Math.sqrt(-z))/(-z)**1.5 : 1/6;
+function lambert(r1, r2, t){
+  const R1 = norm(r1), R2 = norm(r2); let th = Math.acos(Math.max(-1, Math.min(1, dot(r1,r2)/(R1*R2)))); if (cross(r1,r2)[2] < 0) th = 2*Math.PI - th; // sentido directo
+  const A = Math.sin(th)*Math.sqrt(R1*R2/(1 - Math.cos(th)));
+  const y = z => R1 + R2 + A*(z*stS(z) - 1)/Math.sqrt(stC(z));
+  const F = z => (y(z)/stC(z))**1.5*stS(z) + A*Math.sqrt(y(z)) - Math.sqrt(MU)*t;
+  let lo = -20, hi = 4*Math.PI*Math.PI - 1e-6; while (y(lo) < 0) lo += 0.05;
+  for (let k=0;k<200;k++){ const m = (lo + hi)/2; if (F(m) > 0) hi = m; else lo = m; }
+  const z = (lo + hi)/2, Y = y(z), f = 1 - Y/R1, g = A*Math.sqrt(Y/MU), gd = 1 - Y/R2;
+  return { v1: mul(sub(r2, mul(r1,f)), 1/g), v2: mul(sub(mul(r2,gd), r1), 1/g), th: th/D2R };
+}
+const jdOf = s => Date.parse(s + 'T12:00:00Z')/86400000 + 2440587.5;
+const velOf = (p, jd) => mul(sub(helio(p, jd + 0.5), helio(p, jd - 0.5)), 1);
+const H = 0.25;   // paso de integración: 6 horas
+function solve(m){
+  const t1 = jdOf(m.l), t2 = jdOf(m.a), r1 = helio(EARTH, t1), r2 = helio(VENUS, t2), L = lambert(r1, r2, t2 - t1);
+  const acc = r => mul(r, -MU/norm(r)**3), pts = [r1.slice()]; let r = r1.slice(), v = L.v1.slice();
+  const N = Math.round((t2 - t1)/H), h = (t2 - t1)/N, vel = [norm(v)];
+  for (let i=0;i<N;i++){
+    const k1v=acc(r), k1r=v, k2v=acc(add(r,mul(k1r,h/2))), k2r=add(v,mul(k1v,h/2)), k3v=acc(add(r,mul(k2r,h/2))), k3r=add(v,mul(k2v,h/2)), k4v=acc(add(r,mul(k3r,h))), k4r=add(v,mul(k3v,h));
+    r = add(r, mul(add(add(k1r,mul(k2r,2)), add(mul(k3r,2),k4r)), h/6)); v = add(v, mul(add(add(k1v,mul(k2v,2)), add(mul(k3v,2),k4v)), h/6));
+    pts.push(r.slice()); vel.push(norm(v)); }
+  Object.assign(m, { t1, t2, pts, vel, h, ang: L.th, days: t2 - t1,
+    vinf1: norm(sub(L.v1, velOf(EARTH, t1)))*KMS, vinf2: norm(sub(L.v2, velOf(VENUS, t2)))*KMS });
+}
+MIS.forEach(solve);
+
+/* ---------- Escena: el sistema solar interior visto desde arriba (1 UA = 10 unidades) ---------- */
+const S = 10, toV = ([x,y,z]) => new THREE.Vector3(x*S, z*S, -y*S);
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 5000);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.minDistance = 4; controls.maxDistance = 80;
+camera.position.set(0, 31, 15); controls.target.set(0, 0, 0);
+{ const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3);
+  for (let i=0;i<N;i++){ const u = Math.random()*2-1, t = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u); p.set([1500*s*Math.cos(t), 1500*u, 1500*s*Math.sin(t)], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa6c8, size:1.2, sizeAttenuation:false }))); }
+const glow = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.2,'rgba(255,230,170,.9)'); gr.addColorStop(.5,'rgba(255,170,60,.25)'); gr.addColorStop(1,'rgba(255,140,40,0)');
+  x.fillStyle = gr; x.fillRect(0,0,128,128); return new THREE.CanvasTexture(c); })();
+const sunS = new THREE.Sprite(new THREE.SpriteMaterial({ map:glow, depthWrite:false, blending:THREE.AdditiveBlending })); sunS.scale.setScalar(3.2); scene.add(sunS);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 16), new THREE.MeshBasicMaterial({ color:0xffe7a8 })));
+// órbitas
+function orbitLine(p, col, jd){ const pts = []; const P = p === EARTH ? 365.25 : 224.7;
+  for (let i=0;i<=360;i++) pts.push(toV(helio(p, jd + i/360*P)));
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:.45 })); }
+let oE = orbitLine(EARTH, 0x6fa8ff, 2440000), oV = orbitLine(VENUS, 0xf2c66d, 2440000); scene.add(oE, oV);
+const ball = (r, col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshBasicMaterial({ color:col })); scene.add(m); return m; };
+const earth = ball(0.22, 0x6fa8ff), venus = ball(0.2, 0xf2c66d);
+const craft = new THREE.Sprite(new THREE.SpriteMaterial({ map:glow, color:0xff8a5c, depthWrite:false, blending:THREE.AdditiveBlending })); craft.scale.setScalar(0.9); scene.add(craft);
+const lbl = (txt, col, cls='') => { const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = txt; d.style.color = col; document.body.appendChild(d); return d; };
+const L = { sun: lbl('Sol','#ffe7a8'), earth: lbl('Tierra','#6fa8ff'), venus: lbl('Venus','#f2c66d'), craft: lbl('','#ff8a5c'), l: lbl('','#9a9fb3','ev'), a: lbl('','#9a9fb3','ev') };
+const mkL = (col) => { const m = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 32), new THREE.MeshBasicMaterial({ color:col, side:THREE.DoubleSide, transparent:true, opacity:.9 })); m.rotation.x = -Math.PI/2; scene.add(m); return m; };
+const markL = mkL(0x6fa8ff), markA = mkL(0xf2c66d);
+// rutas: la elegida (pasado brillante, futuro tenue) y, opcional, todas
+let pathDone, pathTodo, allPaths = new THREE.Group(); scene.add(allPaths); allPaths.visible = false;
+for (const m of MIS){ const g = new THREE.BufferGeometry().setFromPoints(m.pts.filter((_, i) => i % 4 === 0).map(toV));
+  m.faint = new THREE.Line(g, new THREE.LineBasicMaterial({ color: ROCKET[m.r].fam === 'mol' ? 0xb8d0a8 : 0xc9d3e6, transparent:true, opacity:.35 })); allPaths.add(m.faint); }
+
+/* ---------- Vitrina: el cohete y la nave ---------- */
+const vc = $('vit'), vr = new THREE.WebGLRenderer({ canvas:vc, antialias:true, alpha:true });
+vr.setPixelRatio(Math.min(devicePixelRatio, 2)); vr.outputColorSpace = THREE.SRGBColorSpace; vr.shadowMap.enabled = true;
+const vs = new THREE.Scene(), vcam = new THREE.PerspectiveCamera(32, 1, 0.1, 2000);
+const vctl = new OrbitControls(vcam, vc); vctl.enableDamping = true; vctl.enablePan = false; vctl.autoRotate = true; vctl.autoRotateSpeed = 1.2;
+vs.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3226, 1.1));
+const vsun = new THREE.DirectionalLight(0xfff1dc, 2.4); vsun.position.set(30, 60, 40); vsun.castShadow = true; vsun.shadow.mapSize.set(1024,1024);
+Object.assign(vsun.shadow.camera, { left:-40, right:40, top:70, bottom:-10, near:1, far:200 }); vs.add(vsun);
+const vfloor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({ color:0x55504a, roughness:1 })); vfloor.rotation.x = -Math.PI/2; vfloor.receiveShadow = true; vs.add(vfloor);
+const MAT = materiales(THREE);
+let vObj = null, vMode = 'rocket';
+function showVitrina(){
+  if (vObj) vs.remove(vObj);
+  const m = cur, fam = ROCKET[m.r].fam;
+  if (vMode === 'rocket'){
+    vObj = fam === 'mol' ? makeMolniya(THREE, MAT) : makeProton(THREE, MAT);
+    vfloor.visible = true; const h = vObj.userData.alto;
+    vcam.position.set(h*1.3, h*0.5, h*1.85); vctl.target.set(0, h*0.48, 0);
+    $('vlab').textContent = `${ROCKET[m.r].name} · ${String(h).replace('.', ',')} m de alto`;
+  } else {
+    vObj = makeVenera(THREE, MAT, m.nave);
+    vfloor.visible = false; const h = vObj.userData.alto;
+    vcam.position.set(h*1.9, h*1.15, h*2.4); vctl.target.set(0, h*0.5, 0);
+    $('vlab').textContent = `${vObj.userData.nombre} · modelo aproximado · ≈ ${String(h).replace('.', ',')} m`;
+  }
+  vObj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  vs.add(vObj); vctl.update();
+}
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vMode = b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); showVitrina(); });
+
+/* ---------- Estado ---------- */
+let cur = MID.v4, jd = 0, playing = true, spd = 6;
+const fmtD = s => new Date(Date.parse(s + 'T12:00:00Z')).toLocaleDateString('es-EC', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+const fmtJ = j => new Date((j - 2440587.5)*86400000).toLocaleDateString('es-EC', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+const nf = (x, d=0) => { const [i, f] = Math.abs(x).toFixed(d).split('.'); return (x < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (f ? ',' + f : ''); };
+
+function select(id){
+  cur = MID[id];
+  document.querySelectorAll('.mis button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  if (pathDone) scene.remove(pathDone, pathTodo);
+  const all = cur.pts.map(toV);
+  pathDone = new THREE.Line(new THREE.BufferGeometry().setFromPoints(all), new THREE.LineBasicMaterial({ color:0xff8a5c }));
+  pathTodo = new THREE.Line(new THREE.BufferGeometry().setFromPoints(all), new THREE.LineDashedMaterial({ color:0xff8a5c, dashSize:.25, gapSize:.18, transparent:true, opacity:.45 }));
+  pathTodo.computeLineDistances(); scene.add(pathDone, pathTodo);
+  scene.remove(oE, oV); oE = orbitLine(EARTH, 0x6fa8ff, cur.t1); oV = orbitLine(VENUS, 0xf2c66d, cur.t1); scene.add(oE, oV);
+  markL.position.copy(toV(helio(EARTH, cur.t1))); markA.position.copy(toV(helio(VENUS, cur.t2)));
+  L.l.textContent = 'Despegue · ' + fmtD(cur.l); L.a.textContent = 'Llegada · ' + fmtD(cur.a); L.craft.textContent = cur.n;
+  for (const m of MIS) m.faint.material.opacity = m === cur ? 0 : .35;
+  jd = cur.t1 - 8; playing = true; $('play').textContent = 'Pausa'; $('play').setAttribute('aria-pressed', true);
+  showVitrina(); renderTab();
+}
+for (const m of MIS){
+  const b = document.createElement('button'); b.dataset.id = m.id; b.innerHTML = `${m.n.replace('Venera ','V‑').replace('Vega ','Vega ')}<small>${m.l.slice(0,4)}</small>`;
+  b.title = m.n; b.onclick = () => select(m.id); $(ROCKET[m.r].fam === 'mol' ? 'misA' : 'misB').appendChild(b);
+}
+$('play').onclick = () => { playing = !playing; if (playing && jd >= cur.t2 + 10) jd = cur.t1 - 8; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = +b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('all').onclick = () => { allPaths.visible = !allPaths.visible; $('all').setAttribute('aria-pressed', allPaths.visible); };
+$('tl').oninput = e => { jd = cur.t1 - 8 + (+e.target.value/1000)*(cur.days + 18); playing = false; $('play').textContent = 'Seguir'; $('play').setAttribute('aria-pressed', false); };
+
+/* ---------- Ficha ---------- */
+let tab = 'mision';
+const kv = rows => `<div class="kv">${rows.map(([k,v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+const TABS = {
+  mision: () => { const m = cur, R = ROCKET[m.r];
+    return `<h3>${m.n}</h3>
+      <span class="badge">${m.tipo}</span>${m.first ? `<span class="badge first">${m.first}</span>` : ''}
+      <p>${m.txt}</p>
+      ${kv([['Despegue', fmtD(m.l)], ['Cohete', R.name], ['Plataforma en Baikonur', m.pad || 'sin confirmar'], ['Llegada a Venus', fmtD(m.a)], ['Viaje', nf(m.days) + ' días'], ...m.kv])}
+      <a class="golink" href="../baikonur/#${m.padId || 'gagarin'}">Ver ${m.padId === 'site200' ? 'el Sitio 200' : m.padId === 'site81' ? 'el Sitio 81' : 'el Arranque de Gagarin'} en Baikonur 3D →</a>
+      ${!m.pad ? `<p class="note">No encontré en las fuentes de qué plataforma exacta salió. Los Molniya de esos años despegaban del Sitio 1 (Arranque de Gagarin) o del Sitio 31.</p>` : ''}`; },
+  cohete: () => { const fam = ROCKET[cur.r].fam;
+    return fam === 'mol' ? `<h3>Molniya‑M</h3>
+      <p>Es el mismo cohete R‑7 que llevó a Gagarin al espacio, con dos etapas más encima. Primero ponía la nave en una órbita baja alrededor de la Tierra y, al rato, la cuarta etapa (el bloque L) encendía su motor para escapar hacia Venus.</p>
+      ${kv([['Alto','43,4 m'],['Etapas','4 (núcleo + 4 laterales, bloque I, bloque L)'],['Motores al despegar','5 (4 RD‑107 + 1 RD‑108)'],['Llevó','Venera 3 a 8'],['Base','Baikonur (Kazajistán)']])}
+      <h4>¿Por qué 4 etapas?</h4>
+      <p>Para irse de la Tierra hay que llegar a unos 11,2 km/s, y para Venus un poco más. Cada etapa que se suelta deja atrás peso muerto, así el resto del cohete acelera más con el mismo combustible.</p>`
+    : `<h3>Protón‑K con Bloque D</h3>
+      <p>Un cohete mucho más grande, diseñado para cargas pesadas. Desde 1975 las Venera pesaban unos 5 000 kg (cuatro veces más que las primeras), así que hizo falta el Protón. Sus 6 tanques de afuera tienen combustible y el del centro, oxidante; cada tanque de afuera lleva un motor abajo.</p>
+      ${kv([['Alto','≈ 57 m'],['Ancho de la base','7,4 m'],['Etapas','3 + el Bloque D (que enciende en órbita)'],['Motores al despegar','6 RD‑253'],['Llevó','Venera 9 a 16, Vega 1 y 2'],['Base','Baikonur: Sitios 81 y 200']])}`; },
+  viaje: () => { const m = cur;
+    return `<h3>La órbita de ${m.n}</h3>
+      <p>La nave no va en línea recta: al salir de la Tierra ya viaja con ella alrededor del Sol a casi 30 km/s. El cohete le cambia un poco la velocidad para que su órbita se «achique» y toque la de Venus justo cuando Venus pasa por ahí.</p>
+      ${kv([['Ángulo recorrido alrededor del Sol', nf(m.ang) + '°'],['Velocidad extra al salir de la Tierra', nf(m.vinf1,1) + ' km/s'],['Velocidad al llegar, respecto a Venus', nf(m.vinf2,1) + ' km/s'],['Duración', nf(m.days) + ' días']])}
+      <p>${m.ang > 180 ? 'Esta nave dio <b>más de media vuelta</b> alrededor del Sol (ruta larga). Por eso tardó casi 6 meses.' : 'Esta nave dio <b>menos de media vuelta</b> alrededor del Sol (ruta corta).'}</p>
+      <h4>¿Cuándo se puede salir?</h4>
+      <p>Solo cuando la Tierra y Venus están en la posición justa, cada 19 meses más o menos. Por eso las Venera salían en parejas: 5 y 6 en 1969, 9 y 10 en 1975, 11 y 12 en 1978… Activa «Todas las rutas» para verlo.</p>
+      <p class="note">La ruta se calcula aquí: es la órbita alrededor del Sol que une la posición real de la Tierra el día del despegue con la de Venus el día de llegada. No incluye las pequeñas correcciones de rumbo del viaje ni el tramo cerca de cada planeta.</p>`; },
+  datos: () => `<h3>Datos y fuentes</h3>
+    <table><tr><th>Nave</th><th>Despegue</th><th>Llegada</th><th>Plataforma</th></tr>
+      ${MIS.map(m => `<tr><td>${m.n}</td><td class="n">${m.l}</td><td class="n">${m.a}</td><td>${m.pad ? m.pad.replace(' (Arranque de Gagarin)','') : '—'}</td></tr>`).join('')}</table>
+    <h4>Sobre Venus</h4>
+    <p>La atmósfera es 96,5 % dióxido de carbono y 3,5 % nitrógeno, y las nubes son de ácido sulfúrico, entre unos 45 y 70 km de altura. Por eso desde afuera no se ve el suelo y hubo que bajar o usar radar. En la superficie hay unos 465 °C y 92 veces la presión de la Tierra: los módulos aguantaron entre minutos y un par de horas.</p>
+    <p>Hubo más intentos soviéticos que no llegaron (Venera 1 y 2 perdieron el contacto en el camino, y varias naves no salieron de la órbita de la Tierra). Otros países también fueron a Venus: Mariner 2 (EE. UU., 1962) fue la primera en pasar cerca, las sondas Pioneer Venus (1978) atravesaron la atmósfera y Magellan (1990–1994) hizo el mapa por radar de todo el planeta. Pero solo las naves soviéticas aterrizaron y tomaron fotos del suelo.</p>
+    <ul class="src">
+      <li><a href="https://science.nasa.gov/venus/exploration/" target="_blank" rel="noopener">NASA Science: Venus Exploration</a> (lista de todas las misiones)</li>
+      <li>NASA NSSDC: «Soviet Venus Missions» y «Venera Mission Summaries, 1967–1984»</li>
+      <li><a href="https://space.skyrocket.de/doc_lau_det/proton-k_blok-d-1.htm" target="_blank" rel="noopener">Gunter's Space Page: Protón‑K Blok‑D‑1</a>, <a href="https://space.skyrocket.de/doc_lau_det/proton-k_blok-d.htm" target="_blank" rel="noopener">Protón‑K Blok‑D</a> y <a href="https://space.skyrocket.de/doc_lau_det/molniya-m_blok-vl.htm" target="_blank" rel="noopener">Molniya‑M</a> (plataformas)</li>
+      <li>Órbitas de la Tierra y Venus: elementos keplerianos de JPL (Standish).</li>
+    </ul>
+    <p class="note">Los modelos de las naves son aproximados (forma y tamaño general). Las fechas de llegada de Venera 3, 8, 14 y 16 y de las Vega no aparecen en los resúmenes de la NASA que revisé: son las que se publican habitualmente para cada misión y pueden variar en un día.</p>`,
+};
+function renderTab(){ stopSpeak(); document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab)); $('body').innerHTML = TABS[tab](); }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderTab(); });
+const VOICE = 'speechSynthesis' in window; let speaking = false;
+function stopSpeak(){ if (VOICE) try { speechSynthesis.cancel(); } catch(e){} speaking = false; $('say').textContent = 'Escuchar'; $('say').setAttribute('aria-pressed', false); }
+if (VOICE){ $('say').hidden = false; $('say').onclick = () => { if (speaking) return stopSpeak();
+  const u = new SpeechSynthesisUtterance([...$('body').querySelectorAll('h3,p,li')].map(e => e.textContent).join('. ')); u.lang = 'es-ES';
+  const v = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)); if (v) u.voice = v; u.onend = stopSpeak; speechSynthesis.speak(u); speaking = true; $('say').textContent = 'Detener'; $('say').setAttribute('aria-pressed', true); }; }
+
+/* ---------- Bucle ---------- */
+const v3 = new THREE.Vector3();
+function place(el, pos, show = true){ v3.copy(pos).project(camera); const ok = show && v3.z < 1;
+  el.hidden = !ok; if (ok){ el.style.left = (v3.x*.5+.5)*innerWidth + 'px'; el.style.top = (-v3.y*.5+.5)*innerHeight + 'px'; } }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h;
+  if (w > 980) camera.setViewOffset(w, h, 50, -10, w, h); else camera.setViewOffset(w, h, 0, h*0.2, w, h); camera.updateProjectionMatrix();
+  const r = vc.getBoundingClientRect(); vr.setSize(r.width, r.height, false); vcam.aspect = r.width/Math.max(1, r.height); vcam.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+let fitted = false;
+function fitOnce(){ if (fitted) return; fitted = true; camera.position.multiplyScalar(Math.max(1, 1.0/camera.aspect)); }
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  if (playing){ jd += dt*spd; if (jd > cur.t2 + 10){ jd = cur.t2 + 10; playing = false; $('play').textContent = 'Otra vez'; $('play').setAttribute('aria-pressed', false); } }
+  const pe = toV(helio(EARTH, jd)), pv = toV(helio(VENUS, jd)); earth.position.copy(pe); venus.position.copy(pv);
+  // posición de la nave: en la Tierra antes del despegue, sobre la ruta durante el viaje, con Venus al llegar
+  const k = (jd - cur.t1)/cur.h, i = Math.max(0, Math.min(cur.pts.length - 1, Math.floor(k)));
+  const travelling = jd >= cur.t1 && jd <= cur.t2;
+  let rp = cur.pts[i]; if (travelling && i < cur.pts.length - 1){ const f = k - i; rp = add(mul(cur.pts[i], 1-f), mul(cur.pts[i+1], f)); }
+  craft.position.copy(jd < cur.t1 ? pe : jd > cur.t2 ? pv : toV(rp));
+  const n = Math.max(0, Math.min(cur.pts.length, Math.floor(k) + 1));
+  pathDone.geometry.setDrawRange(0, n); pathTodo.geometry.setDrawRange(Math.max(0, n - 1), cur.pts.length);
+  $('date').textContent = fmtJ(jd);
+  if (document.activeElement !== $('tl')) $('tl').value = Math.round((jd - cur.t1 + 8)/(cur.days + 18)*1000);
+  if (Math.floor(now/200) !== Math.floor((now - dt*1000)/200)){
+    const rr = jd < cur.t1 ? helio(EARTH, jd) : jd > cur.t2 ? helio(VENUS, jd) : rp, dEarth = norm(sub(rr, helio(EARTH, jd)))*AU;
+    const vh = travelling ? cur.vel[i]*KMS : norm(velOf(jd < cur.t1 ? EARTH : VENUS, jd))*KMS;
+    $('hud').innerHTML = jd < cur.t1 ? `Faltan <output>${nf(cur.t1 - jd)}</output> días para el despegue desde Baikonur.`
+      : jd > cur.t2 ? `<b>${cur.n}</b> llegó a Venus después de <output>${nf(cur.days)}</output> días.`
+      : `Día <output>${nf(jd - cur.t1)}</output> de ${nf(cur.days)}<br>Distancia al Sol: <output>${nf(norm(rr)*AU/1e6,1)}</output> millones de km<br>Velocidad alrededor del Sol: <output>${nf(vh,1)}</output> km/s<br>Distancia a la Tierra: <output>${nf(dEarth/1e6,1)}</output> millones de km`;
+  }
+  controls.update(); renderer.render(scene, camera);
+  place(L.sun, new THREE.Vector3()); place(L.earth, pe); place(L.venus, pv); place(L.craft, craft.position, travelling);
+  place(L.l, markL.position); place(L.a, markA.position);
+  vctl.update(); vr.render(vs, vcam);
+  requestAnimationFrame(frame);
+}
+resize(); fitOnce();
+select((new URLSearchParams(location.search).get('m')) in MID ? new URLSearchParams(location.search).get('m') : 'v4');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
