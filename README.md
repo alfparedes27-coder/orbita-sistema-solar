@@ -59,6 +59,16 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   del Protón‑K con Bloque D y de las naves 3MV, 4V‑1, 4V‑2 y 5VK (aproximados); los usa también el Baikonur 3D, que muestra el Molniya‑M en el
   Arranque de Gagarin y el Protón‑K en los sitios 81 y 200, con el recorrido «Rumbo a Venus». La órbita de cada nave se calcula con el problema de
   Lambert entre la Tierra el día del despegue y Venus el día de llegada (elementos de JPL) y se integra con la gravedad del Sol.
+- `simulaciones/mercurio/`: BepiColombo, la nave de ESA y JAXA: modelo 3D aproximado de la pila (MTM, MPO, MOSIF, Mio) con despiece, trayectoria
+  aproximada de 2018 a 2026 (arcos de Lambert entre los 9 sobrevuelos en sus fechas reales), medidor de por qué hay que frenar, la entrada en órbita
+  del 21 nov 2026 y las órbitas polares previstas de MPO y Mio.
+- `simulaciones/urano/`: el planeta acostado: estaciones de Urano con el polo de la IAU y la órbita de JPL; la latitud subsolar se calcula en vivo y
+  los solsticios y equinoccios los encuentra la propia página (equinoccio de dic 2007, próximo solsticio en abr 2030); muñequitos en los polos,
+  anillos y lunas en el plano del ecuador y comparación con la Tierra.
+- `simulaciones/neptuno/`: el descubrimiento de Neptuno (1846): integrador de N cuerpos (RK4) desde estados de astronomy-engine, «tablas» de Urano
+  ajustadas a 1781–1821 sin Neptuno, juego del «planeta X» y el cielo de Berlín del 23 sep 1846 con las estrellas de `datos/cielo.json`.
+- `simulaciones/asteroides/`: DART y Hera: pilota el choque contra Dimorphos (26 sep 2022) con la cámara DRACO, cronómetro del periodo
+  (−33,0 ± 1,0 min), laboratorio de transferencia de momento (Δv = β·m·v/M) y la llegada de Hera (nov 2026). Desde Apophis en el simulador.
 - `simulaciones/estaciones/`: estaciones espaciales, una por tanda. `iss/` es la Estación Espacial Internacional: órbita en vivo con SGP4
   (TLE de CelesTrak, `comun/satellite.min.js`) y pasos visibles desde Guayaquil; interior recorrible de los 18 módulos (`interior.js`, con volúmenes
   de colisión y rutas entre escotillas) con la Tierra real en las ventanas; armado de 1998 a 2026 (`datos.js`) y el lanzamiento de cada pieza

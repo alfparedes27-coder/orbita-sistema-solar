@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El planeta acostado · Estaciones de Urano</title>
+<meta name="description" content="Urano gira acostado (97,8°): cada polo pasa unos 42 años con Sol y 42 a oscuras. Latitud subsolar calculada en vivo con el polo de la IAU y la órbita de JPL, y comparación con la Tierra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la órbita de Urano a pantalla completa, "reloj de estaciones" a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.88); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --ura:#9fe3e6; --ura-ink:#06191a;
+  --sun:#ffc94a; --night:#7f8cff; --sol:#ffb547; --eq:#7fd8ff; --earth:#6fb2ff; --ok:#7ee2a8;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ura)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ura);border-color:var(--ura);color:var(--ura-ink)}
+.chip:hover{border-color:var(--line2)}
+.chip.cmp{border-color:var(--earth);color:var(--earth)}
+.chip.cmp[aria-pressed=true]{background:var(--earth);color:#061325}
+/* reloj de estaciones */
+.clock{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:310px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.clock h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.date{font:500 13px var(--f-data);color:var(--ink);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--ura);margin:2px 0}
+.yrs{display:flex;justify-content:space-between;font:500 10.5px var(--f-data);color:var(--faint)}
+.speed{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.speed .chip,.row .chip{padding:4px 8px;font-size:12px}
+.row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.ssl{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#gauge{width:96px;height:96px;display:block}
+.ssl .big{font:500 24px var(--f-data);color:var(--sun);line-height:1.1}
+.ssl small{display:block;font-size:12px;color:var(--dim);line-height:1.4}
+.season{font:600 12.5px var(--f-display);color:var(--ink);margin-top:3px}
+.poles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.pole{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:rgba(255,255,255,.02)}
+.pole b{display:block;font:600 12px var(--f-display);letter-spacing:.04em}
+.pole .st{display:flex;align-items:center;gap:6px;font:600 13px var(--f-display);margin:3px 0 1px}
+.pole .ico{width:18px;height:18px;border-radius:50%;flex:none}
+.pole.day .ico{background:radial-gradient(circle at 40% 40%,#fff6c8,#ffc94a 55%,#d9881a);box-shadow:0 0 10px #ffc94a}
+.pole.night .ico{background:#141a2e;box-shadow:inset -5px -3px 0 0 #c8d0ff}
+.pole.day .st{color:var(--sun)} .pole.night .st{color:var(--night)}
+.pole .n{font:500 12px var(--f-data);color:var(--ink)}
+.pole small{display:block;font-size:11px;color:var(--dim);line-height:1.35}
+.cmpbtn{width:100%;margin-top:10px;padding:7px 10px;font-weight:600}
+/* tarjeta */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:390px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--ura);border-color:var(--ura);color:var(--ura-ink)}
+.say{margin-left:auto}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--ura)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);text-align:right}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.go{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.go .chip{font-size:12px;padding:4px 8px}
+canvas.mini{width:100%;display:block;background:#07080d;border-radius:8px;border:1px solid var(--line);margin:6px 0}
+svg.fig{width:100%;height:auto;display:block;background:#07080d;border-radius:8px;border:1px solid var(--line);margin:6px 0}
+/* etiquetas y avisos */
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.lbl.mk{font-weight:500;font-size:11px}
+.lbl.mk i{font-style:normal;color:var(--dim);display:block;font-size:10.5px}
+.side{position:fixed;z-index:3;font:600 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;pointer-events:none;max-width:46vw}
+.side span{display:block;font:500 11.5px var(--f-body);letter-spacing:0;text-transform:none;color:var(--dim);margin-top:2px}
+.warn{position:fixed;z-index:3;font-size:11px;color:var(--faint);pointer-events:none;text-shadow:0 1px 2px #000}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--sun)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .clock{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .clock h2{display:none}
+  .date{margin:0 0 2px;font-size:11.5px}
+  .yrs{display:none}
+  .speed,.row{margin:4px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .speed .chip,.row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .ssl{grid-template-columns:52px 1fr;gap:8px;margin-top:5px;padding-top:5px}
+  #gauge{width:52px;height:52px}
+  .ssl .big{font-size:17px}
+  .ssl small{font-size:11px;line-height:1.3}
+  .ssl small.long{display:none}
+  .season{font-size:11.5px;margin-top:1px}
+  .poles{margin-top:5px;gap:5px}
+  .pole{padding:4px 6px}
+  .pole b{font-size:10.5px}
+  .pole .st{font-size:11.5px;margin:1px 0}
+  .pole .ico{width:13px;height:13px}
+  .pole .n{font-size:11px}
+  .pole small{display:none}
+  .cmpbtn{margin-top:5px;padding:5px 8px;font-size:12px}
+  .card{width:auto;left:var(--gl);top:auto;height:31vh}
+  .poles .pole b{display:inline} .pole .st{display:inline-flex;margin-left:6px}
+  .toast{bottom:calc(31vh + 26px + var(--bot))}
+  .side{font-size:10px;padding:4px 7px}
+  .lbl.mk i{display:none}
+  .cmpmode .ssl,.cmpmode .poles{display:none}
+  .cmpmode .card{height:24vh}
+  .side span{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Urano, con su eje acostado, dando la vuelta al Sol"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Urano · física real</div><h1>El planeta acostado</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="orbit" aria-pressed="true">Órbita</button>
+    <button class="chip" data-view="follow" aria-pressed="false">Urano de cerca</button>
+    <button class="chip" data-view="sun" aria-pressed="false">Visto desde el Sol</button>
+  </div>
+</div>
+
+<section class="clock panel" aria-label="Reloj de estaciones">
+  <h2>Reloj de estaciones</h2>
+  <div class="date" id="date">—</div>
+  <input type="range" id="yr" min="1950" max="2100" step="0.01" value="2026" aria-label="Año">
+  <div class="yrs"><span>1950</span><span>2100</span></div>
+  <div class="speed" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" data-spd="0" aria-pressed="false">Pausa</button>
+    <button class="chip" data-spd="1" aria-pressed="true">1 año/s</button>
+    <button class="chip" data-spd="3" aria-pressed="false">3 años/s</button>
+    <button class="chip" data-spd="8" aria-pressed="false">8 años/s</button>
+    <button class="chip" id="now">Hoy</button>
+    <button class="chip" data-go="1986.065">Voyager 1986</button>
+    <button class="chip" data-go="eq2007">Equinoccio 2007</button>
+    <button class="chip" data-go="sol2030">Solsticio 2030</button>
+  </div>
+  <div class="ssl">
+    <svg id="gauge" viewBox="-50 -50 100 100" aria-label="Urano visto de lado con la luz del Sol"></svg>
+    <div>
+      <small class="long">El Sol está justo encima del paralelo</small>
+      <div class="big" id="sslv">—</div>
+      <div class="season" id="season">—</div>
+      <small class="long">Latitud subsolar: ángulo entre el ecuador de Urano y la dirección al Sol.</small>
+    </div>
+  </div>
+  <div class="poles">
+    <div class="pole" id="pN"><b>Polo norte (IAU)</b><div class="st"><i class="ico"></i><span>—</span></div><div class="n">—</div><small>—</small></div>
+    <div class="pole" id="pS"><b>Polo sur (IAU)</b><div class="st"><i class="ico"></i><span>—</span></div><div class="n">—</div><small>—</small></div>
+  </div>
+  <button class="chip cmp cmpbtn" id="cmp" aria-pressed="false">Compárala con la Tierra</button>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="acostado" aria-pressed="true">Acostado</button>
+    <button data-tab="norte" aria-pressed="false">¿Norte o sur?</button>
+    <button data-tab="tierra" aria-pressed="false">Tierra vs Urano</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+    <button class="say" id="say" aria-pressed="false" hidden>Escuchar</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<div class="side panel" id="sideU" hidden></div>
+<div class="side panel" id="sideE" hidden></div>
+<div class="warn" id="warn"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, J2000 = 2451545.0, YEAR = 365.25;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ',');
+
+/* ---------- Datos reales ----------
+   Elementos keplerianos aproximados de JPL (E. M. Standish, tabla 1800–2050), los mismos del sistema solar del sitio:
+   [a (UA), e, i (°), L (°), ϖ (°), Ω (°)] y sus cambios por siglo.
+   Polos de rotación IAU (WGCCRE): Urano α0 = 257,311°, δ0 = −15,175° (ICRF, J2000). Tierra: α0 = 0°, δ0 = 90°. */
+const URANUS = { el:[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503],
+                 rate:[-0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589], pole:[257.311,-15.175], R:25559 };
+const EARTH  = { el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0],
+                 rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0], pole:[0,90], R:6378.1 };
+const P_URANUS_D = 30685.4;            // periodo sideral (NSSDCA): 30 685,4 días = 84,0 años
+const P_EARTH_D  = 365.256;
+const EPS = 23.43928*D2R;              // oblicuidad de la eclíptica J2000 (para pasar del ecuador terrestre a la eclíptica)
+// Anillos de Urano: radios (km) de la hoja de datos de anillos de la NSSDCA
+const RINGS = [ ['6',41837],['5',42234],['4',42571],['α',44718],['β',45661],['η',47176],['γ',47627],['δ',48300],['λ',50024],['ε',51149] ];
+// Lunas grandes: semieje (km) y periodo (días) de JPL SSD (elementos medios ecuatoriales); radio medio de JPL SSD
+const MOONS = [
+  { name:'Miranda', a:129846, P:1.413479,  R:235.8, col:'#c9c6c2' },
+  { name:'Ariel',   a:190929, P:2.520379,  R:578.9, col:'#e2e0dc' },
+  { name:'Umbriel', a:265986, P:4.144177,  R:584.7, col:'#8a8784' },
+  { name:'Titania', a:436298, P:8.705869,  R:788.9, col:'#d6cfca' },
+  { name:'Oberón',  a:583511, P:13.463237, R:761.4, col:'#bcb1a8' },
+];
+
+/* ---------- Mecánica: posición del planeta y latitud subsolar ---------- */
+function kepler(M, e){ let E = M + e*Math.sin(M); for (let k=0;k<12;k++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); return E; }
+function elements(p, jd){ const T = (jd - J2000)/36525; return p.el.map((x,k) => x + p.rate[k]*T); }
+// posición heliocéntrica eclíptica J2000 (UA)
+function helio(p, jd){
+  const [a,e,I,L,w,O] = elements(p, jd);
+  let M = ((L - w) % 360 + 540) % 360 - 180;
+  const E = kepler(M*D2R, e), xp = a*(Math.cos(E) - e), yp = a*Math.sqrt(1 - e*e)*Math.sin(E);
+  const om = (w - O)*D2R, Om = O*D2R, i = I*D2R, co = Math.cos(om), so = Math.sin(om), cO = Math.cos(Om), sO = Math.sin(Om), ci = Math.cos(i), si = Math.sin(i);
+  return [ (co*cO - so*sO*ci)*xp + (-so*cO - co*sO*ci)*yp,
+           (co*sO + so*cO*ci)*xp + (-so*sO + co*cO*ci)*yp,
+           (so*si)*xp + (co*si)*yp ];
+}
+// polo (α, δ ecuatoriales) → vector unitario en la eclíptica
+function poleEcl(p){ const ra = p.pole[0]*D2R, de = p.pole[1]*D2R, x = Math.cos(de)*Math.cos(ra), y = Math.cos(de)*Math.sin(ra), z = Math.sin(de);
+  return [x, y*Math.cos(EPS) + z*Math.sin(EPS), -y*Math.sin(EPS) + z*Math.cos(EPS)]; }
+const PU = poleEcl(URANUS), PE = poleEcl(EARTH);
+const dot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], len = a => Math.hypot(a[0],a[1],a[2]);
+// latitud subsolar: ángulo entre el ecuador del planeta y la dirección planeta→Sol (positivo = Sol al norte IAU)
+function subsolar(p, pole, jd){ const r = helio(p, jd); return Math.asin(-dot(pole, r)/len(r))/D2R; }
+const sslU = jd => subsolar(URANUS, PU, jd), sslE = jd => subsolar(EARTH, PE, jd);
+// ángulo entre el polo norte IAU y la perpendicular (norte) de la órbita
+function poleToOrbit(p, pole){ const [,,I,,,O] = elements(p, J2000), i = I*D2R, Om = O*D2R;
+  return Math.acos(dot(pole, [Math.sin(i)*Math.sin(Om), -Math.sin(i)*Math.cos(Om), Math.cos(i)]))/D2R; }
+/* La inclinación del eje (oblicuidad) se mide desde el polo "positivo", alrededor del cual el planeta gira en sentido
+   antihorario (regla de la mano derecha). En la Tierra coincide con el norte IAU. Urano gira al revés (W disminuye),
+   así que su polo positivo es el sur IAU: oblicuidad = 180° − (ángulo del norte IAU). */
+const ANG_U = poleToOrbit(URANUS, PU), OBL_U = 180 - ANG_U, OBL_E = poleToOrbit(EARTH, PE);
+
+const yearToJD = y => J2000 + (y - 2000)*YEAR;
+const jdToYear = jd => 2000 + (jd - J2000)/YEAR;
+const jdOf = ms => ms/86400000 + 2440587.5;
+const msOf = jd => (jd - 2440587.5)*86400000;
+
+/* Estaciones calculadas por esta página: equinoccios (latitud subsolar = 0) y solsticios (máximo o mínimo),
+   buscando en todo el rango con pasos de 20 días y afinando con bisección / búsqueda ternaria. */
+function findEvents(f, jd0, jd1, step){
+  const ev = []; let a = jd0, fa = f(a), fp = f(a - step);
+  for (let b = jd0 + step; b <= jd1; b += step){
+    const fb = f(b);
+    if ((fa < 0) !== (fb < 0)){ let lo = a, hi = b; for (let k=0;k<40;k++){ const m = (lo+hi)/2; ((f(lo) < 0) !== (f(m) < 0)) ? hi = m : lo = m; }
+      ev.push({ type:'eq', jd:(lo+hi)/2, rising: fb > fa }); }
+    if ((fa - fp)*(fb - fa) < 0){ let lo = a - step, hi = b, sgn = fa > fp ? 1 : -1;
+      for (let k=0;k<60;k++){ const m1 = lo + (hi-lo)/3, m2 = hi - (hi-lo)/3; (sgn*f(m1) < sgn*f(m2)) ? lo = m1 : hi = m2; }
+      const jd = (lo+hi)/2; ev.push({ type:'sol', jd, lat:f(jd) }); }
+    fp = fa; fa = fb; a = b;
+  }
+  return ev.sort((x,y) => x.jd - y.jd);
+}
+const EV = findEvents(sslU, yearToJD(1870), yearToJD(2190), 20);
+const EQS = EV.filter(e => e.type==='eq'), SOLS = EV.filter(e => e.type==='sol');
+const nearest = (list, y) => list.reduce((b,e) => Math.abs(jdToYear(e.jd) - y) < Math.abs(jdToYear(b.jd) - y) ? e : b);
+const SOL1985 = nearest(SOLS, 1985.7), EQ2007 = nearest(EQS, 2007.9), SOL2030 = nearest(SOLS, 2029.5);
+// perihelio y afelio de Urano y de la Tierra (para la comparación)
+const distU = jd => len(helio(URANUS, jd)), distE = jd => len(helio(EARTH, jd));
+function extremaOf(f, jd0, jd1, step){ const out = []; let fp = f(jd0 - step), fa = f(jd0);
+  for (let b = jd0 + step; b <= jd1; b += step){ const fb = f(b);
+    if ((fa - fp)*(fb - fa) < 0){ let lo = b - 2*step, hi = b, sgn = fa > fp ? 1 : -1;
+      for (let k=0;k<60;k++){ const m1 = lo + (hi-lo)/3, m2 = hi - (hi-lo)/3; (sgn*f(m1) < sgn*f(m2)) ? lo = m1 : hi = m2; }
+      out.push({ jd:(lo+hi)/2, max: sgn > 0 }); }
+    fp = fa; fa = fb; }
+  return out; }
+const U_PERI = extremaOf(distU, yearToJD(1950), yearToJD(2100), 30);
+const E_EXT  = extremaOf(distE, yearToJD(2026), yearToJD(2027.2), 1);
+const E_EV   = findEvents(sslE, yearToJD(2026), yearToJD(2027.2), 2);
+const EQ_E_SPRING = E_EV.find(e => e.type==='eq' && e.rising).jd;
+
+/* ---------- Escena ---------- */
+const AU = 10;                                         // 1 UA = 10 unidades de la escena
+const RU = 1.2;                                        // radio de Urano dibujado (antes de agrandar)
+const toV = (a, s=1) => new THREE.Vector3(a[0]*s, a[2]*s, -a[1]*s);   // eclíptica → escena (y hacia el norte de la eclíptica)
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.autoClear = false;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 8000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.minDistance = 4; controls.maxDistance = 1500;
+
+function stars(sc, r){ const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3);
+  for (let i=0;i<N;i++){ const u = Math.random()*2-1, t = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u);
+    p[i*3]=r*s*Math.cos(t); p[i*3+1]=r*u; p[i*3+2]=r*s*Math.sin(t); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  sc.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa6c8, size:1.2, sizeAttenuation:false }))); }
+stars(scene, 4000);
+scene.add(new THREE.AmbientLight(0xffffff, 0.07));
+const sunLight = new THREE.DirectionalLight(0xfff4e6, 2.8); scene.add(sunLight); scene.add(sunLight.target);
+
+function glowTex(){ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64,64,4,64,64,64); g.addColorStop(0,'rgba(255,240,200,1)'); g.addColorStop(.25,'rgba(255,200,90,.6)'); g.addColorStop(1,'rgba(255,160,40,0)');
+  x.fillStyle = g; x.fillRect(0,0,128,128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const GLOW = glowTex();
+function makeSun(sc, r){ const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), new THREE.MeshBasicMaterial({ color:0xffd27a }));
+  const g = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); g.scale.setScalar(r*7); s.add(g); sc.add(s); return s; }
+const sunMesh = makeSun(scene, 4);
+
+// órbita de Urano (muestreada en el tiempo a lo largo de una vuelta)
+function orbitLine(p, jd0, period, s, col, op){ const pts = []; for (let k=0;k<=512;k++) pts.push(toV(helio(p, jd0 + period*k/512), s));
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:op })); }
+scene.add(orbitLine(URANUS, yearToJD(1990), P_URANUS_D, AU, 0x9fe3e6, .35));
+
+// textura de respaldo (instantánea); luego el mapa real ../tex/urano.webp
+function uraTex(){ const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,0,256); g.addColorStop(0,'#bfeef0'); g.addColorStop(.5,'#9fdde2'); g.addColorStop(1,'#86cdd3'); x.fillStyle = g; x.fillRect(0,0,512,256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function realTex(src, tex){ const im = new Image(); im.onload = () => { tex.dispose(); tex.image = im; tex.needsUpdate = true; }; im.src = src; return tex; }
+
+// muñequito procedural (cuerpo, cabeza, brazos) con una "lámpara" que indica día o noche
+function makeKid(color){
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color, roughness:.7 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.16, .34, 4, 12), mat); body.position.y = .33; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), new THREE.MeshStandardMaterial({ color:0xf1d2b6, roughness:.8 })); head.position.y = .78; g.add(head);
+  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .3, 3, 8), mat); arm.position.set(.22,.42,0); arm.rotation.z = -.9; g.add(arm);
+  const arm2 = arm.clone(); arm2.position.x = -.22; arm2.rotation.z = .9; g.add(arm2);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.1, 14, 10), new THREE.MeshBasicMaterial({ color:0xffc94a })); lamp.position.y = 1.07; g.add(lamp);
+  g.userData.lamp = lamp; return g;
+}
+
+// sistema de Urano: tilt (ejes fijos en el espacio) → spin (gira con el planeta)
+const sys = new THREE.Group(); scene.add(sys);
+const tilt = new THREE.Group(); sys.add(tilt);
+tilt.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), toV(PU).normalize());
+const spin = new THREE.Group(); tilt.add(spin);
+const uranus = new THREE.Mesh(new THREE.SphereGeometry(RU, 96, 64), new THREE.MeshStandardMaterial({ map:realTex('../tex/urano.webp', uraTex()), roughness:1, metalness:0 }));
+uranus.scale.y = 1 - 0.02293; spin.add(uranus);
+// eje: rojo hacia el polo norte IAU, azul hacia el polo sur
+function axisLine(sign, col){ const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, sign*RU*.98, 0), new THREE.Vector3(0, sign*RU*2.3, 0)]);
+  return new THREE.Line(g, new THREE.LineBasicMaterial({ color:col })); }
+tilt.add(axisLine(1, 0xff7a6a)); tilt.add(axisLine(-1, 0x7f9cff));
+const kidN = makeKid(0xff7a6a), kidS = makeKid(0x7f9cff);
+kidN.scale.setScalar(RU*.55); kidN.position.y = RU*.97; spin.add(kidN);
+kidS.scale.setScalar(RU*.55); kidS.position.y = -RU*.97; kidS.rotation.x = Math.PI; spin.add(kidS);
+// anillos (radios reales en km → radios de Urano; ancho exagerado para que se vean)
+const ringGroup = new THREE.Group(); tilt.add(ringGroup);
+RINGS.forEach(([n, r]) => { const rr = r/URANUS.R*RU, w = n==='ε' ? .05 : .016;
+  const m = new THREE.Mesh(new THREE.RingGeometry(rr - w, rr + w, 160), new THREE.MeshBasicMaterial({ color: n==='ε' ? 0xd8dde2 : 0x9aa2aa, side:THREE.DoubleSide, transparent:true, opacity: n==='ε' ? .95 : .7 }));
+  m.rotation.x = -Math.PI/2; ringGroup.add(m); });
+// lunas
+const moonGroup = new THREE.Group(); tilt.add(moonGroup);
+MOONS.forEach((m, i) => {
+  m.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshStandardMaterial({ color:m.col, roughness:1 })); moonGroup.add(m.mesh);
+  const pts = []; for (let k=0;k<=128;k++){ const t = k/128*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(t), 0, -Math.sin(t))); }
+  m.orbit = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0x9fe3e6, transparent:true, opacity:.22 })); moonGroup.add(m.orbit);
+  m.phase0 = i*1.37;                                  // fase inicial ilustrativa (no la posición real del día)
+  m.lbl = mkLabel(m.name, 'lbl'); m.lbl.style.color = m.col;
+});
+
+// marcas de estaciones en la órbita (calculadas aquí)
+function mkLabel(html, cls){ const d = document.createElement('div'); d.className = cls; d.innerHTML = html; document.body.appendChild(d); return d; }
+const fmtD = new Intl.DateTimeFormat('es-EC', { dateStyle:'medium', timeZone:'America/Guayaquil' });
+const fmtMY = new Intl.DateTimeFormat('es-EC', { month:'short', year:'numeric', timeZone:'America/Guayaquil' });
+const fmtDM = new Intl.DateTimeFormat('es-EC', { day:'numeric', month:'long', timeZone:'America/Guayaquil' });
+const dStr = jd => fmtD.format(new Date(msOf(jd)));
+const markers = [];
+function addMarker(jd, col, html, main){
+  const p = toV(helio(URANUS, jd), AU);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(main ? 1.6 : 1.0, 16, 10), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity: main ? 1 : .55 }));
+  m.position.copy(p); scene.add(m);
+  markers.push({ p, m, lbl: mkLabel(html, 'lbl mk'), main, jd, named: !!html });
+}
+EV.filter(e => e.jd > yearToJD(1950) && e.jd < yearToJD(2100)).forEach(e => {
+  const y = jdToYear(e.jd), isMain = e===SOL1985 || e===EQ2007 || e===SOL2030;
+  let html;
+  if (e===SOL1985) html = `<span style="color:var(--sol)">Solsticio · ${dStr(e.jd)}</span><i>Sol sobre el polo sur · Voyager 2: 24 ene 1986</i>`;
+  else if (e===EQ2007) html = `<span style="color:var(--eq)">Equinoccio · ${dStr(e.jd)}</span><i>calculado · citado: 7 dic 2007</i>`;
+  else if (e===SOL2030) html = `<span style="color:var(--sol)">Próximo solsticio · ${fmtMY.format(new Date(msOf(e.jd)))}</span><i>calculado · Sol sobre el polo norte</i>`;
+  else if (Math.abs(y - 2050) < 1) html = `<span style="color:var(--eq)">Equinoccio · ${fmtMY.format(new Date(msOf(e.jd)))}</span><i>calculado</i>`;
+  else html = '';                                     // 1966, 2069 y 2091 caen casi encima de otras marcas: solo el punto
+  addMarker(e.jd, e.type==='eq' ? 0x7fd8ff : 0xffb547, html, isMain);
+});
+const sunLbl = mkLabel('Sol', 'lbl'); sunLbl.style.color = 'var(--sun)';
+const uLbl = mkLabel('Urano', 'lbl'); uLbl.style.color = 'var(--ura)';
+const nLbl = mkLabel('Polo norte (IAU)', 'lbl'); nLbl.style.color = '#ff9a8c';
+const sLbl = mkLabel('Polo sur (IAU)', 'lbl'); sLbl.style.color = '#9fb4ff';
+
+/* ---------- Escena de la Tierra (para comparar) ---------- */
+const sceneE = new THREE.Scene(); stars(sceneE, 4000);
+sceneE.add(new THREE.AmbientLight(0xffffff, 0.07));
+const sunE = new THREE.DirectionalLight(0xfff4e6, 2.8); sceneE.add(sunE); sceneE.add(sunE.target);
+makeSun(sceneE, 4);
+const AU_E = 60;                                       // la órbita de la Tierra dibujada más grande para verla igual que la de Urano
+sceneE.add(orbitLine(EARTH, yearToJD(2026), P_EARTH_D, AU_E, 0x6fb2ff, .4));
+const camE = new THREE.PerspectiveCamera(40, 1, 0.05, 8000);
+const tiltE = new THREE.Group(); sceneE.add(tiltE);
+tiltE.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), toV(PE).normalize());
+const spinE = new THREE.Group(); tiltE.add(spinE);
+function earthTex(){ const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#2f62b8'; x.fillRect(0,0,64,32);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const earth = new THREE.Mesh(new THREE.SphereGeometry(RU, 64, 48), new THREE.MeshStandardMaterial({ map:realTex('../tex/tierra-dia.webp', earthTex()), roughness:1 }));
+spinE.add(earth);
+tiltE.add(axisLine(1, 0xff7a6a)); tiltE.add(axisLine(-1, 0x7f9cff));
+const kidEN = makeKid(0xff7a6a), kidES = makeKid(0x7f9cff);
+kidEN.scale.setScalar(RU*.42); kidEN.position.y = RU*.97; spinE.add(kidEN);
+kidES.scale.setScalar(RU*.42); kidES.position.y = -RU*.97; kidES.rotation.x = Math.PI; spinE.add(kidES);
+const E_SCALE = 6; tiltE.scale.setScalar(E_SCALE);
+const eLbls = [];
+E_EXT.forEach(x => { const p = toV(helio(EARTH, x.jd), AU_E), m = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 8), new THREE.MeshBasicMaterial({ color: x.max ? 0xb48cff : 0xff8c6a }));
+  m.position.copy(p); sceneE.add(m);
+  eLbls.push({ p, lbl: mkLabel(`<span style="color:${x.max ? '#c9a8ff' : '#ff9f82'}">${x.max ? 'Más lejos del Sol' : 'Más cerca del Sol'} · ${fmtDM.format(new Date(msOf(x.jd)))}</span><i>${x.max ? 'verano en el norte' : 'invierno en el norte'}</i>`, 'lbl mk') }); });
+const eSunLbl = mkLabel('Sol', 'lbl'); eSunLbl.style.color = 'var(--sun)';
+const uPeriLbls = [];
+U_PERI.filter(x => Math.abs(jdToYear(x.jd) - (x.max ? 2008.8 : 1966.8)) < 3).forEach(x => { const p = toV(helio(URANUS, x.jd), AU), m = new THREE.Mesh(new THREE.SphereGeometry(1.0, 12, 8), new THREE.MeshBasicMaterial({ color: x.max ? 0xb48cff : 0xff8c6a }));
+  m.position.copy(p); m.visible = false; scene.add(m);
+  uPeriLbls.push({ p, m, lbl: mkLabel(`<span style="color:${x.max ? '#c9a8ff' : '#ff9f82'}">${x.max ? 'Más lejos del Sol' : 'Más cerca del Sol'} · ${Math.round(jdToYear(x.jd))}</span><i>casi en un equinoccio</i>`, 'lbl mk') }); });
+
+/* ---------- Tiempo y estado ---------- */
+let simJD = jdOf(Date.now()), yearsPerSec = 1, compare = false, view = 'orbit';
+let visT = 0;                                          // reloj "a cámara lenta" para el giro y las lunas
+const VIS_DAYS_PER_S = 0.47;                           // 1 s de pantalla = 0,47 días (unas 11 horas)
+let scaleNow = 8, moonK = 0;                           // tamaño del sistema de Urano y mezcla de distancias de lunas
+
+/* ---------- Cámara ---------- */
+function freeRect(){
+  const W = innerWidth, H = innerHeight, c = document.querySelector('.clock').getBoundingClientRect(), k = document.querySelector('.card').getBoundingClientRect();
+  return W > 980 ? { x0:c.right + 8, x1:k.left - 8, y0:70, y1:H - 10 } : { x0:0, x1:W, y0:c.bottom + 4, y1:k.top - 4 };
+}
+function splitRects(){ const r = freeRect(), W = innerWidth;
+  if (W > 980){ const m = (r.x0 + r.x1)/2; return [ { x0:r.x0, x1:m - 3, y0:r.y0, y1:r.y1 }, { x0:m + 3, x1:r.x1, y0:r.y0, y1:r.y1 } ]; }
+  const m = (r.y0 + r.y1)/2; return [ { x0:r.x0, x1:r.x1, y0:r.y0, y1:m - 2 }, { x0:r.x0, x1:r.x1, y0:m + 2, y1:r.y1 } ]; }
+// distancia de cámara para que un radio dado quepa en el hueco libre (vpH = alto en píxeles del área donde se dibuja)
+function distToFit(radius, rect, cam, vpH = innerHeight){ const px = Math.max(60, Math.min(rect.x1 - rect.x0, rect.y1 - rect.y0))/(2*radius);
+  return (vpH/2)/(px*Math.tan(cam.fov/2*D2R)); }
+const uPos = new THREE.Vector3(), lastU = new THREE.Vector3();
+function setView(v){
+  view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view===v));
+  controls.enableRotate = v !== 'sun';
+  placeCamera(true);
+}
+function placeCamera(reset){
+  const rect = compare ? splitRects()[0] : freeRect();
+  if (view==='orbit' || compare){
+    const d = distToFit(23*AU, rect, camera, compare ? rect.y1 - rect.y0 : innerHeight);
+    if (reset){ camera.position.set(0, d*.62, d*.78); controls.target.set(0,0,0); }
+  } else if (view==='follow'){
+    const d = distToFit(3.2*RU, rect, camera);         // de cerca: el planeta, los anillos y los muñequitos (aleja con la rueda para ver todas las lunas)
+    const u = uPos.clone().normalize(), side = new THREE.Vector3(-u.z, 0, u.x);
+    if (reset){ controls.target.copy(uPos); camera.position.copy(uPos).addScaledVector(u, -d*.55).addScaledVector(side, d*.6).add(new THREE.Vector3(0, d*.55, 0)); }
+  }
+  controls.update();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { if (compare) toggleCompare(false); setView(b.dataset.view); });
+
+/* ---------- Controles ---------- */
+const yr = $('yr');
+function setYear(y){ simJD = yearToJD(Math.max(1950, Math.min(2100, y))); }
+yr.oninput = () => { setYear(+yr.value); };
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => {
+  yearsPerSec = +b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x===b)); });
+function pause(){ yearsPerSec = 0; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x.dataset.spd==='0')); }
+$('now').onclick = () => { simJD = jdOf(Date.now()); pause(); toast('<b>Hoy.</b> Así está Urano en este momento.'); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+  const g = b.dataset.go;
+  if (g==='eq2007'){ simJD = EQ2007.jd; toast(`<b>Equinoccio: ${dStr(EQ2007.jd)}.</b> El Sol está sobre el ecuador: los anillos y las lunas se ven de canto desde el Sol.`); }
+  else if (g==='sol2030'){ simJD = SOL2030.jd; toast(`<b>Solsticio calculado: ${dStr(SOL2030.jd)}.</b> El polo norte (IAU) mira casi directo al Sol.`); }
+  else { simJD = yearToJD(+g); toast('<b>24 de enero de 1986.</b> Voyager 2 pasa junto a Urano. El polo sur (IAU) mira al Sol: anillos y lunas forman una diana.'); }
+  pause(); if (view==='orbit' && !compare) setView('sun');
+});
+function toggleCompare(on){
+  compare = on; document.body.classList.toggle('cmpmode', on); $('cmp').setAttribute('aria-pressed', on); $('cmp').textContent = on ? 'Volver a solo Urano' : 'Compárala con la Tierra';
+  $('sideU').hidden = $('sideE').hidden = !on;
+  if (on){ view = 'orbit'; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view==='orbit')); controls.enableRotate = true; }
+  resize(); placeCamera(true);
+  if (on && innerWidth > 980) setTab('tierra');
+}
+$('cmp').onclick = () => toggleCompare(!compare);
+
+let toastTimer = 0;
+function toast(html){ const t = $('toast'); t.innerHTML = html; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 5000); }
+
+/* ---------- Textos ---------- */
+const yrsN = (a, b) => nf((b - a)/YEAR, 1);
+const TABS = {
+  acostado: () => `
+    <h3>Un planeta que rueda de lado</h3>
+    <p>La Tierra gira como un trompo casi derecho: su eje está inclinado <b>23,44°</b>. Urano está <b>acostado</b>: su eje está inclinado <b>${nf(OBL_U,2)}°</b>, casi tumbado sobre su órbita, así que da la vuelta al Sol rodando como una pelota. (¿Por qué más de 90°? Porque además gira al revés: mira la pestaña <b>¿Norte o sur?</b>)</p>
+    <p>Su eje apunta siempre al mismo lugar del espacio, igual que el de la Tierra. Pero Urano tarda <b>84 años</b> en dar una vuelta al Sol. Por eso, durante una parte de su vuelta un polo mira hacia el Sol, y media vuelta después mira el otro.</p>
+    <h4>Los dos muñequitos</h4>
+    <p>Hay un muñequito parado en cada polo. Su lamparita se enciende cuando tiene el Sol en el cielo. Mira el reloj de la izquierda: cada uno pasa unos <b>42 años seguidos con Sol</b> y luego unos <b>42 años a oscuras</b>. Si vivieras en un polo de Urano, tu verano duraría más que toda tu infancia.</p>
+    <h4>Las marcas en la órbita</h4>
+    <p><span class="sw" style="background:var(--sol)"></span><b>Solsticio</b>: el Sol está lo más cerca posible de un polo. El de <b>${dStr(SOL1985.jd)}</b> apuntaba el polo sur (IAU) al Sol. Cuatro meses después, el <b>24 de enero de 1986</b>, pasó la nave Voyager 2, la única que ha visitado Urano.</p>
+    <p><span class="sw" style="background:var(--eq)"></span><b>Equinoccio</b>: el Sol está sobre el ecuador y los dos polos ven el Sol en el horizonte. Esta página lo calcula el <b>${dStr(EQ2007.jd)}</b> (la fecha que se suele citar es el 7 de diciembre de 2007).</p>
+    <p>El <b>próximo solsticio</b> lo calcula la página: <b>${dStr(SOL2030.jd)}</b>, con el polo norte (IAU) hacia el Sol. A veces se lee «hacia 2028», pero con la órbita de JPL y el polo de la IAU sale abril de 2030.</p>
+    <h4>Una diana y una raya</h4>
+    <p>Los anillos y las lunas grandes giran en el plano del ecuador de Urano. Pulsa <b>Visto desde el Sol</b> y luego <b>1986</b>: los ves de frente, como una <b>diana</b>. Ahora pulsa <b>Equinoccio 2007</b>: los ves <b>de canto</b>, como una raya.</p>
+    <p class="note">Tamaños agrandados: Urano y el Sol se dibujan miles de veces más grandes de lo que serían a la escala de la órbita. En la vista «Órbita» las lunas se acercan al planeta para que quepan. En «Urano de cerca» y «Visto desde el Sol» las distancias de los anillos y las lunas son las reales (comparadas con Urano), pero las lunas se dibujan 12 veces más grandes y los anillos mucho más anchos. El giro y las lunas van a cámara lenta (1 segundo = 11 horas), no a la velocidad de la barra de fechas, y sus posiciones en la órbita son ilustrativas.</p>`,
+  norte: () => `
+    <h3>¿Cuál es el polo norte de Urano?</h3>
+    <p>En la Tierra es fácil: el polo norte es el de arriba cuando miramos el sistema solar «desde el norte». Con Urano, que está acostado, los libros no siempre dicen lo mismo. Aquí usamos la regla de la <b>Unión Astronómica Internacional (IAU)</b>:</p>
+    <p class="note" style="color:var(--ink)">El polo <b>norte</b> es el que queda del lado norte del <b>plano invariable</b> del sistema solar (un plano promedio de todas las órbitas, casi igual al de la órbita de la Tierra).</p>
+    <p>El polo norte de Urano (IAU) apunta a la ascensión recta <b>257,311°</b> y la declinación <b>−15,175°</b>. Queda apenas al norte de ese plano, porque el eje está casi acostado sobre él. En la escena es la punta <b style="color:#ff9a8c">roja</b> del eje.</p>
+    <h4>Gira «al revés»</h4>
+    <p>Si flotaras sobre el polo norte de la Tierra, la verías girar en contra de las agujas del reloj. Sobre el polo norte (IAU) de Urano, la verías girar <b>a favor de las agujas del reloj</b>. Por eso se dice que su giro es <b>retrógrado</b> (al revés), como el de Venus. Un día de Urano dura unas 17 horas.</p>
+    <h4>¿82° o 98°?</h4>
+    <p>El polo norte (IAU) de Urano está a <b>${nf(ANG_U,1)}°</b> de la perpendicular de su órbita. Pero la inclinación del eje que dan las tablas (<b>${nf(OBL_U,2)}°</b>) se mide desde el otro polo: el polo alrededor del cual el planeta gira en sentido contrario a las agujas del reloj (la «regla de la mano derecha»: cierra la mano derecha siguiendo el giro y el pulgar señala ese polo). En Urano ese es el polo sur IAU. ${nf(ANG_U,1)}° + ${nf(OBL_U,1)}° = 180°: <b>las dos cifras describen el mismo eje</b>, casi acostado y girando al revés.</p>
+    <h4>Cuidado con los libros</h4>
+    <p>Algunos textos llaman «norte» al polo de la mano derecha. Por eso en unos leerás que en 1986 el Sol iluminaba el «polo norte» de Urano, y en otros, el «polo sur». <b>Es el mismo polo</b>, solo cambia el nombre. Con la regla de la IAU, la que usa esta página: en 1986 el Sol estaba sobre el <b>polo sur</b>, y desde el equinoccio de 2007 es primavera y luego verano en el <b>norte</b>.</p>
+    <p class="note">La latitud subsolar es positiva (N) cuando el Sol está del lado del polo norte IAU. En el solsticio llega a unos ${nf(Math.abs(SOL2030.lat),1)}° (= 180° − ${nf(OBL_U,2)}°): el Sol nunca queda exactamente encima del polo, sino a unos 8° de él.</p>`,
+  tierra: () => `
+    <h3>Las estaciones vienen de la inclinación</h3>
+    <p>Mucha gente cree que es verano cuando un planeta está más cerca del Sol. ¡No es así! Pulsa <b>Compárala con la Tierra</b>: a un lado Urano, al otro la Tierra, dando sus vueltas al mismo ritmo y con la misma estación del norte a la vez (en la comparación la Tierra va 84 veces más despacio que en la realidad). Mira los muñequitos de los polos de la Tierra: también tienen meses de día y meses de noche, pero allá las estaciones son suaves y aquí extremas.</p>
+    <canvas class="mini" id="chart" width="740" height="380" aria-label="Latitud subsolar y distancia al Sol durante una vuelta, para Urano y la Tierra"></canvas>
+    <p>Arriba: dónde está el Sol (sobre qué paralelo) durante una vuelta. La Tierra apenas llega a 23,4° y Urano casi a 82°. Abajo: la distancia al Sol. Los <b>puntos</b> marcan cuándo cada planeta está más cerca del Sol.</p>
+    <h4>La prueba</h4>
+    <ul>
+      <li>La Tierra está más cerca del Sol hacia el <b>${fmtDM.format(new Date(msOf(E_EXT.find(x => !x.max).jd)))}</b>, ¡en pleno invierno del hemisferio norte! Y más lejos en julio, en pleno verano del norte. Si la distancia mandara, sería al revés.</li>
+      <li>Urano estuvo más cerca del Sol en <b>${Math.round(jdToYear(U_PERI.find(x => !x.max).jd))}</b> y más lejos en <b>${Math.round(jdToYear(U_PERI.find(x => x.max).jd))}</b>, las dos veces <b>cerca de un equinoccio</b>, cuando ningún polo tenía verano.</li>
+      <li>Lo que cambia las estaciones es hacia dónde apunta el eje: cuanto más inclinado, más extremas. Urano, casi acostado, tiene las estaciones más extremas del sistema solar.</li>
+    </ul>
+    <p class="note">En Ecuador, que está en el ecuador terrestre, casi no hay estaciones de calor y frío: el Sol siempre pasa alto. En el ecuador de Urano, en cambio, habría años en que el Sol casi no sale del horizonte.</p>`,
+  datos: () => `
+    <h3>Datos reales</h3>
+    <div class="kv">
+      <span>Inclinación del eje (calculada)</span><b>${nf(OBL_U,2)}° (NSSDCA: 97,77°)</b>
+      <span>Polo norte IAU – perpendicular de la órbita</span><b>${nf(ANG_U,2)}°</b>
+      <span>Polo norte IAU (J2000)</span><b>α 257,311° · δ −15,175°</b>
+      <span>Una vuelta al Sol</span><b>30 685,4 días = 84,0 años</b>
+      <span>Un día (giro, retrógrado)</span><b>17,24 h</b>
+      <span>Distancia al Sol</span><b>${nf(U_PERI.find(x=>!x.max) ? distU(U_PERI.find(x=>!x.max).jd) : 18.3,2)} – ${nf(distU(U_PERI.find(x=>x.max).jd),2)} UA</b>
+      <span>Radio ecuatorial</span><b>25 559 km</b>
+      <span>Lunas conocidas</span><b>29 (NASA, ago 2025)</b>
+      <span>Anillos conocidos</span><b>13</b>
+    </div>
+    <h4>Estaciones calculadas por esta página</h4>
+    <table><thead><tr><th>Evento</th><th>Fecha</th><th>Duración</th></tr></thead><tbody>
+    ${EV.filter(e => e.jd > yearToJD(1950) && e.jd < yearToJD(2100)).map((e,i,a) => `<tr><td>${e.type==='eq' ? 'Equinoccio' : `Solsticio (Sol al ${e.lat > 0 ? 'N' : 'S'})`}</td><td class="n">${dStr(e.jd)}</td><td class="n">${a[i+1] ? yrsN(e.jd, a[i+1].jd) + ' años' : ''}</td></tr>`).join('')}
+    </tbody></table>
+    <p>Comparación: el equinoccio de 2007 se cita el 7 dic 2007 (aquí sale el ${dStr(EQ2007.jd)}). Para el solsticio siguiente, el cálculo de ecliptiqc.ca con datos de JPL da el 9 abr 2030 (aquí: ${dStr(SOL2030.jd)}).</p>
+    <h4>Lunas grandes y anillos</h4>
+    <table><thead><tr><th>Luna</th><th>Distancia</th><th>Una vuelta</th><th>Diámetro</th></tr></thead><tbody>
+    ${MOONS.map(m => `<tr><td>${m.name}</td><td class="n">${m.a.toLocaleString('es')} km</td><td class="n">${nf(m.P,3)} d</td><td class="n">${Math.round(2*m.R).toLocaleString('es')} km</td></tr>`).join('')}
+    </tbody></table>
+    <p>Anillos dibujados (radio en km): ${RINGS.map(([n,r]) => `${n} ${r.toLocaleString('es')}`).join(' · ')}. El ε es el más brillante; mide de 20 a 96 km de ancho. Los dos anillos exteriores de polvo (μ y ν, descubiertos con Hubble) no están dibujados.</p>
+    <p>La luna número 29, S/2025 U1, la descubrió el telescopio James Webb (imagen del 2 feb 2025; anunciada en agosto de 2025): mide unos 10 km y gira a unos 56 000 km del centro de Urano. Algunas fichas de NASA todavía dicen 28.</p>
+    <h4>Cómo se calcula</h4>
+    <ul>
+      <li>Posición de Urano y de la Tierra: elementos keplerianos aproximados de JPL (tabla 1800–2050). Después de 2050 es una extrapolación: los resultados son <b>aprox.</b></li>
+      <li>Latitud subsolar = 90° − ángulo entre el polo norte IAU y la dirección Urano→Sol. El polo se pasa del ecuador terrestre a la eclíptica con ε = 23,439°. Se supone que el polo de Urano no se mueve (la IAU no le da movimiento).</li>
+      <li>Equinoccios: cuando la latitud subsolar vale 0. Solsticios: cuando llega a su máximo o mínimo. «Día» en un polo: cuando el Sol está sobre su horizonte (sin contar la atmósfera ni el achatamiento).</li>
+    </ul>
+    <h4>Fuentes</h4>
+    <ul class="src">
+      <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html" target="_blank" rel="noopener">NASA NSSDCA · Uranus Fact Sheet</a>: periodo, inclinación 97,77°, polo, día de 17,24 h.</li>
+      <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html" target="_blank" rel="noopener">NASA NSSDCA · Uranian Rings Fact Sheet</a>: radios de los anillos.</li>
+      <li><a href="https://ssd.jpl.nasa.gov/sats/elem/sep.html" target="_blank" rel="noopener">JPL SSD · Planetary Satellite Mean Elements</a> y <a href="https://ssd.jpl.nasa.gov/sats/phys_par/sep.html" target="_blank" rel="noopener">Physical Parameters</a>: lunas.</li>
+      <li><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL SSD · Approximate Positions of the Planets</a> (E. M. Standish).</li>
+      <li><a href="https://doi.org/10.1007/s10569-017-9805-5" target="_blank" rel="noopener">Archinal et al. · Informe IAU WGCCRE 2015</a> (Celest. Mech. Dyn. Astr. 130:22): polos y convención de norte.</li>
+      <li><a href="https://ecliptiqc.ca/UranusEN.php" target="_blank" rel="noopener">ecliptiqc.ca · The Seasons of Uranus</a>: fechas de estaciones y la regla de la IAU de 1970.</li>
+      <li><a href="https://www.planetary.org/articles/1253" target="_blank" rel="noopener">The Planetary Society · Primer día de primavera en el norte de Urano (7 dic 2007)</a></li>
+      <li><a href="https://www.jpl.nasa.gov/news/voyager-mission-celebrates-30-years-since-uranus/" target="_blank" rel="noopener">NASA/JPL · Voyager 2 en Urano (24 ene 1986, a 81 500 km)</a></li>
+      <li><a href="https://science.nasa.gov/blogs/webb/2025/08/19/new-moon-discovered-orbiting-uranus-using-nasas-webb-telescope" target="_blank" rel="noopener">NASA · Webb descubre una nueva luna de Urano (29 lunas)</a></li>
+      <li><a href="https://science.nasa.gov/uranus/facts/" target="_blank" rel="noopener">NASA · Uranus Facts</a>: giro retrógrado, inviernos de 21 años, 13 anillos.</li>
+      <li><a href="https://earthsky.org/space/what-are-the-seasons-like-on-uranus" target="_blank" rel="noopener">EarthSky · Seasons on Uranus</a>: cuatro estaciones de 21 años.</li>
+      <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener">NASA NSSDCA · Earth Fact Sheet</a> (inclinación 23,44°) y <a href="https://aa.usno.navy.mil/faq/seasons_orbit" target="_blank" rel="noopener">US Naval Observatory · Las estaciones y la órbita</a>.</li>
+    </ul>
+    <p class="note">Mapa de Urano: textura del sitio (../tex/urano.webp). Los muñequitos son dibujos hechos con formas simples.</p>`,
+};
+let tab = 'acostado';
+function setTab(t){ tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===t)); $('body').innerHTML = TABS[t](); $('body').scrollTop = 0; stopSpeak(); if (t==='tierra') drawChart(); }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// narración
+const VOICE = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let speaking = false;
+function stopSpeak(){ if (VOICE) try { speechSynthesis.cancel(); } catch(e){} speaking = false; $('say').setAttribute('aria-pressed', false); $('say').textContent = 'Escuchar'; }
+if (VOICE){ $('say').hidden = false; $('say').onclick = () => {
+  if (speaking) return stopSpeak();
+  const txt = [...$('body').querySelectorAll('h3,h4,p:not(.note),li')].map(e => e.textContent).join('. ');
+  const u = new SpeechSynthesisUtterance(txt), v = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)); u.lang = 'es-ES'; if (v) u.voice = v; u.rate = .98;
+  u.onend = stopSpeak; speechSynthesis.speak(u); speaking = true; $('say').setAttribute('aria-pressed', true); $('say').textContent = 'Detener'; }; }
+
+/* ---------- Gráfica Tierra vs Urano ---------- */
+function drawChart(){
+  const c = $('chart'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height;
+  x.clearRect(0,0,W,H); x.font = '500 17px "IBM Plex Sans", sans-serif';
+  const L = 58, R = W - 14, top1 = 26, h1 = 190, top2 = 262, h2 = 92;
+  const eqU = EQ2007.jd, eqE = E_EV.find(e => e.type==='eq' && e.rising).jd;
+  const X = f => L + f*(R - L);
+  // ejes
+  x.strokeStyle = '#232a3d'; x.lineWidth = 1; x.fillStyle = '#9a9fb3';
+  [90,45,0,-45,-90].forEach(v => { const y = top1 + h1/2 - v/90*h1/2; x.beginPath(); x.moveTo(L,y); x.lineTo(R,y); x.stroke(); x.fillText((v>0?'+':'') + v + '°', 8, y + 5); });
+  x.fillText('Sol sobre el paralelo…', L, top1 - 8);
+  x.fillText('Distancia al Sol (comparada con la media)', L, top2 - 10);
+  x.beginPath(); x.moveTo(L, top2 + h2/2); x.lineTo(R, top2 + h2/2); x.stroke();
+  x.fillText('+5%', 8, top2 + 8); x.fillText('−5%', 8, top2 + h2); x.fillText('media', 6, top2 + h2/2 + 5);
+  ['0','¼','½','¾','1 vuelta'].forEach((t,i) => x.fillText(t, X(i/4) - (i===4 ? 60 : 4), H - 4));
+  const series = [ ['#9fe3e6', sslU, distU, eqU, P_URANUS_D, 19.19], ['#6fb2ff', sslE, distE, eqE, P_EARTH_D, 1.0] ];
+  series.forEach(([col, fl, fd, jd0, P, a]) => {
+    x.strokeStyle = col; x.lineWidth = 3; x.beginPath();
+    for (let i=0;i<=300;i++){ const f = i/300, v = fl(jd0 + f*P), y = top1 + h1/2 - v/90*h1/2; i ? x.lineTo(X(f), y) : x.moveTo(X(f), y); } x.stroke();
+    x.lineWidth = 2; x.beginPath(); let best = 0, bv = 1e9;
+    for (let i=0;i<=300;i++){ const f = i/300, d = fd(jd0 + f*P)/a, y = top2 + h2/2 - (d - 1)/0.05*h2/2; i ? x.lineTo(X(f), y) : x.moveTo(X(f), y); if (d < bv){ bv = d; best = f; } } x.stroke();
+    // perihelio: punto en las dos gráficas
+    const v = fl(jd0 + best*P); x.fillStyle = col;
+    x.beginPath(); x.arc(X(best), top1 + h1/2 - v/90*h1/2, 7, 0, 7); x.fill();
+    x.beginPath(); x.arc(X(best), top2 + h2/2 - (bv - 1)/0.05*h2/2, 7, 0, 7); x.fill();
+  });
+  x.font = '600 17px Jost, sans-serif';
+  x.fillStyle = '#9fe3e6'; x.fillText('Urano (empieza en el equinoccio de 2007)', L + 6, top1 + 18);
+  x.fillStyle = '#6fb2ff'; x.fillText('Tierra (empieza en el equinoccio de marzo)', L + 6, top1 + 40);
+  x.fillStyle = '#ecebf2'; x.fillText('● = más cerca del Sol', R - 185, top2 - 10);
+}
+
+/* ---------- Medidor (Urano visto de lado) ---------- */
+function drawGauge(lat, cls){
+  const a = lat*D2R, sx = Math.cos(a), sy = -Math.sin(a), R = 26;
+  // mitad iluminada: hacia el Sol (derecha, inclinada según la latitud subsolar)
+  const ang = Math.atan2(sy, sx)/D2R;
+  $('gauge').innerHTML = `
+    <circle r="${R}" fill="#0f2a2e"/>
+    <path d="M0 ${-R} A${R} ${R} 0 0 1 0 ${R} Z" fill="#9fe3e6" transform="rotate(${ang})"/>
+    <line x1="${-R-6}" y1="0" x2="${R+6}" y2="0" stroke="#ffffff" stroke-opacity=".55" stroke-dasharray="3 3"/>
+    <line x1="0" y1="${-R}" x2="0" y2="${-R-14}" stroke="#ff7a6a" stroke-width="2.5"/>
+    <line x1="0" y1="${R}" x2="0" y2="${R+14}" stroke="#7f9cff" stroke-width="2.5"/>
+    <line x1="${sx*R*1.9}" y1="${sy*R*1.9}" x2="${sx*(R+2)}" y2="${sy*(R+2)}" stroke="#ffc94a" stroke-width="3" marker-end="url(#ah)"/>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M10 0 L0 5 L10 10 z" transform="rotate(180 5 5)" fill="#ffc94a"/></marker></defs>
+    <text x="4" y="${-R-6}" fill="#ff9a8c" font-size="9" font-family="Jost,sans-serif">N</text>
+    <text x="4" y="${R+13}" fill="#9fb4ff" font-size="9" font-family="Jost,sans-serif">S</text>`;
+}
+
+/* ---------- Polos: día / noche y contador ---------- */
+function poleInfo(jd, north){
+  const lat = sslU(jd), lit = north ? lat > 0 : lat < 0;
+  const prev = [...EQS].reverse().find(e => e.jd <= jd), next = EQS.find(e => e.jd > jd);
+  return { lit, since: prev ? (jd - prev.jd)/YEAR : 0, left: next ? (next.jd - jd)/YEAR : 0, prev, next };
+}
+function setPole(el, info, north){
+  el.className = 'pole ' + (info.lit ? 'day' : 'night');
+  el.querySelector('.st span').textContent = info.lit ? 'De día' : 'De noche';
+  el.querySelector('.n').textContent = `${nf(info.since,1)} años ${info.lit ? 'con Sol' : 'a oscuras'}`;
+  el.querySelector('small').textContent = info.next ? `${info.lit ? 'El Sol se pondrá' : 'El Sol saldrá'} en ${fmtMY.format(new Date(msOf(info.next.jd)))} (faltan ${nf(info.left,1)} años)` : '';
+}
+function seasonName(jd){
+  const prev = [...EV].reverse().find(e => e.jd <= jd); if (!prev) return '';
+  const lat = sslU(jd);
+  if (prev.type==='eq') return lat > 0 ? 'Primavera en el norte (IAU)' : 'Otoño en el norte (IAU)';
+  return prev.lat > 0 ? 'Verano en el norte (IAU)' : 'Invierno en el norte (IAU)';
+}
+
+/* ---------- Bucle ---------- */
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize', () => { resize(); placeCamera(true); });
+resize();
+const fmtFull = new Intl.DateTimeFormat('es-EC', { dateStyle:'long', timeZone:'America/Guayaquil' });
+const v3 = new THREE.Vector3();
+function place(lbl, p, cam, rect, dy, show = true){
+  if (!show){ lbl.style.display = 'none'; return; }
+  v3.copy(p).project(cam);
+  const ok = v3.z < 1 && Math.abs(v3.x) < 1 && Math.abs(v3.y) < 1;
+  if (!ok){ lbl.style.display = 'none'; return; }
+  const W = rect ? rect.x1 - rect.x0 : innerWidth, H = rect ? rect.y1 - rect.y0 : innerHeight, ox = rect ? rect.x0 : 0, oy = rect ? rect.y0 : 0;
+  const sx = ox + (v3.x*.5 + .5)*W, sy = oy + (-v3.y*.5 + .5)*H;
+  const c = rect || clipRect;
+  if (c && (sx < c.x0 + 4 || sx > c.x1 - 4 || sy < c.y0 + 4 || sy > c.y1 - 4)){ lbl.style.display = 'none'; return; }
+  const ax = (c && sx > c.x1 - 120) ? '-100%' : (c && sx < c.x0 + 120) ? '0%' : '-50%';   // que el texto no se meta bajo los paneles
+  lbl.style.display = ''; lbl.style.transform = `translate(${sx}px, ${sy}px) translate(${ax}, ${dy})`;
+}
+let last = performance.now(), lastSec = -1, clipRect = null;
+function frame(now){
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  simJD += dt*yearsPerSec*YEAR;
+  if (simJD > yearToJD(2100)) simJD = yearToJD(1950);
+  visT += dt*VIS_DAYS_PER_S*(yearsPerSec > 0 ? 1 : .35);
+  const y = jdToYear(simJD);
+  if (document.activeElement !== yr) yr.value = y.toFixed(2);
+
+  // Urano en su órbita
+  const h = helio(URANUS, simJD); uPos.copy(toV(h, AU));
+  const delta = uPos.clone().sub(lastU); lastU.copy(uPos);
+  sys.position.copy(uPos);
+  sunLight.position.set(0,0,0); sunLight.target.position.copy(uPos);
+  const close = view !== 'orbit' && !compare;
+  const sTarget = close ? 1 : 8, kTarget = close ? 1 : 0;
+  scaleNow += (sTarget - scaleNow)*Math.min(1, dt*4); moonK += (kTarget - moonK)*Math.min(1, dt*4);
+  sys.scale.setScalar(scaleNow);
+  spin.rotation.y = -(visT/(17.24/24))*Math.PI*2;              // retrógrado respecto al polo norte IAU
+  MOONS.forEach((m, i) => {
+    const real = m.a/URANUS.R*RU, comp = RU*(2.7 + i*.75), r = comp + (real - comp)*moonK;
+    const th = m.phase0 - visT/m.P*Math.PI*2;                    // mismo sentido que el giro de Urano
+    m.mesh.position.set(r*Math.cos(th), 0, -r*Math.sin(th));
+    m.mesh.scale.setScalar(m.R/URANUS.R*RU*12*(close ? 1 : .55));
+    m.orbit.scale.setScalar(r);
+  });
+  const lat = sslU(simJD);
+  const nI = poleInfo(simJD, true), sI = poleInfo(simJD, false);
+  kidN.userData.lamp.material.color.setHex(nI.lit ? 0xffc94a : 0x2a3160);
+  kidS.userData.lamp.material.color.setHex(sI.lit ? 0xffc94a : 0x2a3160);
+
+  // cámara
+  if (view==='follow' && !compare){ camera.position.add(delta); controls.target.copy(uPos); }
+  if (view==='sun' && !compare){
+    const rect = freeRect(), d = distToFit(MOONS[4].a/URANUS.R*RU*1.1, rect, camera), u = uPos.clone().normalize();
+    camera.position.copy(uPos).addScaledVector(u, -d).add(new THREE.Vector3(0, d*.06, 0)); controls.target.copy(uPos);
+  }
+  sunMesh.visible = !(view==='sun' && !compare);      // en «Visto desde el Sol» la cámara puede quedar detrás del Sol
+  controls.update();
+
+  // Tierra al mismo ritmo de vuelta
+  let jdE = 0;
+  if (compare){
+    // misma fracción del año contada desde el equinoccio de primavera del norte: así se comparan las mismas estaciones
+    const f = (((simJD - EQ2007.jd)/P_URANUS_D) % 1 + 1) % 1; jdE = EQ_E_SPRING + f*P_EARTH_D;
+    const pe = toV(helio(EARTH, jdE), AU_E); tiltE.position.copy(pe);
+    sunE.position.set(0,0,0); sunE.target.position.copy(pe);
+    spinE.rotation.y = (visT/0.9973)*Math.PI*2;
+    const eI = sslE(jdE);
+    kidEN.userData.lamp.material.color.setHex(eI > 0 ? 0xffc94a : 0x2a3160);
+    kidES.userData.lamp.material.color.setHex(eI < 0 ? 0xffc94a : 0x2a3160);
+  }
+
+  // dibujo
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.clear();
+  let rU = null, rE = null;
+  if (!compare){
+    const W = innerWidth, H = innerHeight, r = freeRect(), cx = (r.x0 + r.x1)/2, cy = (r.y0 + r.y1)/2;
+    camera.aspect = W/H; camera.setViewOffset(W, H, W/2 - cx, H/2 - cy, W, H); camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  } else {
+    [rU, rE] = splitRects(); const H = innerHeight;
+    camera.clearViewOffset(); camera.aspect = (rU.x1 - rU.x0)/(rU.y1 - rU.y0); camera.updateProjectionMatrix();
+    renderer.setScissorTest(true);
+    renderer.setViewport(rU.x0, H - rU.y1, rU.x1 - rU.x0, rU.y1 - rU.y0); renderer.setScissor(rU.x0, H - rU.y1, rU.x1 - rU.x0, rU.y1 - rU.y0); renderer.render(scene, camera);
+    const dE = distToFit(1.2*AU_E, rE, camE, rE.y1 - rE.y0); camE.aspect = (rE.x1 - rE.x0)/(rE.y1 - rE.y0);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    camE.position.copy(dir.multiplyScalar(dE)); camE.lookAt(0,0,0); camE.updateProjectionMatrix();
+    renderer.setViewport(rE.x0, H - rE.y1, rE.x1 - rE.x0, rE.y1 - rE.y0); renderer.setScissor(rE.x0, H - rE.y1, rE.x1 - rE.x0, rE.y1 - rE.y0); renderer.render(sceneE, camE);
+  }
+
+  // etiquetas
+  clipRect = compare ? null : freeRect();
+  place(sunLbl, new THREE.Vector3(0, 4, 0), camera, rU, '-160%', sunMesh.visible);
+  place(uLbl, uPos.clone().add(new THREE.Vector3(0, RU*scaleNow*1.6, 0)), camera, rU, '-120%', view==='orbit' || compare);
+  const pn = new THREE.Vector3(0, RU*2.4, 0).applyQuaternion(tilt.quaternion).multiplyScalar(scaleNow).add(uPos);
+  const ps = new THREE.Vector3(0, -RU*2.4, 0).applyQuaternion(tilt.quaternion).multiplyScalar(scaleNow).add(uPos);
+  place(nLbl, pn, camera, rU, '-50%', view==='follow' && !compare); place(sLbl, ps, camera, rU, '-50%', view==='follow' && !compare);
+  const narrow = innerWidth <= 980;
+  markers.forEach(mk => { mk.m.visible = !close; place(mk.lbl, mk.p, camera, rU, '18px', !close && mk.named && (mk.main || !narrow) && !compare); });
+  MOONS.forEach(m => place(m.lbl, m.mesh.getWorldPosition(v3.clone()), camera, rU, '-160%', close));
+  uPeriLbls.forEach(o => { o.m.visible = compare; place(o.lbl, o.p, camera, rU, '14px', compare); });
+  eLbls.forEach(o => place(o.lbl, o.p, camE, rE, '14px', compare));
+  place(eSunLbl, new THREE.Vector3(0, 4, 0), camE, rE, '-160%', compare);
+  if (compare){
+    const eI = sslE(jdE), su = $('sideU'), se = $('sideE');
+    su.innerHTML = `<b style="color:var(--ura)">Urano · eje ${nf(OBL_U,1)}°</b><span>Sol sobre ${nf(Math.abs(lat),0)}° ${lat >= 0 ? 'N' : 'S'} · a ${nf(len(h),1)} UA</span>`;
+    se.innerHTML = `<b style="color:var(--earth)">Tierra · eje ${nf(OBL_E,2)}°</b><span>≈ ${fmtDM.format(new Date(msOf(jdE)))} · Sol sobre ${nf(Math.abs(eI),0)}° ${eI >= 0 ? 'N' : 'S'}</span>`;
+    su.style.left = rU.x0 + 6 + 'px'; su.style.top = rU.y0 + 4 + 'px';
+    se.style.left = rE.x0 + 6 + 'px'; se.style.top = rE.y0 + 4 + 'px';
+  }
+  const wr = compare ? rE : freeRect();
+  $('warn').style.left = wr.x0 + 8 + 'px'; $('warn').style.top = (wr.y1 - 18) + 'px';
+  $('warn').textContent = compare ? (narrow ? 'Tamaños muy agrandados' : 'Tamaños de planetas y Sol muy agrandados · la Tierra va 84× más despacio') : close ? (view==='follow' ? 'Lunas ×12 y anillos más anchos · aleja la vista para ver las 5 lunas' : 'Lunas ×12 y anillos más anchos · distancias reales') : 'Urano, Sol y sistema de lunas muy agrandados';
+
+  // panel (unas 15 veces por segundo)
+  const sec = Math.floor(now/66);
+  if (sec !== lastSec){ lastSec = sec;
+    $('date').textContent = fmtFull.format(new Date(msOf(simJD))) + ' · Ecuador';
+    $('sslv').textContent = `${nf(Math.abs(lat),1)}° ${lat >= 0 ? 'N' : 'S'}`;
+    $('season').textContent = seasonName(simJD);
+    drawGauge(lat);
+    setPole($('pN'), nI, true); setPole($('pS'), sI, false);
+  }
+  requestAnimationFrame(frame);
+}
+lastU.copy(toV(helio(URANUS, simJD), AU)); uPos.copy(lastU);
+setView('orbit'); setTab('acostado');
+requestAnimationFrame(frame);
+setTimeout(() => placeCamera(true), 150);
+
+/* ---------- Objeto de prueba ---------- */
+window.__sim = {
+  setYear: y => { setYear(y); pause(); }, setJD: jd => { simJD = jd; pause(); },
+  view: v => { if (compare) toggleCompare(false); setView(v); }, compare: on => toggleCompare(on !== false), tab: t => setTab(t),
+  speed: s => { yearsPerSec = s; }, events: () => EV.map(e => ({ type:e.type, fecha:dStr(e.jd), lat:e.lat })),
+  ssl: y => sslU(yearToJD(y)), obliquity: () => OBL_U, eq2007: () => dStr(EQ2007.jd), sol2030: () => dStr(SOL2030.jd), sol1985: () => dStr(SOL1985.jd),
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>BepiColombo llega a Mercurio</title>
+<meta name="description" content="La nave europea y japonesa BepiColombo: cómo está hecha, su viaje de 8 años con 9 sobrevuelos para frenar, la llegada a Mercurio el 21 de noviembre de 2026 y las órbitas polares de MPO y Mio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: escena a pantalla completa (nave, viaje alrededor del Sol o Mercurio), reloj de la misión a la izquierda,
+   explicación por pestañas a la derecha (mismo esquema que «El baile 1:2:4» de Júpiter). */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.88); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --mer:#d9c3a3; --mer-ink:#1d1408;
+  --path:#ffb547; --mpo:#7fc8ff; --mio:#7ee2a8; --mtm:#e8c46a; --mosif:#f0f0f0; --earth:#6fb2ff; --venus:#e8cf9b; --warn:#ff9b7a; --ok:#7ee2a8;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--mer)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--mer);border-color:var(--mer);color:var(--mer-ink)}
+.chip:hover{border-color:var(--line2)}
+/* reloj de la misión */
+.clock{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:300px;z-index:4;padding:12px}
+.clock h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.date{font:500 13px var(--f-data);color:var(--ink);margin:2px 0 2px}
+.phase{font-size:12.5px;color:var(--dim);margin:0 0 6px;min-height:18px}
+.phase b{color:var(--ink);font-weight:600}
+.tl{position:relative;margin:4px 0 2px}
+.tl input{width:100%;accent-color:var(--path);margin:0;display:block}
+.ticks{position:relative;height:10px;margin:2px 7px 0}
+.ticks i{position:absolute;top:0;width:2px;height:8px;border-radius:1px;transform:translateX(-1px)}
+.speed,.row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.speed .chip,.row .chip{padding:4px 8px;font-size:12px}
+.meter{margin-top:10px;padding:8px 10px;border-radius:8px;border:1px dashed var(--line2);font-size:12.5px;color:var(--dim)}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}
+.mrow output{font:500 15px var(--f-data);color:var(--ink);text-align:right}
+.mrow output.sun{font-size:13px;color:var(--dim)}
+.bar{height:8px;border-radius:99px;background:#141a2a;position:relative;overflow:hidden;margin:3px 0 7px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--path)}
+.bar.sun i{background:#ffd27a}
+.mnote{font-size:11px;color:var(--faint);margin-top:2px}
+.sh{display:none}
+.next{margin-top:8px;font-size:12.5px;color:var(--dim)}
+.next b{color:var(--ink);font-weight:600}
+/* tarjeta */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:400px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--mer);border-color:var(--mer);color:var(--mer-ink)}
+.say{margin-left:auto}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--mer)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);text-align:right;white-space:nowrap}
+tr.go{cursor:pointer} tr.go:hover td{background:rgba(255,255,255,.04)}
+.src a{color:var(--mpo)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.btnrow .chip{font-size:12px;padding:5px 9px}
+.tag{display:inline-block;font:500 10.5px var(--f-data);padding:1px 6px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);vertical-align:1px}
+.tag.ok{border-color:#2f6b4c;color:var(--ok)} .tag.plan{border-color:#6b5a2f;color:#f2c660}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* gráfico de frenado */
+.vchart{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end;height:130px;margin:10px 0 2px;padding:0 2px;border-bottom:1px solid var(--line2)}
+.vchart div{position:relative;background:linear-gradient(180deg,var(--path),#a8641c);border-radius:4px 4px 0 0;min-height:2px}
+.vchart div span{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:500 11px var(--f-data);color:var(--ink);white-space:nowrap}
+.vchart div.esa{background:linear-gradient(180deg,var(--mpo),#3a6f9a)}
+.vlab{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font:500 11px var(--f-data);color:var(--dim);text-align:center;margin-bottom:6px}
+/* etiquetas y avisos */
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.lbl.small{font-size:10.5px;font-weight:500;opacity:.9}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--path)}
+@media (max-width:980px){
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .views .chip{flex:none}
+  .title{padding:6px 10px} .title .kick{display:none} .title h1{font-size:14px;margin:0}
+  .lg{display:none} .sh{display:inline}
+  .top{gap:6px}
+  .back{padding:7px 8px}
+  .clock{width:auto;right:var(--gr);top:calc(102px + var(--top));padding:7px 10px}
+  .clock h2,.mnote,.next,.ticks{display:none}
+  .date{font-size:11.5px;margin:0}
+  .phase{font-size:11.5px;margin:0 0 2px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .speed{margin:4px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .speed .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .meter{margin-top:5px;padding:4px 8px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:11px}
+  .meter .bar{display:none}
+  .mrow{white-space:nowrap} .mrow output{font-size:12px} .mrow output.sun{font-size:12px}
+  .card{width:auto;left:var(--gl);top:auto;height:38vh}
+  .toast{bottom:auto;top:calc(226px + var(--top));font-size:12px;padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="BepiColombo: la nave, su viaje alrededor del Sol y su llegada a Mercurio"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Mercurio · nave real</div><h1>BepiColombo llega a Mercurio</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-mode="nave" aria-pressed="false">La nave</button>
+    <button class="chip" data-mode="viaje" aria-pressed="false">El viaje</button>
+    <button class="chip" data-mode="mercurio" aria-pressed="true">En Mercurio</button>
+  </div>
+</div>
+
+<section class="clock panel" aria-label="Reloj de la misión">
+  <h2>Reloj de la misión</h2>
+  <div class="date" id="date">—</div>
+  <div class="phase" id="phase">—</div>
+  <div class="tl">
+    <input type="range" id="tl" min="0" max="1" step="any" value="0" aria-label="Fecha de la misión">
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <div class="speed" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" id="now">Hoy</button>
+    <button class="chip" data-spd="0" aria-pressed="false">Pausa</button>
+    <button class="chip" data-spd="0.041667" aria-pressed="false">1 h/s</button>
+    <button class="chip" data-spd="1" aria-pressed="false">1 día/s</button>
+    <button class="chip" data-spd="10" aria-pressed="false">10 días/s</button>
+    <button class="chip" data-spd="40" aria-pressed="false">40 días/s</button>
+  </div>
+  <div class="meter" id="meter">
+    <div class="mrow"><span><span class="lg">Velocidad respecto a Mercurio</span><span class="sh">Resp. Mercurio</span></span><output id="vmer">—</output></div>
+    <div class="bar"><i id="bmer"></i></div>
+    <div class="mrow"><span><span class="lg">Respecto al Sol</span><span class="sh">Resp. Sol</span></span><output class="sun" id="vsun">—</output></div>
+    <div class="bar sun"><i id="bsun"></i></div>
+    <div class="mnote" id="mnote">Calculadas con el modelo aproximado de la trayectoria.</div>
+  </div>
+  <div class="next" id="next"></div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="nave" aria-pressed="false">La nave</button>
+    <button data-tab="viaje" aria-pressed="false">El viaje</button>
+    <button data-tab="frenar" aria-pressed="false">¿Por qué frenar?</button>
+    <button data-tab="llegada" aria-pressed="true">La llegada</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+    <button class="say" id="say" aria-pressed="false" hidden>Escuchar</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, DAY = 86400000;
+const nf = (x, d=0) => x.toLocaleString('es', { minimumFractionDigits:d, maximumFractionDigits:d });
+const T = s => Date.parse(s);
+
+/* =====================================================================
+   DATOS VERIFICADOS (ver pestaña «Datos y fuentes»)
+   ===================================================================== */
+// Hitos. ok:true = ya ocurrió (confirmado por ESA). plan:true = fecha planificada por ESA/JAXA.
+const EV = [
+  { id:'lan', t:T('2018-10-20T01:45Z'), body:'ear', short:'Salida', name:'Lanzamiento', col:'#ffffff', ok:true,
+    txt:'Despega en un cohete Ariane 5 desde Kurú (Guayana Francesa). Las tres partes viajan apiladas.' },
+  { id:'e1', t:T('2020-04-10T04:25Z'), body:'ear', short:'T', name:'Sobrevuelo de la Tierra', alt:'12 700 km', col:'#6fb2ff', ok:true, fly:true,
+    txt:'Vuelve a pasar junto a la Tierra, que la desvía hacia dentro, hacia Venus.' },
+  { id:'v1', t:T('2020-10-15T03:58Z'), body:'ven', short:'V1', name:'1.er sobrevuelo de Venus', alt:'10 720 km', col:'#e8cf9b', ok:true, fly:true,
+    txt:'Venus la frena y la acerca al Sol.' },
+  { id:'v2', t:T('2021-08-10T13:51Z'), body:'ven', short:'V2', name:'2.º sobrevuelo de Venus', alt:'unos 550 km', col:'#e8cf9b', ok:true, fly:true,
+    txt:'Pasa muy cerca de Venus, que la manda directo a Mercurio.' },
+  { id:'m1', t:T('2021-10-01T23:34Z'), body:'mer', short:'M1', name:'1.er sobrevuelo de Mercurio', alt:'unos 200 km', col:'#d9c3a3', ok:true, fly:true, mer:1,
+    txt:'Primera vez que ve Mercurio de cerca. ESA: iba a unos 54 km/s respecto al Sol, y el sobrevuelo le cambió la velocidad en 2,1 km/s.' },
+  { id:'m2', t:T('2022-06-23T09:44Z'), body:'mer', short:'M2', name:'2.º sobrevuelo de Mercurio', alt:'unos 200 km', col:'#d9c3a3', ok:true, fly:true, mer:2,
+    txt:'ESA: pasó a 7,5 km/s respecto a Mercurio y el sobrevuelo la frenó 1,3 km/s respecto al Sol.' },
+  { id:'m3', t:T('2023-06-19T19:34Z'), body:'mer', short:'M3', name:'3.er sobrevuelo de Mercurio', alt:'unos 236 km', col:'#d9c3a3', ok:true, fly:true, mer:3,
+    txt:'ESA: llegó a unos 3,6 km/s respecto a Mercurio (5,4 km/s en el punto más cercano) y la frenó 0,8 km/s respecto al Sol.' },
+  { id:'m4', t:T('2024-09-04T21:48Z'), body:'mer', short:'M4', name:'4.º sobrevuelo de Mercurio', alt:'165 km', col:'#d9c3a3', ok:true, fly:true, mer:4,
+    txt:'El más cercano de todos. Desde abril de 2024 los motores eléctricos no podían dar toda su potencia, así que se cambió la ruta y la llegada pasó de diciembre de 2025 a noviembre de 2026.' },
+  { id:'m5', t:T('2024-12-01T14:23Z'), body:'mer', short:'M5', name:'5.º sobrevuelo de Mercurio', alt:'unos 37 600 km', col:'#d9c3a3', ok:true, fly:true, mer:5,
+    txt:'Un paso más lejano, para ajustar la ruta.' },
+  { id:'m6', t:T('2025-01-08T05:59Z'), body:'mer', short:'M6', name:'6.º sobrevuelo de Mercurio', alt:'295 km', col:'#d9c3a3', ok:true, fly:true, mer:6,
+    txt:'El último sobrevuelo. Desde aquí los motores eléctricos siguen frenando la nave hasta la llegada.' },
+  { id:'mtm', t:T('2026-09-03T13:52Z'), body:null, short:'MTM', name:'Se suelta el módulo de propulsión (MTM)', col:'#e8c46a', ok:true,
+    txt:'ESA confirmó la separación del MTM el 3 de septiembre de 2026, a más de 200 millones de km de la Tierra. Desde aquí MPO maneja la pila.' },
+  { id:'moi', t:T('2026-11-21T18:24Z'), body:'mer', short:'Llegada', name:'Entrada en órbita de Mercurio', col:'#ffb547', ok:true,
+    txt:'ESA: el 21 de noviembre de 2026 a las 18:24 UTC BepiColombo entró en órbita de Mercurio con una «captura débil», llegando más despacio de lo normal. El encendido terminó antes de tiempo por un fallo de software: la nave quedó en una órbita de 75 horas en vez de 58, pero ESA dice que la misión está a salvo y en camino.' },
+  { id:'sep', t:T('2026-12-09T18:00Z'), body:null, short:'Sep.', name:'Separación de MPO y Mio', when:'9–10 dic 2026', col:'#7ee2a8', plan:true,
+    txt:'Mio (Japón) se separa de MPO (Europa) y queda en su propia órbita alargada.' },
+  { id:'mosif', t:T('2026-12-16T12:00Z'), body:null, short:'MOSIF', name:'Se suelta el escudo MOSIF', when:'16 dic 2026', col:'#f0f0f0', plan:true,
+    txt:'MPO suelta el escudo que protegía a Mio del Sol.' },
+  { id:'sci', t:T('2027-04-01T00:00Z'), body:null, short:'Ciencia', name:'Comienza la ciencia', when:'abril de 2027', col:'#7fc8ff', plan:true,
+    txt:'MPO ya en su órbita baja y Mio en la suya: empieza la misión científica (un año, con un año más posible).' },
+];
+const EVI = Object.fromEntries(EV.map(e => [e.id, e]));
+const T0 = EVI.lan.t, MOI = EVI.moi.t, SEP = EVI.sep.t, MOSIF = EVI.mosif.t, SCI = EVI.sci.t;
+const TEND = Math.max(T('2027-06-01T00:00Z'), Date.now() + 30*DAY);
+
+// Mercurio y las órbitas científicas (ESA, ficha «BepiColombo orbits»; JAXA da 400 × 12 000 km para Mio)
+const RM = 2440.5, GMM = 22031.868;                         // radio (km) y GM de Mercurio (km³/s²), JPL
+const ORB = {
+  mpo: { hp:480, ha:1500,  P:'2,3 h' },
+  mio: { hp:590, ha:11640, P:'9,3 h' },
+  cap: { Ph:75 },                                           // órbita tras la captura: 75 h (ESA). Su forma exacta no se publicó.
+};
+const periodH = (rp, ra) => { const a = (rp+ra)/2; return 2*Math.PI*Math.sqrt(a*a*a/GMM)/3600; };   // rp, ra en km desde el centro
+
+/* =====================================================================
+   PLANETAS: elementos keplerianos aproximados de JPL (1800–2050)
+   [a (UA), e, I, L, ϖ, Ω] y tasas por siglo; los mismos del sistema solar del sitio.
+   ===================================================================== */
+const MU = 2.9591220828559115e-4, AU = 149597870.7, KMS = AU/86400;
+const PL = {
+  mer:{ el:[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593], rate:[0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081] },
+  ven:{ el:[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255], rate:[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418] },
+  ear:{ el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] },
+};
+const jdOf = ms => ms/DAY + 2440587.5;
+function elems(id, ms){ const Tc = (jdOf(ms)-2451545)/36525, p = PL[id]; return p.el.map((v,i) => v + p.rate[i]*Tc); }
+function ppos(id, ms){
+  const [a,e,I,L,w,O] = elems(id, ms), om = (w-O)*D2R;
+  let M = (((L-w)%360)+540)%360-180; M *= D2R;
+  let E = M + e*Math.sin(M); for (let i=0;i<30;i++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+  const xp = a*(Math.cos(E)-e), yp = a*Math.sqrt(1-e*e)*Math.sin(E);
+  const co=Math.cos(om), so=Math.sin(om), cO=Math.cos(O*D2R), sO=Math.sin(O*D2R), cI=Math.cos(I*D2R), sI=Math.sin(I*D2R);
+  return [ (co*cO-so*sO*cI)*xp + (-so*cO-co*sO*cI)*yp, (co*sO+so*cO*cI)*xp + (-so*sO+co*cO*cI)*yp, (so*sI)*xp + (co*sI)*yp ];
+}
+function pstate(id, ms){ const h = 0.01*DAY, a = ppos(id, ms-h), b = ppos(id, ms+h); return { r:ppos(id, ms), v:b.map((x,i) => (x-a[i])/0.02) }; } // UA, UA/día
+
+/* ---------- vectores ---------- */
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>Math.sqrt(dot(a,a)), sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+
+/* ---------- Lambert con N vueltas (variables universales) ---------- */
+function stC(z){ if(z>1e-8){const s=Math.sqrt(z);return (1-Math.cos(s))/z;} if(z<-1e-8){const s=Math.sqrt(-z);return (Math.cosh(s)-1)/(-z);} return 1/2-z/24; }
+function stS(z){ if(z>1e-8){const s=Math.sqrt(z);return (s-Math.sin(s))/(s*s*s);} if(z<-1e-8){const s=Math.sqrt(-z);return (Math.sinh(s)-s)/(s*s*s);} return 1/6-z/120; }
+function lambert(r1, r2, dt, N, br){
+  const R1=nrm(r1), R2=nrm(r2); let th=Math.acos(Math.max(-1,Math.min(1,dot(r1,r2)/(R1*R2))));
+  if (r1[0]*r2[1]-r1[1]*r2[0] < 0) th = 2*Math.PI - th;                  // siempre en el sentido de los planetas
+  const A = Math.sin(th)*Math.sqrt(R1*R2/(1-Math.cos(th)));
+  const y = z => R1 + R2 + A*(z*stS(z)-1)/Math.sqrt(stC(z));
+  const t = z => { const Y = y(z); return Y < 0 ? NaN : (Math.pow(Y/stC(z),1.5)*stS(z) + A*Math.sqrt(Y))/Math.sqrt(MU); };
+  let z;
+  if (N === 0){
+    let lo=-4*Math.PI*Math.PI, hi=4*Math.PI*Math.PI*0.99999; while(!(y(lo)>0)) lo += 0.01;
+    for (let i=0;i<200;i++){ const m=(lo+hi)/2; if (t(m) > dt) hi=m; else lo=m; } z=(lo+hi)/2;
+  } else {
+    const a0=Math.pow(2*Math.PI*N,2)*1.000001, b0=Math.pow(2*Math.PI*(N+1),2)*0.999999;
+    let best=a0, bt=Infinity; for (let i=0;i<=2000;i++){ const zz=a0+(b0-a0)*i/2000, tt=t(zz); if (tt<bt){ bt=tt; best=zz; } }
+    let lo, hi;
+    if (br==='L'){ lo=a0; hi=best; for (let i=0;i<200;i++){ const m=(lo+hi)/2; if (t(m) > dt) lo=m; else hi=m; } }
+    else         { lo=best; hi=b0; for (let i=0;i<200;i++){ const m=(lo+hi)/2; if (t(m) > dt) hi=m; else lo=m; } }
+    z=(lo+hi)/2;
+  }
+  const Y=y(z), f=1-Y/R1, g=A*Math.sqrt(Y/MU), gd=1-Y/R2;
+  return { v1:r2.map((x,i)=>(x-f*r1[i])/g), v2:r2.map((x,i)=>(gd*x-r1[i])/g) };
+}
+/* ---------- órbita elíptica a partir de r, v ---------- */
+function orbit(r, v){
+  const R=nrm(r), h=cross(r,v), ev=sub(scl(cross(v,h),1/MU), scl(r,1/R)), e=nrm(ev), a=1/(2/R-dot(v,v)/MU);
+  const P=scl(ev,1/e), Q=scl(cross(h,P),1/nrm(h)), n=Math.sqrt(MU/(a*a*a));
+  const cE=(1-R/a)/e, sE=dot(r,v)/(e*Math.sqrt(MU*a)), E0=Math.atan2(sE,cE), M0=E0-e*Math.sin(E0), b=a*Math.sqrt(1-e*e);
+  return { a, e, n, at(dtDays){ const M=M0+n*dtDays; let E=M; for(let i=0;i<40;i++) E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+    const c=Math.cos(E), s=Math.sin(E), rr=a*(1-e*c), x=a*(c-e), yy=b*s, k=Math.sqrt(MU*a)/rr, vx=-k*s, vy=k*Math.sqrt(1-e*e)*c;
+    return { r:[x*P[0]+yy*Q[0], x*P[1]+yy*Q[1], x*P[2]+yy*Q[2]], v:[vx*P[0]+vy*Q[0], vx*P[1]+vy*Q[1], vx*P[2]+vy*Q[2]] }; } };
+}
+/* Trayectoria aproximada: arcos de Kepler (Lambert) entre la posición del planeta en cada fecha real de sobrevuelo.
+   N = vueltas completas alrededor del Sol en ese tramo; se eligió la solución en la que la velocidad respecto al planeta
+   a la salida y a la llegada se parece más (como en un sobrevuelo sin motor). No incluye el empuje de los motores iónicos. */
+const LEGS = [ ['lan','e1',1,'L'], ['e1','v1',0], ['v1','v2',1,'R'], ['v2','m1',0], ['m1','m2',2,'L'], ['m2','m3',3,'L'], ['m3','m4',4,'L'], ['m4','m6',1,'L'], ['m6','moi',6,'R'] ];
+const ARCS = LEGS.map(([a,b,N,br]) => {
+  const A = EVI[a], B = EVI[b], sa = pstate(A.body, A.t), sb = pstate(B.body, B.t), dt = (B.t-A.t)/DAY;
+  const L = lambert(sa.r, sb.r, dt, N, br||0);
+  return { a:A, b:B, t0:A.t, t1:B.t, orb:orbit(sa.r, L.v1), vinOut:nrm(sub(L.v1, sa.v))*KMS, vinIn:nrm(sub(L.v2, sb.v))*KMS };
+});
+function scState(ms){
+  const c = Math.max(T0, Math.min(MOI, ms));
+  const arc = ARCS.find(a => c <= a.t1) || ARCS[ARCS.length-1];
+  return { ...arc.orb.at((c - arc.t0)/DAY), arc };
+}
+// velocidad respecto a Mercurio en cada sobrevuelo de Mercurio (calculada con el modelo; M5 se omite: la nave pasó a 37 600 km
+// y el modelo, que une M4 con M6 en un solo arco, no la pone cerca de Mercurio en esa fecha)
+const VINF = EV.filter(e => e.mer && e.id !== 'm5').map(e => { const s = scState(e.t), m = pstate('mer', e.t); return { e, v:nrm(sub(s.v, m.v))*KMS }; });
+// ESA, a partir de sus cifras: M2 7,5 km/s en el punto más cercano (200 km) → v∞ = √(7,5² − 2GM/r); M3 3,6 km/s.
+const VINF_ESA = { 2: Math.sqrt(7.5*7.5 - 2*GMM/(RM+200)), 3: 3.6 };
+
+/* =====================================================================
+   ESCENA
+   ===================================================================== */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 5000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+
+function starfield(r){ const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3);
+  for (let i=0;i<N;i++){ const u = Math.random()*2-1, t = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u); p[i*3]=r*s*Math.cos(t); p[i*3+1]=r*u; p[i*3+2]=r*s*Math.sin(t); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa6c8, size:1.2, sizeAttenuation:false })); }
+function rnd(seed){ let s = seed; return () => (s = (s*16807) % 2147483647) / 2147483647; }
+function loadTex(url, fallback){ const t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function lineFrom(pts, col, op=1, dashed=false){
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const m = dashed ? new THREE.LineDashedMaterial({ color:col, transparent:true, opacity:op, dashSize:0.15, gapSize:0.1 }) : new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:op });
+  const l = new THREE.Line(g, m); if (dashed) l.computeLineDistances(); return l;
+}
+const labels = [];
+function label(text, cls='', col){ const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text; if (col) d.style.color = col; document.body.appendChild(d); const L = { d, obj:null, pos:null, dy:-14, dx:0 }; labels.push(L); return L; }
+
+/* ---------- texturas dibujadas para la nave (nada se descarga) ---------- */
+function cellTex(kind){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  if (kind === 'mtm'){            // celdas solares azul oscuro con rejilla
+    x.fillStyle = '#16244a'; x.fillRect(0,0,256,128);
+    x.strokeStyle = 'rgba(150,170,220,.35)'; x.lineWidth = 1;
+    for (let i=0;i<=256;i+=16){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,128); x.stroke(); }
+    for (let j=0;j<=128;j+=16){ x.beginPath(); x.moveTo(0,j); x.lineTo(256,j); x.stroke(); }
+  } else if (kind === 'mpo'){     // MPO: celdas mezcladas con espejos (para no calentarse)
+    for (let i=0;i<16;i++){ x.fillStyle = i%3===0 ? '#1b2a52' : '#c9d3e0'; x.fillRect(i*16,0,16,128); }
+    x.strokeStyle = 'rgba(0,0,0,.25)'; for (let j=0;j<=128;j+=16){ x.beginPath(); x.moveTo(0,j); x.lineTo(256,j); x.stroke(); }
+  } else if (kind === 'mio'){     // Mio: costado con celdas arriba y espejos abajo
+    x.fillStyle = '#1b2850'; x.fillRect(0,0,256,70); x.fillStyle = '#c8d0dc'; x.fillRect(0,70,256,58);
+    x.strokeStyle = 'rgba(160,180,230,.35)'; for (let i=0;i<=256;i+=12){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,70); x.stroke(); }
+  } else if (kind === 'rad'){     // radiador de MPO: aletas
+    x.fillStyle = '#e6e9ee'; x.fillRect(0,0,256,128); x.fillStyle = '#9aa3b2';
+    for (let i=6;i<256;i+=14) x.fillRect(i,0,3,128);
+  } else if (kind === 'mli'){     // manta térmica
+    const r = rnd(5); x.fillStyle = '#c9a24e'; x.fillRect(0,0,256,128);
+    for (let i=0;i<200;i++){ x.fillStyle = r()>.5 ? 'rgba(255,240,180,.25)' : 'rgba(90,60,10,.2)'; x.fillRect(r()*256, r()*128, 4+r()*30, 1+r()*3); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const TX = { mtm:cellTex('mtm'), mpo:cellTex('mpo'), mio:cellTex('mio'), rad:cellTex('rad'), mli:cellTex('mli') };
+
+/* ---------- modelo procedural de la pila (metros; formas y proporciones aproximadas) ---------- */
+function std(o){ return new THREE.MeshStandardMaterial({ roughness:.6, metalness:.2, ...o }); }
+function buildPieces(){
+  const P = {};
+  // MTM: cuerpo, 4 motores iónicos T6 (22 cm), dos alas solares de unos 15 m
+  { const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.0, 3.4), std({ map:TX.mli, metalness:.5, roughness:.45 })));
+    const thr = std({ color:0x777b84, metalness:.8, roughness:.3 }), glowM = new THREE.MeshBasicMaterial({ color:0x6fa8ff, transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false });
+    g.userData.glow = [];
+    [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]].forEach(([x,z]) => {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.32,20), thr); t.position.set(x,-1.16,z); g.add(t);
+      const gl = new THREE.Mesh(new THREE.ConeGeometry(.16, 1.6, 20, 1, true), glowM); gl.position.set(x,-2.1,z); gl.rotation.x = Math.PI; g.add(gl); g.userData.glow.push(gl); });
+    const pm = std({ map:TX.mtm, metalness:.3, roughness:.4, side:THREE.DoubleSide }), arm = std({ color:0x9aa0aa, metalness:.7 });
+    [-1,1].forEach(s => {
+      const yoke = new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.0,8), arm); yoke.rotation.z = Math.PI/2; yoke.position.set(s*2.2,0,0); g.add(yoke);
+      for (let k=0;k<5;k++){ const p = new THREE.Mesh(new THREE.BoxGeometry(2.6, .04, 2.2), pm); p.position.set(s*(2.7 + 1.3 + k*2.65), 0, 0); g.add(p); } });
+    P.mtm = g; }
+  // MPO: caja 2,4 × 2,2 × 1,7 m, radiador de 3,7 m, ala solar de 7,5 m, antena de alta ganancia
+  { const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.7, 2.2), std({ color:0xdfe2e6, metalness:.25, roughness:.55 })));
+    const rad = new THREE.Mesh(new THREE.BoxGeometry(3.7, 2.6, .08), std({ map:TX.rad, metalness:.2, roughness:.35 })); rad.position.set(0,.3,-1.2); g.add(rad);
+    const pm = std({ map:TX.mpo, metalness:.5, roughness:.3, side:THREE.DoubleSide });
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.9,8), std({ color:0x9aa0aa, metalness:.7 })); arm.rotation.z = Math.PI/2; arm.position.set(1.65,0,0); g.add(arm);
+    for (let k=0;k<3;k++){ const p = new THREE.Mesh(new THREE.BoxGeometry(2.1, .04, 1.6), pm); p.position.set(2.1 + 1.05 + k*2.15, 0, 0); p.rotation.x = .35; g.add(p); }
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(.55, 24, 12, 0, Math.PI*2, 0, Math.PI*.32), std({ color:0xf0f0ea, side:THREE.DoubleSide, metalness:.1 }));
+    dish.rotation.x = -Math.PI/2; dish.position.set(-.5, .2, 1.75); g.add(dish);
+    const boom = new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.6,8), std({ color:0x9aa0aa })); boom.rotation.x = Math.PI/2; boom.position.set(-.5,.2,1.35); g.add(boom);
+    P.mpo = g; }
+  // MOSIF: escudo blanco en forma de cono truncado (1,8 × 3 m según ESA)
+  { const g = new THREE.Group();
+    const m = std({ color:0xf4f4f2, roughness:.85, metalness:0, side:THREE.DoubleSide, transparent:true, opacity:.97 });
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 1.8, 40, 1, true), m));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, .05, 8, 40), std({ color:0xb0b4bc, metalness:.6 })); ring.rotation.x = Math.PI/2; ring.position.y = -.9; g.add(ring);
+    P.mosif = g; }
+  // Mio: prisma octogonal de 1,8 m de ancho y 1,1 m de alto; antena en la parte de arriba; mástiles y antenas de cable (se despliegan después)
+  { const g = new THREE.Group(), R8 = .9/Math.cos(Math.PI/8);
+    const side = std({ map:TX.mio, metalness:.4, roughness:.35 }), cap = std({ color:0xb8b2a4, metalness:.3 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(R8, R8, 1.1, 8, 1), [side, cap, cap]); body.rotation.y = Math.PI/8; g.add(body);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.5,8), std({ color:0x9aa0aa })); mast.position.y = .8; g.add(mast);
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.08,24), std({ color:0xe8e4da })); ant.position.y = 1.08; g.add(ant);
+    // brazos desplegados (5 m) y antenas de cable (15 m): solo visibles cuando Mio vuela sola
+    const dep = new THREE.Group(), wm = new THREE.LineBasicMaterial({ color:0xc8d0dc, transparent:true, opacity:.8 });
+    [0, Math.PI].forEach(a => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,5,6), std({ color:0xc0c4cc })); m.rotation.z = Math.PI/2; m.position.set(Math.cos(a)*(R8+2.5), 0, Math.sin(a)*(R8+2.5)); m.rotation.y = -a; dep.add(m); });
+    [Math.PI/4, 3*Math.PI/4, 5*Math.PI/4, 7*Math.PI/4].forEach(a => dep.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a)*R8,0,Math.sin(a)*R8), new THREE.Vector3(Math.cos(a)*(R8+15),0,Math.sin(a)*(R8+15))]), wm)));
+    dep.visible = false; g.add(dep); g.userData.deployed = dep;
+    P.mio = g; }
+  return P;
+}
+
+/* ---------- escena 1: la nave ---------- */
+const sNave = new THREE.Scene();
+sNave.add(starfield(800));
+sNave.add(new THREE.AmbientLight(0xffffff, .35));
+const naveSun = new THREE.DirectionalLight(0xfff4e6, 2.6); naveSun.position.set(10, 8, 12); sNave.add(naveSun);
+const naveFill = new THREE.DirectionalLight(0x8fb0ff, .5); naveFill.position.set(-8, -3, -6); sNave.add(naveFill);
+const NV = buildPieces(), naveGroup = new THREE.Group(); sNave.add(naveGroup);
+Object.values(NV).forEach(g => naveGroup.add(g));
+const STACK_Y = { mtm:-1.0, mpo:.85, mosif:2.6, mio:2.45 }, EXPL_Y = { mtm:-4.5, mpo:.85, mosif:4.6, mio:7.6 };
+const naveLbl = { mtm:label('MTM · módulo de propulsión','', '#e8c46a'), mpo:label('MPO · Europa (ESA)','', '#7fc8ff'), mosif:label('MOSIF · escudo','', '#f0f0f0'), mio:label('Mio · Japón (JAXA)','', '#7ee2a8') };
+Object.entries(naveLbl).forEach(([k,L]) => { L.obj = NV[k]; L.dy = 0; L.dx = { mtm:-60, mpo:60, mosif:60, mio:-60 }[k]; });
+let piece = 'todo', exploded = false, explT = 0;
+
+/* ---------- escena 2: el viaje alrededor del Sol (1 UA = 10 unidades) ---------- */
+const K = 10, toV = r => new THREE.Vector3(r[0]*K, r[2]*K, -r[1]*K);
+const sSol = new THREE.Scene();
+sSol.add(starfield(900));
+sSol.add(new THREE.AmbientLight(0xffffff, .18));
+const solLight = new THREE.PointLight(0xfff4e6, 3.2, 0, 0); sSol.add(solLight);
+const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(.32, 32, 16), new THREE.MeshBasicMaterial({ color:0xffd27a })); sSol.add(sunMesh);
+{ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,220,140,.9)'); g.addColorStop(.25,'rgba(255,190,90,.35)'); g.addColorStop(1,'rgba(255,160,60,0)'); x.fillStyle = g; x.fillRect(0,0,128,128);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(c), blending:THREE.AdditiveBlending, depthWrite:false })); sp.scale.set(2.6,2.6,1); sSol.add(sp); }
+const PLV = {
+  mer:{ name:'Mercurio', col:'#d9c3a3', R:.13, tex:'../tex/mercurio.webp' },
+  ven:{ name:'Venus', col:'#e8cf9b', R:.2, tex:'../tex/venus.webp' },
+  ear:{ name:'Tierra', col:'#6fb2ff', R:.2, tex:'../tex/tierra-dia.webp' },
+};
+Object.entries(PLV).forEach(([id,p]) => {
+  p.mesh = new THREE.Mesh(new THREE.SphereGeometry(p.R, 32, 16), new THREE.MeshStandardMaterial({ map:loadTex(p.tex), roughness:1, metalness:0 })); sSol.add(p.mesh);
+  const pts = []; const per = { mer:88, ven:225, ear:366 }[id];
+  for (let i=0;i<=256;i++) pts.push(toV(ppos(id, MOI + i/256*per*DAY)));
+  p.line = lineFrom(pts, p.col, .3); sSol.add(p.line);
+  p.lbl = label(p.name, '', p.col); p.lbl.obj = p.mesh;
+});
+const sunLbl = label('Sol', '', '#ffd27a'); sunLbl.obj = sunMesh;
+// trayectoria (muestras cada ~0,5 días)
+const TRJ = { t:[], p:[] };
+for (let ms = T0; ms <= MOI; ms += DAY/2){ TRJ.t.push(ms); TRJ.p.push(toV(scState(ms).r)); }
+TRJ.t.push(MOI); TRJ.p.push(toV(scState(MOI).r));
+const trjAll = lineFrom(TRJ.p, 0xffb547, .16); sSol.add(trjAll);
+const trjDone = lineFrom(TRJ.p, 0xffb547, .95); sSol.add(trjDone);
+// sobrevuelos
+const flyMarks = [];
+{ const ringG = new THREE.RingGeometry(.09, .13, 24);
+  EV.filter(e => e.fly || e.id==='lan' || e.id==='moi').forEach(e => {
+    const p = toV(scState(e.t).r), m = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color:e.col, side:THREE.DoubleSide, transparent:true, opacity:.9 }));
+    m.position.copy(p); m.rotation.x = -Math.PI/2; sSol.add(m);
+    const L = label(e.short, 'small', e.col); L.pos = p; L.dy = -10; flyMarks.push({ e, m, L }); }); }
+const scDot = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 8), new THREE.MeshBasicMaterial({ color:0xffffff })); sSol.add(scDot);
+const scLbl = label('BepiColombo', '', '#ffb547'); scLbl.obj = scDot; scLbl.dy = -16;
+
+/* ---------- escena 3: alrededor de Mercurio (radio de Mercurio = 1) ---------- */
+const sMer = new THREE.Scene();
+sMer.add(starfield(900));
+sMer.add(new THREE.AmbientLight(0xffffff, .06));
+const merSun = new THREE.DirectionalLight(0xfff4e6, 2.8); sMer.add(merSun);
+const merMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map:loadTex('../tex/mercurio.webp'), roughness:1, metalness:0 })); sMer.add(merMesh);
+const merLbl = label('Mercurio', '', '#d9c3a3'); merLbl.pos = new THREE.Vector3(0,-1,0); merLbl.dy = 22;
+// eje de giro (≈ perpendicular a su órbita: inclinación del eje de solo 0,03°)
+sMer.add(lineFrom([new THREE.Vector3(0,-1.5,0), new THREE.Vector3(0,1.5,0)], 0x9aa0b3, .5));
+const sunArrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(), 1, 0xffd27a, .25, .12); sMer.add(sunArrow);
+const sunArrowLbl = label('hacia el Sol', 'small', '#ffd27a');
+// plano de las órbitas polares: fijo en el espacio; orientación ilustrativa
+const PLANE_ANG = 35*D2R;
+const U_H = new THREE.Vector3(Math.cos(PLANE_ANG), 0, Math.sin(PLANE_ANG)), U_Y = new THREE.Vector3(0,1,0);
+function ellipse(hp, ha, latP){   // alturas en km; latitud del pericentro (ilustrativa)
+  const rp = (RM+hp)/RM, ra = (RM+ha)/RM, a = (rp+ra)/2, e = (ra-rp)/(ra+rp), b = a*Math.sqrt(1-e*e);
+  const P = U_H.clone().multiplyScalar(Math.cos(latP)).addScaledVector(U_Y, Math.sin(latP)), Q = U_H.clone().multiplyScalar(-Math.sin(latP)).addScaledVector(U_Y, Math.cos(latP));
+  return { rp, ra, a, e, b, P, Q, Ph: periodH(RM+hp, RM+ha),
+    at(M){ let E = M; for (let i=0;i<30;i++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); return P.clone().multiplyScalar(a*(Math.cos(E)-e)).addScaledVector(Q, b*Math.sin(E)); },
+    pts(n=256){ const o=[]; for (let i=0;i<=n;i++){ const E=i/n*2*Math.PI; o.push(P.clone().multiplyScalar(a*(Math.cos(E)-e)).addScaledVector(Q, b*Math.sin(E))); } return o; } };
+}
+const capA = Math.cbrt(GMM*Math.pow(ORB.cap.Ph*3600/(2*Math.PI),2));          // semieje de la órbita de 75 h (km desde el centro)
+const capHp = ORB.mio.hp, capHa = 2*capA - 2*RM - capHp;                         // forma aproximada: se supone el pericentro de Mio
+const LAT_MIO = 10*D2R, LAT_MPO = 15*D2R;                                       // ilustrativas
+const oMio = ellipse(ORB.mio.hp, ORB.mio.ha, LAT_MIO), oMpo = ellipse(ORB.mpo.hp, ORB.mpo.ha, LAT_MPO);
+const lineMio = lineFrom(oMio.pts(), 0x7ee2a8, .75); sMer.add(lineMio);
+const lineMpo = lineFrom(oMpo.pts(), 0x7fc8ff, .85); sMer.add(lineMpo);
+const lineCur = lineFrom(oMio.pts(), 0xffb547, .8); sMer.add(lineCur);
+const lineMpoNow = lineFrom(oMio.pts(), 0x7fc8ff, .85); sMer.add(lineMpoNow);
+const MS = buildPieces();          // segunda copia del modelo para la vista de Mercurio
+const SC = .022;                   // 1 m → 0,022 radios de Mercurio (¡nave agrandada unas 1200 veces!)
+const stackM = new THREE.Group(); [MS.mpo, MS.mosif, MS.mio].forEach(g => stackM.add(g)); sMer.add(stackM);
+MS.mpo.position.y = 0; MS.mosif.position.y = 1.75; MS.mio.position.y = 1.6;
+stackM.scale.setScalar(SC);
+const mioM = new THREE.Group(); sMer.add(mioM); mioM.scale.setScalar(SC);
+const mosifM = new THREE.Group(); sMer.add(mosifM); mosifM.scale.setScalar(SC);
+const lblStack = label('BepiColombo (MPO + Mio)', '', '#ffb547'); lblStack.obj = stackM;
+const lblMpo = label('MPO', '', '#7fc8ff'); lblMpo.obj = stackM;
+const lblMio = label('Mio', '', '#7ee2a8'); lblMio.obj = mioM;
+const lblMosif = label('MOSIF (soltado)', 'small', '#f0f0f0'); lblMosif.obj = mosifM;
+// marcas que siempre se ven (la nave real sería invisible a esta escala)
+function dotTex(){ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  x.strokeStyle = '#fff'; x.lineWidth = 6; x.beginPath(); x.arc(32,32,22,0,7); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(32,32,7,0,7); x.fill();
+  return new THREE.CanvasTexture(c); }
+const DOT = dotTex();
+function marker(col){ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3),3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color:col, size:15, sizeAttenuation:false, map:DOT, transparent:true, depthTest:false, depthWrite:false }));
+  p.renderOrder = 5; sMer.add(p); return p; }
+const mkStack = marker(0xffb547), mkMio = marker(0x7ee2a8), mkMosif = marker(0xf0f0f0);
+
+// marco de Mercurio: eje y = normal de su órbita; la dirección del Sol sale de la posición real de Mercurio
+function sunDirMer(ms){
+  const [a,e,I,L,w,O] = elems('mer', ms), r = ppos('mer', ms);
+  const N = [Math.sin(I*D2R)*Math.sin(O*D2R), -Math.sin(I*D2R)*Math.cos(O*D2R), Math.cos(I*D2R)], X = [Math.cos(O*D2R), Math.sin(O*D2R), 0], Y = cross(N, X);
+  const s = scl(r, -1/nrm(r));
+  return new THREE.Vector3(dot(s,X), dot(s,N), -dot(s,Y)).normalize();
+}
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x*x*(3-2*x);
+// estado en Mercurio en la fecha ms (las transiciones entre órbitas son ilustrativas)
+function merState(ms){
+  const st = {};
+  // pila: de la órbita de 75 h a la de Mio, hasta la separación
+  const s1 = smooth((ms - MOI)/(SEP - 2*DAY - MOI));
+  const haS = Math.exp(Math.log(capHa) + (Math.log(ORB.mio.ha) - Math.log(capHa))*s1);
+  st.stackOrb = ellipse(capHp, haS, LAT_MIO);
+  // MPO después de separarse: baja poco a poco hasta su órbita (ilustrativo) hasta la fecha de inicio de la ciencia
+  const s2 = smooth((ms - SEP)/(SCI - 14*DAY - SEP));
+  st.mpoOrb = ellipse(ORB.mio.hp + (ORB.mpo.hp-ORB.mio.hp)*s2, Math.exp(Math.log(ORB.mio.ha) + (Math.log(ORB.mpo.ha)-Math.log(ORB.mio.ha))*s2), LAT_MIO + (LAT_MPO-LAT_MIO)*s2);
+  return st;
+}
+
+/* =====================================================================
+   TIEMPO, MODOS Y CÁMARA
+   ===================================================================== */
+let simT = Date.now(), daysPerSec = 0.041667, mode = 'mercurio';
+const SPD_DEF = { nave:0.041667, viaje:10, mercurio:0.041667 };
+function freeRect(){
+  const W = innerWidth, H = innerHeight, c = document.querySelector('.clock').getBoundingClientRect(), k = document.querySelector('.card').getBoundingClientRect();
+  return W > 980 ? { x0:c.right + 8, x1:k.left - 8, y0:70, y1:H - 10 } : { x0:0, x1:W, y0:c.bottom + 4, y1:k.top - 4 };
+}
+let fitR = 10;
+function fitDist(R){
+  const W = innerWidth, H = innerHeight, r = freeRect(), cx = (r.x0 + r.x1)/2, cy = (r.y0 + r.y1)/2;
+  camera.setViewOffset(W, H, W/2 - cx, H/2 - cy, W, H);
+  const px = Math.max(80, Math.min(r.x1 - r.x0, r.y1 - r.y0))/(2*R);
+  return (H/2)/(px*Math.tan(camera.fov/2*D2R));
+}
+function frameCam(){
+  if (mode === 'nave'){ const R = piece==='todo' ? (exploded ? 13 : 12) : piece==='mtm' ? 12 : 3.6; const d = fitDist(R);
+    const tgt = piece==='todo' ? new THREE.Vector3(0, exploded ? 1.5 : .8, 0) : new THREE.Vector3(0, (exploded ? EXPL_Y : STACK_Y)[piece], 0);
+    controls.target.copy(tgt); camera.position.copy(tgt).add(new THREE.Vector3(.55, .35, .76).normalize().multiplyScalar(d));
+    controls.minDistance = 2; controls.maxDistance = 120; }
+  if (mode === 'viaje'){ const d = fitDist(11.2); controls.target.set(0,0,0); camera.position.set(0, d*.93, d*.37); controls.minDistance = 3; controls.maxDistance = 300; }
+  if (mode === 'mercurio'){ fitR = curMerR(); const d = fitDist(fitR); const o = curMerOrb(); controls.target.copy(o.P).multiplyScalar(-o.a*o.e*.85);
+    const n = U_H.clone().cross(U_Y).normalize();   // mirar las órbitas de frente, un poco de lado
+    camera.position.copy(n.multiplyScalar(d*.86)).addScaledVector(U_H, d*.25).add(new THREE.Vector3(0, d*.3, 0)).add(controls.target); controls.minDistance = 1.6; controls.maxDistance = 400; }
+  camera.near = mode==='viaje' ? .05 : .01; camera.updateProjectionMatrix(); controls.update();
+}
+function curMerOrb(){ return simT < SEP ? merState(simT).stackOrb : oMio; }
+function curMerR(){ const o = curMerOrb(); return Math.max(o.a*1.12, 2.2); }
+function setMode(m, keepTab){
+  if (m === 'viaje' && simT > MOI) simT = MOI - 30*DAY;
+  if (m === 'mercurio' && simT < MOI) simT = MOI + 6*3600e3;
+  mode = m; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===m));
+  setSpeed(SPD_DEF[m]);
+  if (!keepTab) setTab(m==='nave' ? 'nave' : m==='viaje' ? 'viaje' : 'llegada', true);
+  frameCam();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function setSpeed(v){ daysPerSec = v; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', Math.abs(+x.dataset.spd - v) < 1e-6)); }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpeed(+b.dataset.spd));
+function goDate(ms, autoMode=true){
+  simT = Math.max(T0, Math.min(TEND, ms)); lastEvIdx = evIndex(simT);
+  if (autoMode){ const want = simT >= MOI ? 'mercurio' : 'viaje'; if (mode !== 'nave' && mode !== want) setMode(want); else if (mode==='mercurio') frameCam(); }
+}
+$('now').onclick = () => { goDate(Date.now()); if (mode==='nave') setMode(Date.now() >= MOI ? 'mercurio' : 'viaje'); setSpeed(mode==='viaje' ? 1 : 0.041667); toastNow(); };
+const tl = $('tl');
+tl.oninput = () => { goDate(T0 + (+tl.value)*(TEND - T0)); };
+// marcas en la barra de tiempo
+$('ticks').innerHTML = EV.map(e => `<i title="${e.name}" style="left:${((e.t-T0)/(TEND-T0)*100).toFixed(2)}%;background:${e.col}"></i>`).join('') +
+  `<i title="Hoy" style="left:${((Math.min(TEND,Date.now())-T0)/(TEND-T0)*100).toFixed(2)}%;background:#ff6b6b;height:10px;width:3px"></i>`;
+
+/* ---------- avisos ---------- */
+let toastTimer = 0;
+function toast(html, ms=5200){ const t = $('toast'); t.innerHTML = html; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, ms); }
+const fmtD = new Intl.DateTimeFormat('es-EC', { day:'numeric', month:'short', year:'numeric', timeZone:'America/Guayaquil' });
+const fmtDT = new Intl.DateTimeFormat('es-EC', { dateStyle:'medium', timeStyle:'short', timeZone:'America/Guayaquil' });
+const isPlan = e => e.plan && Date.now() < e.t;
+const evDate = e => e.when ? e.when : fmtD.format(new Date(e.t));
+const status = e => e.plan ? (Date.now() < e.t ? '<span class="tag plan">prevista</span>' : '<span class="tag plan">fecha planificada</span>') : '<span class="tag ok">ocurrió</span>';
+function evIndex(ms){ let i = -1; EV.forEach((e,k) => { if (e.t <= ms) i = k; }); return i; }
+let lastEvIdx = evIndex(simT);
+function toastNow(){
+  const now = Date.now(), nx = EV.find(e => e.t > now);
+  toast(`<b>Hoy</b>: ${now >= MOI ? 'BepiColombo ya está en órbita de Mercurio (desde el 21 nov 2026).' : 'BepiColombo sigue viajando.'}${nx ? ` Próximo: ${nx.name}, ${evDate(nx)}${isPlan(nx) ? ' (prevista)' : ''}.` : ''}`);
+}
+
+/* =====================================================================
+   TEXTOS
+   ===================================================================== */
+const PIECES = {
+  todo: { t:'La pila completa', h:`<p>Durante el viaje BepiColombo eran <b>tres naves apiladas</b> y un escudo, de unos 30 m de punta a punta con las alas solares abiertas, y unas <b>4,1 toneladas</b> al despegar (1,4 t eran combustible).</p>
+    <p>Abajo va el <b style="color:var(--mtm)">MTM</b>, que empuja; en medio, <b style="color:var(--mpo)">MPO</b>, la nave europea; arriba, dentro del escudo <b>MOSIF</b>, va <b style="color:var(--mio)">Mio</b>, la nave japonesa. Toca cada pieza para verla de cerca.</p>` },
+  mtm: { t:'MTM · el remolcador', h:`<p>El <b style="color:var(--mtm)">módulo de transferencia</b> es como un remolcador espacial. Tiene <b>cuatro motores iónicos</b> T6 de 22 cm (normalmente encienden dos a la vez): usan electricidad de sus dos grandes alas solares de unos 15 m para lanzar gas xenón cargado a unos <b>50 000 m/s</b>.</p>
+    <p>Empujan muy poquito (cada uno, a toda potencia, como el peso de tres monedas de 1 euro), pero durante meses y meses. Ese empuje sirvió sobre todo para <b>frenar</b> contra la atracción del Sol.</p>
+    <p>En abril de 2024 un problema eléctrico entre los paneles y los motores les quitó potencia, y hubo que cambiar la ruta: la llegada se atrasó casi un año. El MTM se soltó el <b>3 de septiembre de 2026</b> y se queda dando vueltas al Sol.</p>` },
+  mpo: { t:'MPO · Europa (ESA)', h:`<p>El <b style="color:var(--mpo)">Mercury Planetary Orbiter</b> estudiará el suelo y el interior de Mercurio desde una órbita baja. Es una caja de 2,4 × 2,2 × 1,7 m de unos <b>1230 kg</b>, de los que 85 kg son instrumentos científicos.</p>
+    <p>Lo más llamativo es su <b>radiador</b> de 3,7 m de ancho, con aletas: allí cerca del Sol hace tanto calor que la nave tiene que «sudar» su calor hacia el espacio frío.</p>
+    <p>Su ala solar de 7,5 m mezcla celdas con <b>espejos</b>, para no recalentarse. La antena parabólica manda los datos a la Tierra.</p>` },
+  mosif: { t:'MOSIF · el parasol de Mio', h:`<p>El <b>MOSIF</b> (escudo y estructura de interfaz) es un cono blanco de 1,8 × 3 m construido por ESA.</p>
+    <p>Mio está diseñada para girar sobre sí misma para repartir el calor del Sol, pero mientras va pegada a MPO no puede girar. El MOSIF la protege del Sol durante el viaje y la conecta (mecánica y eléctricamente) con MPO.</p>
+    <p>Cuando Mio ya se haya separado, MPO lo suelta. Fecha planificada: <b>16 de diciembre de 2026</b>.</p>` },
+  mio: { t:'Mio · Japón (JAXA)', h:`<p><b style="color:var(--mio)">Mio</b> (antes llamada MMO, Mercury Magnetospheric Orbiter) es un prisma de <b>8 caras</b>, de 1,8 m de ancho y 1,1 m de alto, de unos 255 kg (45 kg de instrumentos).</p>
+    <p>Estudia el <b>campo magnético</b> de Mercurio, el viento del Sol y la delgadísima atmósfera de sodio. Por eso va en una órbita muy alargada, que la lleva lejos del planeta.</p>
+    <p>Gira <b>15 veces por minuto</b>. Ya sola, desplegará dos mástiles de 5 m y cuatro antenas de cable de 15 m (en la vista «En Mercurio», después de la separación).</p>` },
+};
+function pieceBtns(){ return `<div class="btnrow">${Object.entries({todo:'Pila completa', mtm:'MTM', mpo:'MPO', mosif:'MOSIF', mio:'Mio'}).map(([k,v]) => `<button class="chip" data-piece="${k}" aria-pressed="${piece===k}">${v}</button>`).join('')}<button class="chip" id="expl" aria-pressed="${exploded}">Separar piezas</button></div>`; }
+const TABS = {
+  nave: () => `<h3>${PIECES[piece].t}</h3>${pieceBtns()}${PIECES[piece].h}
+    <p class="note">Modelo 3D hecho con figuras geométricas: las medidas principales son las publicadas por ESA y JAXA, pero las formas y los detalles son aproximados.</p>`,
+  viaje: () => `<h3>Ocho años para ir al planeta más cercano al Sol</h3>
+    <p>La línea naranja es el camino de BepiColombo alrededor del Sol. Despegó el <b>19 de octubre de 2018</b> por la noche en Ecuador (20 de octubre en hora universal) y dio <b>9 sobrevuelos</b>: 1 de la Tierra, 2 de Venus y 6 de Mercurio. En cada uno, la gravedad del planeta la desvió y la fue frenando, sin gastar combustible.</p>
+    <table><thead><tr><th>Hito</th><th>Fecha (Ecuador)</th><th>Distancia</th><th></th></tr></thead><tbody>
+    ${EV.map(e => `<tr class="go" data-go="${e.id}"><td style="color:${e.col}">${e.name}</td><td class="n">${evDate(e)}</td><td class="n">${e.alt || '—'}</td><td>${status(e)}</td></tr>`).join('')}
+    </tbody></table>
+    <p>Toca una fila para saltar a esa fecha. «Distancia» es la altura sobre la superficie en el momento más cercano.</p>
+    <p class="note"><b>Trayectoria aproximada calculada entre los sobrevuelos</b>: no son las efemérides reales de la nave. Uní con arcos de Kepler (problema de Lambert) la posición del planeta en la fecha real de cada sobrevuelo. Faltan los empujes de los motores iónicos, así que entre sobrevuelos el camino real fue algo distinto.</p>`,
+  frenar: () => { const mx = 8;
+    return `<h3>Para llegar a Mercurio hay que FRENAR</h3>
+    <p>Parece al revés, pero es así: cuando una nave cae hacia el Sol, el Sol la acelera, como una pelota que rueda cuesta abajo. La Tierra va alrededor del Sol a unos <b>30 km/s</b>; Mercurio, mucho más cerca, a unos <b>47 km/s</b> de media. Si BepiColombo «se dejara caer» sin más, pasaría junto a Mercurio como un rayo y seguiría de largo.</p>
+    <p>Para quedarse en órbita, tiene que llegar casi a la misma velocidad que Mercurio, como cuando subes a un carrusel que ya está girando. Frenar solo con cohetes necesitaría tanto combustible que la nave sería demasiado pesada para despegar. Por eso usó los <b>sobrevuelos</b> (cada planeta le «roba» un poco de velocidad) y sus motores iónicos.</p>
+    <h4>Velocidad respecto a Mercurio al llegar a cada sobrevuelo</h4>
+    <div class="vchart">${VINF.map(x => `<div style="height:${Math.min(100, x.v/mx*100).toFixed(1)}%"><span>${nf(x.v,1)}</span></div>`).join('')}</div>
+    <div class="vlab">${VINF.map(x => `<span>${x.e.short}</span>`).join('')}</div>
+    <p style="font-size:12px;color:var(--dim)"><span class="sw" style="background:var(--path)"></span>km/s <b>calculados con mi modelo aproximado</b>. Cifras de ESA para comparar: en M2, 7,5 km/s en el punto más cercano (con la gravedad de Mercurio ya actuando; lejos del planeta serían unos ${nf(VINF_ESA[2],1)} km/s, cálculo mío); en M3, unos <b>3,6 km/s</b>. M5 no aparece: fue un paso lejano (unos 37 600 km) y mi modelo une M4 con M6 en un solo arco.</p>
+    <p>Mira el medidor de la izquierda mientras pasa el tiempo: la velocidad respecto al <b>Sol</b> sube (de ~30 km/s junto a la Tierra a más de 50 km/s cerca de Mercurio) mientras la velocidad cuando se cruza con <b>Mercurio</b> baja de sobrevuelo en sobrevuelo.</p>
+    <p>Después del último sobrevuelo los motores iónicos siguieron frenando, y el 21 de noviembre de 2026 llegó tan despacio que Mercurio pudo atraparla con una «captura débil» (ESA).</p>
+    <p class="note">Mi modelo no incluye los motores: en el último tramo da unos ${nf(ARCS[ARCS.length-1].vinIn,1)} km/s al llegar, pero la nave real llegó mucho más despacio gracias a ellos. Por eso el medidor no muestra un número en la llegada. Comparación: Cassini tardó casi 7 años en llegar a Saturno; BepiColombo, 8 a Mercurio.</p>`; },
+  llegada: () => `<h3>En órbita de Mercurio</h3>
+    <p>El <b>21 de noviembre de 2026 a las 18:24 UTC</b> (13:24 en Ecuador) BepiColombo entró en órbita de Mercurio, según ESA. Un fallo de software cortó antes de tiempo el encendido de los propulsores: la nave quedó en una órbita de <b>75 horas</b> en vez de 58. ESA dice que la misión está a salvo y que ajustó las maniobras siguientes.</p>
+    <h4>Lo que viene ${Date.now() < SEP ? '(previsto)' : ''}</h4>
+    <ul>
+      <li><b style="color:var(--mio)">${EVI.sep.when}</b>: separación de MPO y Mio ${status(EVI.sep)}.</li>
+      <li><b>${EVI.mosif.when}</b>: MPO suelta el escudo MOSIF ${status(EVI.mosif)}.</li>
+      <li><b style="color:var(--mpo)">${EVI.sci.when}</b>: comienza la ciencia ${status(EVI.sci)}. Misión de un año, con uno más posible.</li>
+    </ul>
+    <h4>Dos órbitas polares lado a lado</h4>
+    <table><thead><tr><th>Nave</th><th>Altura mín. × máx.</th><th>Una vuelta</th></tr></thead><tbody>
+      <tr><td style="color:var(--mpo)">MPO (ESA)</td><td class="n">480 × 1500 km</td><td class="n">2,3 h</td></tr>
+      <tr><td style="color:var(--mio)">Mio (JAXA)</td><td class="n">590 × 11 640 km</td><td class="n">9,3 h</td></tr>
+    </tbody></table>
+    <p>Las dos pasan por encima de los <b>polos</b>, así que, mientras Mercurio gira despacio debajo (una vuelta cada 58,6 días), lo verán entero. MPO va bajita y rápida para fotografiar y medir el suelo; Mio va lejos para estudiar el campo magnético y el viento solar a su alrededor.</p>
+    <p class="note">Órbitas científicas previstas según ESA (JAXA da para Mio 400 × 12 000 km). La orientación de las órbitas, la forma de la órbita de 75 h y el paso de una órbita a otra están dibujados de forma aproximada. Las naves están agrandadas muchísimo para que se vean.</p>`,
+  datos: () => `<h3>Datos y fuentes</h3>
+    <div class="kv">
+      <span>Lanzamiento</span><b>20 oct 2018, 01:45 UTC, Ariane 5</b>
+      <span>Masa al despegar</span><b>4100 kg (1400 kg de combustible)</b>
+      <span>MPO</span><b>1230 kg · 2,4 × 2,2 × 1,7 m</b>
+      <span>Mio</span><b>255 kg (ESA) · ~250 kg (JAXA)</b>
+      <span>Motores del MTM</span><b>4 × T6 (22 cm), 250 mN con dos</b>
+      <span>Entrada en órbita</span><b>21 nov 2026, 18:24 UTC</b>
+      <span>Órbita tras la captura</span><b>75 h (prevista: 58 h)</b>
+      <span>MPO</span><b>480 × 1500 km · 2,3 h</b>
+      <span>Mio</span><b>590 × 11 640 km · 9,3 h</b>
+      <span>Kepler III (cálculo)</span><b>MPO ${nf(oMpo.Ph,2)} h · Mio ${nf(oMio.Ph,2)} h</b>
+    </div>
+    <h4>Cómo se calcula</h4>
+    <ul>
+      <li>Planetas: elementos keplerianos aproximados de JPL (válidos 1800–2050), los mismos del sistema solar del sitio.</li>
+      <li>Trayectoria: <b>aproximada</b>, arcos de Lambert entre las posiciones de los planetas en las fechas reales de los sobrevuelos (con 0 a 6 vueltas al Sol por tramo). No incluye los motores iónicos. Las velocidades del medidor salen de este modelo.</li>
+      <li>Órbitas en Mercurio: alturas de ESA; periodos comprobados con la tercera ley de Kepler (GM de Mercurio = 22 032 km³/s², JPL). El eje de Mercurio se toma perpendicular a su órbita (su inclinación es de solo 0,03°) y la luz del Sol llega desde la dirección real.</li>
+      <li>Tamaños: planetas y naves agrandados para que se vean. Horas en hora de Ecuador (UTC−5).</li>
+    </ul>
+    <h4>Fuentes</h4>
+    <ul class="src">
+      <li><a href="https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury" target="_blank" rel="noopener">ESA · Latest updates: BepiColombo's arrival at Mercury</a>: separación del MTM, corrección del 24 sep, entrada en órbita del 21 nov 2026 y fechas de separación y MOSIF.</li>
+      <li><a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_factsheet" target="_blank" rel="noopener">ESA · BepiColombo factsheet</a>: masas, medidas y calendario.</li>
+      <li><a href="https://esa.int/ESA_Multimedia/Images/2017/04/BepiColombo_orbits" target="_blank" rel="noopener">ESA · BepiColombo orbits</a>: 480 × 1500 km / 2,3 h y 590 × 11 640 km / 9,3 h.</li>
+      <li><a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Mercury_Magnetospheric_Orbiter_Mio" target="_blank" rel="noopener">ESA · Mercury Magnetospheric Orbiter Mio</a>: Mio, su giro de 15 rpm y el MOSIF.</li>
+      <li><a href="https://www.isas.jaxa.jp/en/missions/spacecraft/current/mmo.html" target="_blank" rel="noopener">JAXA/ISAS · Mio</a> y <a href="https://www.isas.jaxa.jp/en/topics/003812.html" target="_blank" rel="noopener">nueva fecha de llegada (2024)</a>.</li>
+      <li><a href="https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Electric_blue_thrusters_propelling_BepiColombo_to_Mercury" target="_blank" rel="noopener">ESA · Electric blue thrusters</a>: motores T6.</li>
+      <li><a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Fourth_Mercury_flyby_begins_BepiColombo_s_new_trajectory" target="_blank" rel="noopener">ESA · Fourth Mercury flyby begins new trajectory</a>: el problema de los motores y los 165 km.</li>
+      <li><a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Why_does_it_take_so_long_to_get_to_Mercury" target="_blank" rel="noopener">ESA · Why does it take so long to get to Mercury?</a></li>
+      <li>ESA: <a href="https://www.esa.int/Enabling_Support/Operations/Navigating_a_very_close_approach" target="_blank" rel="noopener">1.er sobrevuelo</a> (54 km/s y 2,1 km/s), <a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_lines_up_for_second_Mercury_flyby" target="_blank" rel="noopener">2.º</a>, <a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_braces_for_third_Mercury_flyby" target="_blank" rel="noopener">3.º</a> y <a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_to_swing_by_Mercury_for_the_sixth_time" target="_blank" rel="noopener">6.º</a>.</li>
+      <li><a href="https://en.wikipedia.org/wiki/BepiColombo" target="_blank" rel="noopener">Wikipedia · BepiColombo</a>: horas y distancias de los sobrevuelos de la Tierra, Venus y el 5.º de Mercurio (citando a ESA).</li>
+      <li><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL SSD · Approximate positions of the planets</a></li>
+    </ul>`,
+};
+let tab = 'llegada';
+function setTab(t, fromMode){
+  tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===t)); $('body').innerHTML = TABS[t](); $('body').scrollTop = 0; stopSpeak();
+  if (!fromMode){ const want = { nave:'nave', viaje:'viaje', frenar:'viaje', llegada:'mercurio' }[t]; if (want && want !== mode) setMode(want, true); }
+  wireBody();
+}
+function wireBody(){
+  document.querySelectorAll('[data-piece]').forEach(b => b.onclick = () => { piece = b.dataset.piece; setTab('nave'); frameCam(); });
+  const ex = $('expl'); if (ex) ex.onclick = () => { exploded = !exploded; ex.setAttribute('aria-pressed', exploded); frameCam(); };
+  document.querySelectorAll('[data-go]').forEach(r => r.onclick = () => { const e = EVI[r.dataset.go]; goDate(e.t); setSpeed(0); toast(`<b>${e.name}</b> · ${evDate(e)}${e.alt ? ' · a ' + e.alt : ''}. ${e.txt}`); });
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// narración
+const VOICE = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let speaking = false;
+function stopSpeak(){ if (VOICE) try { speechSynthesis.cancel(); } catch(e){} speaking = false; $('say').setAttribute('aria-pressed', false); $('say').textContent = 'Escuchar'; }
+if (VOICE){ $('say').hidden = false; $('say').onclick = () => {
+  if (speaking) return stopSpeak();
+  const txt = [...$('body').querySelectorAll('h3,h4,p:not(.note)')].map(e => e.textContent).join('. ');
+  const u = new SpeechSynthesisUtterance(txt), v = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)); u.lang = 'es-ES'; if (v) u.voice = v; u.rate = .98;
+  u.onend = stopSpeak; speechSynthesis.speak(u); speaking = true; $('say').setAttribute('aria-pressed', true); $('say').textContent = 'Detener'; }; }
+
+/* =====================================================================
+   BUCLE
+   ===================================================================== */
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; frameCam(); }
+addEventListener('resize', resize);
+const v3 = new THREE.Vector3();
+function placeLabel(L, show){
+  if (!show){ L.d.style.display = 'none'; return; }
+  if (L.obj) L.obj.getWorldPosition(v3); else v3.copy(L.pos);
+  v3.project(camera);
+  const ok = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+  L.d.style.display = ok ? '' : 'none';
+  if (!ok) return;
+  // posición de la esquina izquierda, sin salirse de la pantalla
+  const w = L.d.offsetWidth, h = L.d.offsetHeight, px = (v3.x*.5+.5)*innerWidth + L.dx, py = (-v3.y*.5+.5)*innerHeight + L.dy;
+  let x0 = L.dx ? (L.dx < 0 ? px - w : px) : px - w/2; x0 = Math.max(4, Math.min(innerWidth - w - 4, x0));
+  const y0 = L.dx ? py - h/2 : py - h;
+  L.d.style.transform = `translate(${x0}px, ${y0}px)`;
+}
+function phaseText(ms){
+  if (ms < T0 + DAY) return '<b>Despegue</b> desde Kurú';
+  if (ms >= MOI){
+    if (ms < SEP) return '<b>En órbita de Mercurio</b> · MPO y Mio aún juntas';
+    if (ms < SCI) return '<b>MPO y Mio separadas</b> · MPO baja hacia su órbita';
+    return '<b>Fase científica</b> · dos órbitas polares';
+  }
+  const a = scState(ms).arc; return `Viajando entre <b>${a.a.short === 'Salida' ? 'la salida' : a.a.short}</b> y <b>${a.b.short}</b>`;
+}
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  simT += dt*daysPerSec*DAY;
+  if (simT > TEND){ simT = TEND; setSpeed(0); }
+  // cruzar la llegada
+  if (mode === 'viaje' && simT >= MOI){ simT = MOI; setMode('mercurio'); toast(`<b>¡Llegada!</b> 21 nov 2026, 18:24 UTC: BepiColombo entra en órbita de Mercurio.`); }
+  // avisos de hitos al pasar
+  const ei = evIndex(simT);
+  if (ei > lastEvIdx && daysPerSec > 0 && daysPerSec <= 40){ const e = EV[ei]; toast(`<b>${e.name}</b> · ${evDate(e)}${isPlan(e) ? ' (prevista)' : ''}${e.alt ? ' · a ' + e.alt : ''}. ${e.txt}`); }
+  lastEvIdx = ei;
+
+  // reloj
+  $('date').textContent = fmtDT.format(new Date(simT)) + ' · Ecuador';
+  $('phase').innerHTML = phaseText(simT);
+  if (document.activeElement !== tl) tl.value = (simT - T0)/(TEND - T0);
+  const nx = EV.find(e => e.t > simT);
+  $('next').innerHTML = nx ? `Próximo: <b>${nx.name}</b> · ${evDate(nx)}${isPlan(nx) ? ' (prevista)' : ''} · faltan ${nf(Math.max(0,(nx.t - simT)/DAY), (nx.t-simT) < 2*DAY ? 1 : 0)} días` : '';
+
+  // medidor de velocidad
+  if (simT < MOI){
+    const s = scState(simT), m = pstate('mer', simT), vm = nrm(sub(s.v, m.v))*KMS, vs = nrm(s.v)*KMS;
+    $('vmer').textContent = nf(vm,1) + ' km/s'; $('vsun').textContent = nf(vs,1) + ' km/s';
+    $('bmer').style.width = Math.min(100, vm/80*100) + '%'; $('bsun').style.width = Math.min(100, vs/65*100) + '%';
+    $('mnote').textContent = 'Calculadas con el modelo aproximado de la trayectoria (sin motores).';
+  } else {
+    $('vmer').textContent = 'en órbita'; $('bmer').style.width = '0%';
+    $('vsun').textContent = nf(nrm(pstate('mer', simT).v)*KMS,1) + ' km/s'; $('bsun').style.width = Math.min(100, nrm(pstate('mer', simT).v)*KMS/65*100) + '%';
+    $('mnote').textContent = 'Ya va con Mercurio: su velocidad respecto al Sol es la de Mercurio.';
+  }
+
+  labels.forEach(L => L.d.style.display = 'none');
+  let scene;
+  if (mode === 'nave'){
+    scene = sNave;
+    explT += ((exploded ? 1 : 0) - explT)*Math.min(1, dt*4);
+    Object.keys(NV).forEach(k => {
+      const g = NV[k]; g.position.y = STACK_Y[k] + (EXPL_Y[k] - STACK_Y[k])*explT;
+      const show = piece==='todo' || piece===k;
+      const op = show ? (k==='mosif' ? .97 : 1) : (k==='mosif' && piece==='mio' ? .22 : .12);
+      g.traverse(o => { if (!o.isMesh || !o.material) return; [].concat(o.material).forEach(m => {
+        if (m.blending === THREE.AdditiveBlending) return; m.transparent = op < 1; m.opacity = op; m.depthWrite = op > .5; }); });
+      placeLabel(naveLbl[k], show);
+    });
+    NV.mtm.userData.glow.forEach((g,i) => { g.material.opacity = .35 + .2*Math.sin(now/180 + i); });
+    NV.mio.rotation.y = exploded || piece==='mio' ? now/1000*(15/60)*2*Math.PI*.2 : 0;   // giro a cámara lenta (en realidad 15 rpm)
+    naveGroup.rotation.y = Math.sin(now/9000)*.5;
+  } else if (mode === 'viaje'){
+    scene = sSol;
+    Object.entries(PLV).forEach(([id,p]) => { p.mesh.position.copy(toV(ppos(id, simT))); p.mesh.rotation.y += dt*.3; placeLabel(p.lbl, true); });
+    placeLabel(sunLbl, true);
+    const c = Math.max(T0, Math.min(MOI, simT)); let n = 0; while (n < TRJ.t.length && TRJ.t[n] <= c) n++;
+    trjDone.geometry.setDrawRange(0, Math.max(1, n));
+    scDot.position.copy(toV(scState(c).r)); placeLabel(scLbl, true);
+    const pulse = 1 + .25*Math.sin(now/250); scDot.scale.setScalar(pulse);
+    flyMarks.forEach(f => { const done = f.e.t <= simT; f.m.material.opacity = done ? .95 : .35; placeLabel(f.L, true); f.L.d.style.opacity = done ? 1 : .5; });
+  } else {
+    scene = sMer;
+    const sd = sunDirMer(simT); merSun.position.copy(sd).multiplyScalar(50);
+    sunArrow.setDirection(sd); sunArrow.position.copy(sd).multiplyScalar(1.35); sunArrow.setLength(.9, .22, .12);
+    sunArrowLbl.pos = sd.clone().multiplyScalar(2.45); sunArrowLbl.dy = 6; placeLabel(sunArrowLbl, true);
+    merMesh.rotation.y = ((simT - MOI)/DAY/58.646)*2*Math.PI;
+    placeLabel(merLbl, true);
+    const st = merState(simT), hrs = (simT - MOI)/3600e3;
+    const sep = simT >= SEP, mosifOff = simT >= MOSIF;
+    // MPO (o la pila)
+    const oS = sep ? st.mpoOrb : st.stackOrb;
+    const pS = oS.at(2*Math.PI*hrs/oS.Ph); stackM.position.copy(pS);
+    stackM.lookAt(0,0,0); stackM.rotateX(-Math.PI/2);
+    MS.mio.visible = !sep; MS.mosif.visible = !mosifOff;
+    lineCur.visible = !sep; lineCur.geometry.setFromPoints(st.stackOrb.pts(200));
+    lineMpoNow.visible = sep && simT < SCI; if (lineMpoNow.visible) lineMpoNow.geometry.setFromPoints(st.mpoOrb.pts(200));
+    lineMpo.material.opacity = sep && simT >= SCI ? .85 : .3; lineMpo.material.transparent = true;
+    lineMio.material.opacity = sep ? .8 : .3;
+    // Mio sola
+    mioM.visible = sep;
+    if (sep){ if (MS.mio.parent !== mioM){ mioM.add(MS.mio); MS.mio.position.set(0,0,0); } MS.mio.userData.deployed.visible = simT > SEP + 2*DAY;
+      mioM.position.copy(oMio.at(2*Math.PI*(simT - SEP)/3600e3/oMio.Ph + .6)); MS.mio.rotation.y = now/1000*.6; }
+    else if (MS.mio.parent !== stackM){ stackM.add(MS.mio); MS.mio.position.set(0,1.6,0); MS.mio.userData.deployed.visible = false; }
+    // MOSIF soltado: se aleja despacio y desaparece (ilustrativo)
+    const fly = (simT - MOSIF)/DAY;
+    mosifM.visible = mosifOff && fly < 3;
+    if (mosifM.visible){ if (MS.mosif.parent !== mosifM){ mosifM.add(MS.mosif); MS.mosif.position.set(0,0,0); }
+      mosifM.position.copy(stackM.position).multiplyScalar(1 + .05*fly); mosifM.rotation.x = fly*2; }
+    else if (!mosifOff && MS.mosif.parent !== stackM){ stackM.add(MS.mosif); MS.mosif.position.set(0,1.75,0); }
+    lblStack.d.textContent = sep ? '' : 'BepiColombo (MPO + Mio)';
+    mkStack.position.copy(stackM.position); mkStack.material.color.set(sep ? 0x7fc8ff : 0xffb547);
+    mkMio.visible = sep; mkMio.position.copy(mioM.position); mkMosif.visible = mosifM.visible; mkMosif.position.copy(mosifM.position);
+    placeLabel(lblStack, !sep); placeLabel(lblMpo, sep); placeLabel(lblMio, sep); placeLabel(lblMosif, mosifM.visible);
+    // reencuadre suave cuando cambia el tamaño de la órbita
+    const want = curMerR(); if (Math.abs(want - fitR)/fitR > .25 && !dragging) frameCam();
+  }
+  controls.update(); renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+let dragging = false;
+controls.addEventListener('start', () => dragging = true);
+controls.addEventListener('end', () => dragging = false);
+
+/* ---------- objeto de prueba ---------- */
+window.__sim = {
+  date: iso => goDate(T(iso)), now: () => $('now').click(), mode: m => setMode(m), tab: t => setTab(t), speed: v => setSpeed(v),
+  piece: p => { setMode('nave'); piece = p; setTab('nave'); frameCam(); }, explode: b => { exploded = !!b; frameCam(); if (tab==='nave') setTab('nave'); },
+  dbg: () => ({ sd:sunDirMer(simT).toArray().map(x=>+x.toFixed(3)), cam:camera.position.toArray().map(x=>+x.toFixed(2)), tgt:controls.target.toArray().map(x=>+x.toFixed(2)), light:merSun.position.toArray().map(x=>+x.toFixed(1)) }),
+  state: () => ({ simT:new Date(simT).toISOString(), mode, tab, vinf:VINF.map(x => [x.e.short, +x.v.toFixed(2)]), legs:ARCS.map(a => [a.a.short, a.b.short, +a.vinOut.toFixed(2), +a.vinIn.toFixed(2)]),
+    vsunM1: +(nrm(scState(EVI.m1.t).v)*KMS).toFixed(2), periods:[+oMpo.Ph.toFixed(3), +oMio.Ph.toFixed(3)], capHa:Math.round(capHa),
+    endErr: ARCS.map(a => +(nrm(sub(a.orb.at((a.t1-a.t0)/DAY).r, pstate(a.b.body, a.t1).r))*AU).toFixed(0)) }),
+};
+
+resize();
+goDate(Date.now(), false);
+setMode(simT >= MOI ? 'mercurio' : 'viaje');
+requestAnimationFrame(frame);
+setTimeout(toastNow, 900);
+</script>
+</body>
+</html>

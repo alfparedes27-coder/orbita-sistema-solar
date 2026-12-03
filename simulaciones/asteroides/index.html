@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Desvía un asteroide · DART y Hera</title>
+<meta name="description" content="Pilota la nave DART contra Dimorphos el 26 de septiembre de 2022, mira cómo su vuelta alrededor de Didymos se acorta 33 minutos, experimenta con la física del empujón y conoce a Hera, que llegó en noviembre de 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: el sistema doble Didymos–Dimorphos a pantalla completa; a la izquierda el cronómetro, el pilotaje o el laboratorio;
+   a la derecha la explicación y las fuentes. En el pilotaje la escena se ve como la cámara DRACO (blanco y negro, 0,29°). */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --ast:#d9b98f; --ast-ink:#1e1307; --dim2:#c9c2b6; --dart:#8fd3ff; --hera:#b7a6ff; --ej:#ffb36b; --bad:#ff8a7a; --ok:#7ee2a8; --lab:#ffd36b;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+body.draco #gl{filter:grayscale(1) contrast(1.15);cursor:crosshair}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px;white-space:nowrap}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ast)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ast);border-color:var(--ast);color:var(--ast-ink)}
+.chip:hover{border-color:var(--line2)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.big{background:var(--dart);border:0;color:#04121c;border-radius:9px;padding:9px 12px;font:600 14px var(--f-display);letter-spacing:.02em;width:100%;margin-top:10px}
+/* panel izquierdo */
+.side{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:310px;max-height:calc(100vh - 96px - var(--top) - var(--bot));z-index:4;padding:12px;overflow:auto}
+.side h2{margin:0 0 4px;font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.state{display:flex;gap:4px;margin:4px 0 10px}
+.chrono{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
+.chrono svg{width:96px;height:96px;display:block}
+.lapw span{display:block;font-size:11.5px;color:var(--dim)}
+.lapw b{display:block;font:500 18px/1.2 var(--f-data);color:var(--ink);white-space:nowrap}
+.lapw b.post{color:var(--ok)}
+.lapw small{display:block;font:500 12px var(--f-data);color:var(--ej);margin-top:3px;min-height:1em}
+.lab-l{font-size:11.5px;color:var(--dim);margin:10px 0 4px}
+.grp{display:flex;gap:4px;flex-wrap:wrap}
+.grp .chip{padding:4px 8px;font-size:12px}
+.tele{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:6px 0 4px}
+.tele span{color:var(--dim)} .tele b{font:500 12.5px var(--f-data)}
+.fuel{height:7px;border-radius:99px;background:#141a2a;overflow:hidden;margin:2px 0 6px}
+.fuel i{display:block;height:100%;background:var(--dart);width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,40px);gap:4px;justify-content:center;margin:8px 0}
+.pad button{background:#121829;border:1px solid var(--line2);border-radius:8px;font-size:17px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.on{background:var(--dart);color:#04121c}
+.pad .mid{font:500 10px var(--f-data);color:var(--dim);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.4;margin:4px 0}
+.res{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);font-size:12.5px;line-height:1.45}
+.res.ok{border-color:var(--ok)} .res.bad{border-color:var(--bad)}
+.res b{font-weight:600}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:8px 0 2px;font-size:12.5px}
+.sl output{font:500 12.5px var(--f-data);color:var(--lab)}
+.sl input{grid-column:1 / -1;width:100%;accent-color:var(--lab)}
+.out{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:8px 0}
+.out span{color:var(--dim)} .out b{font:500 12.5px var(--f-data)}
+.out b.hi{color:var(--lab);font-size:14px}
+.cmp{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12px;margin:6px 0}
+.cmp .bar{height:9px;border-radius:99px;background:#141a2a;overflow:hidden}
+.cmp .bar i{display:block;height:100%;border-radius:99px}
+.cmp output{font:500 12px var(--f-data);min-width:58px;text-align:right}
+.tline{list-style:none;margin:6px 0;padding:0;border-left:2px solid var(--line2)}
+.tline li{position:relative;padding:3px 0 7px 14px;font-size:12.5px;line-height:1.4}
+.tline li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--hera)}
+.tline li.plan::before{background:transparent;border:2px dashed var(--hera)}
+.tline li.now::before{background:var(--ok)}
+.tline li span{display:block;font:500 11.5px var(--f-data);color:var(--dim)}
+/* tarjeta derecha */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--ast);border-color:var(--ast);color:var(--ast-ink)}
+.say{margin-left:auto}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--ast)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--dart)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+/* DRACO */
+.frame{position:fixed;z-index:2;pointer-events:none;border:1px solid rgba(255,255,255,.35);display:none;box-shadow:0 0 0 300vmax #000}
+body.draco.pilot .frame{display:block}
+.frame::before,.frame::after{content:"";position:absolute;background:rgba(143,211,255,.55)}
+.frame::before{left:50%;top:calc(50% - 14px);width:1px;height:28px}
+.frame::after{top:50%;left:calc(50% - 14px);height:1px;width:28px}
+.frame .ring{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:1px solid rgba(143,211,255,.5);border-radius:50%}
+.frame .cap{position:absolute;left:6px;top:5px;font:500 10.5px var(--f-data);color:rgba(255,255,255,.7);letter-spacing:.06em}
+.frame .cap2{position:absolute;right:6px;bottom:5px;font:500 10.5px var(--f-data);color:rgba(255,255,255,.7)}
+.lost{position:fixed;inset:0;z-index:3;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;font:600 20px var(--f-display);letter-spacing:.12em;color:var(--bad);text-align:center;padding:16px}
+.lost small{font:500 13px var(--f-data);letter-spacing:0;color:var(--dim)}
+/* etiquetas y avisos */
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--ej)}
+@media (max-width:980px){
+  .views{display:none}
+  .top{flex-wrap:nowrap}
+  .kick{display:none}
+  .title{padding:7px 10px;min-width:0}
+  .title h1{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mviews{display:flex!important}
+  .side{width:auto;right:var(--gr);top:calc(96px + var(--top));max-height:36vh;padding:8px 10px}
+  .side h2{display:none}
+  .chrono{grid-template-columns:70px 1fr;gap:10px}
+  .chrono svg{width:70px;height:70px}
+  .lapw b{font-size:16px}
+  .card{width:auto;left:var(--gl);top:auto;height:30vh}
+  .toast{bottom:calc(30vh + 26px + var(--bot))}
+  body.pilot .card{display:none}
+  body.pilot .toast{bottom:calc(18px + var(--bot))}
+  .pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,34px);margin:4px 0}
+  .side .hint.long{display:none}
+}
+.mviews{display:none;position:fixed;top:calc(54px + var(--top));left:var(--gl);right:var(--gr);z-index:5;gap:4px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.mviews .chip{flex:none;padding:4px 8px;font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="El asteroide doble Didymos y Dimorphos, y la nave DART"></canvas>
+<div class="frame" id="frame"><div class="ring"></div><div class="cap">DRACO · 0,29°</div><div class="cap2" id="fcap">—</div></div>
+<div class="lost" id="lost"><span id="lostT">SEÑAL PERDIDA</span><small id="lostS">—</small></div>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Defensa planetaria · DART y Hera</div><h1>Desvía un asteroide</h1></div>
+  <div class="views panel" role="group" aria-label="Modo">
+    <button class="chip" data-mode="sys" aria-pressed="true">Sistema doble</button>
+    <button class="chip" data-mode="pilot" aria-pressed="false">Pilota DART</button>
+    <button class="chip" data-mode="lab" aria-pressed="false">Laboratorio</button>
+    <button class="chip" data-mode="hera" aria-pressed="false">Hera hoy</button>
+  </div>
+</div>
+<div class="mviews panel" role="group" aria-label="Modo">
+  <button class="chip" data-mode="sys" aria-pressed="true">Sistema</button>
+  <button class="chip" data-mode="pilot" aria-pressed="false">Pilota DART</button>
+  <button class="chip" data-mode="lab" aria-pressed="false">Laboratorio</button>
+  <button class="chip" data-mode="hera" aria-pressed="false">Hera hoy</button>
+</div>
+
+<section class="side panel" id="side" aria-label="Controles">
+  <!-- Sistema doble -->
+  <div id="uiSys">
+    <h2>Cronómetro de Dimorphos</h2>
+    <div class="state" role="group" aria-label="Momento">
+      <button class="chip" data-state="pre" aria-pressed="true">Antes del choque</button>
+      <button class="chip" data-state="post" aria-pressed="false">Después</button>
+    </div>
+    <div class="chrono">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" fill="none" stroke="#1c2233" stroke-width="7"/><circle id="lapR" cx="40" cy="40" r="32" fill="none" stroke="var(--dim2)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 40 40)" pathLength="100" stroke-dasharray="0 100"/><text id="lapN" x="40" y="45" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono,monospace" font-size="15">0</text></svg>
+      <div class="lapw"><span>Una vuelta a Didymos dura</span><b id="lapP">11 h 55 min</b><small id="lapD"></small><span id="lapNow" style="margin-top:4px">Vuelta en curso: —</span></div>
+    </div>
+    <div class="lab-l">Velocidad del tiempo</div>
+    <div class="grp" role="group" aria-label="Velocidad del tiempo">
+      <button class="chip" data-spd="0" aria-pressed="false">Pausa</button>
+      <button class="chip" data-spd="0.25" aria-pressed="false">15 min/s</button>
+      <button class="chip" data-spd="1" aria-pressed="true">1 h/s</button>
+      <button class="chip" data-spd="3" aria-pressed="false">3 h/s</button>
+    </div>
+    <p class="hint long">El número del centro cuenta las vueltas. Mientras tanto, Didymos gira sobre sí mismo cada 2 h 16 min.</p>
+    <button class="big" id="goPilot">Pilotar DART →</button>
+  </div>
+
+  <!-- Pilotaje -->
+  <div id="uiPilot" hidden>
+    <h2 id="pH">Últimos segundos de DART</h2>
+    <div class="tele">
+      <span>A Dimorphos</span><b id="tD">—</b>
+      <span>Choque en</span><b id="tT">—</b>
+      <span>Hora (UTC)</span><b id="tU">—</b>
+      <span>Hora Ecuador</span><b id="tE">—</b>
+      <span>Si sigues así</span><b id="tM">—</b>
+    </div>
+    <div class="hint">Propelente para correcciones</div>
+    <div class="fuel"><i id="fuel"></i></div>
+    <div class="pad" id="pad">
+      <span></span><button data-th="0,1" aria-label="Arriba">▲</button><span></span>
+      <button data-th="-1,0" aria-label="Izquierda">◀</button><div class="mid">motores</div><button data-th="1,0" aria-label="Derecha">▶</button>
+      <span></span><button data-th="0,-1" aria-label="Abajo">▼</button><span></span>
+    </div>
+    <p class="hint long">Pon el puntito de <b>Dimorphos</b> (el pequeño) en el centro de la mira. Usa los botones, las flechas del teclado o arrastra sobre la imagen. Corregir temprano cuesta menos.</p>
+    <div class="grp" role="group" aria-label="Opciones del vuelo">
+      <button class="chip" id="vDraco" aria-pressed="true">Cámara DRACO</button>
+      <button class="chip" id="vOut" aria-pressed="false">Vista de fuera</button>
+      <button class="chip" id="x2" aria-pressed="false">Tiempo real</button>
+      <button class="chip" id="auto" aria-pressed="false">Piloto automático</button>
+      <button class="chip" id="again">Empezar de nuevo</button>
+    </div>
+    <div class="res" id="res" hidden></div>
+  </div>
+
+  <!-- Laboratorio -->
+  <div id="uiLab" hidden>
+    <h2>Laboratorio del empujón</h2>
+    <div class="sl"><label for="sM">Masa de la nave</label><output id="oM">579 kg</output><input type="range" id="sM" min="50" max="3000" step="1" value="579"></div>
+    <div class="sl"><label for="sV">Velocidad del choque</label><output id="oV">6,14 km/s</output><input type="range" id="sV" min="1" max="20" step="0.01" value="6.14"></div>
+    <div class="sl"><label for="sB">β: cuánto empujan los escombros</label><output id="oB">3,61</output><input type="range" id="sB" min="1" max="6" step="0.01" value="3.61"></div>
+    <div class="out">
+      <span>Empujón Δv = β·m·v/M</span><b class="hi" id="rDv">—</b>
+      <span>Nueva vuelta</span><b class="hi" id="rP">—</b>
+      <span>Cambio</span><b id="rC">—</b>
+      <span>Nueva distancia media</span><b id="rA">—</b>
+    </div>
+    <div class="cmp">
+      <span>Tu modelo</span><div class="bar"><i id="bMod" style="background:var(--lab)"></i></div><output id="cMod">—</output>
+      <span>Medido</span><div class="bar"><i id="bReal" style="background:var(--ok)"></i></div><output>33,0 min</output>
+    </div>
+    <div class="res" id="labMsg" hidden></div>
+    <div class="grp" style="margin-top:8px">
+      <button class="chip" id="labReset">Valores de DART</button>
+      <button class="chip" id="labB1">Sin escombros (β = 1)</button>
+    </div>
+    <p class="hint long">M = masa de Dimorphos, unos 4 300 millones de kg (calculada suponiendo una densidad de 2 400 kg/m³). La línea amarilla discontinua es la órbita que da tu experimento.</p>
+  </div>
+
+  <!-- Hera -->
+  <div id="uiHera" hidden>
+    <h2>Hera (ESA) · línea de tiempo</h2>
+    <ul class="tline">
+      <li><span>7 oct 2024</span>Despega rumbo a Didymos.</li>
+      <li><span>marzo 2025</span>Pasa junto a Marte, que curva su camino hacia Didymos.</li>
+      <li><span>27 oct 2026</span>Primera luz: distingue los dos asteroides.</li>
+      <li><span>noviembre 2026</span>Llega. El 7 nov fotografía el cráter de DART desde 29 km.</li>
+      <li class="now"><span>hoy · 3 dic 2026</span>Estudia el sistema desde unos 25–30 km.</li>
+      <li class="plan"><span>diciembre 2026 (previsto)</span>Se acerca a unos 20 km.</li>
+      <li class="plan"><span>hacia comienzos de 2027 (previsto, aprox.)</span>Suelta los CubeSats Milani y Juventas.</li>
+      <li class="plan"><span>al final (previsto)</span>Juventas intentará posarse en Dimorphos.</li>
+    </ul>
+    <div class="grp"><button class="chip" id="afc" aria-pressed="true">Blanco y negro como su cámara</button><button class="chip" id="hzoom" aria-pressed="false">Acercarse al cráter</button></div>
+    <p class="hint long">La vista muestra el sistema desde unos 29 km, como en la foto de Hera del 7 nov 2026. El lado golpeado de Dimorphos está aplanado (forma aproximada).</p>
+  </div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="mision" aria-pressed="true">La misión</button>
+    <button data-tab="choque" aria-pressed="false">El choque</button>
+    <button data-tab="hera" aria-pressed="false">Hera</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+    <button class="say" id="say" aria-pressed="false" hidden>Escuchar</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const nf = (x, d=0) => x.toLocaleString('es', { minimumFractionDigits:d, maximumFractionDigits:d });
+
+/* ---------- Datos reales (unidades de la escena: km) ----------
+   Daly et al. 2023 (Nature 616, 443): choque el 26 sep 2022 a las 23:14:24,183 UTC, a 6,1449 km/s, nave de 579,4 kg,
+   Dimorphos 177 × 174 × 116 m (diámetro equivalente 151 m), Didymos 849 × 851 × 620 m (761 m), masa de Dimorphos ≈ 4,3·10⁹ kg.
+   Thomas et al. 2023 (Nature 616, 448): periodo 11,92148 h antes y 11,372 h después: −33,0 ± 1,0 min (3σ).
+   Richardson et al. 2025 (arXiv 2502.14990): separación media 1,189 km antes y 1,152 km después; excentricidad 0,0274.
+   Cheng et al. 2023 (Nature 616, 457): β = 3,61 (+0,19/−0,25) con densidad 2 400 kg/m³; Δv a lo largo de la órbita −2,70 ± 0,10 mm/s. */
+const IMPACT_MS = Date.UTC(2022, 8, 26, 23, 14, 24, 183);
+const V_IMP = 6.1449, M_SC = 579.4, M_DIM = 4.3e9;
+const P0 = 11.92148, P1 = 11.372;             // horas
+const A0 = 1.189, A1 = 1.152, E1 = 0.0274;     // km
+const DID_ROT = 2.2603891;                     // h (Naidu et al. 2026, preprint)
+const DIM_AX = [0.0885, 0.058, 0.087];         // semiejes de Dimorphos (x hacia Didymos, y polo, z) km
+const DID_EQ = 0.425, DID_POL = 0.31;          // radios de Didymos km
+
+/* ---------- Escena ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.0005, 30000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 60;
+
+const stars = (() => { const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3);
+  for (let i=0;i<N;i++){ const u = Math.random()*2-1, t = Math.random()*Math.PI*2, r = 20000, s = Math.sqrt(1-u*u);
+    p[i*3]=r*s*Math.cos(t); p[i*3+1]=r*u; p[i*3+2]=r*s*Math.sin(t); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa6c8, size:1.2, sizeAttenuation:false })); scene.add(m); return m; })();
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.08));
+const sun = new THREE.DirectionalLight(0xfff4e6, 3.0); scene.add(sun);
+// El Sol queda casi detrás de DART en su llegada (fase baja, como en las fotos de DRACO): dirección aproximada.
+sun.position.set(-0.35, 0.55, -1).normalize().multiplyScalar(50);
+
+function rnd(seed){ let s = seed; return () => (s = (s*16807) % 2147483647) / 2147483647; }
+// roca procedural: radio base según la dirección + bultos (rocas) y hoyos (cráteres)
+function rock(baseR, seed, nBump, bumpAmp, detail){
+  const g0 = new THREE.IcosahedronGeometry(1, detail); g0.deleteAttribute('normal'); g0.deleteAttribute('uv');
+  const g = mergeVertices(g0), p = g.attributes.position, r = rnd(seed), feats = [];
+  for (let i=0;i<nBump;i++){ const v = new THREE.Vector3(r()*2-1, r()*2-1, r()*2-1).normalize();
+    feats.push({ v, w: .05 + r()*.22, h: (r() < .6 ? 1 : -1) * bumpAmp*(.3 + r()) }); }
+  const n = new THREE.Vector3(), col = new Float32Array(p.count*3);
+  for (let i=0;i<p.count;i++){
+    n.fromBufferAttribute(p, i).normalize();
+    let k = 1; for (const f of feats){ const d = 1 - n.dot(f.v); if (d < f.w) { const q = 1 - d/f.w; k += f.h*q*q*(f.h < 0 ? (3*q - 2) : 1); } }
+    k += (Math.sin(n.x*23 + seed) * Math.sin(n.y*19) * Math.sin(n.z*21)) * bumpAmp*.25;
+    const R = baseR(n)*k; p.setXYZ(i, n.x*R, n.y*R, n.z*R);
+    const c = .5 + .12*(k - 1)/bumpAmp + (r() - .5)*.06; col[i*3] = c*1.04; col[i*3+1] = c; col[i*3+2] = c*.93;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+}
+const rockMat = c => new THREE.MeshStandardMaterial({ color:c, vertexColors:true, roughness:1, metalness:0 });
+
+// Didymos: peonza (cresta en el ecuador). Mezcla de elipsoide y doble cono.
+const didGeo = rock(n => { const cp = Math.hypot(n.x, n.z), sp = Math.abs(n.y);
+  const re = 1/Math.sqrt((cp/DID_EQ)**2 + (sp/DID_POL)**2), rc = 1/(cp/DID_EQ + sp/DID_POL); return .45*re + .55*rc; }, 11, 70, .045, 6);
+const didymos = new THREE.Mesh(didGeo, rockMat(0xa89c8c)); scene.add(didymos);
+// Dimorphos: elipsoide achatado y rocoso
+const dimGeo = rock(n => 1/Math.sqrt((n.x/DIM_AX[0])**2 + (n.y/DIM_AX[1])**2 + (n.z/DIM_AX[2])**2), 5, 90, .07, 5);
+const dimGeoOrig = dimGeo.attributes.position.array.slice();
+const dimorphos = new THREE.Mesh(dimGeo, rockMat(0xb0a594)); scene.add(dimorphos);
+
+// órbitas
+function orbitPts(a, e, n=256){ const pts = []; for (let i=0;i<=n;i++){ const th = i/n*Math.PI*2;  // periapsis en θ = π
+  const r = a*(1 - e*e)/(1 + e*Math.cos(th - Math.PI)); pts.push(new THREE.Vector3(r*Math.cos(th), 0, -r*Math.sin(th))); } return pts; }
+const mkLine = (pts, col, op, dash) => { const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const m = dash ? new THREE.LineDashedMaterial({ color:col, transparent:true, opacity:op, dashSize:.04, gapSize:.03 }) : new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:op });
+  const l = new THREE.Line(g, m); if (dash) l.computeLineDistances(); scene.add(l); return l; };
+const orbPre = mkLine(orbitPts(A0, 0), 0xc9c2b6, .45);
+const orbPost = mkLine(orbitPts(A1, E1), 0x7ee2a8, .6);
+const orbGhost = mkLine(orbitPts(A0, 0), 0xc9c2b6, .35, true);
+let orbLab = mkLine(orbitPts(A0, 0), 0xffd36b, .9, true);
+
+/* Nave DART (forma aproximada): caja de 1,2 × 1,3 × 1,3 m, dos paneles ROSA de 8,5 m enrollables,
+   antena plana (RLSA) y el telescopio DRACO al frente. Unidades km. */
+const dart = new THREE.Group();
+{ const M = (geo, c, o={}) => new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color:c, roughness:.6, metalness:.3, ...o }));
+  const bus = M(new THREE.BoxGeometry(.0013, .0012, .0013), 0xd8c58a, { metalness:.6, roughness:.35 }); dart.add(bus);   // manta térmica dorada
+  const draco = M(new THREE.CylinderGeometry(.00016, .00016, .0006, 16), 0x2a2d33); draco.rotation.x = Math.PI/2; draco.position.set(0, .0002, .00095); dart.add(draco);
+  const ant = M(new THREE.CylinderGeometry(.00045, .00045, .00004, 32), 0xe8e8ee, { metalness:.2 }); ant.position.set(0, .00062, -.0002); dart.add(ant);
+  for (const s of [-1, 1]){
+    const boom = M(new THREE.CylinderGeometry(.00003, .00003, .0085, 6), 0x999999); boom.rotation.z = Math.PI/2; boom.position.x = s*(.00065 + .00425); dart.add(boom);
+    const panel = M(new THREE.BoxGeometry(.0083, .00002, .0021), 0x1d2c5c, { metalness:.5, roughness:.3, emissive:0x050a1a }); panel.position.x = s*(.00065 + .0043); dart.add(panel);
+    const roll = M(new THREE.CylinderGeometry(.0001, .0001, .0023, 12), 0xbfbfbf); roll.rotation.x = Math.PI/2; roll.position.x = s*(.00065 + .0085); dart.add(roll);
+  }
+}
+dart.visible = false; scene.add(dart);
+
+// escombros
+const EJ_N = 4000;
+const ejGeo = new THREE.BufferGeometry(), ejPos = new Float32Array(EJ_N*3), ejVel = new Float32Array(EJ_N*3);
+ejGeo.setAttribute('position', new THREE.BufferAttribute(ejPos, 3));
+const ejecta = new THREE.Points(ejGeo, new THREE.PointsMaterial({ color:0xe9cfa8, size:2, sizeAttenuation:false, transparent:true, opacity:.9, depthWrite:false }));
+ejecta.visible = false; ejecta.frustumCulled = false; scene.add(ejecta);
+let ejT = 0, ejOrigin = new THREE.Vector3();
+
+/* ---------- Órbita de Dimorphos ---------- */
+let state = 'pre';                   // 'pre' | 'post'
+let tH = -P0*0.62;                   // horas desde el choque
+function dimPos(t, st, out){
+  if (st === 'pre'){ const th = 2*Math.PI*t/P0; return out.set(A0*Math.cos(th), 0, -A0*Math.sin(th)); }
+  const M = Math.PI + 2*Math.PI*t/P1;                    // el punto del choque es el más lejano (apoapsis)
+  let E = M; for (let i=0;i<5;i++) E = M + E1*Math.sin(E);
+  const nu = 2*Math.atan2(Math.sqrt(1+E1)*Math.sin(E/2), Math.sqrt(1-E1)*Math.cos(E/2)), r = A1*(1 - E1*Math.cos(E)), th = Math.PI + nu;
+  return out.set(r*Math.cos(th), 0, -r*Math.sin(th));
+}
+
+/* ---------- Modos ---------- */
+let mode = 'sys', spd = 1;
+const lbls = {};
+for (const [k, txt, col] of [['did','Didymos','#d9b98f'],['dim','Dimorphos','#ecebf2'],['dart','DART','#8fd3ff']]){
+  const d = document.createElement('div'); d.className = 'lbl'; d.textContent = txt; d.style.color = col; document.body.appendChild(d); lbls[k] = d; }
+
+function freeRect(){
+  const W = innerWidth, H = innerHeight, s = $('side').getBoundingClientRect(), k = document.querySelector('.card').getBoundingClientRect();
+  const cardOn = getComputedStyle(document.querySelector('.card')).display !== 'none';
+  if (W > 980) return { x0:s.right + 8, x1:(cardOn ? k.left : W) - 8, y0:70, y1:H - 10 };
+  return { x0:0, x1:W, y0:s.bottom + 4, y1:cardOn ? k.top - 4 : H - 8 };
+}
+let fr = { x0:0, x1:1, y0:0, y1:1 };
+function applyOffset(){
+  const W = innerWidth, H = innerHeight; fr = freeRect(); const cx = (fr.x0 + fr.x1)/2, cy = (fr.y0 + fr.y1)/2;
+  camera.setViewOffset(W, H, W/2 - cx, H/2 - cy, W, H);
+  // marco DRACO: cuadrado en el hueco libre
+  const S = Math.max(80, Math.min(fr.x1 - fr.x0, fr.y1 - fr.y0) - 24), f = $('frame');
+  f.style.left = (cx - S/2) + 'px'; f.style.top = (cy - S/2) + 'px'; f.style.width = f.style.height = S + 'px';
+  return S;
+}
+function fitDist(radius){ const r = fr, px = Math.max(80, Math.min(r.x1 - r.x0, r.y1 - r.y0))/(2*radius); return (innerHeight/2)/(px*Math.tan(camera.fov/2*D2R)); }
+
+function setMode(m){
+  heraZoom = false; $('hzoom').setAttribute('aria-pressed', false);
+  mode = m; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('uiSys').hidden = m !== 'sys'; $('uiPilot').hidden = m !== 'pilot'; $('uiLab').hidden = m !== 'lab'; $('uiHera').hidden = m !== 'hera';
+  document.body.classList.toggle('pilot', m === 'pilot');
+  document.body.classList.toggle('draco', (m === 'pilot' && pv.view === 'draco' && !pv.done) || (m === 'hera' && afc));
+  $('lost').style.display = 'none';
+  controls.enabled = m !== 'pilot';
+  dart.visible = false; ejecta.visible = m === 'pilot' && ejT > 0;
+  orbLab.visible = m === 'lab';
+  if (m === 'pilot') startPilot();
+  else { stopPilot(); resize(); frameSystem(m); }
+  if (m === 'hera'){ setStateUI('post'); }
+  if (m === 'lab') updateLab();
+  if (m === 'hera' && tab !== 'hera') setTab('hera');
+}
+function frameSystem(m){
+  camera.fov = 40; applyOffset();
+  if (m === 'hera'){ const pxkm = Math.max(80, Math.min(fr.x1 - fr.x0, fr.y1 - fr.y0))/(2*1.5); camera.fov = 2*Math.atan((innerHeight/2/pxkm)/29)/D2R; }
+  camera.updateProjectionMatrix();
+  const d = m === 'hera' ? 29 : fitDist(1.55);
+  controls.minDistance = m === 'hera' ? 10 : .6; controls.maxDistance = m === 'hera' ? 60 : 40;
+  const dir = m === 'hera' ? new THREE.Vector3(-.3, .35, -1).normalize() : new THREE.Vector3(.35, .62, -1).normalize();
+  camera.position.copy(dir.multiplyScalar(d)); controls.target.set(0, 0, 0); camera.up.set(0, 1, 0); controls.update();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$('goPilot').onclick = () => setMode('pilot');
+
+function setStateUI(s){
+  state = s; document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', b.dataset.state === s));
+  tH = s === 'pre' ? -P0*0.62 : 0; lapsBase = null;
+  applyCrater(s === 'post');
+  $('lapP').textContent = s === 'pre' ? '11 h 55 min 17 s' : '11 h 22 min 19 s'; $('lapP').className = s === 'post' ? 'post' : '';
+  $('lapD').textContent = s === 'post' ? '33,0 ± 1,0 min menos' : '';
+  $('lapR').setAttribute('stroke', s === 'post' ? 'var(--ok)' : 'var(--dim2)');
+}
+document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => setStateUI(b.dataset.state));
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = +b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+
+// cráter: aplana el lado golpeado (según la foto de Hera del 7 nov 2026), forma aproximada
+const craterDir = new THREE.Vector3(0, .34, .94).normalize();   // lado golpeado, en el marco de Dimorphos (aprox.; se recalcula con tu choque)
+let craterOn = false;
+function applyCrater(on){
+  if (on === craterOn) return; craterOn = on; const p = dimGeo.attributes.position, a = p.array; a.set(dimGeoOrig);
+  if (on){ const v = new THREE.Vector3(), n = craterDir, cut = .7/Math.hypot(n.x/DIM_AX[0], n.y/DIM_AX[1], n.z/DIM_AX[2]);   // plano a ~70 % del radio en esa dirección
+    for (let i=0;i<p.count;i++){ v.fromBufferAttribute(p, i); const d = v.dot(n);
+      if (d > cut){ const w = d - cut; v.addScaledVector(n, -w*1.15); const rr = v.clone().addScaledVector(n, -v.dot(n)).length();
+        v.addScaledVector(n, -.014*Math.exp(-((rr/.042)**2)) + .004*Math.exp(-(((rr - .06)/.012)**2))); p.setXYZ(i, v.x, v.y, v.z); } } }
+  p.needsUpdate = true; dimGeo.computeVertexNormals();
+}
+
+/* ---------- Pilotaje ---------- */
+const D_START = 5000, T_START = D_START/V_IMP;               // empieza a 5 000 km: 13 min 34 s antes del choque
+const pv = { on:false, view:'draco', t:-T_START, P:new THREE.Vector3(), V:new THREE.Vector3(), th:[0,0], fuel:1, done:false, auto:false, real:false, endT:0, result:null, tf:1 };
+const U_IN = new THREE.Vector3(0, -Math.sin(20*D2R), Math.cos(20*D2R));   // dirección de llegada (aprox.)
+const FUEL_DV = 0.030, ACC = 0.003;                          // 30 m/s de correcciones, 3 m/s² (exagerado para que se note)
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), ray = new THREE.Raycaster();
+let prevStateBeforePilot = 'pre';
+function startPilot(){
+  stopSpeak(); setStateUI('pre'); applyCrater(false);
+  pv.on = true; pv.done = false; pv.result = null; pv.t = -T_START; pv.fuel = 1; pv.auto = false; pv.endT = 0;
+  $('auto').setAttribute('aria-pressed', false); $('res').hidden = true; $('lost').style.display = 'none';
+  ejecta.visible = false; ejT = 0;
+  const target = dimPos(0, 'pre', new THREE.Vector3());
+  // error inicial de puntería de 0,05° a 0,08° (4,4 a 7 km a 5 000 km), en una dirección al azar perpendicular a la llegada
+  const a = Math.random()*Math.PI*2, e = D_START*(.05 + Math.random()*.03)*D2R;
+  const right = tmp.crossVectors(U_IN, new THREE.Vector3(0,1,0)).normalize(), up = tmp2.crossVectors(right, U_IN).normalize();
+  const err = right.clone().multiplyScalar(Math.cos(a)*e).addScaledVector(up, Math.sin(a)*e);
+  pv.P.copy(target).addScaledVector(U_IN, -D_START).add(err);
+  pv.V.copy(U_IN).multiplyScalar(V_IMP);
+  setPilotView(pv.view); resize();
+  tH = pv.t/3600;
+}
+function stopPilot(){ pv.on = false; pv.th = [0,0]; document.querySelectorAll('[data-th]').forEach(b => b.classList.remove('on')); }
+function setPilotView(v){
+  pv.view = v; $('vDraco').setAttribute('aria-pressed', v === 'draco'); $('vOut').setAttribute('aria-pressed', v === 'out');
+  document.body.classList.toggle('draco', mode === 'pilot' && v === 'draco' && !pv.done);
+}
+$('vDraco').onclick = () => setPilotView('draco');
+$('vOut').onclick = () => setPilotView('out');
+$('x2').onclick = () => { pv.real = !pv.real; $('x2').setAttribute('aria-pressed', pv.real); };
+$('auto').onclick = () => { pv.auto = !pv.auto; $('auto').setAttribute('aria-pressed', pv.auto); };
+$('again').onclick = () => startPilot();
+
+// mandos
+const keys = {};
+addEventListener('keydown', e => { if (mode !== 'pilot') return; const k = e.key; if (/^Arrow|^[wasdWASD]$/.test(k)){ keys[k.toLowerCase()] = true; e.preventDefault(); } });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.querySelectorAll('[data-th]').forEach(b => {
+  const [x, y] = b.dataset.th.split(',').map(Number);
+  const on = e => { e.preventDefault(); b.classList.add('on'); b._on = true; }, off = () => { b.classList.remove('on'); b._on = false; };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+  b._v = [x, y];
+});
+let drag = null;
+canvas.addEventListener('pointerdown', e => { if (mode === 'pilot'){ drag = { x:e.clientX, y:e.clientY, dx:0, dy:0 }; canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener('pointermove', e => { if (drag){ drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; } });
+canvas.addEventListener('pointerup', () => drag = null); canvas.addEventListener('pointercancel', () => drag = null);
+function thrustInput(){
+  let x = 0, y = 0;
+  if (keys['arrowleft'] || keys['a']) x -= 1; if (keys['arrowright'] || keys['d']) x += 1;
+  if (keys['arrowup'] || keys['w']) y += 1; if (keys['arrowdown'] || keys['s']) y -= 1;
+  document.querySelectorAll('[data-th]').forEach(b => { if (b._on){ x += b._v[0]; y += b._v[1]; } });
+  if (drag && Math.hypot(drag.dx, drag.dy) > 8){ const L = Math.hypot(drag.dx, drag.dy); x += drag.dx/L; y -= drag.dy/L; }
+  const L = Math.hypot(x, y); return L > 0 ? [x/L, y/L] : [0, 0];
+}
+// el error si no se corrige más: la parte de la posición relativa perpendicular a la velocidad
+function predictedMiss(out){
+  const r = dimPos(pv.t/3600, 'pre', out).sub(pv.P), vh = tmp.copy(pv.V).normalize();
+  const along = r.dot(vh); r.addScaledVector(vh, -along); return along;
+}
+const camRight = new THREE.Vector3(), camUp = new THREE.Vector3();
+function pilotStep(dt){
+  if (pv.done) return;
+  // mientras está lejos el tiempo corre más rápido (×distancia/150 km); en los últimos 150 km, tiempo real
+  const dist0 = dimPos(pv.t/3600, 'pre', new THREE.Vector3()).distanceTo(pv.P);
+  pv.tf = pv.real ? 1 : Math.max(1, dist0/150); const sdt = dt*pv.tf;
+  // ejes de la cámara (mira hacia donde va la nave)
+  const vh = tmp2.copy(pv.V).normalize();
+  camRight.crossVectors(vh, new THREE.Vector3(0,1,0)).normalize(); camUp.crossVectors(camRight, vh).normalize();
+  let [x, y] = thrustInput();
+  const miss = new THREE.Vector3(), along = predictedMiss(miss);
+  if (pv.auto){ const tau = Math.max(.5, along/V_IMP), need = miss.clone().divideScalar(tau), mag = need.length();   // km/s que faltan
+    if (mag > 1e-7){ const a = Math.min(1, .8*mag/(ACC*sdt)); x = need.dot(camRight)/mag*a; y = need.dot(camUp)/mag*a; } }
+  if ((x || y) && pv.fuel > 0){
+    const dv = ACC*sdt*Math.hypot(x, y); pv.fuel = Math.max(0, pv.fuel - dv/FUEL_DV);
+    pv.V.addScaledVector(camRight, ACC*sdt*x).addScaledVector(camUp, ACC*sdt*y);
+    pv.V.setLength(V_IMP);
+  }
+  // avanza en pasos pequeños y mira si choca
+  const steps = dist0 > V_IMP*sdt + 5 ? 1 : Math.max(1, Math.ceil(V_IMP*sdt/0.02));
+  for (let s=0; s<steps; s++){
+    const h = sdt/steps, dpos = dimPos((pv.t + h)/3600, 'pre', new THREE.Vector3());
+    if (pv.P.distanceTo(dpos) < 3){
+      dimorphos.position.copy(dpos); dimorphos.updateMatrixWorld(); didymos.updateMatrixWorld();
+      ray.set(pv.P, tmp.copy(pv.V).normalize()); ray.far = V_IMP*h + 0.0007;
+      const hit = ray.intersectObjects([dimorphos, didymos], false)[0];
+      if (hit){ pv.P.copy(hit.point); pv.t += hit.distance/V_IMP; endPilot(hit.object === dimorphos ? 'dim' : 'did', hit); return; }
+    }
+    pv.P.addScaledVector(pv.V, h); pv.t += h;
+    const r = dpos.sub(pv.P); if (r.dot(pv.V) < 0 && r.length() > .3){ endPilot('miss'); return; }
+  }
+}
+function endPilot(kind, hit){
+  pv.done = true; pv.endT = performance.now(); pv.result = kind;
+  document.body.classList.remove('draco');
+  const res = $('res'); res.hidden = false;
+  if (kind === 'dim'){
+    const c = dimorphos.position, off = hit.point.clone().sub(c), vh = pv.V.clone().normalize();
+    const offPerp = off.addScaledVector(vh, -off.dot(vh)).length()*1000;
+    res.className = 'res ok';
+    res.innerHTML = `<b>¡Impacto!</b> Pasaste a <b>${nf(offPerp)} m</b> del centro de Dimorphos. La DART de verdad chocó a unos 25 m del centro. Mira el chorro de escombros…`;
+    $('lostT').textContent = 'SEÑAL PERDIDA · ¡IMPACTO!';
+    $('lostS').textContent = '26 sep 2022 · 23:14:24 UTC · 18:14:24 en Ecuador';
+    $('lost').style.display = 'flex';
+    startEjecta(hit);
+    setTimeout(() => { $('lost').style.display = 'none'; }, 1400);
+    setTimeout(() => { if (mode === 'pilot' && pv.result === 'dim'){ toast('<b>La vuelta se acortó 33 minutos.</b> Antes duraba 11 h 55 min; ahora, 11 h 22 min.'); } }, 6500);
+  } else if (kind === 'did'){
+    res.className = 'res bad';
+    res.innerHTML = `<b>Chocaste contra Didymos</b>, el asteroide grande. Es unas 130 veces más pesado: casi no lo mueves y la órbita de la lunita no cambia. Intenta de nuevo.`;
+  } else {
+    const m = new THREE.Vector3(); predictedMiss(m);
+    res.className = 'res bad';
+    res.innerHTML = `<b>¡Fallaste!</b> Pasaste a unos <b>${nf(m.length()*1000)} m</b> de Dimorphos. Recuerda: el puntito pequeño tiene que quedar en el centro de la mira. Pulsa «Empezar de nuevo».`;
+  }
+}
+function startEjecta(hit){
+  // escombros: salen hacia atrás, por donde llegó la nave, en un cono ancho (ilustrativo)
+  ejOrigin.copy(hit.point).sub(dimorphos.position);
+  const n = hit.face ? hit.face.normal.clone() : U_IN.clone().negate();
+  const axis = n.normalize().add(U_IN.clone().negate()).normalize(), r = rnd(99);
+  const t1 = new THREE.Vector3().crossVectors(axis, new THREE.Vector3(0,1,0)).normalize(), t2 = new THREE.Vector3().crossVectors(axis, t1);
+  for (let i=0;i<EJ_N;i++){
+    const half = (35 + 25*r())*D2R, ph = r()*Math.PI*2, sp = Math.pow(r(), 2.2)*0.04 + 0.0005;   // km/s (ilustrativo)
+    const dir = axis.clone().multiplyScalar(Math.cos(half)).addScaledVector(t1, Math.sin(half)*Math.cos(ph)).addScaledVector(t2, Math.sin(half)*Math.sin(ph));
+    ejVel[i*3] = dir.x*sp; ejVel[i*3+1] = dir.y*sp; ejVel[i*3+2] = dir.z*sp;
+    ejPos[i*3] = ejOrigin.x; ejPos[i*3+1] = ejOrigin.y; ejPos[i*3+2] = ejOrigin.z;
+  }
+  ejGeo.attributes.position.needsUpdate = true; ejT = 0.0001; ejecta.visible = true;
+  craterDir.copy(dimorphos.worldToLocal(hit.point.clone())).normalize(); craterOn = false; setStateUI('post');
+}
+
+/* ---------- Laboratorio ---------- */
+const MU = 4*Math.PI**2*(A0*1000)**3/(P0*3600)**2;           // m³/s² del sistema (de la órbita medida)
+const V0 = 2*Math.PI*A0*1000/(P0*3600);                       // velocidad orbital de Dimorphos ≈ 0,174 m/s
+function labCalc(m, vkm, beta){
+  const dv = beta*m*vkm*1000/M_DIM;                             // m/s, todo en contra de su movimiento (choque de frente)
+  const v1 = V0 - dv, a = A0*1000, ia = 2/a - v1*v1/MU;
+  if (ia <= 0) return { dv, escape:true };
+  const a1 = 1/ia, e = Math.abs(a/a1 - 1), P = 2*Math.PI*Math.sqrt(a1**3/MU)/3600;
+  const peri = Math.min(a, 2*a1 - a);
+  return { dv, a1, e, P, crash: peri < (DID_EQ + .09)*1000 };
+}
+function hm(h){ const s = Math.round(h*3600); return `${Math.floor(s/3600)} h ${String(Math.floor(s%3600/60)).padStart(2,'0')} min`; }
+function updateLab(){
+  const m = +$('sM').value, v = +$('sV').value, b = +$('sB').value;
+  $('oM').textContent = nf(m) + ' kg'; $('oV').textContent = nf(v, 2) + ' km/s'; $('oB').textContent = nf(b, 2);
+  const r = labCalc(m, v, b), msg = $('labMsg');
+  $('rDv').textContent = nf(r.dv*1000, 2) + ' mm/s';
+  msg.hidden = true;
+  if (r.escape){ $('rP').textContent = '—'; $('rC').textContent = '—'; $('rA').textContent = '—'; }
+  else {
+    const dmin = (P0 - r.P)*60;
+    $('rP').textContent = hm(r.P); $('rC').textContent = (dmin >= 0 ? '−' : '+') + nf(Math.abs(dmin), 1) + ' min';
+    $('rA').textContent = nf(r.a1/1000, 3) + ' km';
+    $('cMod').textContent = nf(dmin, 1) + ' min';
+    const sc = Math.max(66, dmin*1.1); $('bMod').style.width = Math.min(100, dmin/sc*100) + '%'; $('bReal').style.width = (33/sc*100) + '%';
+    scene.remove(orbLab); orbLab.geometry.dispose();
+    const pts = []; for (let i=0;i<=256;i++){ const th = i/256*Math.PI*2, a1 = r.a1/1000, e = r.e, rr = a1*(1-e*e)/(1 + e*Math.cos(th - Math.PI)); pts.push(new THREE.Vector3(rr*Math.cos(th), 0, -rr*Math.sin(th))); }
+    orbLab = mkLine(pts, 0xffd36b, .9, true); orbLab.visible = mode === 'lab';
+  }
+  if (r.crash){ msg.hidden = false; msg.className = 'res bad'; msg.innerHTML = '<b>¡Demasiado fuerte!</b> Dimorphos frenaría tanto que caería contra Didymos.'; }
+  else if (Math.abs(b - 3.61) < .02 && Math.abs(m - 579) < 2 && Math.abs(v - 6.14) < .02){
+    msg.hidden = false; msg.className = 'res'; msg.innerHTML = `Con los valores de DART este modelo sencillo da <b>${nf((P0 - r.P)*60, 1)} min</b>; lo medido fue <b>33,0 ± 1,0 min</b>. La diferencia se explica en la pestaña «El choque».`; }
+}
+['sM','sV','sB'].forEach(id => $(id).addEventListener('input', updateLab));
+$('labReset').onclick = () => { $('sM').value = 579; $('sV').value = 6.14; $('sB').value = 3.61; updateLab(); };
+$('labB1').onclick = () => { $('sB').value = 1; updateLab(); };
+
+/* ---------- Hera ---------- */
+let afc = true, heraZoom = false;
+$('hzoom').onclick = () => { heraZoom = !heraZoom; $('hzoom').setAttribute('aria-pressed', heraZoom); controls.enabled = !heraZoom;
+  if (!heraZoom) frameSystem('hera'); else { camera.fov = 18; camera.updateProjectionMatrix(); } };
+$('afc').onclick = () => { afc = !afc; $('afc').setAttribute('aria-pressed', afc); document.body.classList.toggle('draco', afc && mode === 'hera'); };
+
+/* ---------- Textos ---------- */
+const TABS = {
+  mision: () => `
+    <h3>La primera vez que movimos un asteroide</h3>
+    <p><b style="color:var(--ast)">Didymos</b> es un asteroide de unos <b>760 m</b> de ancho con forma de peonza. A su alrededor gira una lunita, <b>Dimorphos</b>, de unos <b>150 m</b>, más o menos como un estadio de fútbol. Sus centros están separados por unos <b>1,2 km</b>.</p>
+    <p>Dimorphos tardaba <b>11 horas, 55 minutos y 17 segundos</b> en dar una vuelta. Mira el cronómetro de la izquierda.</p>
+    <h4>El plan de la NASA</h4>
+    <p>La nave <b style="color:var(--dart)">DART</b> (sus siglas en inglés significan «Prueba de Redirección de Asteroides Dobles») se estrelló a propósito contra Dimorphos el <b>26 de septiembre de 2022</b>, a las <b>23:14 UTC</b> (las <b>18:14</b> en Ecuador). Iba a <b>6,1 km/s</b>: unos <b>22 000 km/h</b>. A esa velocidad cruzarías Ecuador de costa a selva en menos de dos minutos.</p>
+    <p>¿Para qué? Para saber si, el día que un asteroide peligroso venga hacia la Tierra, podríamos desviarlo con un golpe. Didymos y Dimorphos <b>no son peligrosos</b>: se eligieron porque, al ser un par, se puede medir muy bien cuánto cambia la vuelta de la lunita.</p>
+    <h4>¿Funcionó?</h4>
+    <p>¡Sí! Ahora la vuelta dura <b>33 minutos menos</b>. Pulsa «Pilotar DART» y pruébalo tú.</p>
+    <p class="note">DART fue un ensayo, para estar preparados. Una nave así solo sirve si se lanza años antes de que el asteroide llegue.</p>`,
+  choque: () => `
+    <h3>Una canica que empuja a una bola</h3>
+    <p>DART pesaba unos <b>580 kg</b>; Dimorphos, unos <b>4 300 millones de kg</b>, más de 7 millones de veces más. Es como una canica que choca contra un camión. Aun así lo movió, porque iba rapidísimo.</p>
+    <h4>Los escombros ayudan</h4>
+    <p>Al chocar, la nave arrancó muchísimas rocas y polvo que salieron disparados hacia atrás. Como un cohete, ese chorro empujó a Dimorphos hacia adelante… o mejor dicho, contra su marcha. Los científicos llaman <b>β</b> («beta») a cuánto se multiplica el empujón: si no hubiera escombros, β = 1.</p>
+    <p>Cheng y su equipo (revista <i>Nature</i>, 2023) calcularon <b>β ≈ 3,6</b> si Dimorphos es tan denso como Didymos: los escombros empujaron <b>más del doble</b> que la nave. Como no se sabe bien la densidad, β podría estar entre 2,2 y 4,9.</p>
+    <h4>La cuenta</h4>
+    <p>Δv = β · m · v / M = 3,61 × 579 kg × 6 145 m/s / 4,3·10⁹ kg ≈ <b>3 mm/s</b>. ¡Tres milímetros por segundo! Más lento que un caracol. Pero Dimorphos se mueve solo a unos <b>17 cm/s</b>, así que frenarlo un poquito basta para que caiga a una órbita algo más cerrada y dé la vuelta más rápido.</p>
+    <h4>Modelo sencillo vs. lo medido</h4>
+    <p>El laboratorio supone un choque justo de frente y todo el empujón en contra de la marcha. Así da unos 35 minutos. Lo medido fue <b>33,0 ± 1,0 min</b>, porque DART no llegó exactamente de frente y los escombros no salieron justo hacia atrás: la parte del empujón a lo largo de la órbita fue de <b>2,70 ± 0,10 mm/s</b>. Además la masa de Dimorphos no se conoce con exactitud.</p>
+    <h4>También cambió su vuelta al Sol</h4>
+    <p>La pareja tarda <b>770 días</b> en dar la vuelta al Sol. Parte de los escombros escapó del todo, y eso cambió esa vuelta en <b>0,15 segundos</b>: su velocidad cambió unos <b>11,7 micrómetros por segundo</b> (unos 4 cm por hora). Muy poquito, pero si se hiciera años antes de que un asteroide llegara a la Tierra, bastaría para que no nos tocara. (NASA y revista <i>Science Advances</i>, marzo de 2026.)</p>
+    <h4>¿Y el pilotaje?</h4>
+    <p>En la realidad nadie pilotó: la señal tardaba demasiado en ir y volver de la Tierra para corregir a mano. En su última hora DART se guió sola con su sistema <b>SMART Nav</b>, mirando con su cámara <b>DRACO</b>, un telescopio que ve un trocito de cielo de solo <b>0,29°</b>. Aquí lo haces tú, con motores más fuertes que los de verdad para que se note.</p>`,
+  hera: () => `
+    <h3>Hera: la investigadora del choque</h3>
+    <p><b style="color:var(--hera)">Hera</b> es una nave de la Agencia Espacial Europea (ESA). Despegó el <b>7 de octubre de 2024</b> y <b>llegó a Didymos en noviembre de 2026</b>, un mes antes de lo planeado. Hoy, 3 de diciembre de 2026, ¡está allí!</p>
+    <h4>La foto del cráter</h4>
+    <p>El <b>7 de noviembre de 2026</b>, desde <b>29 km</b>, su cámara fotografió Dimorphos con el cráter de DART bien visible. Según el centro aeroespacial alemán (DLR), el golpe parece haber <b>aplanado un lado</b> de Dimorphos y dejado un cráter <b>tan ancho como todo el lado golpeado</b>. En la vista «Hera hoy» lo hemos dibujado así, de forma aproximada.</p>
+    <h4>Lo que viene (previsto)</h4>
+    <ul>
+      <li>Desde diciembre de 2026 Hera se acercará a unos <b>20 km</b> para medir el cráter y hacer mapas de toda la superficie de Dimorphos.</li>
+      <li>Hacia comienzos de 2027 soltará dos <b>CubeSats</b>, naves del tamaño de un maletín:</li>
+    </ul>
+    <p><b>Milani</b> (construida en Italia) mirará la luz que reflejan las rocas en muchos colores para saber de qué minerales son, y estudiará el polvo alrededor del asteroide.</p>
+    <p><b>Juventas</b> (construida en Luxemburgo) llevará el <b>radar más pequeño que ha volado al espacio</b>, para ver por dentro de Dimorphos hasta unos 100 m de profundidad. Al final intentará <b>posarse</b> sobre él y medir su gravedad.</p>
+    <p class="note">Las fechas de los CubeSats son previsiones: pueden cambiar.</p>`,
+  datos: () => `
+    <h3>Datos reales</h3>
+    <table><tbody>
+      <tr><td>Didymos</td><td class="n">849 × 851 × 620 m</td></tr>
+      <tr><td></td><td class="n">≈ 761 m (diámetro equivalente)</td></tr>
+      <tr><td>Dimorphos</td><td class="n">177 × 174 × 116 m</td></tr>
+      <tr><td></td><td class="n">≈ 151 m (diámetro equivalente)</td></tr>
+      <tr><td>Distancia entre centros</td><td class="n">1,189 km → 1,152 km</td></tr>
+      <tr><td>Una vuelta de Dimorphos</td><td class="n">11,9215 h → 11,372 h</td></tr>
+      <tr><td>Cambio del periodo</td><td class="n">−33,0 ± 1,0 min (3σ)</td></tr>
+      <tr><td>Rotación de Didymos</td><td class="n">2,2604 h</td></tr>
+      <tr><td>Choque</td><td class="n">26 sep 2022, 23:14:24 UTC</td></tr>
+      <tr><td>Velocidad</td><td class="n">6,1449 km/s</td></tr>
+      <tr><td>Masa de DART al chocar</td><td class="n">579,4 ± 0,7 kg</td></tr>
+      <tr><td>Masa de Dimorphos</td><td class="n">≈ 4,3·10⁹ kg</td></tr>
+      <tr><td>β (densidad 2 400 kg/m³)</td><td class="n">3,61 (+0,19 / −0,25)</td></tr>
+      <tr><td>Δv a lo largo de la órbita</td><td class="n">−2,70 ± 0,10 mm/s</td></tr>
+      <tr><td>Vuelta al Sol</td><td class="n">770 días; −0,15 s</td></tr>
+      <tr><td>Cambio de velocidad heliocéntrica</td><td class="n">≈ 11,7 µm/s</td></tr>
+    </tbody></table>
+    <p>Las fuentes dan tamaños algo distintos según cómo se midan: el DLR habla de un Didymos de 730 m y un Dimorphos de unos 150 m. Por eso decimos «unos».</p>
+    <h4>Cómo se calcula</h4>
+    <ul>
+      <li>Órbita de Dimorphos: círculo de 1,189 km antes del choque; después, elipse de 1,152 km de distancia media y excentricidad 0,027, con el punto del choque como el más lejano.</li>
+      <li>Laboratorio: Δv = β·m·v/M en contra de la marcha; la nueva órbita sale de la conservación de la energía (ecuación vis-viva) y la tercera ley de Kepler, con la masa del sistema que da la órbita medida.</li>
+      <li>Pilotaje: empieza a 5 000 km (13,6 min antes), a la velocidad real; mientras está lejos el reloj corre más rápido, y en los últimos 150 km va en tiempo real. La cámara tiene el campo de 0,29° de DRACO. La dirección de llegada, la luz del Sol y el error inicial de puntería son aproximados.</li>
+      <li>Las formas de Didymos, Dimorphos (y su cráter) y de la nave son aproximadas, hechas con geometría. El chorro de escombros es ilustrativo.</li>
+    </ul>
+    <h4>Fuentes</h4>
+    <ul class="src">
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10115643" target="_blank" rel="noopener">Daly et al. 2023, Nature · Successful kinetic impact into an asteroid for planetary defence</a>: hora, velocidad, masa y tamaños.</li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10115635/" target="_blank" rel="noopener">Thomas et al. 2023, Nature · Orbital period change of Dimorphos due to the DART kinetic impact</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10115652" target="_blank" rel="noopener">Cheng et al. 2023, Nature · Momentum transfer from the DART mission kinetic impact</a>: β y Δv.</li>
+      <li><a href="https://arxiv.org/html/2502.14990v1" target="_blank" rel="noopener">Richardson et al. 2025 · The dynamical state of the Didymos system before and after the DART impact</a>: separación y excentricidad.</li>
+      <li><a href="https://arxiv.org/abs/2601.04793v1" target="_blank" rel="noopener">Naidu et al. 2026 (preprint) · Cambio de la rotación de Didymos</a></li>
+      <li><a href="https://www.nasa.gov/missions/dart/nasas-dart-mission-changed-orbit-of-asteroid-didymos-around-sun/" target="_blank" rel="noopener">NASA (6 mar 2026) · DART changed orbit of asteroid Didymos around Sun</a></li>
+      <li><a href="https://dart.jhuapl.edu/Mission/Impactor-Spacecraft.php" target="_blank" rel="noopener">Johns Hopkins APL · La nave DART</a>: caja, paneles ROSA de 8,5 m, antena RLSA, DRACO de 0,29°.</li>
+      <li><a href="https://www.esa.int/articles/hera-spacecraft-in-rectangular-orbit-around-target-asteroids" target="_blank" rel="noopener">ESA (11 nov 2026) · Hera spacecraft in ‘rectangular orbit’ around target asteroids</a></li>
+      <li><a href="https://www.dlr.de/en/latest/news/2026/asteroid-defence-hera-spacecraft-reaches-its-destination/heras-afc-camera-examines-the-dart-crater" target="_blank" rel="noopener">DLR · Hera's AFC camera examines the DART crater</a> (foto del 7 nov 2026).</li>
+      <li><a href="https://www.esa.int/Space_Safety/Hera/ESA_s_Hera_targets_early_arrival_at_Didymos_asteroids" target="_blank" rel="noopener">ESA · Hera targets early arrival at Didymos</a></li>
+      <li><a href="https://www.esa.int/Space_Safety/Hera/Hera_s_CubeSats" target="_blank" rel="noopener">ESA · Hera's CubeSats (Milani y Juventas)</a></li>
+      <li><a href="https://www.planetary.org/articles/heras-first-close-up-images-of-didymos-and-dimorphos" target="_blank" rel="noopener">The Planetary Society (25 nov 2026) · Hera's first close-up images</a>: CubeSats en unas seis semanas.</li>
+    </ul>`,
+};
+let tab = 'mision';
+function setTab(t){ tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t)); $('body').innerHTML = TABS[t](); $('body').scrollTop = 0; stopSpeak(); }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+const VOICE = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let speaking = false;
+function stopSpeak(){ if (VOICE) try { speechSynthesis.cancel(); } catch(e){} speaking = false; $('say').setAttribute('aria-pressed', false); $('say').textContent = 'Escuchar'; }
+if (VOICE){ $('say').hidden = false; $('say').onclick = () => {
+  if (speaking) return stopSpeak();
+  const txt = [...$('body').querySelectorAll('h3,h4,p:not(.note),li')].filter(e => !e.closest('.src')).map(e => e.textContent).join('. ');
+  const u = new SpeechSynthesisUtterance(txt), v = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)); u.lang = 'es-ES'; if (v) u.voice = v; u.rate = .98;
+  u.onend = stopSpeak; speechSynthesis.speak(u); speaking = true; $('say').setAttribute('aria-pressed', true); $('say').textContent = 'Detener'; }; }
+
+let toastTimer = 0;
+function toast(html){ const t = $('toast'); t.innerHTML = html; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 5200); }
+
+/* ---------- Bucle ---------- */
+let dracoS = 400;
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; dracoS = applyOffset(); camera.updateProjectionMatrix(); }
+addEventListener('resize', () => { resize(); if (mode !== 'pilot') frameSystem(mode); });
+const fmtU = new Intl.DateTimeFormat('es-EC', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false, timeZone:'UTC' });
+const fmtE = new Intl.DateTimeFormat('es-EC', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false, timeZone:'America/Guayaquil' });
+const v3 = new THREE.Vector3(), dpos = new THREE.Vector3();
+let last = performance.now(), lapsBase = null;
+function place(lbl, p, dy){
+  v3.copy(p); v3.project(camera); let ok = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+  const X = (v3.x*.5+.5)*innerWidth, Y = (-v3.y*.5+.5)*innerHeight;
+  if (ok && document.body.classList.contains('draco') && mode === 'pilot'){ const f = $('frame').getBoundingClientRect(); ok = X > f.left + 30 && X < f.right - 30 && Y > f.top + 30 && Y < f.bottom; }
+  lbl.style.display = ok ? '' : 'none'; if (ok) lbl.style.transform = `translate(${X}px, ${Y}px) translate(-50%, ${dy}px)`;
+}
+function frame(now){
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  let st = state;
+  if (mode === 'pilot'){
+    if (!pv.done) pilotStep(dt);
+    st = pv.result === 'dim' ? 'post' : 'pre';
+    tH = pv.t/3600 + (pv.result === 'dim' ? (now - pv.endT)/1000*60/3600 : 0);   // tras el choque, el tiempo va ×60
+  } else if (mode === 'hera'){ tH += dt*0.04; }
+  else tH += dt*spd;
+  dimPos(tH, st, dpos); dimorphos.position.copy(dpos);
+  dimorphos.rotation.y = Math.atan2(-dpos.z, dpos.x) + Math.PI;                 // rotación sincrónica (aprox.)
+  didymos.rotation.y = 2*Math.PI*tH/DID_ROT;
+  orbPre.visible = st === 'pre' && mode !== 'pilot'; orbPost.visible = st === 'post' && mode !== 'pilot'; orbGhost.visible = st === 'post' && mode !== 'pilot';
+
+  // cronómetro
+  const P = st === 'pre' ? P0 : P1;
+  const laps = st === 'pre' ? (tH + P0*100)/P0 : tH/P1 + .5;
+  if (lapsBase === null) lapsBase = Math.floor(laps);
+  const f = laps - Math.floor(laps);
+  $('lapR').setAttribute('stroke-dasharray', `${(f*100).toFixed(2)} 100`); $('lapN').textContent = Math.max(0, Math.floor(laps) - lapsBase);
+  $('lapNow').textContent = 'Vuelta en curso: ' + hm(f*P);
+
+  // escombros
+  if (ejecta.visible && ejT > 0){
+    const sim = (now - pv.endT)/1000*60;                                         // s simulados desde el choque (×60)
+    for (let i=0;i<EJ_N;i++){ ejPos[i*3] = ejOrigin.x + ejVel[i*3]*sim; ejPos[i*3+1] = ejOrigin.y + ejVel[i*3+1]*sim; ejPos[i*3+2] = ejOrigin.z + ejVel[i*3+2]*sim; }
+    ejGeo.attributes.position.needsUpdate = true; ejecta.position.copy(dimPos(0, 'pre', v3));
+    ejecta.material.opacity = Math.max(.25, .95 - sim/1500);
+  }
+
+  stars.visible = !(mode === 'pilot' && pv.view === 'draco' && !pv.done);
+  lbls.dart.style.display = 'none';
+  if (mode === 'pilot'){
+    const vh = tmp.copy(pv.V).normalize();
+    if (!pv.done){
+      dart.position.copy(pv.P); dart.lookAt(tmp2.copy(pv.P).add(vh));
+      if (pv.view === 'draco'){
+        dart.visible = false; camera.fov = 0.29*innerHeight/dracoS; camera.updateProjectionMatrix();
+        camera.position.copy(pv.P); camera.up.set(0,1,0); camera.lookAt(tmp2.copy(pv.P).add(vh));
+      } else {
+        dart.visible = true; camera.fov = 40; camera.updateProjectionMatrix();
+        const back = tmp2.copy(vh).multiplyScalar(-0.022).add(pv.P); back.y += .006; back.x += .006;
+        camera.position.copy(back); camera.up.set(0,1,0); camera.lookAt(tmp2.copy(pv.P).addScaledVector(vh, .05));
+        place(lbls.dart, pv.P, -26);
+      }
+      // telemetría
+      const m = new THREE.Vector3(), along = predictedMiss(m), tt = Math.max(0, -pv.t);
+      $('tD').textContent = along > 10 ? nf(along) + ' km' : along > 1 ? nf(along, 1) + ' km' : nf(along*1000) + ' m';
+      $('tT').textContent = (tt >= 60 ? Math.floor(tt/60) + ' min ' + String(Math.floor(tt%60)).padStart(2,'0') + ' s' : nf(tt, 1) + ' s') + (pv.tf > 1.05 ? `  (tiempo ×${nf(pv.tf)})` : '');
+      const ms = IMPACT_MS + pv.t*1000; $('tU').textContent = fmtU.format(ms); $('tE').textContent = fmtE.format(ms);
+      const mm = m.length()*1000; $('tM').textContent = mm < 60 ? '¡vas a acertar!' : 'fallas por ' + (mm >= 2000 ? nf(mm/1000, 1) + ' km' : nf(mm) + ' m');
+      $('tM').style.color = mm < 60 ? 'var(--ok)' : 'var(--bad)';
+      $('fuel').style.width = (pv.fuel*100) + '%';
+      $('fcap').textContent = `${fmtU.format(ms)} UTC · ${along > 10 ? nf(along) + ' km' : nf(along*1000) + ' m'}`;
+      $('pH').textContent = 'Últimos segundos de DART';
+    } else {
+      // tras el choque: vista desde fuera, girando despacio alrededor del sistema
+      dart.visible = false; camera.fov = 40; camera.updateProjectionMatrix();
+      const age = (now - pv.endT)/1000, c = dimPos(0, 'pre', tmp2), ang = -.75 + age*.04, R = pv.result === 'dim' ? 2.2 + Math.min(age, 10)*.25 : 3;
+      camera.position.set(c.x + R*Math.cos(ang), R*.55, c.z + R*Math.sin(ang)); camera.up.set(0,1,0); camera.lookAt(c.x*.5, 0, c.z*.5);
+      $('pH').textContent = pv.result === 'dim' ? 'Después del choque (tiempo ×60)' : 'Fin del intento';
+      $('tT').textContent = '—'; $('tD').textContent = '—'; $('tM').textContent = pv.result === 'dim' ? 'impacto' : '—';
+    }
+  }
+  const showL = !(mode === 'pilot' && pv.view === 'out' && !pv.done);
+  lbls.did.style.display = lbls.dim.style.display = showL ? '' : 'none';
+  if (showL){
+    const dz = mode === 'pilot' && !pv.done ? -24 : -16;
+    if (mode === 'pilot' && !pv.done){ v3.set(0, DID_POL + .05, 0); place(lbls.did, v3, dz - 4); } else { v3.set(0, -DID_POL - .05, 0); place(lbls.did, v3, 6); }
+    v3.copy(dpos); v3.y += .1; place(lbls.dim, v3, mode === 'pilot' && !pv.done ? 10 : dz);
+  }
+  if (mode === 'hera' && heraZoom){
+    const w = craterDir.clone().applyQuaternion(dimorphos.quaternion).normalize();
+    camera.position.copy(dpos).addScaledVector(w, .85).add(v3.set(.15, .25, 0)); orbPost.visible = orbGhost.visible = false; camera.up.set(0,1,0); camera.lookAt(dpos);
+  } else if (mode !== 'pilot') controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+window.__sim = {
+  setMode, setState: setStateUI, setTab,
+  startPilot: () => setMode('pilot'),
+  autopilot: () => { pv.auto = true; $('auto').setAttribute('aria-pressed', true); },
+  // salta hasta s segundos antes del choque con la puntería corregida
+  skipTo: s => { const miss = new THREE.Vector3(); predictedMiss(miss); const vh = pv.V.clone().normalize();
+    pv.P.add(miss).addScaledVector(new THREE.Vector3(1,0,0), .012).addScaledVector(vh, (T_START - s)*V_IMP); pv.t = -s; },
+  outView: () => setPilotView('out'),
+  lab: (m, v, b) => { setMode('lab'); $('sM').value = m; $('sV').value = v; $('sB').value = b; updateLab(); },
+  state: () => ({ mode, state, result: pv.result, t: pv.t }),
+};
+
+setTab('mision'); resize(); setStateUI('pre'); frameSystem('sys'); updateLab(); orbLab.visible = false;
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
