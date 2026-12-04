@@ -583,8 +583,8 @@ const PLANETS = [
  {id:'jupiter', name:'Júpiter', color:'#dcb894', R:71492, f:0.06487, pole:[268.057,64.495], W:[284.95,870.5360000],
   el:[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909], rate:[-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106],
   shade:{type:2,c1:'#c9a27a',c2:'#efe2c8',c3:'#9a6a48',freq:22,feat:2}, rings:null,
-  fact:'Cabrían 1 300 Tierras dentro. La Gran Mancha Roja es una tormenta más grande que la Tierra que lleva siglos girando. Fíjate que está achatado por su rotación rapidísima.',
-  data:{Diámetro:'142 984 km', 'Un año dura':'11,9 años', 'Un día dura':'9 h 56 min', Lunas:'101 (marzo 2026)', Tipo:'Gigante gaseoso'}},
+  fact:'Cabrían 1 300 Tierras dentro. La Gran Mancha Roja es una tormenta más grande que la Tierra que lleva siglos girando. Fíjate que está achatado por su rotación rapidísima. También tiene anillos, pero de polvo tan fino que casi no se ven: los descubrió Voyager 1 en 1979 y brillan a contraluz. Aquí su brillo está realzado.',
+  data:{Diámetro:'142 984 km', 'Un año dura':'11,9 años', 'Un día dura':'9 h 56 min', Lunas:'101 (marzo 2026)', Anillos:'4, de polvo (halo, principal y 2 de telaraña)', Tipo:'Gigante gaseoso'}},
  {id:'saturno', name:'Saturno', color:'#ecd9a6', R:60268, f:0.09796, pole:[40.589,83.537], W:[38.90,810.7939024],
   el:[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448], rate:[-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794],
   shade:{type:2,c1:'#c9b07a',c2:'#f1e3bd',c3:'#a88c5a',freq:16,feat:0}, rings:'saturn',
@@ -672,6 +672,10 @@ const MOONS = [
   fact:'La Luna siempre nos muestra la misma cara. Su posición aquí es la real, con precisión de segundos de arco: por eso puedes ver los eclipses tal como ocurren.', data:{Diámetro:'3 474 km','Una vuelta':'27,3 días','Distancia':'384 400 km'}},
  {id:'fobos', name:'Fobos', parent:'marte', a:9376, P:0.31891, R:11.3, shade:{type:1,c1:'#3a3530',c2:'#6d655c',c3:'#8a8277',freq:4,feat:0}, fact:'Da tres vueltas a Marte cada día y se acerca 2 m por siglo: algún día se romperá en un anillo.', data:{Tamaño:'27 × 22 × 18 km','Una vuelta':'7 h 39 min'}},
  {id:'deimos', name:'Deimos', parent:'marte', a:23463, P:1.26244, R:6.2, shade:{type:1,c1:'#4a443c',c2:'#7c7468',c3:'#9a9285',freq:4,feat:0}, fact:'La luna pequeña de Marte. Desde Marte parece una estrella brillante.', data:{Tamaño:'15 × 12 × 11 km','Una vuelta':'30 h'}},
+ {id:'metis', name:'Metis', parent:'jupiter', a:127690, P:0.294779, R:21.5, shade:{type:1,c1:'#5a4034',c2:'#8a6a56',c3:'#a88a74',freq:4,feat:0}, fact:'La luna más cercana a Júpiter: da una vuelta en 7 horas, más rápido de lo que gira el planeta. Junto con Adrastea suelta el polvo del anillo principal.', data:{Tamaño:'60 × 40 × 34 km','Una vuelta':'7 h 4 min'}},
+ {id:'adrastea', name:'Adrastea', parent:'jupiter', a:128690, P:0.29826, R:8.2, shade:{type:1,c1:'#5a4034',c2:'#8a6a56',c3:'#a88a74',freq:4,feat:0}, fact:'Una de las lunas más pequeñas de Júpiter. Gira justo en el borde exterior del anillo principal, como un pastor que lo mantiene en su sitio.', data:{Tamaño:'20 × 16 × 14 km','Una vuelta':'7 h 9 min'}},
+ {id:'amaltea', name:'Amaltea', parent:'jupiter', a:181366, P:0.498179, R:83.5, shade:{type:1,c1:'#6a2e1e',c2:'#a8503a',c3:'#c87a5a',freq:3,feat:0}, fact:'La luna más roja del sistema solar. Los meteoritos que la golpean levantan polvo que forma el anillo de telaraña de Amaltea; su órbita inclinada le da el grosor.', data:{Tamaño:'250 × 146 × 128 km','Una vuelta':'11 h 57 min'}},
+ {id:'tebe', name:'Tebe', parent:'jupiter', a:221889, P:0.6745, R:49.3, shade:{type:1,c1:'#4a3a30',c2:'#7a6656',c3:'#9a8676',freq:4,feat:0}, fact:'Su polvo forma el anillo de telaraña más ancho y tenue de Júpiter, que llega hasta su órbita y un poco más allá.', data:{Tamaño:'116 × 98 × 84 km','Una vuelta':'16 h 11 min'}},
  {id:'io', name:'Ío', parent:'jupiter', a:421700, P:1.769138, R:1821.6, L:[106.07719,203.488955790], shade:{type:1,c1:'#c9a43a',c2:'#f1dc7a',c3:'#7a3a1a',freq:3,feat:6}, fact:'El mundo con más volcanes activos: más de 400. La gravedad de Júpiter lo estira y lo calienta por dentro.', data:{Diámetro:'3 643 km','Una vuelta':'1,8 días'}},
  {id:'europa', name:'Europa', parent:'jupiter', a:671034, P:3.551181, R:1560.8, L:[175.73161,101.374724735], shade:{type:1,c1:'#b8a891',c2:'#efe8dc',c3:'#8a5a3a',freq:2,feat:7}, fact:'Bajo su corteza de hielo hay un océano con más agua que todos los de la Tierra juntos. Es uno de los mejores lugares para buscar vida.', data:{Diámetro:'3 122 km','Una vuelta':'3,6 días'}},
  {id:'ganimedes', name:'Ganímedes', parent:'jupiter', a:1070412, P:7.154553, R:2634.1, L:[120.55883,50.317609207], shade:{type:1,c1:'#5e564c',c2:'#a49a8a',c3:'#cfc6b6',freq:2.5,feat:0}, fact:'La luna más grande del sistema solar, más grande que Mercurio. Tiene su propio campo magnético.', data:{Diámetro:'5 268 km','Una vuelta':'7,2 días'}},
@@ -1228,6 +1232,71 @@ void main(){ vR = length(position.xz); vLocal = position; vec4 wp = modelMatrix*
   #include <logdepthbuf_vertex>
 }`;
 
+/* Anillos de Júpiter: polvo fino (micras) en cuatro piezas, con radios en unidades del radio ecuatorial (71 492 km).
+   Datos: de Pater, Hamilton, Showalter et al., «The Rings of Jupiter» (Planetary Ring Systems, Cambridge, 2018), tabla 6.1, de Galileo y Voyager.
+   Halo 1,40–1,72 (≈50 000 km de grueso) · principal 1,72–1,806 (30–100 km) · telaraña de Amaltea 1,806–2,54 (≈2 300 km)
+   · telaraña de Tebe 1,806–3,10 (≈8 500 km) y su extensión hasta 3,8. Profundidad óptica real: 10⁻⁶ a 10⁻⁹, es decir, casi transparentes;
+   aquí el brillo está realzado para que se vean, conservando el orden: el principal es el más brillante y las telarañas, las más tenues.
+   Como es polvo, brilla mucho más a contraluz (con el Sol detrás), igual que el polvo en un rayo de sol: así los descubrió Voyager 2 en 1979.
+   Se dibuja como un volumen: cada píxel recorre el rayo de la cámara y suma el polvo que atraviesa, así se ve el grosor de canto. */
+const JRING_FS = `
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uSun; uniform vec3 uCenter; uniform mat4 uInv; uniform float uComp;
+varying vec3 vLocal; varying vec3 vW;
+float physR(float r){ return (uComp > .5 && r > 1.8225) ? (r/1.35)*(r/1.35) : r; }   // sin escala real, las lunas se dibujan a 1,35·√a: los anillos siguen la misma regla
+float sphereHit(vec3 o, vec3 d){ float b = dot(o,d), c = dot(o,o) - 1., h = b*b - c; if (h < 0.) return 1e9; float t = -b - sqrt(h); return t > 0. ? t : 1e9; }
+float shadow(vec3 p, vec3 sL){ return sphereHit(p, sL) < 1e8 ? .04 : 1.; }
+// densidad (realzada) de cada pieza en el punto p
+float halo(vec3 p){ float r = physR(length(p.xz)); if (r < 1.40 || r > 1.725) return 0.;
+  float h = mix(.35, .004, smoothstep(1.40, 1.72, r));                 // de 25 000 km a cada lado en su borde interior a casi plano junto al principal
+  return .7*smoothstep(1.40, 1.50, r)*exp(-pow(p.y/h, 2.)*2.); }
+float gossamer(vec3 p){ float r = physR(length(p.xz)), y = abs(p.y), d = 0.;
+  if (r > 1.806 && r < 2.537){ float h = .0161, e = smoothstep(h, h*.75, y);  // ±1 150 km: la inclinación de Amaltea
+    d += .42*e*(1. + .8*smoothstep(h*.4, h*.9, y))*(.55 + .45*smoothstep(1.9, 2.53, r)); }   // bordes de arriba y abajo el doble de brillantes; más denso junto a la luna
+  if (r > 1.806 && r < 3.104){ float h = .0594, e = smoothstep(h, h*.75, y);  // ±4 250 km: la inclinación de Tebe
+    d += .18*e*(1. + .8*smoothstep(h*.4, h*.9, y))*(.6 + .4*smoothstep(2.5, 3.1, r)); }
+  if (r > 3.104 && r < 3.8){ float h = .063; d += .05*smoothstep(h, h*.6, y)*(1. - smoothstep(3.3, 3.8, r)); }   // extensión de Tebe, casi invisible
+  return d; }
+float mainRing(float r){ r = physR(r); if (r < 1.72 || r > 1.806) return 0.;   // principal: delgado, con la franja brillante entre Metis (1,786) y Adrastea (1,800)
+  return smoothstep(1.72, 1.74, r)*(1. - smoothstep(1.802, 1.806, r))*(.55 + .65*smoothstep(1.78, 1.79, r)); }
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 cam = (uInv*vec4(cameraPosition, 1.)).xyz;
+  vec3 rd = normalize(vLocal - cam);
+  vec3 inv = 1./(rd + vec3(1e-9)), B = vec3(3.85, .37, 3.85);              // salida de la caja que envuelve los anillos
+  vec3 ta = (-B - cam)*inv, tb = (B - cam)*inv; vec3 tm = max(ta, tb);
+  float tEnd = min(min(tm.x, tm.y), tm.z);
+  tEnd = min(tEnd, sphereHit(cam, rd));                                  // Júpiter tapa lo que está detrás
+  vec3 sW = normalize(uSun - uCenter); vec3 sL = normalize((uInv*vec4(sW, 0.)).xyz);
+  float tau = 0.; vec3 acc = vec3(0.);
+  // halo: volumen grueso, se recorre en 28 pasos
+  { float ty = abs(rd.y) > 1e-5 ? .36/abs(rd.y) : 1e9; float t0 = 0., t1 = tEnd;
+    if (abs(rd.y) > 1e-5){ float ta = (-.36 - cam.y)/rd.y, tb = (.36 - cam.y)/rd.y; t0 = max(0., min(ta,tb)); t1 = min(tEnd, max(ta,tb)); }
+    else if (abs(cam.y) > .36) t1 = -1.;
+    if (t1 > t0){ float dt = (t1 - t0)/28.; for (int i = 0; i < 28; i++){ vec3 p = cam + rd*(t0 + (float(i)+.5)*dt); float d = halo(p)*dt; if (d > 0.){ tau += d; acc += d*shadow(p, sL)*vec3(.80,.72,.66); } } } }
+  // telarañas: losas delgadas, 24 pasos solo dentro de la losa
+  { float H = .064; float t0 = 0., t1 = tEnd;
+    if (abs(rd.y) > 1e-5){ float ta = (-H - cam.y)/rd.y, tb = (H - cam.y)/rd.y; t0 = max(0., min(ta,tb)); t1 = min(tEnd, max(ta,tb)); }
+    else if (abs(cam.y) > H) t1 = -1.;
+    if (t1 > t0){ float dt = (t1 - t0)/24.; for (int i = 0; i < 24; i++){ vec3 p = cam + rd*(t0 + (float(i)+.5)*dt); float d = gossamer(p)*dt; if (d > 0.){ tau += d; acc += d*shadow(p, sL)*vec3(.78,.62,.50); } } } }
+  // anillo principal: se cruza el plano una sola vez (es más delgado que cualquier paso)
+  if (abs(rd.y) > 1e-5){ float t = -cam.y/rd.y; if (t > 0. && t < tEnd){ vec3 p = cam + rd*t; float d = mainRing(length(p.xz))*.22/max(abs(rd.y), .03);
+    tau += d; acc += d*shadow(p, sL)*vec3(.82,.60,.44); } }
+  if (tau < 1e-4) discard;
+  float c = dot(normalize(vW - cameraPosition), sW);                     // 1 = mirando hacia el Sol a través del anillo
+  float phase = .7 + 1.3*pow(max(c,0.), 6.) + 4.*pow(max(c,0.), 60.);    // dispersión hacia delante del polvo fino: a contraluz brilla varias veces más
+  float a = 1. - exp(-tau*2.5);
+  vec3 col = acc/tau*(.85 + .35*min(phase, 2.5));
+  gl_FragColor = vec4(col, clamp(a*phase*.8, 0., .95));
+}`;
+const JRING_VS = `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vLocal; varying vec3 vW;
+void main(){ vLocal = position; vec4 wp = modelMatrix*vec4(position,1.); vW = wp.xyz; gl_Position = projectionMatrix*viewMatrix*wp;
+  #include <logdepthbuf_vertex>
+}`;
+
 // texturas: archivos .webp del sitio (en local, la copia incrustada). Mapas reales: NASA/USGS y Solar System Scope (CC BY 4.0).
 function texFile(file, embedKey, onload){
   const img = new Image(); const tex = new THREE.Texture(img);
@@ -1284,6 +1353,11 @@ function makeBodyMesh(b){
     const rm = new THREE.ShaderMaterial({ vertexShader:RING_VS, fragmentShader:RING_FS, transparent:true, depthWrite:false, side:THREE.DoubleSide,
       uniforms:{ uSun:sunUniform, uCenter:{value:new THREE.Vector3()}, uR:{value:1}, uPolar:{value:1}, uKind:{value:kind}, uRingTex:ringTex, uHasRingTex:hasRingTex } });
     const ring = new THREE.Mesh(rg, rm); g.add(ring); b.ring = ring;
+  }
+  if (b.id === 'jupiter'){ // anillos de polvo como volumen (ver JRING_FS): por fuera se dibujan las caras delanteras de la caja, con la cámara dentro, las traseras
+    const jm = new THREE.ShaderMaterial({ vertexShader:JRING_VS, fragmentShader:JRING_FS, transparent:true, depthWrite:false, side:THREE.FrontSide,
+      uniforms:{ uSun:sunUniform, uCenter:{value:new THREE.Vector3()}, uInv:{value:new THREE.Matrix4()}, uComp:{value:1} } });
+    const jr = new THREE.Mesh(new THREE.BoxGeometry(7.7, .74, 7.7), jm); jr.frustumCulled = false; jr.renderOrder = 2; g.add(jr); b.jring = jr;
   }
   scene.add(g); return g;
 }
@@ -2607,6 +2681,8 @@ function frame(now){
     if (b.axes){ const k = r/b.R; placeObj(b.obj, rel, basis, b.axes[0]*k, b.axes[1]*k, b.axes[2]*k); }
     else placeObj(b.obj, rel, basis, r, r*(1 - (b.f||0)), r);
     if (b.ring){ b.ring.material.uniforms.uCenter.value.set(rel[0], rel[1], rel[2]); b.ring.material.uniforms.uR.value = r; }
+    if (b.jring){ const u = b.jring.material.uniforms; u.uCenter.value.set(rel[0], rel[1], rel[2]); u.uInv.value.copy(b.obj.matrix).invert(); u.uComp.value = S.real ? 0 : 1;
+      const c = camera.position.clone().applyMatrix4(u.uInv.value); b.jring.material.side = (Math.abs(c.x) < 3.9 && Math.abs(c.y) < .42 && Math.abs(c.z) < 3.9) ? THREE.BackSide : THREE.FrontSide; }
   }
   // sombras de eclipse: la Luna sobre la Tierra y la Tierra sobre la Luna (solo en escala real)
   { const E = byId.tierra, M = byId.luna, eu = E.obj.children[0].material.uniforms, mu = M.obj.children[0].material.uniforms;
