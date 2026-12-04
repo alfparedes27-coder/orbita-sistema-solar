@@ -6,7 +6,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 
 ## Qué incluye
 
-- Planetas, planetas enanos, 25 lunas, cometas y visitantes interestelares con órbitas de JPL (Small-Body Database y elementos keplerianos).
+- Planetas, planetas enanos, las 115 lunas de Júpiter con órbita conocida, 21 lunas más de otros mundos, cometas y visitantes interestelares con órbitas de JPL (Small-Body Database y elementos keplerianos).
 - Naves con trayectorias reales de JPL Horizons: Voyager 1 y 2, New Horizons, Pioneer 10 y 11, Cassini, Juno, Parker Solar Probe, Europa Clipper y el telescopio James Webb.
 - El cielo visto desde Ecuador (Quito, Guayaquil, Cuenca, Galápagos…) con 5 000 estrellas reales y las 88 constelaciones.
 - Eclipses de Sol y de Luna de 1990 a 2060, con su visibilidad desde cada ciudad.
