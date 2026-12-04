@@ -2004,6 +2004,10 @@ function showSimIntro(){
   $('sm-list').innerHTML = (asia
     ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. Toca el país que parpadea.</p>`
     : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b> y en <b style="color:var(--ink)">Florida</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. Para Baikonur, gira el globo con la pestaña «Europa y Asia».</p>`) + `
+    <h4>En órbita</h4>
+    <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/iss/" target="${SIM_TARGET}" rel="noopener">
+      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/></svg></span>
+      <span class="vtxt"><span class="vk">Estaciones espaciales · órbita real</span><b>Estación Espacial Internacional</b><span>Dónde está ahora, recorrido por dentro de sus 18 módulos (cabinas, caminata espacial, laboratorios) y su armado con el despegue de cada pieza.</span></span></a>
     <div class="sempty">Iremos sumando más países y más simulaciones.</div>
     <a class="sall" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/" target="${SIM_TARGET}" rel="noopener">Ver la lista de todas las simulaciones ↗</a>`;
 }
