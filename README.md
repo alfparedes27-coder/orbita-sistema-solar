@@ -69,6 +69,9 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   ajustadas a 1781–1821 sin Neptuno, juego del «planeta X» y el cielo de Berlín del 23 sep 1846 con las estrellas de `datos/cielo.json`.
 - `simulaciones/asteroides/`: DART y Hera: pilota el choque contra Dimorphos (26 sep 2022) con la cámara DRACO, cronómetro del periodo
   (−33,0 ± 1,0 min), laboratorio de transferencia de momento (Δv = β·m·v/M) y la llegada de Hera (nov 2026). Desde Apophis en el simulador.
+- `modelos/naves.js`: modelos 3D de las 15 naves y satélites del mapa principal (James Webb, Hubble, ISS, Tiangong, GPS, GOES-19,
+  Voyager, Pioneer, New Horizons, Cassini con Huygens, Juno, Parker y Europa Clipper). Al enfocar uno, el punto se convierte en el modelo
+  con un acercamiento continuo; se orienta como vuela de verdad y lo ilumina el Sol real. Enlace directo: `#ver=jwst`.
 - `simulaciones/estaciones/`: estaciones espaciales, una por tanda. `iss/` es la Estación Espacial Internacional: órbita en vivo con SGP4
   (TLE de CelesTrak, `comun/satellite.min.js`) y pasos visibles desde Guayaquil; interior recorrible de los 18 módulos (`interior.js`, con volúmenes
   de colisión y rutas entre escotillas) con la Tierra real en las ventanas; armado de 1998 a 2026 (`datos.js`) y el lanzamiento de cada pieza

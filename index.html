@@ -117,6 +117,7 @@ button{cursor:pointer}
 #card .close{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--dim);font-size:16px;line-height:1}
 #card .body{overflow-y:auto;padding:12px 16px 16px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 #card .fact{margin:0 0 12px;font-size:13.5px;line-height:1.55}
+.hint3d{margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.45;color:#cfd6e4}
 .cphoto{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
 .cphoto img{display:block;width:100%;height:auto}
 .cphoto figcaption{font-size:11.5px;line-height:1.45;color:var(--dim);padding:7px 9px}
@@ -1056,6 +1057,13 @@ const camera = new THREE.PerspectiveCamera(50, 1, 1e-9, 1e13);
 camera.up.set(0,0,1);
 camera.position.set(0, -3.2, 2.1);
 const controls = new OrbitControls(camera, canvas);
+// ---------- primer plano de naves y satélites: al acercarse, el punto se convierte en el modelo 3D ----------
+const cuScene = new THREE.Scene(), cuCam = new THREE.PerspectiveCamera(50, 1, .01, 1e5);
+const cuSun = new THREE.DirectionalLight(0xfff4e6, 3.2), cuFill = new THREE.DirectionalLight(0xbfd2ff, .55), cuEarth = new THREE.DirectionalLight(0x6f9fe0, 0);
+cuSun.castShadow = true; cuSun.shadow.mapSize.set(2048, 2048); cuSun.shadow.bias = -.0004; cuSun.shadow.normalBias = .02;
+cuScene.add(cuSun, cuSun.target, cuFill, cuFill.target, cuEarth, cuEarth.target, new THREE.AmbientLight(0xffffff, .04));
+const CU = { cache:{}, cur:null, loading:null, vis:false, envSet:false, lib:null };
+const ARTIF = b => b && (b.kind === 'craft' || b.kind === 'sat');
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.rotateSpeed = 0.6; controls.zoomSpeed = 1.1;
 controls.enablePan = false; controls.target.set(0,0,0);
 
@@ -1598,12 +1606,13 @@ function viewDistFor(b){
   if (b.kind==='planet' && b.moons && S.real){ const far = b.moons.filter(m=>m.a < 2e6).pop(); return far ? far.a/AU_KM*2.6 : dispR(b)*8; }
   return dispR(b)*7;
 }
-function minDistFor(b){ if (b.kind==='nstar') return 1; if (b.kind==='sat') return S.real ? 1e-8 : 1e-5; if (b.kind==='craft' || b.kind==='comet' || b.kind==='interstellar' || b.kind==='asteroid') return S.real ? 2e-8 : 1e-4; return dispR(b)*1.25 * (b.axes ? 1.3 : 1); }
+function minDistFor(b){ if (ARTIF(b)) return viewDistFor(b)*.24; if (b.kind==='nstar') return 1; if (b.kind==='sat') return S.real ? 1e-8 : 1e-5; if (b.kind==='craft' || b.kind==='comet' || b.kind==='interstellar' || b.kind==='asteroid') return S.real ? 2e-8 : 1e-4; return dispR(b)*1.25 * (b.axes ? 1.3 : 1); }
 function flyTo(b, dist){
   if (!b) return;
   if (b.kind==='craft' && !b.pos){ toast(b.name, 'Todavía no ha despegado en esta fecha.'); return; }
   st.from = [...st.origin]; st.fromBody = st.focus; st.focus = b; st.fromT = 0;
   st.distFrom = camera.position.length(); st.distTo = dist ?? viewDistFor(b);
+  st.viewDir = null; CU.wantView = ARTIF(b);
   select(b);
 }
 function setCamDistance(d){ const v = camera.position.clone(); if (v.length() < 1e-12) v.set(0,-1,.5); camera.position.copy(v.setLength(d)); }
@@ -1645,6 +1654,7 @@ function cardExtra(b){
     onerror="this.parentElement.querySelector('.fb').hidden=false;this.remove()"><figcaption><b>Así lo vio el telescopio</b>${f.cap} Crédito: ${f.cred}.
     <span class="fb" hidden>La foto no cargó aquí.</span> <a href="${f.page}" target="_blank" rel="noopener">Ver la foto original ↗</a></figcaption></figure>`;
   if (f && f.linkOnly) h += `<figure class="cphoto"><figcaption><b>Así lo vio el telescopio</b>${f.cap} Crédito: ${f.cred}. <a href="${f.page}" target="_blank" rel="noopener">Ver la foto ↗</a></figcaption></figure>`;
+  if (ARTIF(b)) h += `<p class="hint3d">🛰️ <b>Modelo 3D:</b> acércate con la rueda del ratón o pellizcando la pantalla para verla de cerca, y arrastra para girar alrededor. Está orientada como vuela de verdad y la luz viene del Sol real.</p>`;
   if (b.tipo) h += `<div class="canim"><canvas id="c-anim" aria-label="Animación de ${b.name}"></canvas><p id="c-anim-t"></p></div>`;
   box.innerHTML = h;
   if (b.tipo === 'pulsar') animPulsar(b); else if (b.tipo === 'bh') animBinary(b);
@@ -2185,6 +2195,9 @@ async function openMoonSims(){
   if (byId.luna && st.focus !== byId.luna) flyTo(byId.luna);
   drawMoon(); showMoonIntro(); $('smodal').hidden = false; $('sm-close').focus();
 }
+// enlace directo a un objeto: …/#ver=jwst
+{ const id = new URLSearchParams(location.hash.slice(1)).get('ver'); if (id && byId[id]) setTimeout(() => flyTo(byId[id]), 1200); }
+window.__orb = { flyTo:(id, d) => flyTo(byId[id], d), byId, camera, CU, st };
 window.__marsMap = { moon: openMoonSims, pickMoon, open: openMarsSims, pick: pickMars, earth: () => { closeSims(); openSims(); } };
 $('sm-close').onclick = closeSims;
 $('smodal').addEventListener('pointerdown', e=>{ if (e.target === $('smodal')) closeSims(); });
@@ -2538,6 +2551,56 @@ addEventListener('resize', resize); resize();
 let last = performance.now(), uiT = 0;
 const proj = new THREE.Vector3();
 // Con el tiempo en pausa y sin tocar nada, no hay nada que redibujar: se deja descansar a la GPU (batería en portátiles y celulares).
+// Modelo de la nave enfocada: se carga la primera vez, se orienta como vuela de verdad y se ilumina con el Sol real
+function cuKey(b){ return b.id === 'cassini' && st.jd < jdISO('2004-12-25T02:00:00Z') ? 'cassini+h' : b.id; }
+async function cuLoad(b){
+  const key = cuKey(b); if (CU.cache[key] || CU.loading === key) return; CU.loading = key;
+  try {
+    CU.lib ||= await import('./modelos/naves.js');
+    if (!CU.lib.HAS_MODEL.has(b.id)){ CU.cache[key] = 'none'; return; }
+    if (!CU.envSet){ cuScene.environment = CU.lib.spaceEnv(renderer); CU.envSet = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+    const m = await CU.lib.buildCraftModel(b.id, { huygens:key === 'cassini+h' }); CU.cache[key] = m || 'none';
+  } catch (e){ console.warn('modelo', b.id, e); CU.cache[key] = 'none'; }
+  finally { CU.loading = null; poke(); }
+}
+const qBasis = (x, y) => { const X = new THREE.Vector3(...x).normalize(), Y = new THREE.Vector3(...y).normalize(); X.addScaledVector(Y, -X.dot(Y)).normalize();
+  if (X.lengthSq() < .5) X.set(Y.y, -Y.x, 0).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, X.clone().cross(Y))); };
+const Q_FIJA = new THREE.Quaternion().setFromEuler(new THREE.Euler(.4, .9, .2));
+function drawCloseup(t, fpx){
+  const b = st.focus; CU.vis = false;
+  if (!ARTIF(b) || !b.pos || (b.state && b.state.mode === 'launch')){ if (CU.cur){ cuScene.remove(CU.cur.holder); CU.cur = null; } return; }
+  const m = CU.cache[cuKey(b)]; if (!m){ cuLoad(b); return; } if (m === 'none') return;
+  if (CU.cur !== m){ if (CU.cur) cuScene.remove(CU.cur.holder); cuScene.add(m.holder); CU.cur = m; }
+  // distancia de la cámara al modelo: proporcional a la distancia en el mapa, así el acercamiento es continuo
+  const d = camera.position.length(), dm = m.size*3*d/viewDistFor(b)/Math.max(.5, Math.min(1, camera.aspect)), px = m.size/dm*fpx; CU.px = px;   // en pantallas verticales, un poco más lejos para que quepa
+  if (px < 2.5) return;
+  CU.vis = true;
+  const sunD = V.norm(V.mul(b.pos, -1)), earth = byId.tierra.pos, toE = V.norm(V.sub(earth, b.pos));
+  let q;
+  if (m.att === 'tierra') q = qBasis(V.cross(toE, sunD), toE);
+  else if (m.att === 'sol') q = qBasis(V.cross(sunD, toE), sunD);
+  else if (m.att === 'antisol') q = qBasis(V.cross(sunD, [0,0,1]), V.mul(sunD, -1));
+  else if (m.att === 'nadir'){ const up = V.norm(V.sub(b.pos, earth)), ahead = V.sub(satRel(b, t + 2e-4, S.real), satRel(b, t, S.real)); q = qBasis(ahead, up); }
+  else q = Q_FIJA;
+  m.holder.quaternion.copy(q);
+  if (CU.wantView && m.view){ st.viewDir = new THREE.Vector3(...m.view).normalize().applyQuaternion(q); CU.wantView = false; }
+  if (m.spin) m.spin.obj.rotation.y = performance.now()/60000*m.spin.rpm*TAU;
+  const sunV = new THREE.Vector3(...sunD);
+  if (m.track) m.track(sunV.clone().applyQuaternion(q.clone().invert()));
+  // luces: Sol, relleno suave desde la cámara (como en las imágenes de la NASA) y el brillo azul de la Tierra para los satélites
+  cuSun.position.copy(sunV).multiplyScalar(m.size*4); cuSun.target.position.set(0, 0, 0);
+  Object.assign(cuSun.shadow.camera, { left:-m.size*1.2, right:m.size*1.2, top:m.size*1.2, bottom:-m.size*1.2, near:m.size*.5, far:m.size*9 }); cuSun.shadow.camera.updateProjectionMatrix();
+  cuFill.position.copy(camera.position).normalize().multiplyScalar(m.size*4);
+  cuEarth.intensity = b.kind === 'sat' ? .7 : 0; cuEarth.position.set(...V.mul(toE, m.size*4));
+  cuCam.quaternion.copy(camera.quaternion); cuCam.position.copy(camera.position).normalize().multiplyScalar(dm);
+  cuCam.fov = camera.fov; cuCam.aspect = camera.aspect; cuCam.near = Math.max(.01, dm - m.size*1.5); cuCam.far = dm + m.size*3;
+  if (camera.view && camera.view.enabled){ const v = camera.view; cuCam.setViewOffset(v.fullWidth, v.fullHeight, v.offsetX, v.offsetY, v.width, v.height); } else if (cuCam.view && cuCam.view.enabled) cuCam.clearViewOffset();
+  cuCam.updateProjectionMatrix();
+  const tm = renderer.toneMapping, cs = renderer.outputColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.clearDepth(); renderer.render(cuScene, cuCam);
+  renderer.toneMapping = tm; renderer.outputColorSpace = cs;
+}
 let wake = performance.now() + 4000;
 const poke = () => { wake = performance.now() + 1500; };
 for (const ev of ['pointerdown','pointermove','pointerup','wheel','keydown','change','click','touchstart','touchmove','resize','input']) addEventListener(ev, poke, {passive:true, capture:true});
@@ -2555,6 +2618,7 @@ function frame(now){
     const fromP = st.fromBody && st.fromBody.pos ? st.fromBody.pos : st.from;
     st.origin = V.lerp(fromP, focusPos(st.focus), e);
     setCamDistance(Math.exp(Math.log(st.distFrom) + (Math.log(st.distTo) - Math.log(st.distFrom))*e));
+    if (st.viewDir && ARTIF(st.focus)){ const L = camera.position.length(), k = Math.min(1, e*1.15); camera.position.normalize().lerp(st.viewDir, k*k).setLength(L); }
   } else st.origin = [...focusPos(st.focus)];
   const sm = st.mode === 'sky';
   let F = null;
@@ -2570,6 +2634,10 @@ function frame(now){
     controls.maxDistance = (st.focus.kind==='star' || st.focus.kind==='nstar') ? 4e10 : 6000;
     controls.update();
   }
+  // en el celular la ficha tapa la mitad de abajo: la nave enfocada se dibuja más arriba
+  const wantOff = !sm && ARTIF(st.focus) && innerWidth < innerHeight && !$('card').hidden;
+  if (wantOff) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*.2, innerWidth, innerHeight);
+  else if (camera.view && camera.view.enabled) camera.clearViewOffset();
   const dSun = V.len(V.add(O, [camera.position.x, camera.position.y, camera.position.z])); st.dSun = dSun;
   const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a)/(b - a))); return u*u*(3 - 2*u); };
   // luz del día y crepúsculo en el modo cielo
@@ -2692,6 +2760,7 @@ function frame(now){
       if (!seen || altB < -0.004){ alpha = 0; showLabel = false; on = false; }
       else if (b.kind==='planet') alpha *= 1 - 0.7*dayK;
     }
+    if (b === st.focus && CU.vis && CU.px > 6){ alpha = 0; }
     mkCol[i*4+3] = on ? alpha : 0;
     b.scr = {x, y, on, rad: Math.max(rad, 0)};
     if (showLabel && (alpha > 0.05 || rad > 2)) cands.push({b, x, y, rad, pr:(PRIO[b.kind]||1) + (b===st.sel||b===st.focus ? 20 : 0)});
@@ -2740,6 +2809,7 @@ function frame(now){
   renderer.autoClear = false; renderer.clear();
   renderer.render(skyScene, camera); renderer.render(scene, camera);
   if (sm) renderer.render(overlayScene, camera);
+  else drawCloseup(t, fpx);
 
   if (now - uiT > 120){ uiT = now; updateClock(); }
   updateCard(false);
