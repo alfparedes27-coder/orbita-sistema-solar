@@ -17,6 +17,7 @@ import json, sys, time, urllib.request, urllib.parse, datetime, zlib, os
 SITES = {
     'simulaciones/cabo-canaveral/edificios-osm.bin': ['28.44,-80.72,28.65,-80.53', '28.398,-80.64,28.42,-80.595'],
     'simulaciones/baikonur/edificios-osm.bin': ['45.90,63.27,46.02,63.60', '46.02,62.95,46.09,63.07', '45.59,63.26,45.65,63.37'],
+    'simulaciones/starbase/ciudad/edificios-osm.bin': ['25.955,-97.215,26.012,-97.14'],
 }
 
 def empaquetar(doc):
@@ -129,5 +130,6 @@ for path, boxes in SITES.items():
     pd = fetch('[out:json][timeout:120];(' + ''.join(f'node["tourism"~"museum|attraction|viewpoint|artwork"]["name"]({b});node["historic"]["name"]({b});' for b in boxes) + ');out;', vacio_ok=True)
     pois = [[x['tags'].get('name:es') or x['tags'].get('name') or x['tags'].get('name:en'), round(x['lat'], 6), round(x['lon'], 6)] for x in pd['elements'] if 'lat' in x and x.get('tags')]
     data = empaquetar({'src': 'OpenStreetMap (ODbL) ' + datetime.date.today().isoformat(), 'e': e, 'p': pois})
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'wb').write(data)
     print(path, len(e), 'edificios,', len(data), 'bytes')
