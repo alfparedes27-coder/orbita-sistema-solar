@@ -35,7 +35,11 @@ button{font-family:var(--f-body)}
 .tb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04121f}
 .tb.pri{background:var(--warm);border-color:var(--warm);color:#1a1100;font-weight:600}
 .side{position:fixed;right:16px;top:calc(66px + var(--top));bottom:calc(14px + var(--bot));width:390px;z-index:9;display:flex;flex-direction:column;overflow:hidden}
-.side .hd{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.side .hd{padding:14px 16px 10px;border-bottom:1px solid var(--line);padding-right:118px}
+.sideT{position:absolute;top:10px;right:10px;z-index:2;background:rgba(20,26,40,.9);border:1px solid var(--line2);color:var(--ink);border-radius:99px;padding:7px 12px;font:600 12px var(--f-body);cursor:pointer}
+.sideT:hover{border-color:var(--warm)}
+body.min .side{bottom:auto}body.min .side .bd,body.min .side .hd p,body.min .side .hd .date{display:none}
+body.min .side .hd{border-bottom:0;padding-bottom:12px}body.min .side h2{font-size:16px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side .k{font:500 10.5px var(--f-data);letter-spacing:.08em;text-transform:uppercase;color:var(--warm)}
 .side h2{margin:3px 0 4px;font:700 20px var(--f-display)}.side .hd p{margin:0;color:var(--dim);font-size:13px;line-height:1.5}
 .bd{flex:1;overflow-y:auto;padding:10px 14px 16px;font-size:13.5px;line-height:1.55}
@@ -85,13 +89,14 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}dl.k
 .lnch .tel{display:flex;gap:16px;justify-content:center;font:500 12px var(--f-data);color:var(--dim);margin-top:6px}.lnch .tel b{color:var(--ink);font-weight:500}
 @media (max-width:900px){
   .side{left:0;right:0;top:auto;bottom:0;width:auto;height:42vh;border-radius:14px 14px 0 0}
-  .bar{left:8px;right:8px;bottom:calc(42vh + 6px);padding:6px}
+  body.min .side{height:auto;bottom:0}
+  .bar{left:8px;right:8px;bottom:calc(var(--sideH, 42vh) + 6px);padding:6px}
   .hud{display:none}.title{display:none}
-  .move{bottom:calc(42vh + 64px);left:8px;grid-template-columns:repeat(3,46px)}.move button{height:46px}
+  .move{bottom:calc(var(--sideH, 42vh) + 64px);left:8px;grid-template-columns:repeat(3,46px)}.move button{height:46px}
   .lnch{top:calc(58px + var(--top));min-width:0;width:calc(100% - 32px)}.lnch .t{font-size:24px}
   .hint{display:none}
   #suitHud{white-space:normal;width:92vw;font-size:10.5px;top:calc(100px + var(--top))}
-  body[data-mode=dentro] .side{height:30vh} body[data-mode=dentro] .bar{bottom:calc(30vh + 6px)} body[data-mode=dentro] .move{bottom:calc(30vh + 112px);left:auto;right:8px}
+  body[data-mode=dentro]:not(.min) .side{height:30vh} body[data-mode=dentro] .bar{bottom:calc(var(--sideH, 30vh) + 6px)} body[data-mode=dentro] .move{bottom:calc(var(--sideH, 30vh) + 112px);left:auto;right:8px}
   .where{top:calc(60px + var(--top))}
 }
 </style>
@@ -120,7 +125,7 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}dl.k
   <span></span><button data-k="back" aria-label="Retroceder">▼</button><button data-k="down" aria-label="Bajar">⤓</button>
 </div>
 <div class="bar panel" id="bar"></div>
-<aside class="side panel"><div class="hd" id="hd"></div><div class="bd" id="bd"></div></aside>
+<aside class="side panel" id="side"><button class="sideT" id="sideT" aria-controls="side"></button><div class="hd" id="hd"></div><div class="bd" id="bd"></div></aside>
 
 <script src="../comun/satellite.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -339,6 +344,7 @@ function stepCine(dt){
   if (t > 11){ ext.remove(cine.g); cine = null; station.root.visible = false; intr.root.visible = true; $('where').style.opacity = 0; }
 }
 function selectSpot(i){
+  if (document.body.classList.contains('min')) setPanel(false);
   spotSel = i; const s = intr.spots[i];
   // girar la cabeza hacia el punto
   const d = s.p.clone().sub(cam.position); if (d.length() > 7) goTo(s.m);
@@ -594,6 +600,19 @@ function drawStation(scn = ext, c = cam){
   renderer.setClearColor(0x000000); renderer.clear(); renderer.render(sky.scene, gcam); renderer.clearDepth();
   renderer.toneMappingExposure = scn === inn ? .78 : 1; renderer.render(scn, c); renderer.toneMappingExposure = 1;
 }
+
+// ---------- panel de información: se puede minimizar (en el celular empieza minimizado) ----------
+function setPanel(min, save = true){
+  document.body.classList.toggle('min', min);
+  $('sideT').textContent = min ? '▴ Ver info' : '▾ Ocultar'; $('sideT').setAttribute('aria-expanded', String(!min));
+  $('sideT').title = min ? 'Mostrar la descripción' : 'Minimizar la descripción para ver la estación';
+  if (save) try { localStorage.setItem('iss-panel-min', min ? '1' : '0'); } catch {}
+}
+$('sideT').onclick = () => setPanel(!document.body.classList.contains('min'));
+{ let saved = null; try { saved = localStorage.getItem('iss-panel-min'); } catch {}
+  setPanel(saved === null ? innerWidth <= 900 : saved === '1', false); }
+// la barra de botones y las flechas se acomodan a la altura real del panel
+new ResizeObserver(() => document.body.style.setProperty('--sideH', $('side').offsetHeight + 'px')).observe($('side'));
 
 // ---------- inicio ----------
 await initOrbit();
