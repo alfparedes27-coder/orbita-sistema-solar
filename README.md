@@ -59,6 +59,10 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   del Protón‑K con Bloque D y de las naves 3MV, 4V‑1, 4V‑2 y 5VK (aproximados); los usa también el Baikonur 3D, que muestra el Molniya‑M en el
   Arranque de Gagarin y el Protón‑K en los sitios 81 y 200, con el recorrido «Rumbo a Venus». La órbita de cada nave se calcula con el problema de
   Lambert entre la Tierra el día del despegue y Venus el día de llegada (elementos de JPL) y se integra con la gravedad del Sol.
+- `simulaciones/sol/`: el Sol activo (manchas con el número real del SILSO, ciclo de 11 años, tormentas solares) y, en `#parker`, el viaje de la sonda
+  Parker con sus 33 vectores de estado de JPL Horizons incrustados: los 7 sobrevuelos de Venus, los perihelios calculados (el 22.º, el 24 dic 2024,
+  a 6,16 millones de km y 190,8 km/s), el Sol visto desde la nave con las manchas de cada fecha y el experimento de cuánta velocidad hay que quitar
+  para llegar al Sol (vis-viva).
 - `simulaciones/mercurio/`: BepiColombo, la nave de ESA y JAXA: modelo 3D aproximado de la pila (MTM, MPO, MOSIF, Mio) con despiece, trayectoria
   aproximada de 2018 a 2026 (arcos de Lambert entre los 9 sobrevuelos en sus fechas reales), medidor de por qué hay que frenar, la entrada en órbita
   del 21 nov 2026 y las órbitas polares previstas de MPO y Mio.

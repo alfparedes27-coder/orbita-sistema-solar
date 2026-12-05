@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>El Sol activo · manchas, ciclo y tormentas</title>
-<meta name="description" content="El Sol con sus manchas y su rotación diferencial, el ciclo de 11 años con el número de manchas real desde 1700 (SILSO) y una tormenta solar que viaja a la Tierra y enciende auroras.">
+<title>El Sol activo · manchas, ciclo, tormentas y Parker</title>
+<meta name="description" content="El Sol con sus manchas y su rotación diferencial, el ciclo de 11 años con el número de manchas real desde 1700 (SILSO) una tormenta solar que viaja a la Tierra y enciende auroras, y el viaje real de la sonda Parker hasta rozar el Sol.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -118,6 +118,7 @@ input[type=range]{width:100%;accent-color:var(--sun)}
     <button class="chip" data-view="sol" aria-pressed="true">El Sol de cerca</button>
     <button class="chip" data-view="ciclo" aria-pressed="false">El ciclo de 11 años</button>
     <button class="chip" data-view="tormenta" aria-pressed="false">Tormenta solar</button>
+    <button class="chip" data-view="parker" aria-pressed="false">Viaje de Parker</button>
   </div>
 </div>
 
@@ -187,6 +188,39 @@ input[type=range]{width:100%;accent-color:var(--sun)}
       <button class="chip" id="camEarth">🌍 Ver auroras de cerca</button>
       <button class="chip" id="camAll">↔ Ver todo</button>
     </div>
+  </div>
+
+  <!-- ===== Vista 4: el viaje de Parker ===== -->
+  <div data-pane="parker" hidden>
+    <h2>El viaje de la sonda Parker</h2>
+    <div class="clock" id="pkClock">—</div>
+    <input type="range" id="pksl" min="0" max="1" step="0.01" value="0" aria-label="Fecha del viaje">
+    <div class="grp" id="pkSpeeds" role="group" aria-label="Velocidad del tiempo">
+      <button class="chip" data-pks="0">⏸ Pausa</button>
+      <button class="chip" data-pks="0.0416667">1 h/s</button>
+      <button class="chip" data-pks="1">1 día/s</button>
+      <button class="chip" data-pks="5">5 días/s</button>
+      <button class="chip" data-pks="20" aria-pressed="true">20 días/s</button>
+    </div>
+    <div class="tele" id="pkTele"></div>
+    <div class="lab">Órbita de este momento: lo más cerca que bajará del Sol</div>
+    <div class="meter"><i id="pkQ"></i></div>
+    <div class="lab">Mirar</div>
+    <div class="grp" id="pkCams" role="group" aria-label="Cámara">
+      <button class="chip" data-pkc="todo" aria-pressed="true">Todo el viaje</button>
+      <button class="chip" data-pkc="seguir">Seguir a Parker</button>
+      <button class="chip" data-pkc="desde">El Sol visto desde Parker</button>
+    </div>
+    <div class="grp" style="margin-top:4px">
+      <button class="chip" id="pkReal" aria-pressed="false">☀️ Sol a tamaño real</button>
+    </div>
+    <div class="lab">Ir a</div>
+    <div class="marks" id="pkMarks"></div>
+    <div class="lab">Experimento: ¿por qué no basta con apuntar al Sol?</div>
+    <div class="lab" style="margin-top:2px">Velocidad que le quitas a una nave que sale de la Tierra: <b id="dvLab" style="font-family:var(--f-data);color:var(--ink)">0 km/s</b></div>
+    <input type="range" id="dvsl" min="0" max="29.8" step="0.1" value="0" aria-label="Velocidad que se le quita">
+    <div class="tele" id="dvTele"></div>
+    <button class="chip" id="dvShow" aria-pressed="false" style="width:100%">Dibujar esa órbita</button>
   </div>
 </section>
 
@@ -261,7 +295,7 @@ controls.enableDamping = true; controls.minDistance = 1.25; controls.maxDistance
 
 { // estrellas de fondo
   const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++){ const u = Math.random()*2-1, a = Math.random()*Math.PI*2, r = 600, s = Math.sqrt(1-u*u);
+  for (let i = 0; i < N; i++){ const u = Math.random()*2-1, a = Math.random()*Math.PI*2, r = 1500, s = Math.sqrt(1-u*u);
     p.set([r*s*Math.cos(a), r*u, r*s*Math.sin(a)], i*3); }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa6c8, size:1.1, sizeAttenuation:false })));
@@ -505,8 +539,11 @@ function setView(v){
   view = v; playing = false; $('play').textContent = '▶ Reproducir';
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
   document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== v);
-  const storm = v === 'tormenta';
+  const storm = v === 'tormenta', pk = v === 'parker';
   sunGroup.position.set(storm ? -SEP : 0, 0, 0);
+  pkGroup.visible = pk; if (!pk){ sunGroup.scale.setScalar(1); controls.enabled = true; }
+  controls.maxDistance = pk ? 900 : 40; camera.far = pk ? 4000 : 2000; camera.updateProjectionMatrix();
+  if (pk){ sunMat.uniforms.uMode.value = 0; setFilterUI(0); paintLine.visible = false; tinyEarth.visible = false; dvUpdate(); pkSetCam('todo'); }
   earthGroup.visible = storm; axisLine.visible = storm;
   if (!storm){ cme.visible = false; pulse.visible = false; }
   paintLine.visible = paintLine.visible && v === 'sol'; tinyEarth.visible = $('earthScale').getAttribute('aria-pressed') === 'true' && v === 'sol';
@@ -514,7 +551,7 @@ function setView(v){
   if (v === 'ciclo'){ date = +$('ysl').value; syncGroups(true); drawChart(); }
   if (storm){ sunMat.uniforms.uMode.value = 0; setFilterUI(0); }
   controls.minDistance = storm ? 2 : 1.25;
-  flyTo(v);
+  if (!pk) flyTo(v);
   tab = 'que'; renderCard();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
@@ -699,6 +736,260 @@ function stepStorm(now){
   }
 }
 
+/* ===================================================================== VIAJE DE PARKER
+   Trayectoria real: 33 vectores de estado heliocéntricos (eclíptica J2000, UA y UA/día) de JPL Horizons, los mismos
+   que usa el simulador principal (datos/efemerides.json). Entre dos vectores se propaga con dos cuerpos (Kepler) desde
+   ambos extremos y se mezcla; los pares separados 2 días encierran cada sobrevuelo de Venus y se unen con Hermite.
+   Escala de esta vista: 1 radio solar = 1 unidad (1 UA = 214,94 unidades), la misma del Sol de las otras vistas. */
+const PSP = [[2458343.5,0.7726849736,-0.6553535396,-0.0006701984,0.0061714568,0.007744332,-0.0009796162],[2458360.5,0.8441781077,-0.4980425853,-0.0170089239,0.0020993918,0.0106637649,-0.000930944],[2458393.86,0.7341298788,-0.0674287465,-0.0420896499,-0.0101445158,0.0146175222,-0.00044042],[2458395.86,0.7133801181,-0.0394532421,-0.0419168866,-0.0105767651,0.013364658,0.0006194797],[2458450.5,0.1285525114,-0.5544724167,-0.0074726105,0.0191463293,-0.0116519649,-0.0011234489],[2458600.5,0.1323755846,-0.5567850704,-0.0077039773,0.0191050112,-0.0114752668,-0.0011205115],[2458750.5,0.1362290564,-0.5590766389,-0.0079299873,0.019062585,-0.0112993266,-0.0011180414],[2458843.26,0.7333585115,-0.0660980638,-0.0430587577,-0.0094628595,0.0132833926,0.0005539597],[2458845.26,0.714248191,-0.0408592043,-0.0417843242,-0.0096234849,0.0119719984,0.0007198164],[2458900.5,0.3000213228,-0.5090222888,-0.0242970933,0.019415918,-0.0057445317,-0.0011993302],[2458980.5,0.654832428,0.0227247781,-0.0374796448,-0.0129337965,0.0120116485,0.0009112035],[2459040.64,0.4764885314,-0.5361989074,-0.034854495,0.0152948636,-9.07243e-05,-0.0008839382],[2459042.64,0.5041544081,-0.5354360943,-0.0364372191,0.0123715785,0.0008865684,-0.0006983637],[2459100.5,0.5516479038,-0.0390314623,-0.0322461686,-0.0150029118,0.0138825306,0.001055714],[2459200.5,0.6768414134,-0.2016119528,-0.0417069653,-0.0060584634,0.0122540391,0.0005190042],[2459265.34,0.4786980112,-0.5364003907,-0.034987746,0.0131236239,6.51139e-05,-0.0007532564],[2459267.34,0.5024188531,-0.5350824032,-0.0363359757,0.0106114475,0.0012840163,-0.0005953645],[2459350.5,0.224078932,-0.4645918784,-0.0192955135,0.0186207447,-0.0103770376,-0.0012169347],[2459450.5,0.1773348991,-0.436172442,-0.0162087286,0.0198190198,-0.0130757086,-0.0013230391],[2459503.3,0.647891126,-0.3377388748,-0.0420216987,-0.0018166632,0.010703912,0.0002514493],[2459505.3,0.6445054701,-0.3176246349,-0.0415473598,-0.0019097057,0.0099433439,0.0002488616],[2459700.5,0.6377939465,-0.290899312,-0.040787865,-0.0032800395,0.0105958811,0.0003369058],[2460000.5,0.5635330236,-0.1582314293,-0.0346578696,-0.0106140712,0.0132800027,0.0007967407],[2460176.75,0.6478204554,-0.3431118593,-0.0420936466,-0.0005887689,0.0092681439,0.0001634744],[2460178.75,0.6463979479,-0.3249407191,-0.0417594259,-0.0005509805,0.0086415323,0.000150208],[2460300.5,0.3109575409,0.0329940642,-0.0174995105,-0.030728554,0.014138755,0.0019675539],[2460500.5,0.1525678192,-0.3286746991,-0.0133086713,0.0243998611,-0.0171017696,-0.0016427808],[2460620.0,0.5719041028,-0.4400446852,-0.0390424593,0.0081971231,0.0031497802,-0.000430016],[2460622.0,0.5858677546,-0.4324230223,-0.0397440894,0.0051909604,0.0047736231,-0.0002342589],[2460700.5,0.5121126163,-0.4625208401,-0.0358987781,0.0096552279,0.0011318718,-0.0005418547],[2461000.5,0.5640072849,-0.2218697951,-0.0355681409,-0.0080972341,0.0121309127,0.0006345146],[2461300.5,0.2339318999,-0.3828861521,-0.0187809762,0.0203757733,-0.0117926421,-0.0013372662],[2461340.5,0.6153072232,-0.3610940336,-0.040451596,8.22692e-05,0.0081475803,0.0001081137]];
+const K_G = 0.01720209895, MU_AU = K_G*K_G;              // GM del Sol en UA³/día²
+const RSUN_KM = 695700, AU_KM = 149597870.7, UPA = AU_KM / RSUN_KM;   // unidades (radios solares) por UA
+const GM_KMS = 1.32712440018e11;                         // GM del Sol en km³/s²
+const V3 = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]), norm:a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; },
+  lerp:(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u],
+};
+function kepE(M, e){ M = ((M + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI;
+  let E = e < 0.8 ? M : M + 0.85*e*Math.sign(Math.sin(M) || 1);
+  for (let k = 0; k < 50; k++){ const d = (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); E -= d; if (Math.abs(d) < 1e-13) break; } return E; }
+function propagate(r0, v0, dt){                            // dos cuerpos (todas las órbitas de Parker son elipses)
+  const R0 = V3.len(r0), v2 = V3.dot(v0, v0), h = V3.cross(r0, v0);
+  const ev = V3.sub(V3.mul(r0, v2/MU_AU - 1/R0), V3.mul(v0, V3.dot(r0, v0)/MU_AU)), e = V3.len(ev);
+  const a = 1/(2/R0 - v2/MU_AU), hn = V3.norm(h), P = V3.norm(ev), Q = V3.cross(hn, P);
+  const nu0 = Math.atan2(V3.dot(r0, Q), V3.dot(r0, P));
+  const n = Math.sqrt(MU_AU/(a*a*a)), b = a*Math.sqrt(1 - e*e);
+  const E0 = 2*Math.atan2(Math.sqrt(1 - e)*Math.sin(nu0/2), Math.sqrt(1 + e)*Math.cos(nu0/2));
+  const E = kepE(E0 - e*Math.sin(E0) + n*dt, e), cE = Math.cos(E), sE = Math.sin(E), k = n/(1 - e*cE);
+  return [V3.add(V3.mul(P, a*(cE - e)), V3.mul(Q, b*sE)), V3.add(V3.mul(P, -a*sE*k), V3.mul(Q, b*cE*k))];
+}
+function hermite(A, B, t){
+  const dt = B[0]-A[0], u = (t-A[0])/dt, u2 = u*u, u3 = u2*u, p = [0,0,0], v = [0,0,0];
+  for (let k = 0; k < 3; k++){
+    p[k] = (2*u3-3*u2+1)*A[k+1] + (u3-2*u2+u)*dt*A[k+4] + (-2*u3+3*u2)*B[k+1] + (u3-u2)*dt*B[k+4];
+    v[k] = ((6*u2-6*u)*A[k+1] + (3*u2-4*u+1)*dt*A[k+4] + (-6*u2+6*u)*B[k+1] + (3*u2-2*u)*dt*B[k+4])/dt;
+  }
+  return [p, v];
+}
+function pspState(t){                                    // → [r (UA), v (UA/día)]
+  if (t <= PSP[0][0]){ const s = PSP[0]; return propagate(s.slice(1,4), s.slice(4,7), t - s[0]); }
+  const L = PSP[PSP.length-1];
+  if (t >= L[0]) return propagate(L.slice(1,4), L.slice(4,7), t - L[0]);
+  let i = 0; while (PSP[i+1][0] <= t) i++;
+  const A = PSP[i], B = PSP[i+1];
+  if (B[0] - A[0] <= 2.0) return hermite(A, B, t);
+  const pa = propagate(A.slice(1,4), A.slice(4,7), t - A[0]), pb = propagate(B.slice(1,4), B.slice(4,7), t - B[0]);
+  let u = (t - A[0])/(B[0] - A[0]); u = u*u*(3 - 2*u);
+  return [V3.lerp(pa[0], pb[0], u), V3.lerp(pa[1], pb[1], u)];
+}
+function periQ(r, v){                                    // perihelio (UA) de la órbita osculante
+  const R = V3.len(r), v2 = V3.dot(v, v), a = 1/(2/R - v2/MU_AU), h = V3.len(V3.cross(r, v));
+  const e = Math.sqrt(Math.max(0, 1 - h*h/(MU_AU*a))); return a*(1 - e);
+}
+/* Planetas: elementos keplerianos aproximados de JPL (Standish, 1800–2050), los mismos del simulador principal. */
+const PLAN = {
+  mercurio:{ name:'Mercurio', col:0xb5ada2, el:[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593], rate:[0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081] },
+  venus:{ name:'Venus', col:0xf2d08a, el:[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255], rate:[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418] },
+  tierra:{ name:'Tierra', col:0x6fa8ff, el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] },
+};
+function planetPos(p, jd, Mshift){
+  const T = (jd - 2451545)/36525, D = Math.PI/180, E_ = p.el.map((x, i) => x + p.rate[i]*T);
+  const [a, e, I, L, wb, Om] = E_, w = (wb - Om)*D, M = (L - wb)*D + (Mshift || 0);
+  const Ea = kepE(M, e), xp = a*(Math.cos(Ea) - e), yp = a*Math.sqrt(1 - e*e)*Math.sin(Ea);
+  const cw = Math.cos(w), sw = Math.sin(w), cO = Math.cos(Om*D), sO = Math.sin(Om*D), cI = Math.cos(I*D), sI = Math.sin(I*D);
+  return [(cw*cO - sw*sO*cI)*xp + (-sw*cO - cw*sO*cI)*yp, (cw*sO + sw*cO*cI)*xp + (-sw*sO + cw*cO*cI)*yp, (sw*sI)*xp + (cw*sI)*yp];
+}
+const toW = (r, out) => out.set(r[0]*UPA, r[2]*UPA, -r[1]*UPA);   // eclíptica → escena (la eclíptica es el plano horizontal)
+
+const jdOfMs = ms => ms/86400000 + 2440587.5, msOfJd = jd => (jd - 2440587.5)*86400000;
+const jdOfISO = s => jdOfMs(Date.parse(s));
+const PK_T0 = jdOfISO('2018-08-12T07:31:00Z');           // lanzamiento (Delta IV Heavy, Cabo Cañaveral)
+const PK_DATA_END = PSP[PSP.length-1][0];               // último vector de JPL (27 oct 2026)
+const PK_T1 = jdOfISO('2027-01-01T00:00:00Z');
+/* Sobrevuelos de Venus: el instante de cada uno está entre los dos vectores de JPL separados 2 días que lo encierran. */
+const VENUS_FB = PSP.slice(0, -1).map((A, i) => [A, PSP[i+1]]).filter(([A, B]) => B[0] - A[0] <= 2.0).map(([A, B]) => (A[0] + B[0])/2);
+/* Perihelios: mínimos de la distancia al Sol, buscados en la propia trayectoria. */
+const PERI = [];
+{ let prev = Infinity, dec = false;
+  for (let t = PK_T0; t <= PK_T1; t += 0.05){ const r = V3.len(pspState(t)[0]);
+    if (r > prev && dec){ // refinar con búsqueda ternaria
+      let lo = t - 0.1, hi = t; for (let k = 0; k < 40; k++){ const m1 = lo + (hi-lo)/3, m2 = hi - (hi-lo)/3; if (V3.len(pspState(m1)[0]) < V3.len(pspState(m2)[0])) hi = m2; else lo = m1; }
+      const tm = (lo + hi)/2; PERI.push({ t:tm, r:V3.len(pspState(tm)[0]) }); }
+    dec = r < prev; prev = r; } }
+const REC = PERI.reduce((m, p) => p.r < m.r ? p : m, PERI[0]);   // perihelio más cercano de la trayectoria
+const pkMaxV = V3.len(pspState(REC.t)[1])*AU_KM/86400;   // velocidad en el perihelio récord (km/s)
+const fmtDate = jd => new Date(msOfJd(jd)).toLocaleDateString('es-EC', { day:'numeric', month:'short', year:'numeric', timeZone:'America/Guayaquil' });
+const fmtDateTime = jd => new Date(msOfJd(jd)).toLocaleString('es-EC', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'America/Guayaquil' });
+
+const pkGroup = new THREE.Group(); pkGroup.visible = false; scene.add(pkGroup);
+const pkLight = new THREE.PointLight(0xfff1dc, 7, 0, 0); pkGroup.add(pkLight);
+pkGroup.add(new THREE.AmbientLight(0x8090b0, 1.6));
+// trayectoria completa (tenue) y la parte ya recorrida (brillante)
+const PK_STEP = 0.25, PK_N = Math.ceil((PK_T1 - PK_T0)/PK_STEP) + 1;
+const pkPts = new Float32Array(PK_N*3); { const w = new THREE.Vector3();
+  for (let i = 0; i < PK_N; i++){ toW(pspState(PK_T0 + i*PK_STEP)[0], w); pkPts.set([w.x, w.y, w.z], i*3); } }
+const pkGeoAll = new THREE.BufferGeometry(); pkGeoAll.setAttribute('position', new THREE.BufferAttribute(pkPts, 3));
+const pkLineAll = new THREE.Line(pkGeoAll, new THREE.LineBasicMaterial({ color:0x6b4a3a, transparent:true, opacity:.45 })); pkGroup.add(pkLineAll);
+const pkGeoPast = new THREE.BufferGeometry(); pkGeoPast.setAttribute('position', new THREE.BufferAttribute(pkPts, 3));
+const pkLinePast = new THREE.Line(pkGeoPast, new THREE.LineBasicMaterial({ color:0xff8a5c })); pkGroup.add(pkLinePast);
+// órbitas y puntos de los planetas
+const planObj = {}, planLines = [];
+for (const [k, p] of Object.entries(PLAN)){
+  const pts = []; const w = new THREE.Vector3();
+  for (let i = 0; i <= 256; i++){ toW(planetPos(p, 2461378.5, i/256*Math.PI*2), w); pts.push(w.clone()); }
+  const ol = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:p.col, transparent:true, opacity:.28 })); pkGroup.add(ol); planLines.push(ol);
+  const dot = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)),
+    new THREE.PointsMaterial({ color:p.col, size:7, sizeAttenuation:false }));
+  pkGroup.add(dot); planObj[k] = dot;
+}
+// dónde ocurrió cada sobrevuelo de Venus
+const fbPos = VENUS_FB.map(t => toW(pspState(t)[0], new THREE.Vector3()));
+const fbDots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(fbPos), new THREE.PointsMaterial({ color:0xf2d08a, size:5, sizeAttenuation:false, transparent:true, opacity:.8 }));
+pkGroup.add(fbDots);
+// anillo del perihelio récord (en el plano de la órbita, aproximado como círculo en la eclíptica)
+const recRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length:129 }, (_, i) => new THREE.Vector3(Math.cos(i/128*Math.PI*2)*REC.r*UPA, 0, Math.sin(i/128*Math.PI*2)*REC.r*UPA))),
+  new THREE.LineDashedMaterial({ color:0xff8a5c, dashSize:.6, gapSize:.5, transparent:true, opacity:.55 }));
+recRing.computeLineDistances(); pkGroup.add(recRing);
+// la nave (forma aproximada; escudo de 2,4 m de diámetro y 11,5 cm de grosor según NASA). +z apunta al Sol.
+const probe = new THREE.Group(); pkGroup.add(probe);
+const shieldFront = new THREE.MeshStandardMaterial({ color:0xf4f1ea, roughness:.6, emissive:0xff6a20, emissiveIntensity:0 });
+const shieldEdge = new THREE.MeshStandardMaterial({ color:0x1b1d22, roughness:.8 });
+{ const sh = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.115, 48), [shieldEdge, shieldFront, shieldEdge]);
+  sh.rotation.x = Math.PI/2; sh.position.z = 0.95; probe.add(sh);           // con rotation.x = π/2 la tapa superior mira hacia +z
+  const strut = new THREE.MeshStandardMaterial({ color:0x9aa0aa, metalness:.6, roughness:.4 });
+  for (let k = 0; k < 6; k++){ const a = k/6*Math.PI*2, m = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), strut);
+    m.position.set(Math.cos(a)*0.42, Math.sin(a)*0.42, 0.63); m.rotation.x = Math.PI/2; probe.add(m); }
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.95, 6), new THREE.MeshStandardMaterial({ color:0xb8925a, metalness:.5, roughness:.45 }));
+  bus.rotation.x = Math.PI/2; probe.add(bus);
+  const panelM = new THREE.MeshStandardMaterial({ color:0x1d2c5e, metalness:.3, roughness:.35, emissive:0x0a1230, emissiveIntensity:.4 });
+  for (const sgn of [-1, 1]){ const pn = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.03, 0.42), panelM);
+    pn.position.set(sgn*0.9, 0, -0.05); pn.rotation.z = sgn*0.35; probe.add(pn); }
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 10, 0, Math.PI*2, 0, Math.PI/2.6), new THREE.MeshStandardMaterial({ color:0xe8e6e0, side:THREE.DoubleSide }));
+  dish.rotation.x = -Math.PI/2; dish.position.z = -0.75; probe.add(dish);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 6), strut); boom.rotation.x = Math.PI/2; boom.position.z = -1.6; probe.add(boom);
+  for (let k = 0; k < 4; k++){ const a = Math.PI/4 + k*Math.PI/2, w = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.2, 5), strut);
+    w.position.set(Math.cos(a)*1.5, Math.sin(a)*1.5, 0.9); w.rotation.z = a - Math.PI/2; probe.add(w); }   // antenas de FIELDS, asoman del escudo
+}
+const probeDot = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)),
+  new THREE.PointsMaterial({ color:0xffb07a, size:6, sizeAttenuation:false })); pkGroup.add(probeDot);
+// experimento: la órbita de una nave que sale de la Tierra con menos velocidad
+const dvGeo = new THREE.BufferGeometry(); dvGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(257*3), 3));
+const dvLine = new THREE.Line(dvGeo, new THREE.LineDashedMaterial({ color:0x8cc4ff, dashSize:2.2, gapSize:1.6 })); dvLine.visible = false; pkGroup.add(dvLine);
+
+let pkSpotDate = 0, pkJD = PK_T0, pkRate = 20, pkCam = 'todo', pkReal = false, pkLastEv = PK_T0, pkPeak = 0;
+const pkW = new THREE.Vector3(), pkPrev = new THREE.Vector3();
+const PK_EVENTS = [
+  { t:PK_T0, name:'Lanzamiento', txt:'12 de agosto de 2018: despega en un Delta IV Heavy desde Cabo Cañaveral.' },
+  ...VENUS_FB.map((t, i) => ({ t, name:`Venus ${i + 1}`, txt:`Sobrevuelo de Venus n.º ${i + 1} de 7: Venus le quita velocidad y la órbita baja más cerca del Sol.${i === 6 ? ' Fue el último y el más cercano: a unos 387 km de Venus.' : ''}` })),
+  { t:jdOfISO('2021-04-28T12:00:00Z'), name:'Entra en la corona', txt:'28 de abril de 2021: por primera vez una nave entra en la atmósfera del Sol (la corona), a 18,8 radios solares de la superficie.' },
+  { t:REC.t, name:'Récord: 24 dic 2024', txt:'24 de diciembre de 2024: el paso más cercano de la historia, a 6,2 millones de km de la superficie y a unos 687 000 km/h.' },
+  { t:jdOfISO('2025-06-19T12:00:00Z'), name:'Fin del plan principal', txt:'19 de junio de 2025: perihelio n.º 24, el último del plan original de la misión.' },
+  { t:jdOfISO('2026-09-04T12:00:00Z'), name:'Perihelio 29', txt:'4 de septiembre de 2026: perihelio n.º 29. La misión fue extendida hasta 2029.' },
+];
+PK_EVENTS.forEach(e => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = e.name;
+  b.onclick = () => { pkSet(e.t - (e.name.startsWith('Venus') ? 3 : e.name === 'Lanzamiento' ? 0 : 1.5)); pkSpeed(e.name.startsWith('Venus') || e.name === 'Lanzamiento' ? 1 : 0.0416667); pkLastEv = pkJD; toast(`<b>${e.name}</b> · ${e.txt}`); };
+  $('pkMarks').append(b); });
+$('pksl').min = PK_T0; $('pksl').max = PK_T1; $('pksl').step = 0.25;
+$('pksl').oninput = e => { pkSet(+e.target.value); pkLastEv = pkJD; };
+function pkSet(t){ pkJD = Math.min(PK_T1, Math.max(PK_T0, t)); $('pksl').value = pkJD; }
+function pkSpeed(r){ pkRate = r; document.querySelectorAll('[data-pks]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.pks === r)); }
+document.querySelectorAll('[data-pks]').forEach(b => b.onclick = () => { if (pkJD >= PK_T1 - 0.5 && +b.dataset.pks > 0){ pkSet(PK_T0); pkLastEv = PK_T0; } pkSpeed(+b.dataset.pks); });
+function pkSetCam(c){
+  pkCam = c; document.querySelectorAll('[data-pkc]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pkc === c));
+  controls.enabled = c !== 'desde'; probe.visible = c !== 'desde';
+  pkLineAll.visible = pkLinePast.visible = recRing.visible = fbDots.visible = c !== 'desde';
+  planLines.forEach(l => l.visible = c !== 'desde'); Object.values(planObj).forEach(d => d.visible = c !== 'desde'); if (c === 'desde') dvLine.visible = false;
+  $('pkReal').disabled = c !== 'todo';
+  if (c === 'todo'){ camAnim = { t0:performance.now(), ms:1200, p0:camera.position.clone(), q0:controls.target.clone(), p1:new THREE.Vector3(0, 600, 380), q1:new THREE.Vector3(0, 0, 0) }; }
+  if (c === 'seguir'){ const [r, v] = pspState(pkJD); toW(r, pkW); const out = pkW.clone().normalize(), fwd = toW(v, new THREE.Vector3()).normalize();
+    // de lado: se ve el escudo iluminado de perfil y el Sol detrás
+    const off = out.multiplyScalar(7).add(fwd.multiplyScalar(-4.5)).add(new THREE.Vector3(0, 2.5, 0));
+    camAnim = { t0:performance.now(), ms:1200, p0:camera.position.clone(), q0:controls.target.clone(), p1:pkW.clone().add(off), q1:pkW.clone(), follow:true }; }
+  if (c === 'desde'){ camAnim = null; toast('Ahora ves el Sol desde la nave, a tamaño real. Ve a un perihelio (botón «Récord») para verlo enorme, con sus manchas.'); }
+}
+document.querySelectorAll('[data-pkc]').forEach(b => b.onclick = () => pkSetCam(b.dataset.pkc));
+$('pkReal').onclick = e => { pkReal = !pkReal; e.currentTarget.setAttribute('aria-pressed', pkReal);
+  toast(pkReal ? 'Así de pequeño es el Sol comparado con las órbitas: 1 UA son 215 radios solares.' : 'El Sol está dibujado 5 veces más grande para que se vea.'); };
+// experimento Δv
+function dvUpdate(){
+  const dv = +$('dvsl').value, rk = AU_KM, v0 = Math.sqrt(GM_KMS/rk), v = Math.max(0, v0 - dv);
+  const a = 1/(2/rk - v*v/GM_KMS), q = Math.max(0, 2*a - rk);
+  const needSurf = v0 - Math.sqrt(2*GM_KMS*RSUN_KM/(rk*(rk + RSUN_KM)));
+  const qP = REC.r*AU_KM, needP = v0 - Math.sqrt(2*GM_KMS*qP/(rk*(rk + qP)));
+  const esc = Math.sqrt(2*GM_KMS/rk) - v0;
+  $('dvLab').textContent = `${fmt(dv, 1)} km/s`;
+  const hit = q <= RSUN_KM;
+  $('dvTele').innerHTML = `
+    <span>Le queda</span><b>${fmt(v, 1)} de ${fmt(v0, 1)} km/s</b>
+    <span>Lo más cerca del Sol</span><b>${hit ? '¡choca con el Sol!' : fmt(q/1e6, 1) + ' millones de km'}</b>
+    <span>Para rozar el Sol</span><b>quitar ${fmt(needSurf, 1)} km/s</b>
+    <span>Para llegar como Parker</span><b>quitar ${fmt(needP, 1)} km/s</b>
+    <span>Para salir del sistema solar</span><b>sumar solo ${fmt(esc, 1)} km/s</b>`;
+  // dibujar la elipse: afelio en la posición de la Tierra en la fecha actual del viaje
+  const E = planetPos(PLAN.tierra, pkJD), ang = Math.atan2(E[1], E[0]), e = (rk - q)/(rk + q), A = a/AU_KM, arr = dvGeo.attributes.position.array;
+  for (let i = 0; i <= 256; i++){ const nu = Math.PI + i/256*Math.PI*2, r = A*(1 - e*e)/(1 + e*Math.cos(nu)), th = ang + nu - Math.PI;
+    arr.set([Math.cos(th)*r*UPA, 0, -Math.sin(th)*r*UPA], i*3); }
+  dvGeo.attributes.position.needsUpdate = true; dvLine.computeLineDistances();
+}
+$('dvsl').oninput = dvUpdate;
+$('dvShow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); dvLine.visible = on;
+  if (on){ if (pkCam !== 'todo') pkSetCam('todo'); toast('La línea azul es la órbita de esa nave. Mientras no le quites casi toda la velocidad, sigue dando vueltas al Sol sin caer.'); } };
+
+function pkStep(dt, now){
+  if (view !== 'parker') return;
+  if (pkRate > 0 && pkJD < PK_T1){ pkSet(pkJD + dt*pkRate); if (pkJD >= PK_T1) pkSpeed(0); }
+  // avisos de eventos al pasar por ellos
+  for (const ev of PK_EVENTS) if (ev.t > pkLastEv && ev.t <= pkJD && pkRate > 0){ toast(`<b>${ev.name}</b> · ${ev.txt}`); if (ev.name.startsWith('Récord') && pkRate > 1) pkSpeed(1); }
+  pkLastEv = pkJD;
+  const [r, v] = pspState(pkJD), R = V3.len(r), vk = V3.len(v)*AU_KM/86400;
+  toW(r, pkW);
+  // las manchas siguen la fecha del viaje (número real del SILSO) y el Sol gira con los días que pasan
+  date = Math.min(T_MAX, 2000 + (pkJD - 2451544.5)/365.25);
+  if (Math.abs(date - pkSpotDate) > 0.08){ syncGroups(true); pkSpotDate = date; }
+  // nave: el escudo mira al Sol; tamaño constante en pantalla
+  pkPrev.copy(probe.position); probe.position.copy(pkW); probe.lookAt(0, 0, 0);
+  const dCam = camera.position.distanceTo(pkW); probe.scale.setScalar(Math.max(0.02, dCam*(pkCam === 'todo' ? 0.0045 : 0.028)));
+  shieldFront.emissiveIntensity = Math.min(1.6, 0.0035/(R*R) * 0.9);
+  probeDot.geometry.attributes.position.array.set([pkW.x, pkW.y, pkW.z]); probeDot.geometry.attributes.position.needsUpdate = true;
+  probeDot.visible = pkCam === 'todo';
+  // recorrido hecho
+  pkGeoPast.setDrawRange(0, Math.max(2, Math.min(PK_N, Math.floor((pkJD - PK_T0)/PK_STEP) + 1)));
+  for (const [k, p] of Object.entries(PLAN)){ const w = toW(planetPos(p, pkJD), new THREE.Vector3());
+    planObj[k].geometry.attributes.position.array.set([w.x, w.y, w.z]); planObj[k].geometry.attributes.position.needsUpdate = true; planObj[k].userData.w = w; }
+  toW(r, pkW);
+  // escala del Sol
+  sunGroup.scale.setScalar(pkCam === 'todo' && !pkReal ? 5 : 1);
+  // cámaras
+  if (pkCam === 'seguir' && !camAnim){ camera.position.add(pkW.clone().sub(pkPrev)); controls.target.copy(pkW); }
+  if (pkCam === 'seguir' && camAnim && camAnim.follow){ camAnim.q1.copy(pkW); }
+  if (pkCam === 'desde'){ camera.position.copy(pkW); controls.target.set(0, 0, 0); camera.lookAt(0, 0, 0); }
+  // telemetría
+  const q = periQ(r, v), surfKm = R*AU_KM - RSUN_KM, k = PERI.filter(p => p.t <= pkJD + 1e-6).length, nV = VENUS_FB.filter(t => t <= pkJD).length;
+  const angSun = 2*Math.asin(Math.min(1, RSUN_KM/(R*AU_KM)))*180/Math.PI;
+  $('pkClock').innerHTML = `${fmtDateTime(pkJD)} <small>· Ecuador${pkJD > PK_DATA_END ? ' · proyección' : ''}</small>`;
+  $('pkTele').innerHTML = `
+    <span>Sobre el Sol</span><b>${fmt(surfKm/1e6, 2)} millones de km</b>
+    <span>Radios solares</span><b>${fmt(R*UPA, 1)} desde el centro</b>
+    <span>Velocidad</span><b>${fmt(vk, 1)} km/s</b>
+    <span></span><b>${fmt(vk*3600, 0)} km/h</b>
+    <span>Perihelios</span><b>${k}</b>
+    <span>Venus</span><b>${nV} de 7 sobrevuelos</b>
+    <span>Tamaño del Sol</span><b>${fmt(angSun, 1)}° · ${fmt(1/R, 1)} veces el que vemos</b>
+    <span>Luz del Sol</span><b>${fmt(1/(R*R), 0)} veces la de la Tierra</b>`;
+  const q0 = 0.21, frac = Math.max(0, Math.min(1, (q0 - q)/(q0 - REC.r)));
+  $('pkQ').style.width = (8 + 92*frac).toFixed(1) + '%';
+  $('pkQ').title = `${fmt((q*AU_KM - RSUN_KM)/1e6, 1)} millones de km sobre la superficie`;
+  pkPeak = Math.max(pkPeak, vk);
+}
+function pkLabels(){
+  const on = view === 'parker', far = pkCam === 'todo';
+  for (const [k, p] of Object.entries(PLAN)) place('pk_' + k, p.name, planObj[k].userData.w || wp.set(0, 0, 0), on && far);
+  place('pk_probe', `Parker<small>${pkCam === 'todo' ? 'nave muy agrandada' : 'nave agrandada'}</small>`, probe.position, on && pkCam !== 'desde');
+  place('pk_sun', pkCam === 'todo' && !pkReal ? 'Sol<small>agrandado 5 veces</small>' : 'Sol<small>tamaño real</small>', wp.set(0, (pkCam === 'todo' && !pkReal ? 5 : 1)*1.15, 0), on && pkCam !== 'desde');
+  VENUS_FB.forEach((t, i) => place('pk_fb' + i, `V${i + 1}`, fbPos[i], on && far && camera.position.length() < 900));
+}
+
 /* ===================================================================== TARJETA */
 let tab = 'que';
 const CARDS = {
@@ -792,6 +1083,44 @@ const CARDS = {
       <li>Las distancias no están a escala: a escala, la Tierra sería un puntito a 215 radios solares.</li>
       <li>Polo geomagnético usado: 80,8° N, 72,7° O (modelo de dipolo IGRF, ~2025). El borde para Carrington (~28°) es una estimación aproximada.</li></ul>`,
   },
+  parker:{
+    que:() => `<h3>Rumbo al Sol: la sonda Parker</h3>
+      <p>La <b>Parker Solar Probe</b> de la NASA es la nave que más cerca ha llegado del Sol. Despegó el <b>12 de agosto de 2018</b> desde Cabo Cañaveral y desde entonces da vueltas al Sol en órbitas cada vez más pequeñas. La línea naranja es su camino real, calculado por la NASA (JPL).</p>
+      <h4>¿Por qué es tan difícil llegar al Sol?</h4>
+      <p>Parece fácil: el Sol nos jala. Pero la Tierra va alrededor del Sol a casi <b>30 km/s</b> y cualquier nave que sale de aquí lleva esa misma velocidad «de lado». Por eso, en vez de caer, sigue dando vueltas. Para caer hay que <b>frenar</b>, y frenar cuesta muchísimo. Prueba el experimento de la izquierda: para salir del sistema solar basta sumar unos 12 km/s, pero para rozar el Sol hay que quitar casi 27.</p>
+      <h4>El truco: Venus como freno</h4>
+      <p>Ningún cohete puede quitar tanta velocidad. Parker pasó <b>7 veces junto a Venus</b>: cada vez, la gravedad de Venus le robó un poco de velocidad y su órbita bajó más cerca del Sol. Mira la barra «Órbita de este momento»: da un salto en cada sobrevuelo (los puntos V1 a V7).</p>
+      <h4>El récord</h4>
+      <p>El <b>24 de diciembre de 2024</b> pasó a <b>6,2 millones de km</b> de la superficie del Sol a unos <b>687 000 km/h</b>: lo más rápido que ha ido algo hecho por personas. A esa velocidad irías de Quito a Guayaquil en menos de 2 segundos. Repitió esa distancia en 2025 y 2026, y la misión fue extendida hasta 2029.</p>
+      <h4>Prueba esto</h4>
+      <ul><li>Pulsa <b>Récord</b> y luego <b>El Sol visto desde Parker</b>: el Sol se ve unas 22 veces más ancho que desde la Tierra, con sus manchas.</li>
+      <li>Ve al principio (2018) y al récord (2024) desde Parker: en 2018–2019 el Sol estaba en su mínimo y casi no tenía manchas; en 2024, en su máximo, estaba lleno. Las manchas siguen el número real de cada fecha.</li>
+      <li>Pon <b>1 h/s</b> cerca de un perihelio y mira cómo se dispara la velocidad.</li></ul>`,
+    datos:() => `<h3>La misión en números</h3>
+      <div class="kv">
+        <span>Lanzamiento</span><b>12 ago 2018 · Delta IV Heavy · Cabo Cañaveral</b>
+        <span>Sobrevuelos de Venus</span><b>7 (el último, 6 nov 2024, a ~387 km)</b>
+        <span>Primera vez dentro de la corona</span><b>28 abr 2021, a 18,8 radios solares de la superficie</b>
+        <span>Paso más cercano</span><b>24 dic 2024 · 6,2 millones de km de la superficie</b>
+        <span>Velocidad máxima (NASA)</span><b>≈ 687 000 km/h (430 000 mph)</b>
+        <span>Velocidad máxima (esta simulación)</span><b>${fmt(pkMaxV, 1)} km/s = ${fmt(pkMaxV*3600, 0)} km/h</b>
+        <span>Perihelio récord (esta simulación)</span><b>${fmtDate(REC.t)} · ${fmt((REC.r*AU_KM - RSUN_KM)/1e6, 2)} millones de km</b>
+        <span>Escudo térmico</span><b>2,4 m de ancho · 11,5 cm de grosor</b>
+        <span>Cara del escudo que mira al Sol</span><b>diseñada para unos 1 400 °C</b>
+        <span>Los instrumentos detrás del escudo</span><b>≈ 30 °C</b>
+        <span>Perihelio n.º 24 (fin del plan original)</span><b>19 jun 2025</b>
+        <span>Perihelio n.º 29</span><b>4 sep 2026</b>
+        <span>Misión extendida</span><b>hasta 2029</b>
+      </div>
+      <h4>¿Cómo no se derrite?</h4>
+      <p>El escudo es una espuma de carbono entre dos placas de carbono, pintada de blanco por delante para reflejar la luz. Unos sensores en su borde avisan si el Sol se asoma por un lado y la computadora gira la nave sola: la luz tarda 8 minutos en llegar a la Tierra y no da tiempo de pedir ayuda. Los paneles solares se enfrían con unos 3,7 litros de agua y se esconden tras el escudo cerca del Sol.</p>
+      <h4>Cómo está hecha la simulación</h4>
+      <ul><li>Trayectoria: vectores de estado de JPL Horizons, unidos con órbitas de Kepler; cada sobrevuelo de Venus queda encerrado entre dos vectores separados 2 días. Después del 27 oct 2026 es una proyección con la última órbita de JPL.</li>
+      <li>Los perihelios, la velocidad y las distancias los calcula la página a partir de esa trayectoria; coinciden con las cifras de la NASA (unos ${fmt((REC.r*AU_KM - RSUN_KM)/1e6, 1)} frente a 6,2 millones de km).</li>
+      <li>Planetas: elementos orbitales aproximados de JPL. La nave está muy agrandada y su forma es aproximada.</li>
+      <li>Experimento: órbita de dos cuerpos que sale de 1 UA con menos velocidad (fórmula vis-viva).</li>
+      <li>Las manchas usan el número de manchas real del SILSO de la fecha del viaje; su posición exacta es inventada.</li></ul>`,
+  },
 };
 const FUENTES = `<h3>Fuentes</h3><ul class="src">
   <li><a href="https://www.sidc.be/SILSO/datafiles" target="_blank" rel="noopener">SILSO, Observatorio Real de Bélgica – número de manchas solares (V2.0)</a></li>
@@ -803,9 +1132,19 @@ const FUENTES = `<h3>Fuentes</h3><ul class="src">
   <li><a href="https://sdo.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA – Solar Dynamics Observatory (imágenes en 171 Å)</a></li>
   <li>Snodgrass, H. B. y Ulrich, R. K. (1990), <i>Astrophysical Journal</i> 351: rotación diferencial del Sol.</li>
   <li>Texturas de la Tierra: las mismas del simulador (Solar System Scope, CC BY 4.0).</li></ul>`;
+const FUENTES_PK = `<h3>Fuentes</h3><ul class="src">
+  <li><a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">NASA/JPL – Horizons (trayectoria de Parker Solar Probe)</a></li>
+  <li><a href="https://science.nasa.gov/science-research/heliophysics/nasas-parker-solar-probe-makes-history-with-closest-pass-to-sun/" target="_blank" rel="noopener">NASA – Parker hace historia con su paso más cercano al Sol (24 dic 2024)</a></li>
+  <li><a href="https://science.nasa.gov/blogs/parker-solar-probe/2025/06/23/parker-solar-probe-completes-24th-close-approach-to-sun/" target="_blank" rel="noopener">NASA – Perihelio n.º 24 (19 jun 2025): 6,2 millones de km y 687 000 km/h</a></li>
+  <li><a href="https://science.nasa.gov/blogs/parker-solar-probe/2026/09/10/after-latest-swing-past-sun-nasas-parker-solar-probe-checks-in/" target="_blank" rel="noopener">NASA – Perihelio n.º 29 (4 sep 2026) y misión extendida hasta 2029</a></li>
+  <li><a href="https://jhuapl.edu/news/news-releases/241108-venus-gravity-assist-7" target="_blank" rel="noopener">JHU APL – Séptimo y último sobrevuelo de Venus (6 nov 2024)</a></li>
+  <li><a href="https://www.nasa.gov/solar-system/nasa-enters-the-solar-atmosphere-for-the-first-time-bringing-new-discoveries/" target="_blank" rel="noopener">NASA – Por primera vez dentro de la atmósfera del Sol (28 abr 2021)</a></li>
+  <li><a href="https://www.nasa.gov/science-research/heliophysics/traveling-to-the-sun-why-wont-parker-solar-probe-melt/" target="_blank" rel="noopener">NASA – ¿Por qué no se derrite Parker? (escudo térmico y refrigeración)</a></li>
+  <li><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA/JPL – Elementos orbitales aproximados de los planetas</a></li>
+  <li><a href="https://www.sidc.be/SILSO/datafiles" target="_blank" rel="noopener">SILSO – número de manchas solares (para las manchas de cada fecha)</a></li></ul>`;
 function renderCard(){
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
-  $('body').innerHTML = tab === 'fuentes' ? FUENTES : CARDS[view][tab]();
+  $('body').innerHTML = tab === 'fuentes' ? (view === 'parker' ? FUENTES_PK : FUENTES) : CARDS[view][tab]();
   $('body').scrollTop = 0;
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderCard(); });
@@ -843,7 +1182,9 @@ function frame(now){
   // tiempo de simulación
   if (view === 'sol') simDay += dt*speed;
   else if (view === 'ciclo'){ simDay += dt*3; if (playing){ setDate(date + dt*(zoom ? 0.6 : 2.5), false); if (date >= T_MAX){ playing = false; $('play').textContent = '▶ Reproducir'; } } }
+  else if (view === 'parker') simDay += dt*Math.max(0.4, Math.min(pkRate, 6));
   else simDay += dt*0.5;
+  pkStep(dt, now);
   if (now - lastSync > 120){ syncGroups(false); lastSync = now; }
   updateSpots();
   sunMat.uniforms.uTime.value = now/1000;
@@ -877,13 +1218,15 @@ function frame(now){
   place('earthL', 'Tierra<small>distancias no a escala</small>', wp.set(earthGroup.position.x, ER + 0.25, 0), view === 'tormenta');
   place('gye', 'Guayaquil', gyeDot.getWorldPosition(wp), view === 'tormenta' && camera.position.distanceTo(earthGroup.position) < 4
     && wp.clone().sub(earthGroup.position).dot(camera.position.clone().sub(earthGroup.position)) > 0);
+  pkLabels();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 earthGroup.position.set(SEP, 0, 0);
 choosePreset(PRESETS[0]);
 // abrir con la vista de la URL (#ciclo, #tormenta)
-const h = location.hash.slice(1); setView(['sol','ciclo','tormenta'].includes(h) ? h : 'sol');
+const h = location.hash.slice(1); setView(['sol','ciclo','tormenta','parker'].includes(h) ? h : 'sol');
+window.__pk = { set:t => { pkSet(typeof t === 'string' ? jdOfISO(t) : t); pkLastEv = pkJD; }, speed:pkSpeed, cam:pkSetCam, view:setView, peri:() => PERI.map(p => [fmtDate(p.t), +((p.r*AU_KM - RSUN_KM)/1e6).toFixed(3)]), venus:() => VENUS_FB.map(fmtDate), dv:x => { $('dvsl').value = x; dvUpdate(); $('dvShow').click(); }, real:() => $('pkReal').click(), tab:t => { tab = t; renderCard(); } };
 updateCycleTele();
 requestAnimationFrame(frame);
 </script>
