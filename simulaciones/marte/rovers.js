@@ -1241,13 +1241,13 @@ function buildLuna25(hf) {
   part('instrumentos', 'Compartimento de instrumentos', top, V3(0, .5, 0), 'Arriba van los instrumentos y los paneles solares alrededor: ADRON‑LR (busca agua escondida midiendo neutrones), LAZMA‑LR (evapora granitos con un láser para saber de qué son), un espectrómetro infrarrojo con cámara y cámaras. La cámara de navegación europea PILOT‑D se retiró en 2022.');
   const arm = new THREE.Group(); arm.add(rod(V3(.5, 1.0, -.45), V3(.9, 1.3, -.9), .03, M.alu)); arm.add(rod(V3(.9, 1.3, -.9), V3(1.0, .7, -1.3), .025, M.alu)); arm.add(at(box(.1, .08, .1, M.aluDark), 1.0, .66, -1.32));
   part('brazo', 'Brazo LMK', arm, V3(.4, .2, -.4), 'Un brazo robótico para recoger suelo y acercarlo a los instrumentos. Iba a buscar hielo de agua cerca del polo sur.');
-  const wall = slopeWall(g, gy, 0, -2, 14, 12, 0, .55, 0x77756f);
+  const wall = slopeWall(g, gy, 0, -9, 14, 12, 0, .55, 0x77756f);
   const T = 26;
   function act(time) {
     const t = time % T; kit.reset(); let step;
     if (t < 9) { inner.visible = true; inner.position.set(-30 + t * 1.2, 14, 6); inner.rotation.set(0, 0, -Math.PI / 2); setFlames(kit, t > 2 && t < 2 + 127 / 84 * 3.2, t, inner.position); kit.flame.rotation.set(0, 0, -Math.PI / 2); step = t < 2 ? 0 : t < 5.2 ? 1 : 2; }
-    else if (t < 14) { const u = (t - 9) / 5; inner.visible = true; inner.position.set(-19 + u * 19, 14 * (1 - u), 6 * (1 - u) - 2 * u); inner.rotation.set(0, 0, -Math.PI / 2 + u * .3); step = 2; }
-    else { inner.visible = false; kit.impact(t - 14, .9, .7); kit.crater.position.set(0, gy(0, -2) + 1.2, -2); step = t < 19 ? 3 : 4; }
+    else if (t < 14) { const u = (t - 9) / 5; inner.visible = true; inner.position.set(-19 + u * 19, 14 * (1 - u) + 1.5 * u, 6 * (1 - u) - 6 * u); inner.rotation.set(0, 0, -Math.PI / 2 + u * .3); step = 2; }
+    else { inner.visible = false; kit.impact(t - 14, .9, .7); kit.crater.position.set(0, gy(0, -6) + 1.0, -6); step = t < 19 ? 3 : 4; }
     const burn = t < 2 ? 0 : Math.min(127, Math.round((t - 2) / 3.2 * 84));
     return { step, look: Math.max(1.5, Math.min(14, inner.position.y * .9)), lookX: t < 14 ? inner.position.x * .5 : 0, kv: [['Encendido', t < 2 ? 'preparando' : `${burn} s (debían ser 84)`], ['Acelerómetros', t < 2 ? '—' : 'apagados: la computadora recibe solo ceros'], ['Nueva órbita', t < 6 ? '—' : 'cruza el suelo lunar'], ['Choque', t < 14 ? '—' : 'pared del cráter Pontécoulant G, hasta 1,7 km/s']] };
   }
@@ -1260,7 +1260,7 @@ function buildLuna25(hf) {
 function buildAthena(hf) {
   const o = buildOdysseus(hf), g = o.group, inner = g.children[0], kit = { flames: [] };
   // cráter pequeño alrededor (unos 20 m de ancho, a escala del visor)
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(5.5, .6, 8, 40), Mt(0x6e6c67, { roughness: 1 })); rim.rotation.x = Math.PI / 2; rim.scale.z = .5; rim.position.y = hf(0, 0) - hf(0, 0) + .05; g.add(rim);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(5.5, .45, 8, 48), Mt(0x86847e, { roughness: 1 })); rim.rotation.x = Math.PI / 2; rim.scale.z = .3; rim.position.y = hf(0, 0) - hf(0, 0) + .05; g.add(rim);
   const pay = new THREE.Group(); pay.add(at(box(.35, .2, .3, M.white), -.6, 1.2, .6)); for (const [x, z] of [[-.75, .5], [-.45, .5], [-.75, .7], [-.45, .7]]) pay.add(at(cyl(.06, .06, .04, M.dark, 10), x, 1.08, z, 0, 0, Math.PI / 2));
   pay.add(at(cyl(.12, .12, .25, Mt(0xd8d0c0), 12), .6, 1.4, .6)); pay.add(at(box(.08, .5, .08, M.alu), .2, 1.1, -.8)); inner.add(pay);
   o.parts.push({ id: 'carga', name: 'Taladro, saltador y rovers', obj: pay, dir: V3(0, .3, .4), info: 'Llevaba el taladro TRIDENT de la NASA con el espectrómetro MSolo, para buscar hielo; el saltador Grace, que daría saltos con motores para entrar a un cráter siempre en sombra; el rover MAPP de Lunar Outpost; el minirover japonés Yaoki; y la primera red de celulares 4G de Nokia en la Luna.', home: pay.position.clone() });
@@ -1487,7 +1487,7 @@ const ROVERS = {
     launch: [['Despegue', '27 de febrero de 2025, 00:16 UTC'], ['Cohete', 'Falcon 9, con el orbitador Lunar Trailblazer'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '6 de marzo de 2025, ~17:29 UTC'], ['Lugar', 'Mons Mouton (84,79° S, 29,20° E), a unos 160 km del polo sur'], ['Fin', '7 de marzo de 2025: unas 13 horas en la Luna']],
     edl: [['Navegación', 'cámaras y altímetro láser'], ['El problema', 'señales con ruido por las sombras del polo sur'], ['Llegada', 'más rápido de lo previsto, a 250 m del objetivo'], ['Final', 'dentro de un cráter de ~20 m, de costado']],
     firsts: ['Alunizaje más cercano al polo sur (hasta 2025)', 'Primera red de celulares 4G en la Luna (Nokia)', 'Llevaba un robot saltador, Grace'] },
-  bg1: { name: 'Blue Ghost 1', sub: 'Firefly Aerospace · NASA CLPS', build: buildBlueGhost, lander: true, noSim: true, world: 'luna', earth: [260, 40], mass: 'unos 1.500 kg con combustible · 469 kg vacía', size: '2 m de alto · 3,5 m de ancho', speed: 'no se mueve', speedLabel: 'Movimiento', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [12, 8, -17], back: 6, up: 2.6, max: 12 }, edlTitle: 'El alunizaje',
+  bg1: { name: 'Blue Ghost 1', sub: 'Firefly Aerospace · NASA CLPS', build: buildBlueGhost, lander: true, noSim: true, world: 'luna', earth: [260, 40], mass: 'unos 1.500 kg con combustible · 469 kg vacía', size: '2 m de alto · 3,5 m de ancho', speed: 'no se mueve', speedLabel: 'Movimiento', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [6, 4, -8], back: 6, up: 2.6, max: 12 }, edlTitle: 'El alunizaje',
     act: { title: 'Todo salió bien', text: 'Se posa de pie dentro de su zona de 100 m, taladra 1 m, lanza sus sensores, ve un eclipse de Sol desde la Luna y fotografía el atardecer lunar.', steps: ['Se posa de pie y estable (2 de marzo de 2025)', 'El taladro LISTER baja hasta cerca de 1 m', 'LMS lanza 5 sensores con cables', 'Eclipse: la Tierra tapa al Sol (14 de marzo)', 'Atardecer lunar y 5 horas más de noche (16 de marzo)'] },
     launch: [['Despegue', '15 de enero de 2025, 06:11 UTC'], ['Cohete', 'Falcon 9, compartido con Resilience de ispace'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Viaje', 'unos 46 días'], ['Alunizaje', '2 de marzo de 2025, 08:34 UTC'], ['Lugar', 'cerca de Mons Latreille, Mar de las Crisis (18,56° N, 61,81° E)'], ['Fin', '16 de marzo de 2025, unas 5 horas después de caer la noche']],
     edl: [['Viaje', 'semanas de vueltas a la Tierra, después a la Luna'], ['Récord', 'su receptor LuGRE captó GPS a 391.000 km de la Tierra'], ['Bajada', 'motor principal y propulsores'], ['Suelo', 'de pie, al borde de un cráter de 12 m']],
