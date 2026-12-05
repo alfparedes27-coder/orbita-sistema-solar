@@ -1750,6 +1750,9 @@ function select(b){
   if (b.id==='iss') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/iss/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/></svg></span>
       <span class="vtxt"><span class="vk">Simulación 3D · órbita real</span><b>La estación por dentro y por fuera</b><span>Dónde está ahora, recorrido por sus 18 módulos y el armado con el despegue de cada pieza</span></span></a>`);
+  if (b.id==='tiangong') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/tiangong/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
+      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 12v8M6 8v8M18 8v8"/><circle cx="12" cy="12" r="2"/></svg></span>
+      <span class="vtxt"><span class="vk">Simulación 3D · órbita real</span><b>Tiangong por dentro y por fuera</b><span>Dónde está ahora, recorrido por sus módulos y el armado con cada Larga Marcha</span></span></a>`);
   if (b.id==='sgra') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/centro-galactico/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="5" ry="9" transform="rotate(35 12 12)"/></svg></span>
       <span class="vtxt"><span class="vk">Simulación 3D · órbitas reales</span><b>Viaje al centro de la galaxia</b><span>El enjambre de agujeros negros, las estrellas S y la sombra que fotografió el EHT</span></span></a>`);
@@ -2031,6 +2034,9 @@ function showSimIntro(){
     <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/mir/" target="${SIM_TARGET}" rel="noopener">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/></svg></span>
       <span class="vtxt"><span class="vk">Estaciones espaciales · 1986 – 2001</span><b>Mir</b><span>Su órbita año por año, por dentro con el traje Orlan, el incendio y el choque de 1997, la caída al Pacífico y su armado con cada Protón.</span></span></a>
+    <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/tiangong/" target="${SIM_TARGET}" rel="noopener">
+      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 12v8M6 8v8M18 8v8"/><circle cx="12" cy="12" r="2"/></svg></span>
+      <span class="vtxt"><span class="vk">Estaciones espaciales · órbita real</span><b>Tiangong, la estación china</b><span>Dónde está ahora, por dentro con el traje Feitian y el arroz espacial, el giro de Mengtian, la ventana rota y su futuro.</span></span></a>
     <div class="sempty">Iremos sumando más países y más simulaciones.</div>
     <a class="sall" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/" target="${SIM_TARGET}" rel="noopener">Ver la lista de todas las simulaciones ↗</a>`;
 }

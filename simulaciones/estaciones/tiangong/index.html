@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Tiangong, la estación espacial china · Órbita</title>
+<meta name="description" content="Tiangong, la estación espacial china, en 3D: dónde está ahora mismo, recorrido por dentro de Tianhe, Wentian y Mengtian, el giro de Mengtian, la ventana rota de la Shenzhou‑20, su futuro y el armado con cada Larga Marcha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --panel:rgba(9,12,19,.9); --line:#222b3e; --line2:#33405c; --ink:#eef0f5; --dim:#9ba4b8; --acc:#7cc4ff; --warm:#ffb547; --ok:#7ee2a8;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif; --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px); color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#000;color:var(--ink);font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none}
+button{font-family:var(--f-body)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px)}
+.top{position:fixed;top:calc(10px + var(--top));left:16px;right:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:8;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12.5px;padding:8px 11px}
+.title{padding:6px 13px}.title .kick{font:500 10.5px var(--f-data);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}.title h1{margin:1px 0 0;font:700 17px var(--f-display)}
+.tabs{display:flex;gap:4px;padding:4px}
+.tab{background:none;border:1px solid transparent;color:var(--dim);border-radius:8px;padding:8px 12px;font:600 13px var(--f-display);letter-spacing:.02em;cursor:pointer}
+.tab[aria-selected=true]{background:var(--warm);color:#1a1100}
+.bar{position:fixed;left:16px;right:calc(390px + 32px);bottom:calc(14px + var(--bot));z-index:8;display:flex;gap:6px;flex-wrap:wrap;padding:8px;align-items:center}
+.bar .g{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.bar .g+.g{border-left:1px solid var(--line);padding-left:8px}
+.bar small{font:500 10.5px var(--f-data);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.tb{background:transparent;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:12.5px;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04121f}
+.tb.pri{background:var(--warm);border-color:var(--warm);color:#1a1100;font-weight:600}
+.side{position:fixed;right:16px;top:calc(66px + var(--top));bottom:calc(14px + var(--bot));width:390px;z-index:9;display:flex;flex-direction:column;overflow:hidden}
+.side .hd{padding:14px 16px 10px;border-bottom:1px solid var(--line);padding-right:118px}
+.sideT{position:absolute;top:10px;right:10px;z-index:2;background:rgba(20,26,40,.9);border:1px solid var(--line2);color:var(--ink);border-radius:99px;padding:7px 12px;font:600 12px var(--f-body);cursor:pointer}
+.sideT:hover{border-color:var(--warm)}
+body.min .side{bottom:auto}body.min .side .bd,body.min .side .hd p,body.min .side .hd .date{display:none}
+body.min .side .hd{border-bottom:0;padding-bottom:12px}body.min .side h2{font-size:16px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .k{font:500 10.5px var(--f-data);letter-spacing:.08em;text-transform:uppercase;color:var(--warm)}
+.side h2{margin:3px 0 4px;font:700 20px var(--f-display)}.side .hd p{margin:0;color:var(--dim);font-size:13px;line-height:1.5}
+.bd{flex:1;overflow-y:auto;padding:10px 14px 16px;font-size:13.5px;line-height:1.55}
+.bd h3{font:600 12px var(--f-data);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:16px 0 6px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}dl.kv dt{color:var(--dim);font-size:12.5px}dl.kv dd{margin:0;font:500 13px var(--f-data);text-align:right}
+.big{font:600 26px var(--f-display);font-variant-numeric:tabular-nums}
+.pl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pl button{width:100%;display:grid;grid-template-columns:30px 1fr;gap:2px 9px;text-align:left;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer;font-size:13px}
+.pl .n{grid-row:span 2;min-width:26px;height:22px;border-radius:11px;background:#1a2336;display:grid;place-items:center;font:600 10.5px var(--f-data);padding:0 4px}
+.pl button[aria-current=true]{border-color:var(--warm)}.pl button[aria-current=true] .n{background:var(--warm);color:#1a1100}
+.pl .s{grid-column:2;color:var(--dim);font-size:12px}
+.pl .d{grid-column:2;color:#c9cfdb;margin-top:4px}.pl button:not([aria-current=true]) .d{display:none}
+.mods{display:flex;flex-wrap:wrap;gap:5px}.mods button{background:none;border:1px solid var(--line2);color:var(--ink);border-radius:99px;padding:5px 10px;font-size:12px;cursor:pointer}
+.mods button[aria-current=true]{border-color:var(--warm);color:var(--warm)}
+.pass{border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:5px 0;font-size:12.5px}.pass b{font:600 13px var(--f-data)}.pass.vis{border-color:var(--ok)}
+.src{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}.src ul{margin:4px 0 0;padding-left:16px}.src a{color:var(--acc);word-break:break-word}
+#pts{position:fixed;inset:0;pointer-events:none;z-index:6}
+.pt{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:1.5px solid #fff;background:rgba(8,12,20,.78);color:#fff;font:600 11px var(--f-data);display:grid;place-items:center;cursor:pointer;pointer-events:auto;padding:0}
+.pt:hover,.pt.on{background:var(--warm);color:#1a1100;border-color:var(--warm)}
+.pt.act{width:auto;height:30px;margin:-15px 0 0 -16px;border-radius:15px;padding:0 9px;display:flex;align-items:center;gap:6px;background:rgba(255,181,71,.94);border-color:#ffe2b0;color:#1a1100;font:600 12px var(--f-body);font-size:15px;box-shadow:0 0 0 4px rgba(255,181,71,.25)}
+.pt.act span{font:600 12px var(--f-body);display:none}.pt.act:hover span,.pt.act:focus-visible span{display:inline}
+.pl .ico{grid-row:span 2;font-size:20px;line-height:1;padding-top:2px}
+.pl .go{grid-column:2;justify-self:start;margin-top:6px;background:var(--warm);color:#1a1100;border-radius:7px;padding:5px 10px;font:600 12px var(--f-body)}
+.pl button:not([aria-current=true]) .go{display:none}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}.steps li{position:relative;padding:7px 8px 7px 36px;border:1px solid var(--line);border-radius:8px;margin:5px 0;color:var(--dim)}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#1a2336;color:var(--ink);font:600 11px var(--f-data);display:grid;place-items:center}
+.steps li.done{color:var(--ink)}.steps li.done::before{content:'✓';background:var(--ok);color:#06210f}.steps li.now{border-color:var(--warm);color:var(--ink)}.steps li.now::before{background:var(--warm);color:#1a1100}
+.steps li b{display:block;color:var(--ink);font-weight:600}.steps li .x{display:none;margin-top:4px;font-size:12.5px;color:#c9cfdb}.steps li.now .x{display:block}
+.prog{height:6px;border-radius:3px;background:#1a2336;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--warm);width:0}
+#helmet{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 72% 64% at 50% 48%,transparent 60%,rgba(0,0,0,.45) 76%,rgba(0,0,0,.92) 90%,#000 100%);transition:opacity .8s}
+#helmet::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.07) 0 18%,transparent 30% 100%),radial-gradient(ellipse 72% 64% at 50% 48%,transparent 70%,rgba(200,160,60,.08) 100%)}
+#suitHud{position:fixed;left:50%;top:calc(110px + var(--top));transform:translateX(-50%);z-index:6;background:rgba(0,8,4,.55);padding:5px 12px;border-radius:8px;font:500 12px var(--f-data);color:#8ff0b4;text-shadow:0 0 6px rgba(80,255,150,.5);letter-spacing:.04em;text-align:center;pointer-events:none;white-space:nowrap}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-130%);font:600 11.5px var(--f-body);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none}
+.hud{position:fixed;left:16px;top:calc(66px + var(--top));z-index:7;padding:8px 12px;font:500 12px var(--f-data);color:var(--dim);max-width:340px;line-height:1.55}
+.hud b{color:var(--ink);font-weight:500}
+.where{position:fixed;left:50%;top:calc(72px + var(--top));transform:translateX(-50%);z-index:7;padding:7px 14px;font:600 14px var(--f-display);pointer-events:none;transition:opacity .4s}
+.move{position:fixed;left:16px;bottom:calc(82px + var(--bot));z-index:8;display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+.move button{height:52px;border-radius:12px;border:1px solid var(--line2);background:rgba(9,12,19,.8);color:var(--ink);font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.move button:active{background:var(--acc);color:#04121f}
+.cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.6);z-index:5;pointer-events:none}
+.tl{width:100%;accent-color:var(--warm)}
+.date{font:600 22px var(--f-display);color:var(--warm)}
+#smoke{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,rgba(120,112,104,.75),rgba(70,64,60,.95))}
+.mom{display:flex;flex-direction:column;gap:6px}.mom button{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;text-align:left;background:none;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;color:var(--ink);cursor:pointer;font-size:13px}.mom button:hover{border-color:var(--warm)}.mom .ico{grid-row:span 3;font-size:20px}.mom .s{color:var(--warm);font:500 11.5px var(--f-data)}.mom .d{color:#c9cfdb;font-size:12.5px}
+.ldg{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#000;color:var(--dim);font:500 13px var(--f-data);transition:opacity .6s}
+.lnch{position:fixed;left:50%;top:calc(70px + var(--top));transform:translateX(-50%);z-index:8;padding:10px 16px;text-align:center;min-width:280px}
+.lnch .t{font:700 30px var(--f-data);color:var(--warm);font-variant-numeric:tabular-nums}
+.lnch .ev{font:600 14px var(--f-display);margin-top:2px}
+.lnch .tel{display:flex;gap:16px;justify-content:center;font:500 12px var(--f-data);color:var(--dim);margin-top:6px}.lnch .tel b{color:var(--ink);font-weight:500}
+@media (max-width:900px){
+  .side{left:0;right:0;top:auto;bottom:0;width:auto;height:42vh;border-radius:14px 14px 0 0}
+  body.min .side{height:auto;bottom:0}
+  .bar{left:8px;right:8px;bottom:calc(var(--sideH, 42vh) + 6px);padding:6px}
+  .hud{display:none}.title{display:none}
+  .move{bottom:calc(var(--sideH, 42vh) + 64px);left:8px;grid-template-columns:repeat(3,46px)}.move button{height:46px}
+  .lnch{top:calc(58px + var(--top));min-width:0;width:calc(100% - 32px)}.lnch .t{font-size:24px}
+  .hint{display:none}
+  #suitHud{white-space:normal;width:92vw;font-size:10.5px;top:calc(100px + var(--top))}
+  body[data-mode=dentro]:not(.min) .side{height:30vh} body[data-mode=dentro] .bar{bottom:calc(var(--sideH, 30vh) + 6px)} body[data-mode=dentro] .move{bottom:calc(var(--sideH, 30vh) + 112px);left:auto;right:8px}
+  .where{top:calc(104px + var(--top));max-width:92vw;text-align:center}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Estación espacial Tiangong en 3D"></canvas>
+<div id="pts"></div>
+<div class="cross" id="cross" hidden></div>
+<div id="smoke"></div><div id="helmet" hidden></div><div id="suitHud" hidden></div>
+<div class="ldg" id="ldg">Preparando la estación…</div>
+<div class="top">
+  <a class="back panel" href="../">← Estaciones</a>
+  <div class="title panel"><div class="kick">Estación espacial china · 2021 – hoy</div><h1>Tiangong</h1></div>
+  <div class="tabs panel" role="tablist">
+    <button class="tab" role="tab" data-mode="orbita" aria-selected="true">🌍 En órbita</button>
+    <button class="tab" role="tab" data-mode="dentro" aria-selected="false">🧑‍🚀 Por dentro</button>
+    <button class="tab" role="tab" data-mode="armado" aria-selected="false">🚀 Armado</button>
+  </div>
+</div>
+<div class="hud panel" id="hud"></div>
+<div class="where panel" id="where" hidden></div>
+<div class="lnch panel" id="lnch" hidden><div class="t" id="l-t">T+00:00</div><div class="ev" id="l-ev"></div><div class="tel"><span>Altura <b id="l-h">0 km</b></span><span>Velocidad <b id="l-v">0 km/h</b></span></div></div>
+<div class="move" id="move" hidden>
+  <span></span><button data-k="up" aria-label="Subir">⤒</button><span></span>
+  <button data-k="left" aria-label="Izquierda">◀</button><button data-k="fwd" aria-label="Avanzar">▲</button><button data-k="right" aria-label="Derecha">▶</button>
+  <span></span><button data-k="back" aria-label="Retroceder">▼</button><button data-k="down" aria-label="Bajar">⤓</button>
+</div>
+<div class="bar panel" id="bar"></div>
+<aside class="side panel" id="side"><button class="sideT" id="sideT" aria-controls="side"></button><div class="hd" id="hd"></div><div class="bd" id="bd"></div></aside>
+
+<script src="../comun/satellite.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MODS, MOD, FLIGHTS, VEH, SITES, STATS, SPOTS, MOMENTS, D, fdate } from './datos.js';
+import { buildStation, buildExpansion, buildVehicle } from './modelo.js';
+import { buildInterior } from './interior.js';
+import { Orbit, sunECI, inShadow, passes, compass, makeSky } from '../iss/orbita.js';
+import { Launch } from './lanzamiento.js';
+
+const $ = (id) => document.getElementById(id);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const canvasEl = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas:canvasEl, antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.autoClear = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const pmrem = new THREE.PMREMGenerator(renderer);
+
+// ---------- escenas ----------
+const sky = makeSky();
+const ext = new THREE.Scene(), inn = new THREE.Scene();
+// reflejos del exterior: negro arriba, Tierra azul abajo
+{ const es = new THREE.Scene(); const sph = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side:THREE.BackSide,
+    vertexShader:'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader:'varying vec3 p; void main(){ float y = normalize(p).y; vec3 c = mix(vec3(.32,.45,.62), vec3(.0), smoothstep(-.25,.15,y)); gl_FragColor = vec4(c,1.); }' })); es.add(sph);
+  ext.environment = pmrem.fromScene(es, .02).texture; }
+inn.environment = pmrem.fromScene(new RoomEnvironment(renderer), .04).texture;
+const sun = new THREE.DirectionalLight(0xfff6ea, 3.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left:-70, right:70, top:70, bottom:-70, near:1, far:260 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
+ext.add(sun, sun.target);
+const earthShine = new THREE.HemisphereLight(0x000000, 0x5a7fb0, .5); ext.add(earthShine);
+ext.add(new THREE.AmbientLight(0xffffff, .03));
+const innAmb = new THREE.HemisphereLight(0xf4f2ea, 0x7a8088, .32); inn.add(innAmb);
+const head = new THREE.PointLight(0xfff4e6, 1.6, 6, 1.6); inn.add(head);
+const modLights = [0,1,2].map(() => { const l = new THREE.PointLight(0xf2f5ff, 3.2, 8, 1.5); inn.add(l); return l; });
+
+const station = buildStation(); ext.add(station.root);
+station.root.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+const intr = buildInterior(); inn.add(intr.root);
+
+const cam = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .05, 2000);
+const ctl = new OrbitControls(cam, canvasEl); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.minDistance = 12; ctl.maxDistance = 400; ctl.target.set(0, 0, 0);
+cam.position.set(40, 18, 55);
+const gcam = sky.cam; const gctl = new OrbitControls(gcam, canvasEl); gctl.enableDamping = true; gctl.minDistance = 8000; gctl.maxDistance = 90000; gctl.enabled = false;
+
+// ---------- reloj y órbita ----------
+// Órbita real de Tiangong (núm. NORAD 48274, el módulo Tianhe). Sin conexión, o para fechas pasadas, se usa una órbita típica (41,5°, ≈ 385 km).
+let orbit = null, tleSrc = null, liveTLE = null, simT = Date.now(), speed = 1, lastReal = performance.now();
+const sunE = new THREE.Vector3();
+let passList = [];
+function chk(l){ let s = 0; for (const ch of l.slice(0, 68)){ if (ch >= '0' && ch <= '9') s += +ch; else if (ch === '-') s += 1; } return l.slice(0, 68) + (s % 10); }
+function cssTLE(t){
+  const d = new Date(t), y = d.getUTCFullYear(), doy = (t - Date.UTC(y, 0, 1))/864e5 + 1, days = (t - Date.UTC(2021, 3, 29))/864e5;
+  const ep = String(y % 100).padStart(2, '0') + doy.toFixed(8).padStart(12, '0'), raan = (((200 - days*5.2) % 360) + 360) % 360;
+  return [chk(`1 48274U 21035A   ${ep}  .00010000  00000-0  10000-3 0  999 `), chk(`2 48274  41.4700 ${raan.toFixed(4).padStart(8)} 0005000 120.0000 240.0000 ${(15.60).toFixed(8).padStart(11)}00001 `)];
+}
+async function loadCSS(){
+  try { const c = JSON.parse(localStorage.getItem('css-tle') || 'null'); if (c && Date.now() - c.t < 6*3600e3) return c; } catch {}
+  try { const ac = new AbortController(); setTimeout(() => ac.abort(), 6000);
+    const r = await fetch('https://celestrak.org/NORAD/elements/gp.php?CATNR=48274&FORMAT=TLE', { signal:ac.signal }); const t = (await r.text()).trim().split(/\r?\n/).map(x => x.trim());
+    const i = t.findIndex(x => x.startsWith('1 48274')); if (i >= 0 && t[i+1]?.startsWith('2 48274')){ const c = { t:Date.now(), l:[t[i], t[i+1]], src:'CelesTrak' }; try { localStorage.setItem('css-tle', JSON.stringify(c)); } catch {} return c; }
+  } catch {}
+  return { l:cssTLE(Date.now()), src:null };
+}
+// para escenas del pasado o del futuro se usa la órbita típica en esa fecha; después se vuelve a la real
+function orbitAt(t){ return new Orbit(Math.abs(t - Date.now()) > 20*864e5 || !liveTLE ? cssTLE(t) : liveTLE); }
+async function initOrbit(){
+  const t = await loadCSS(); tleSrc = t.src; liveTLE = t.src ? t.l : null; orbit = new Orbit(t.l); orbit.at(new Date(simT));
+  setTimeout(() => { passList = passes(orbit); if (mode === 'orbita' && !cine) panelOrbit(); }, 50);
+}
+
+// ---------- vista del globo: órbita, traza y Guayaquil ----------
+const globe = new THREE.Group(); sky.scene.add(globe); globe.visible = false;
+const orbitLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color:0xffb547, transparent:true, opacity:.9 })); globe.add(orbitLine);
+const trackLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color:0x7cc4ff, dashSize:120, gapSize:80 })); globe.add(trackLine);
+const mkSprite = (col, s) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'#fff'); gr.addColorStop(.25,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(c), depthTest:true, transparent:true })); sp.scale.setScalar(s); return sp; };
+const issDot = mkSprite('#ffb547', 900); globe.add(issDot);
+const mkLbl = (t) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; d.hidden = true; document.body.append(d); return d; };
+const lblISS = mkLbl('Tiangong'), lblGYE = mkLbl('Guayaquil');
+const gyeDot = mkSprite('#7ee2a8', 500); globe.add(gyeDot);
+let orbitDrawnAt = 0;
+function drawOrbitGlobe(){
+  const pts = [], trk = [], P = orbit.periodMin()*60e3, M = new THREE.Matrix4();
+  const toG = new THREE.Matrix4().makeBasis(V(1,0,0), V(0,0,-1), V(0,1,0));
+  for (let k = -.5; k <= 1.0001; k += 1/240){
+    const d = new Date(simT + k*P); if (!orbit.at(d)) continue;
+    pts.push(orbit.r.clone().applyMatrix4(toG));
+    // traza sobre el suelo: punto debajo, girando con la Tierra (se dibuja en el marco del globo con la Tierra de ahora)
+    const ecef = orbit.r.clone().applyAxisAngle(V(0,0,1), -orbit.gmst).normalize().multiplyScalar(6378 + 15);
+    const nowG = satellite.gstime(new Date(simT)); trk.push(ecef.applyAxisAngle(V(0,0,1), nowG).applyMatrix4(toG));
+  }
+  orbitLine.geometry.dispose(); orbitLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+  trackLine.geometry.dispose(); trackLine.geometry = new THREE.BufferGeometry().setFromPoints(trk); trackLine.computeLineDistances();
+  orbit.at(new Date(simT)); orbitDrawnAt = simT;
+}
+
+// ---------- modos ----------
+let mode = 'orbita', view = 'cerca';
+const tabs = [...document.querySelectorAll('.tab')];
+tabs.forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function setMode(m){
+  if (EVA.step >= 0 || EVA.out){ if (EVA.out){ goInsideLock(); } tasks.length = 0; Q.outer(false); Q.inner(true); Q.state.inLock = false; Q.suit(true); Q.press(101.3, 'CABINA NORMAL'); helmet(false); setSoundLevel(1); EVA.step = -1; EVA.busy = false; }
+  if (cine) endCine();
+  windowMode(false);
+  if (launch){ launch.dispose(); launch = null; $('lnch').hidden = true; }
+  mode = m; document.body.dataset.mode = m; tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+  $('move').hidden = m !== 'dentro'; $('hud').hidden = m !== 'orbita'; $('cross').hidden = m !== 'dentro'; $('where').hidden = m !== 'dentro'; $('pts').innerHTML = ''; spotEls = [];
+  ctl.enabled = m !== 'dentro' && !(m === 'orbita' && view === 'globo'); gctl.enabled = m === 'orbita' && view === 'globo';
+  station.root.visible = m !== 'dentro'; intr.root.visible = m === 'dentro'; lblISS.hidden = lblGYE.hidden = true;
+  if (m !== 'dentro' && cam.position.length() < 30){ cam.position.set(40, 18, 55); } if (m !== 'dentro') cam.fov = innerWidth < innerHeight ? 72 : 55;
+  if (m === 'orbita'){ station.setDate(simT); barOrbit(); panelOrbit(); if (view === 'cerca') { cam.near = .5; ctl.target.set(3,0,0); } }
+  if (m === 'dentro'){ station.setDate(simT); enterInside(); }
+  if (m === 'armado'){ view = 'cerca'; globe.visible = false; cam.near = .5; ctl.target.set(3,0,0); barArmado(); pickFlight(flightIdx); }
+  cam.updateProjectionMatrix(); history.replaceState(null, '', '#' + m);
+}
+
+// ---------- 1 · en órbita ----------
+function barOrbit(){
+  $('bar').innerHTML = `<div class="g"><small>Vista</small><button class="tb" data-v="cerca" aria-pressed="${view==='cerca'}">🛰️ Cerca</button><button class="tb" data-v="globo" aria-pressed="${view==='globo'}">🌍 Toda la Tierra</button></div>
+    <div class="g"><small>Tiempo</small>${[[1,'×1 real'],[10,'×10'],[60,'×60'],[600,'×600']].map(([s,t]) => `<button class="tb" data-s="${s}" aria-pressed="${speed===s}">${t}</button>`).join('')}<button class="tb" id="bNow">Ahora</button></div>`;
+  $('bar').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; globe.visible = view === 'globo'; setMode('orbita');
+    if (view === 'globo'){ gcam.near = 50; gcam.far = 5e5; gcam.updateProjectionMatrix(); const G = new THREE.Matrix4().makeBasis(V(1,0,0), V(0,0,-1), V(0,1,0));
+      // cámara entre la estación y el Sol, para ver la Tierra iluminada con la estación encima
+      const p = orbit ? orbit.r.clone().normalize().add(sunE.clone().multiplyScalar(.9)).applyMatrix4(G).normalize().multiplyScalar(26000) : V(0,8000,26000); gcam.position.copy(p); gcam.up.set(0,1,0); gctl.target.set(0,0,0); drawOrbitGlobe(); }
+    else { gcam.near = .5; gcam.far = 4e5; gcam.updateProjectionMatrix(); } });
+  $('bar').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { speed = +b.dataset.s; $('bar').querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $('bNow').onclick = () => { simT = Date.now(); speed = 1; station.setDate(simT); barOrbit(); };
+}
+const fmtT = (t) => new Date(t).toLocaleString('es-EC', { timeZone:'America/Guayaquil', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+function panelOrbit(){
+  $('hd').innerHTML = `<div class="k">Órbita real · SGP4</div><h2>¿Dónde está ahora?</h2><p>Tiangong da una vuelta a la Tierra cada 92 minutos, a unos 385 km de altura. Arrastra para girar alrededor de ella y usa la rueda o dos dedos para acercarte. Lo que ves abajo es el lugar real por donde pasa.</p>`;
+  const vis = passList.filter(p => p.lit).slice(0, 5), any = passList.slice(0, 3);
+  $('bd').innerHTML = `<div id="live"></div>
+    <h3>Pasos que se verán desde Guayaquil</h3>
+    ${vis.length ? vis.map(p => `<div class="pass vis"><b>${fmtT(p.t0)}</b> · ${Math.round((p.t1 - p.t0)/60e3)} min<br>Aparece por el ${compass(p.az0)}, sube hasta ${Math.round(p.maxEl)}° y se va por el ${compass(p.az1)}.</div>`).join('')
+      : `<p style="color:var(--dim)">${orbit ? 'En los próximos 4 días no pasa de noche con la estación iluminada por el Sol. Pasa por encima, pero de día o en la sombra de la Tierra no se ve.' : 'Calculando…'}</p>`}
+    <p style="color:var(--dim);font-size:12.5px">Se ve como una estrella muy brillante que cruza el cielo en unos minutos, sin parpadear. Solo se ve poco después del atardecer o antes del amanecer: el cielo ya está oscuro, pero a 385 km de altura todavía le llega el Sol. Es un poco menos brillante que la ISS porque es más chica.</p>
+    ${!vis.length && any.length ? `<h3>Próximos pasos (no visibles)</h3>${any.map(p => `<div class="pass"><b>${fmtT(p.t0)}</b> · hasta ${Math.round(p.maxEl)}° de altura</div>`).join('')}` : ''}
+    <h3>Momentos que puedes ver</h3><div class="mom">${MOMENTS.map(m => `<button data-mom="${m.id}"><span class="ico">${MOM_ICO[m.id]}</span><b>${m.t}</b><span class="s">${m.id === 'futuro' ? 'proyección' : fdate(m.d)}</span><span class="d">${m.x}</span></button>`).join('')}</div>
+    <h3>Datos de la estación</h3><dl class="kv">${STATS.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <div class="src">Fuentes:<ul><li>Elementos orbitales (TLE): ${tleSrc ? tleSrc + ', actualizados cada pocas horas' : '<b>sin conexión</b>: posición aproximada'}; propagación SGP4 con <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>.</li>
+    <li><a href="https://www.cmse.gov.cn/">Agencia Espacial Tripulada de China (CMSA)</a></li><li>Configuración de diciembre de 2026: Shenzhou‑24 adelante (25 nov.) y Tianzhou‑10 atrás (11 may.); Xinhua y SpaceNews.</li></ul></div>`;
+  $('bd').querySelectorAll('[data-mom]').forEach(b => b.onclick = () => playMoment(b.dataset.mom));
+}
+function liveOrbit(){
+  const el = $('live'); if (!el || !orbit) return;
+  const g = orbit.geo(), v = orbit.v.length(), lit = !inShadow(orbit.r, sunE);
+  el.innerHTML = `<div class="big">${Math.abs(g.lat).toFixed(2)}° ${g.lat >= 0 ? 'N' : 'S'} · ${Math.abs(g.lon).toFixed(2)}° ${g.lon >= 0 ? 'E' : 'O'}</div>
+    <dl class="kv"><dt>Hora (Guayaquil)</dt><dd>${new Date(simT).toLocaleTimeString('es-EC', { timeZone:'America/Guayaquil' })}</dd><dt>Altura</dt><dd>${g.h.toFixed(1)} km</dd><dt>Velocidad</dt><dd>${v.toFixed(3)} km/s · ${Math.round(v*3600).toLocaleString('es')} km/h</dd>
+    <dt>Debajo</dt><dd>${lit ? '☀️ de día' : '🌙 de noche'}</dd><dt>Vueltas por día</dt><dd>${(1440/orbit.periodMin()).toFixed(2)}</dd></dl>`;
+  $('hud').innerHTML = `<b>${speed === 1 ? 'Tiempo real' : '×' + speed}</b> · ${new Date(simT).toLocaleString('es-EC', { timeZone:'America/Guayaquil' })}<br>${lit ? 'La estación está al Sol' : 'La estación está en la sombra de la Tierra'}`;
+}
+
+const MOM_ICO = { transposicion:'🦾', ventana:'🪟', futuro:'🔭' };
+function playMoment(id){ if (id === 'transposicion') return startTransposicion(); if (id === 'ventana') return startVentana(); if (id === 'futuro') return startFuturo(); }
+
+// ---------- 2 · por dentro ----------
+const look = { yaw:Math.PI/2, pitch:0 }, vel = V(0,0,0), keys = new Set();
+let curMod = null, spotEls = [], travel = null, spotSel = -1;
+function enterInside(){
+  cam.near = .05; cam.fov = 70; cam.updateProjectionMatrix();
+  if (!intr.inside(cam.position)){ cam.position.copy(intr.center('tianhe')).add(V(3.4, 0, 0)); look.yaw = Math.PI/2; look.pitch = 0; }
+  barInside(); curMod = null; updateWhere(true);
+}
+function barInside(){
+  $('bar').innerHTML = `<div class="g"><small>Ir a</small><select class="tb" id="go">${MODS.filter(m => !m.ext).map(m => `<option value="${m.id}">${m.name}</option>`).join('')}</select><button class="tb pri" id="goB">Flotar hasta allá</button></div>
+    <div class="g"><button class="tb" id="bSnd" aria-pressed="false">🔊 Sonido</button><small class="hint">Arrastra para mirar · W A S D / flechas para flotar</small></div>`;
+  $('goB').onclick = () => goTo($('go').value);
+  $('bSnd').onclick = () => toggleSound($('bSnd'));
+}
+function goTo(id, done){
+  if (EVA.out || cine) return;
+  windowMode(false);
+  const from = intr.whichModule(cam.position) || 'tianhe', r = intr.route(from, id); if (!r){ done && done(); return; }
+  const pts = [cam.position.clone(), ...r.pts.slice(1)]; if (pts.length < 2){ done && done(); return; }
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', .2);
+  travel = { curve, t:0, len:curve.getLength(), id, done };
+}
+function panelInside(id){
+  const m = MOD[id]; if (!m) return;
+  if (EVA.step >= 0) return panelEVA();
+  const sp = intr.spots.filter(s => s.m === id), ac = intr.acts.filter(a => a.m === id);
+  $('hd').innerHTML = `<div class="k">${m.ag} · ${m.masa}</div><h2>${m.name}</h2><p>${m.txt}</p>`;
+  $('bd').innerHTML = `<dl class="kv"><dt>Llegó</dt><dd>${m.lanz}</dd><dt>Largo</dt><dd>${m.L.toFixed(1).replace('.', ',')} m</dd><dt>Diámetro</dt><dd>${(m.R*2).toFixed(1).replace('.', ',')} m</dd></dl>
+    ${ac.length ? `<h3>Cosas que puedes hacer aquí</h3><ul class="pl">${ac.map(a => `<li><button data-a="${a.id}" aria-current="${a.id === actSel}"><span class="ico">${a.icon}</span><b>${a.t}</b><span class="d">${a.x}</span><span class="go" data-run="${a.id}">${a.label()}</span></button></li>`).join('')}</ul>` : ''}
+    ${sp.length ? `<h3>Qué hay aquí · toca un número</h3><ul class="pl">${sp.map(s => `<li><button data-i="${s.i}" aria-current="${s.i === spotSel}"><span class="n">${s.i+1}</span><b>${s.t}</b><span class="d">${s.x}</span></button></li>`).join('')}</ul>` : ''}
+    <h3>Todos los módulos</h3><div class="mods">${MODS.filter(x => !x.ext).map(x => `<button data-m="${x.id}" aria-current="${x.id === id}">${x.short || x.name.split(' (')[0]}</button>`).join('')}</div>
+    <div class="src">Medidas y fechas: Agencia Espacial Tripulada de China (CMSA) y Academia China de Tecnología Espacial. El interior está modelado a escala real; la distribución de los equipos está simplificada.</div>`;
+  $('bd').querySelectorAll('[data-i]').forEach(b => b.onclick = () => selectSpot(+b.dataset.i));
+  $('bd').querySelectorAll('[data-m]').forEach(b => b.onclick = () => goTo(b.dataset.m));
+  $('bd').querySelectorAll('button[data-a]').forEach(b => b.onclick = (e) => { if (e.target.dataset.run || b.getAttribute('aria-current') === 'true') runAct(b.dataset.a); else { actSel = b.dataset.a; panelInside(id); } });
+}
+let actSel = null;
+// ---------- acciones interactivas ----------
+function runAct(id){
+  const a = intr.acts.find(x => x.id === id); if (!a || travel || EVA.busy) return;
+  actSel = id; windowMode(false);
+  const r = a.run() || {};
+  if (r.special === 'eva') return startEVA();
+  if (r.fly) flyTo(r.fly, r.look, r.special === 'window' ? () => windowMode(true) : null);
+  panelInside(intr.whichModule(cam.position) || a.m);
+}
+function flyTo(p, lookAt, done){
+  const a = cam.position.clone(), mid = a.clone().lerp(p, .5);
+  const curve = new THREE.CatmullRomCurve3([a, mid, p.clone()]);
+  travel = { curve, t:0, len:Math.max(.3, curve.getLength()), look:lookAt, done };
+}
+// mirar por la ventana: menos campo de visión y lo que hay debajo
+let winOn = false;
+function windowMode(on){
+  if (winOn === on) return; winOn = on; cam.fov = on ? 38 : 70; cam.updateProjectionMatrix();
+  $('where').style.opacity = on ? 1 : 0;
+}
+// ---------- escenas por fuera: el giro de Mengtian, la ventana rota y el futuro ----------
+let cine = null;
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,200,120,.8)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+const glow = (col, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:col, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); sp.scale.setScalar(s); return sp; };
+function beginCine(o){
+  [...spotEls, ...actEls].forEach(b => b.hidden = true); windowMode(false); travel = null;
+  station.root.visible = true; intr.root.visible = false; ext.add(o.g); cine = { t:0, ...o, prevT:cinePrev ? cinePrev.t : simT, prevOrbit:cinePrev ? cinePrev.o : orbit }; cinePrev = null;
+  $('where').hidden = false; $('where').style.opacity = 1; $('hud').hidden = true; $('move').hidden = true; $('cross').hidden = true; ctl.enabled = false;
+  if (document.body.classList.contains('min') === false && innerWidth <= 900) setPanel(true, false);
+}
+function endCine(){
+  const c = cine; if (!c) return; cine = null; ext.remove(c.g); c.restore && c.restore(); simT = c.prevT; orbit = c.prevOrbit; station.setDate(simT);
+  station.root.visible = mode !== 'dentro'; intr.root.visible = mode === 'dentro'; $('where').style.opacity = 0; if (mode !== 'dentro') $('where').hidden = true;
+  ctl.enabled = mode !== 'dentro' && !(mode === 'orbita' && view === 'globo'); $('hud').hidden = mode !== 'orbita'; $('move').hidden = $('cross').hidden = mode !== 'dentro';
+  if (mode === 'orbita'){ panelOrbit(); barOrbit(); }
+  if (mode === 'dentro'){ barInside(); curMod = null; updateWhere(true); }
+}
+function cineBar(txt){ $('bar').innerHTML = `<div class="g"><small>${txt}</small></div><div class="g"><button class="tb" id="cX">✕ Terminar</button></div>`; $('cX').onclick = endCine; }
+function saveParts(){ const keep = []; station.parts.forEach((o) => keep.push([o, o.position.clone(), o.quaternion.clone(), o.visible])); return () => keep.forEach(([o, p, q, v]) => { o.position.copy(p); o.quaternion.copy(q); o.visible = v; }); }
+let cinePrev = null;
+function cineFrom(){ if (cine) endCine(); cinePrev = { t:simT, o:orbit }; if (mode === 'orbita' && view === 'globo'){ view = 'cerca'; globe.visible = false; gctl.enabled = false; } }
+function cineTime(t){ const o = orbitAt(t); o.at(new Date(t)); return o; }
+// 3 de noviembre de 2022: el brazo de transposición gira Mengtian del puerto de adelante al costado izquierdo
+function startTransposicion(){
+  cineFrom(); const T0 = Date.parse('2022-11-03T00:48:00Z');
+  simT = T0; orbit = cineTime(T0); station.setDate(T0); const restore = saveParts(), pv = station.parts.get('mengtian'), g = new THREE.Group();
+  const q0 = new THREE.Quaternion().setFromAxisAngle(V(0,1,0), -Math.PI/2), q1 = new THREE.Quaternion(), p0 = pv.position.clone();
+  const cc = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, .1, 3000); cc.position.set(34, 30, -22); cc.lookAt(6, 0, -6);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, .04, 8, 64, Math.PI/2), new THREE.MeshBasicMaterial({ color:0xffcf6b, transparent:true, opacity:.8 })); ring.rotation.x = Math.PI/2; ring.position.set(7, 2.6, 0); ring.scale.setScalar(6); g.add(ring);
+  beginCine({ g, cam:cc, restore, step(dt, t){
+    const T = t < 3 ? 0 : t < 17 ? (t - 3)/14 : 1, k = T*T*(3 - 2*T), sep = t < 3 ? t/3 : t > 17 ? Math.max(0, 1 - (t - 17)/2) : 1;
+    pv.quaternion.copy(q0).slerp(q1, k); pv.position.copy(p0).add(V(.35*sep*Math.cos(k*Math.PI/2), 0, -.35*sep*Math.sin(k*Math.PI/2)));
+    simT = T0 + (t/22)*44*60e3; ring.material.opacity = t > 2 && t < 18 ? .8 : .2;
+    cc.position.lerp(V(30, 34, -26), dt*.05); cc.lookAt(6, 0, -6);
+    $('where').textContent = t < 3 ? '00:48 UTC · Mengtian se suelta del puerto de adelante' : t < 17 ? 'Un brazo especial en el nodo lo gira 90°: 23 toneladas moviéndose muy despacio' : t < 20 ? '01:32 UTC · se acopla al costado izquierdo' : 'Listo: la estación tiene forma de T';
+    return t < 24; } });
+  $('hd').innerHTML = `<div class="k">3 nov. 2022 · transposición</div><h2>El giro de Mengtian</h2><p>Los laboratorios llegan primero al puerto de adelante, que está en la línea del vuelo y es más fácil de alcanzar. Después, un brazo mecánico hecho a propósito para esto los suelta, los gira 90° y los acopla a su puerto lateral. Wentian lo hizo el 30 de septiembre y Mengtian el 3 de noviembre de 2022, en una hora cada uno.</p>`;
+  $('bd').innerHTML = `<div class="src">Fuentes: <ul><li><a href="https://www.space.com/china-completes-tiangong-space-station">Space.com · la T completa</a></li><li><a href="https://spacenews.com/">SpaceNews</a> y Xinhua</li></ul></div>`;
+  cineBar('3 nov. 2022');
+}
+// 5 de noviembre de 2025: un fragmento de basura espacial agrieta la ventana de la Shenzhou‑20
+function crackTex(){ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2;
+  const br = (x, y, a, l, d) => { if (d > 4 || l < 6) return; const x2 = x + Math.cos(a)*l, y2 = y + Math.sin(a)*l; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); br(x2, y2, a + (Math.random() - .5)*.9, l*.7, d + 1); if (Math.random() < .5) br(x2, y2, a + (Math.random() - .5)*1.8, l*.5, d + 1); };
+  for (let i = 0; i < 3; i++) br(128, 128, Math.PI*2*i/3 + .4, 40, 0); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 4, 0, 7); g.fill(); return new THREE.CanvasTexture(c); }
+function startVentana(){
+  cineFrom(); const T0 = Date.parse('2025-11-05T03:00:00Z');
+  simT = T0; orbit = cineTime(T0); station.setDate(T0); const restore = saveParts(), sz = station.parts.get('v-shenzhou'), g = new THREE.Group();
+  sz.updateMatrixWorld(true); const win = sz.localToWorld(V(4.0, 0, 1.05)), nrm = sz.localToWorld(V(4.0, 0, 3)).sub(win).normalize();
+  const crack = new THREE.Mesh(new THREE.PlaneGeometry(.28, .28), new THREE.MeshBasicMaterial({ map:crackTex(), transparent:true, opacity:0, depthWrite:false })); crack.position.copy(win).addScaledVector(nrm, .02); crack.lookAt(win.clone().add(nrm)); g.add(crack);
+  const from = win.clone().add(V(40, 12, 30)), bullet = glow(0xfff2c8, .25); g.add(bullet); const flash = glow(0xffffff, 0); flash.position.copy(win); g.add(flash);
+  const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from, from]), new THREE.LineBasicMaterial({ color:0xfff0c0, transparent:true, opacity:.7 })); g.add(trail);
+  const cc = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, .02, 3000); cc.position.copy(win).add(V(2.2, .6, 3.4)); cc.lookAt(win);
+  const T_HIT = 6;
+  beginCine({ g, cam:cc, restore, step(dt, t){
+    const k = Math.min(1, t/T_HIT), p = from.clone().lerp(win, k); bullet.position.copy(p); bullet.visible = t < T_HIT; trail.geometry.setFromPoints([from.clone().lerp(win, Math.max(0, k - .25)), p]); trail.visible = t < T_HIT;
+    const f = t > T_HIT ? Math.max(0, 1 - (t - T_HIT)*2) : 0; flash.scale.setScalar(.2 + 1.2*f); flash.material.opacity = f;
+    crack.material.opacity = t > T_HIT ? Math.min(1, (t - T_HIT)*1.5) : 0;
+    const zoom = t < T_HIT + 1 ? 1 : Math.max(.25, 1 - (t - T_HIT - 1)*.18); cc.position.copy(win).add(V(2.2, .6, 3.4).multiplyScalar(zoom)); cc.lookAt(win);
+    $('where').textContent = t < T_HIT ? 'Cámara lenta: un pedacito de basura espacial, más chico que un grano de arroz, a varios km por segundo' : t < T_HIT + 4 ? '¡Golpe! El vidrio de afuera de la ventana se agrieta' : t < T_HIT + 10 ? 'La Shenzhou‑20 ya no es segura para volver: sus astronautas regresan el 14 de noviembre en la Shenzhou‑21' : t < T_HIT + 16 ? 'El 25 de noviembre despega la Shenzhou‑22 vacía, como bote salvavidas, y se acopla 3 horas y media después' : 'La Shenzhou‑20 vuelve sin nadie el 19 de enero de 2026, para estudiar el daño';
+    return t < T_HIT + 21; } });
+  $('hd').innerHTML = `<div class="k">5 nov. 2025 · basura espacial</div><h2>La ventana rota de la Shenzhou‑20</h2><p>Horas antes de volver a la Tierra, Chen Dong, Chen Zhongrui y Wang Jie encontraron una pequeña grieta en forma de triángulo en el vidrio exterior de una ventana de su cápsula. No podían arriesgarse a entrar a la atmósfera así. Volvieron en la Shenzhou‑21 de sus compañeros, y China hizo su primer lanzamiento de emergencia: la Shenzhou‑22, sin tripulación, para que el equipo que se quedaba tuviera nave de regreso. Desde entonces las Shenzhou llevan ventanas reforzadas.</p>`;
+  $('bd').innerHTML = `<div class="src">Fuentes: <ul><li><a href="https://en.wikipedia.org/wiki/Shenzhou_20">Shenzhou‑20</a></li><li><a href="https://spacepolicyonline.com/news/china-launches-uncrewed-replacement-for-damaged-shenzhou-20/">SpacePolicyOnline · Shenzhou‑22</a></li></ul></div>`;
+  cineBar('5 nov. 2025');
+}
+// proyección: llega el módulo de ampliación y el telescopio Xuntian se acopla para mantenimiento
+function startFuturo(){
+  cineFrom(); const T0 = Date.parse('2028-06-01T12:00:00Z');
+  simT = T0; orbit = cineTime(T0); station.setDate(Date.now()); const restore = saveParts(), g = new THREE.Group(), sz = station.parts.get('v-shenzhou');
+  const ex = buildExpansion(), xt = buildVehicle('xuntian'); g.add(ex, xt);
+  const exP1 = V(8.4 + 6.1, 0, 0), exP0 = exP1.clone().add(V(70, 6, 0)), szP0 = sz.position.clone(), szP1 = V(8.4 + 12.35, 0, 0);
+  xt.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(V(1,0,0), V(0,-1,0))); const xtP1 = V(7, -1.4, 0), xtP0 = xtP1.clone().add(V(-30, -60, 25));
+  const cc = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, .1, 4000); cc.position.set(50, 2, 50); cc.lookAt(11, -5, 0);
+  beginCine({ g, cam:cc, restore, step(dt, t){
+    const a = Math.min(1, Math.max(0, (t - 3)/9)), ea = a*a*(3 - 2*a); sz.position.copy(szP0).lerp(szP0.clone().add(V(40, 10, 20)), Math.min(1, t/3)).lerp(szP1, Math.max(0, (t - 12)/5) ** .7);
+    ex.position.copy(exP0).lerp(exP1, ea);
+    const b = Math.min(1, Math.max(0, (t - 13)/10)), eb = b*b*(3 - 2*b); xt.position.copy(xtP0).lerp(xtP1, eb);
+    cc.position.lerp(V(34, -16, 38), dt*.04); cc.lookAt(11, -6, 0);
+    $('where').textContent = t < 3 ? 'Proyección: la Shenzhou se aparta para dejar libre el puerto de adelante' : t < 12 ? 'Llega el módulo de ampliación y se acopla adelante de Tianhe' : t < 17 ? 'La Shenzhou se acopla ahora al frente del módulo nuevo' : t < 23 ? 'El telescopio Xuntian, que vuela cerca, viene a que lo revisen (puerto ilustrativo)' : 'Así podría verse: la estación podría crecer hasta 6 módulos y 180 toneladas';
+    return t < 28; } });
+  $('hd').innerHTML = `<div class="k">Proyección · no es una fecha confirmada</div><h2>El futuro de Tiangong</h2><p>Xuntian es un telescopio con un espejo de 2 metros, casi como el del Hubble, pero que ve un pedazo de cielo unas 300 veces más grande. Su lanzamiento está previsto para 2027 en un Larga Marcha 5B. Volará en la misma órbita que la estación y se acoplará cada cierto tiempo para que los astronautas lo reparen. China también publicó un plan para agregar un módulo adelante de Tianhe, con la Shenzhou acoplada a su frente, y más adelante llegar a 6 módulos y unas 180 toneladas. Las formas y los puertos de esta escena son ilustrativos.</p>`;
+  $('bd').innerHTML = `<div class="src">Fuentes: <ul><li><a href="https://en.wikipedia.org/wiki/Xuntian">Xuntian</a></li><li><a href="https://www.eurekalert.org/news-releases/1051342">Diseño y futuro de Tiangong (Space: Science &amp; Technology)</a></li></ul></div>`;
+  cineBar('Proyección');
+}
+function stepCine(dt){ cine.t += dt; if (!cine.step(dt, cine.t)) endCine(); }
+function selectSpot(i){
+  if (document.body.classList.contains('min')) setPanel(false);
+  spotSel = i; const s = intr.spots[i];
+  // girar la cabeza hacia el punto
+  const d = s.p.clone().sub(cam.position); if (d.length() > 7) goTo(s.m);
+  const tgtYaw = Math.atan2(-d.x, -d.z), tgtPitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+  turn = { yaw:tgtYaw, pitch:tgtPitch, k:0 };
+  $('bd').querySelectorAll('[data-i]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === i)));
+  spotEls.forEach(e => e.classList.toggle('on', +e.dataset.i === i));
+}
+let turn = null;
+function updateWhere(force){
+  const id = intr.whichModule(cam.position);
+  if (id && (id !== curMod || force)){ curMod = id; $('where').textContent = 'Estás en ' + MOD[id].name; $('where').style.opacity = 1; clearTimeout(updateWhere.t); updateWhere.t = setTimeout(() => $('where').style.opacity = .0, 2600); panelInside(id); buildSpotEls(); }
+}
+function buildSpotEls(){
+  $('pts').innerHTML = ''; spotEls = intr.spots.map(s => { const b = document.createElement('button'); b.className = 'pt'; b.textContent = s.i + 1; b.dataset.i = s.i; b.title = s.t; b.onclick = () => selectSpot(s.i); $('pts').append(b); return b; });
+  actEls = intr.acts.map(a => { const b = document.createElement('button'); b.className = 'pt act'; b.innerHTML = `${a.icon}<span>${a.t}</span>`; b.dataset.a = a.id; b.title = a.t; b.onclick = () => runAct(a.id); $('pts').append(b); return b; });
+}
+let actEls = [];
+function updateSpots(){
+  const w = innerWidth, h = innerHeight, p = V(0,0,0);
+  for (const b of spotEls){ const s = intr.spots[+b.dataset.i], d = s.p.distanceTo(cam.position);
+    p.copy(s.p).project(cam); const vis = d < 6.5 && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+    b.hidden = !vis || EVA.out || !!cine || (s.m !== curMod && d > 2.5); if (vis) b.style.transform = `translate(${(p.x*.5+.5)*w}px,${(-p.y*.5+.5)*h}px)`; }
+  for (const b of actEls){ const a = intr.acts.find(x => x.id === b.dataset.a), d = a.p.distanceTo(cam.position);
+    p.copy(a.p).project(cam); const vis = d < 7 && d > .35 && (a.m === curMod || d < 2.5) && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 && !EVA.out && !cine && EVA.step < 0;
+    b.hidden = !vis; if (vis) b.style.transform = `translate(${(p.x*.5+.5)*w}px,${(-p.y*.5+.5)*h}px)`; }
+}
+// mirar arrastrando
+let drag = null;
+canvasEl.addEventListener('pointerdown', e => { if (mode !== 'dentro') return; drag = { x:e.clientX, y:e.clientY, id:e.pointerId }; canvasEl.setPointerCapture(e.pointerId); turn = null; });
+canvasEl.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const k = e.pointerType === 'touch' ? .006 : .004;
+  look.yaw += (e.clientX - drag.x)*k; look.pitch = Math.max(-1.45, Math.min(1.45, look.pitch + (e.clientY - drag.y)*k)); drag.x = e.clientX; drag.y = e.clientY; });
+canvasEl.addEventListener('pointerup', () => drag = null); canvasEl.addEventListener('pointercancel', () => drag = null);
+canvasEl.addEventListener('wheel', e => { if (mode !== 'dentro') return; e.preventDefault(); vel.addScaledVector(fwdVec(), -Math.sign(e.deltaY)*.9); }, { passive:false });
+addEventListener('keydown', e => { if (mode === 'dentro' && !e.target.closest('select')){ keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); } });
+addEventListener('keyup', e => keys.delete(e.code));
+$('move').querySelectorAll('button').forEach(b => { const k = 'btn-' + b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); keys.add(k); b.setPointerCapture(e.pointerId); }); for (const ev of ['pointerup','pointercancel','pointerleave']) b.addEventListener(ev, () => keys.delete(k)); });
+const fwdVec = () => V(-Math.sin(look.yaw)*Math.cos(look.pitch), Math.sin(look.pitch), -Math.cos(look.yaw)*Math.cos(look.pitch));
+function stepInside(dt){
+  if (travel){
+    travel.t = Math.min(1, travel.t + dt*1.6/travel.len); const p = travel.curve.getPointAt(travel.t), ahead = travel.curve.getPointAt(Math.min(1, travel.t + .04));
+    cam.position.copy(p); const d = ahead.sub(p); if (d.length() > 1e-3){ const ty = Math.atan2(-d.x, -d.z), tp = Math.atan2(d.y, Math.hypot(d.x, d.z));
+      look.yaw += Math.atan2(Math.sin(ty - look.yaw), Math.cos(ty - look.yaw))*Math.min(1, dt*4); look.pitch += (tp*.6 - look.pitch)*Math.min(1, dt*4); }
+    if (travel.t >= 1){ const tr = travel; travel = null;
+      if (tr.look){ const d = tr.look.clone().sub(cam.position); turn = { yaw:Math.atan2(-d.x, -d.z), pitch:Math.atan2(d.y, Math.hypot(d.x, d.z)), k:0 }; }
+      tr.done && tr.done(); }
+  } else {
+    const f = fwdVec(), rt = V(-Math.cos(look.yaw), 0, Math.sin(look.yaw)).negate(), up = V(0,1,0), acc = V(0,0,0);
+    if (keys.has('KeyW') || keys.has('ArrowUp') || keys.has('btn-fwd')) acc.add(f);
+    if (keys.has('KeyS') || keys.has('ArrowDown') || keys.has('btn-back')) acc.sub(f);
+    if (keys.has('KeyD') || keys.has('ArrowRight') || keys.has('btn-right')) acc.add(rt);
+    if (keys.has('KeyA') || keys.has('ArrowLeft') || keys.has('btn-left')) acc.sub(rt);
+    if (keys.has('KeyE') || keys.has('Space') || keys.has('btn-up')) acc.add(up);
+    if (keys.has('KeyQ') || keys.has('ShiftLeft') || keys.has('btn-down')) acc.sub(up);
+    if (acc.lengthSq() && winOn) windowMode(false);
+    const vmax = EVA.out ? .9 : 1.6, ok = EVA.out ? evaOK : (q) => intr.inside(q);
+    vel.addScaledVector(acc, dt*(EVA.out ? 1.6 : 3.2)); vel.multiplyScalar(Math.pow(EVA.out ? .45 : .18, dt)); if (vel.length() > vmax) vel.setLength(vmax);
+    const step = vel.clone().multiplyScalar(dt), np = cam.position.clone().add(step);
+    if (ok(np)) cam.position.copy(np);
+    else { for (const ax of ['x','y','z']){ const t = cam.position.clone(); t[ax] += step[ax]; if (ok(t)) cam.position.copy(t); else vel[ax] *= -.2; } }
+  }
+  if (turn){ turn.k += dt*2.5; const k = Math.min(1, dt*4); look.yaw += Math.atan2(Math.sin(turn.yaw - look.yaw), Math.cos(turn.yaw - look.yaw))*k; look.pitch += (turn.pitch - look.pitch)*k; if (turn.k > 2) turn = null; }
+  // cabeceo suave, como flotando
+  const bob = Math.sin(performance.now()*.0007)*.004;
+  cam.quaternion.setFromEuler(new THREE.Euler(look.pitch + bob, look.yaw, 0, 'YXZ'));
+  head.position.copy(cam.position);
+  // las tres luces del techo más cercanas
+  const near = intr.spots.slice().sort((a, b) => a.p.distanceTo(cam.position) - b.p.distanceTo(cam.position));
+  modLights.forEach((l, i) => { const c = intr.center(MOD[near[i]?.m || 'tianhe'].id); l.position.copy(c).add(V(0, .7, 0)); });
+  if (!EVA.out && !cine) updateWhere(); updateSpots();
+  if (EVA.out) stepTether();
+}
+// sonido de la estación: ventiladores (ruido rosa filtrado) y un zumbido grave
+let snd = null;
+function toggleSound(btn){
+  if (snd){ snd.ctx.close(); snd = null; btn.setAttribute('aria-pressed','false'); return; }
+  const ctx = new AudioContext(), n = ctx.sampleRate*2, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0); let b0=0,b1=0,b2=0;
+  for (let i = 0; i < n; i++){ const w = Math.random()*2-1; b0 = .997*b0 + w*.029; b1 = .985*b1 + w*.032; b2 = .95*b2 + w*.048; d[i] = (b0+b1+b2)*.35; }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  const g = ctx.createGain(); g.gain.value = .35; src.connect(lp).connect(g).connect(ctx.destination); src.start();
+  const o = ctx.createOscillator(); o.frequency.value = 118; const og = ctx.createGain(); og.gain.value = .012; o.connect(og).connect(ctx.destination); o.start();
+  snd = { ctx, gain:g, hum:og }; setSoundLevel(sndLevel); btn.setAttribute('aria-pressed','true');
+}
+
+let sndLevel = 1;
+function setSoundLevel(k){ sndLevel = k; if (snd){ snd.gain.gain.value = .35*k; snd.hum.gain.value = .012*k; } }
+
+// ---------- caminata espacial desde la esclusa de Wentian ----------
+const EVA = { step:-1, out:false, busy:false, t0:0, anchor:null, boxes:[] };
+const Q = intr.quest, tasks = [];
+const tween = (dur, fn, done) => tasks.push({ t:0, dur, fn, done });
+const EVA_STEPS = [
+  { t:'Meterse en el traje Feitian', x:'El traje chino Feitian («volar al cielo») nació del Orlan ruso: tiene una puerta en la espalda, donde va la mochila con el oxígeno y las baterías. Te metes de pie, primero las piernas y después los brazos, y un compañero cierra la puerta. Pesa unos 130 kg en la Tierra; aquí no pesa nada.',
+    run(next){ const go = () => { Q.suit(false); helmet(true); next(); }; if (intr.whichModule(cam.position) !== 'wentian') goTo('wentian', go); else go(); } },
+  { t:'Respirar oxígeno puro', x:'El Feitian trabaja a unos 40 kPa, menos de la mitad de la presión de la cabina. Antes de bajar la presión hay que respirar oxígeno puro un buen rato para sacar el nitrógeno de la sangre y evitar las burbujas que les dan a los buzos. Aquí, 8 segundos.',
+    run(next){ tween(8, (k) => setProg(k), next); } },
+  { t:'Pasar a la esclusa y cerrar la escotilla', x:'La esclusa está al fondo de Wentian, entre la cabina de trabajo y la sección de servicio. Se cierra la escotilla de atrás para que, al sacar el aire, no se escape el de la estación.',
+    run(next){ Q.state.inLock = true; Q.inner(true); tween(1.7, () => {}, () => flyTo(Q.lockCenter, Q.lockLook, () => { Q.inner(false); tween(1.7, () => {}, next); })); } },
+  { t:'Sacar el aire', x:'Una válvula deja salir el aire de la esclusa al espacio, poco a poco, hasta llegar a cero. Al final ya no se escucha nada: el sonido necesita aire para viajar.',
+    run(next){ tween(9, (k) => { const p = 101.3*(1 - k)**1.6; Q.press(p, p < .5 ? 'VACÍO' : 'VENTEO AL ESPACIO'); setSoundLevel(p/101.3); setProg(k); }, next); } },
+  { t:'Abrir la escotilla exterior', x:'Esta escotilla es más ancha que la del nodo de Tianhe, para salir con el traje puesto y sacar herramientas grandes. Afuera de la esclusa hay 22 enchufes donde se instalan experimentos que quedan al vacío.',
+    run(next){ Q.outer(true); tween(2.4, () => {}, next); } },
+  { t:'Salir al espacio', x:'Ya estás afuera, atado a la estación. Muévete con las flechas o W A S D; arrastra para mirar. En las caminatas el brazo robótico grande lleva a un astronauta parado en su punta. En diciembre de 2024, Cai Xuzhe y Song Lingdong estuvieron afuera 9 horas y 6 minutos: la caminata espacial más larga de la historia. Cuando termines, vuelve a la esclusa.',
+    run(next){ goOutside(); next(); } },
+  { t:'Volver a la esclusa y cerrar', x:'Se entra con los pies primero, se cierra la escotilla exterior y se asegura.',
+    run(next){ goInsideLock(); Q.outer(false); tween(2.4, () => {}, next); } },
+  { t:'Meter aire a la esclusa', x:'Se llena la esclusa con aire de la estación hasta 101,3 kPa, la misma presión que al nivel del mar.',
+    run(next){ tween(6, (k) => { const p = 101.3*k; Q.press(p, k < 1 ? 'PRESURIZANDO' : 'CABINA NORMAL'); setSoundLevel(k); setProg(k); }, next); } },
+  { t:'Abrir la escotilla y salir del traje', x:'De vuelta en la estación. Se abre la puerta de la espalda y se sale del Feitian. Los trajes nuevos que llegaron en 2025 y 2026 aguantan 20 caminatas o 4 años.',
+    run(next){ Q.inner(true); tween(1.7, () => {}, () => flyTo(Q.eqCenter, Q.backLook, () => { Q.state.inLock = false; Q.suit(true); helmet(false); next(); })); } },
+];
+function setProg(k){ const i = document.querySelector('#evaProg i'); if (i) i.style.width = (k*100).toFixed(0) + '%'; }
+function helmet(on){ $('helmet').hidden = !on; $('suitHud').hidden = !on; }
+function startEVA(){ EVA.step = 0; EVA.busy = false; panelEVA(); barEVA(); }
+function nextEVA(){
+  if (EVA.busy || EVA.step < 0 || EVA.step >= EVA_STEPS.length) return;
+  EVA.busy = true; barEVA(); setProg(0);
+  EVA_STEPS[EVA.step].run(() => { EVA.busy = false; EVA.step++; if (EVA.step >= EVA_STEPS.length){ EVA.step = -1; barInside(); panelInside('wentian'); return; } panelEVA(); barEVA(); });
+}
+function cancelEVA(){ if (EVA.out || EVA.step > 4) return; Q.inner(true); Q.state.inLock = false; Q.suit(true); helmet(false); Q.press(101.3, 'CABINA NORMAL'); setSoundLevel(1); EVA.step = -1; EVA.busy = false; barInside(); panelInside('wentian'); }
+function panelEVA(){
+  $('hd').innerHTML = `<div class="k">Esclusa de Wentian · actividad extravehicular</div><h2>Caminata espacial</h2><p>Haz cada paso como lo hacen los astronautas de verdad.</p>`;
+  $('bd').innerHTML = `<ol class="steps">${EVA_STEPS.map((s, i) => `<li class="${i < EVA.step ? 'done' : i === EVA.step ? 'now' : ''}"><b>${s.t}</b><div class="x">${s.x}${i === EVA.step ? '<div class="prog" id="evaProg"><i></i></div>' : ''}</div></li>`).join('')}</ol>
+    <div class="src">La primera caminata desde Tiangong fue el 4 de julio de 2021, por el nodo de Tianhe. Desde septiembre de 2022 casi todas salen por esta esclusa.</div>`;
+  $('bd').querySelector('li.now')?.scrollIntoView({ block:'nearest' });
+}
+function barEVA(){
+  const s = EVA_STEPS[EVA.step];
+  $('bar').innerHTML = `<div class="g"><button class="tb pri" id="evaGo" ${EVA.busy ? 'disabled' : ''}>${EVA.busy ? '⏳ ' + s.t + '…' : '▶ ' + s.t}</button>${!EVA.out && EVA.step <= 4 ? '<button class="tb" id="evaX">✕ Cancelar</button>' : ''}</div>
+    <div class="g"><button class="tb" id="bSnd" aria-pressed="${!!snd}">🔊 Sonido</button></div>`;
+  $('evaGo').onclick = nextEVA; $('evaX') && ($('evaX').onclick = cancelEVA); $('bSnd').onclick = () => toggleSound($('bSnd'));
+}
+// afuera: la escena exterior, atado a la escotilla
+let tether = null;
+function goOutside(){
+  EVA.out = true; EVA.t0 = performance.now(); EVA.anchor = Q.hatchOut.clone().addScaledVector(Q.hatchDir, -.4);
+  station.setDate(simT); station.root.visible = true; intr.root.visible = false;
+  EVA.boxes = [];
+  station.root.updateMatrixWorld(true);
+  station.root.traverse(o => { if (!o.userData.body) return; let v = true; for (let p = o; p && p !== station.root; p = p.parent) v = v && p.visible; if (v) EVA.boxes.push(new THREE.Box3().setFromObject(o).expandByScalar(.35)); });
+  for (const id of ['v-shenzhou','v-tianzhou']){ const o = station.parts.get(id); if (o && o.visible) EVA.boxes.push(new THREE.Box3().setFromObject(o).expandByScalar(.2)); }
+  cam.position.copy(Q.hatchOut).addScaledVector(Q.hatchDir, 1.6); const d = Q.outLook ? Q.outLook.clone().sub(cam.position).normalize() : Q.hatchDir; look.yaw = Math.atan2(-d.x, -d.z); look.pitch = Math.asin(Math.max(-1, Math.min(1, d.y))); vel.set(0,0,0);
+  if (!tether){ tether = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length:16 }, () => V(0,0,0))), new THREE.LineBasicMaterial({ color:0xd8d8d0 })); }
+  ext.add(tether); setSoundLevel(0);
+}
+function goInsideLock(){ EVA.out = false; ext.remove(tether); station.root.visible = false; intr.root.visible = true; cam.position.copy(Q.lockCenter); const d = Q.lockLook.clone().sub(Q.lockCenter); look.yaw = Math.atan2(-d.x, -d.z); look.pitch = 0; }
+function evaOK(p){ if (p.distanceTo(EVA.anchor) > 25) return false; for (const b of EVA.boxes) if (b.containsPoint(p)) return p.distanceTo(Q.hatchOut) < 1.6; return true; }
+function stepTether(){
+  const a = EVA.anchor, b = cam.position.clone().add(V(0, -.35, 0).applyQuaternion(cam.quaternion)), pts = [], sag = Math.max(0, 25 - a.distanceTo(b))*.06;
+  for (let i = 0; i < 16; i++){ const t = i/15, p = a.clone().lerp(b, t); p.y -= Math.sin(t*Math.PI)*sag; pts.push(p); }
+  tether.geometry.setFromPoints(pts);
+}
+function suitHud(){
+  if ($('suitHud').hidden) return;
+  const min = EVA.out ? (performance.now() - EVA.t0)/60000 : 0, o2 = Math.max(0, 100 - min*.21), dist = EVA.out ? cam.position.distanceTo(EVA.anchor) : 0;
+  $('suitHud').innerHTML = `FEITIAN · O₂ ${o2.toFixed(0)} % · TRAJE ${EVA.out || EVA.step >= 4 ? '40,0' : '101,3'} kPa · ${EVA.out ? `CUERDA ${dist.toFixed(1)} / 25 m · ${lastLit ? '☀ AL SOL' : '🌙 SOMBRA'}` : 'DENTRO DE LA ESTACIÓN'}`;
+}
+
+// ---------- 3 · armado ----------
+let flightIdx = FLIGHTS.length - 1, playing = null, hl = [];
+function barArmado(){
+  $('bar').innerHTML = `<div class="g" style="flex:1;min-width:220px"><input type="range" class="tl" id="tl" min="0" max="${FLIGHTS.length-1}" value="${flightIdx}" aria-label="Vuelo de armado"></div>
+    <div class="g"><button class="tb" id="bPrev">◀</button><button class="tb" id="bPlay">▶ Reproducir</button><button class="tb" id="bNext">▶|</button></div>
+    <div class="g"><button class="tb pri" id="bLaunch">🚀 Ver el lanzamiento</button></div>`;
+  $('tl').oninput = () => pickFlight(+$('tl').value);
+  $('bPrev').onclick = () => pickFlight(Math.max(0, flightIdx - 1)); $('bNext').onclick = () => pickFlight(Math.min(FLIGHTS.length-1, flightIdx + 1));
+  $('bPlay').onclick = () => { if (playing){ clearInterval(playing); playing = null; $('bPlay').textContent = '▶ Reproducir'; return; }
+    if (flightIdx >= FLIGHTS.length - 1) pickFlight(0); $('bPlay').textContent = '⏸ Pausa';
+    playing = setInterval(() => { if (flightIdx >= FLIGHTS.length - 1){ clearInterval(playing); playing = null; $('bPlay').textContent = '▶ Reproducir'; return; } pickFlight(flightIdx + 1); }, 2600); };
+  $('bLaunch').onclick = () => startLaunch(FLIGHTS[flightIdx]);
+}
+function pickFlight(i){
+  flightIdx = i; const f = FLIGHTS[i], t = D(f.d) + 20*864e5; station.setDate(t);
+  if ($('tl')) $('tl').value = i;
+  hl.forEach(h => h.parent && h.parent.remove(h)); hl = [];
+  // encuadre: la cámara se aleja o se acerca según el tamaño de la estación en esa fecha
+  const bb = new THREE.Box3(); station.root.children.forEach(o => { if (o.visible) bb.expandByObject(o); });
+  if (!bb.isEmpty()){ const c = bb.getCenter(V(0,0,0)), rad = bb.getSize(V(0,0,0)).length()/2, d = Math.max(28, rad*2.1);
+    const dir = cam.position.clone().sub(ctl.target).normalize(); ctl.target.copy(c); cam.position.copy(c).addScaledVector(dir, d); }
+  for (const id of [...f.add, ...(f.move || [])]){ const o = station.parts.get(id); if (!o || !o.visible) continue; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) continue; const h = new THREE.Box3Helper(b, 0xffb547); ext.add(h); hl.push(h); }
+  const veh = VEH[f.veh];
+  $('hd').innerHTML = `<div class="k">Vuelo ${f.id} · ${i+1} de ${FLIGHTS.length}</div><div class="date">${fdate(f.d)}</div><h2>${f.t}</h2><p>${f.x}</p>`;
+  $('bd').innerHTML = `<dl class="kv"><dt>Cohete</dt><dd>${veh.name}${f.orb ? ' ' + f.orb : ''}</dd><dt>Desde</dt><dd>${SITES[f.site]}</dd><dt>País</dt><dd>${veh.pais}</dd></dl>
+    <button class="tb pri" id="bL2" style="width:100%;margin:6px 0 10px">🚀 Ver cómo despegó</button>
+    <h3>Todos los vuelos del armado</h3><ul class="pl">${FLIGHTS.map((x, k) => `<li><button data-f="${k}" aria-current="${k === i}"><span class="n">${k+1}</span><b>${x.t}</b><span class="s">${fdate(x.d)} · ${VEH[x.veh].name}${x.orb ? ' ' + x.orb : ''}</span></button></li>`).join('')}</ul>
+    <div class="src">Fuentes: <ul><li><a href="https://en.wikipedia.org/wiki/Tiangong_space_station">Tiangong · cronología</a></li><li><a href="https://www.space.com/china-completes-tiangong-space-station">Space.com</a>, SpaceNews y Xinhua (Tianzhou‑10 y Shenzhou‑24, 2026)</li></ul></div>`;
+  $('bL2').onclick = () => startLaunch(f);
+  $('bd').querySelectorAll('[data-f]').forEach(b => b.onclick = () => pickFlight(+b.dataset.f));
+  $('bd').querySelector('[aria-current=true]')?.scrollIntoView({ block:'nearest' });
+}
+
+// ---------- lanzamiento ----------
+let launch = null;
+function startLaunch(f){
+  if (playing){ clearInterval(playing); playing = null; }
+  hl.forEach(h => h.parent && h.parent.remove(h)); hl = [];
+  launch = new Launch({ renderer, station, ext, cam, ctl, draw:drawStation, onOrbit:() => { $('hd').querySelector('h2') && ($('hd').querySelector('p').textContent = 'Arrastra para mirar la llegada desde cualquier lado.'); } }, f, VEH[f.veh], SITES[f.site], (s) => {
+    $('l-t').textContent = s.t; $('l-ev').textContent = s.ev; $('l-h').textContent = s.h; $('l-v').textContent = s.v; });
+  $('lnch').hidden = false; ctl.enabled = false;
+  $('bar').innerHTML = `<div class="g"><small>Velocidad</small>${[1,5,20].map(s => `<button class="tb" data-ls="${s}" aria-pressed="${s===5}">×${s}</button>`).join('')}</div>
+    <div class="g"><button class="tb" id="lCam">🎥 Cambiar cámara</button><button class="tb" id="lSkip">⏭ Ir a la estación</button><button class="tb" id="lEnd">✕ Salir</button></div>`;
+  $('bar').querySelectorAll('[data-ls]').forEach(b => b.onclick = () => { launch.speed = +b.dataset.ls; $('bar').querySelectorAll('[data-ls]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $('lCam').onclick = () => launch.nextCam(); $('lSkip').onclick = () => launch.skip();
+  $('lEnd').onclick = () => setMode('armado');
+  const veh = VEH[f.veh];
+  $('hd').innerHTML = `<div class="k">${veh.name}${f.orb ? ' ' + f.orb : ''} · ${fdate(f.d)}</div><h2>${f.t}</h2><p>${SITES[f.site]}. ${veh.name} mide ${veh.alto}.</p>`;
+  $('bd').innerHTML = `<h3>Cronología del ascenso</h3><ul class="pl">${veh.ev.map(([t, e]) => `<li><button><span class="n">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</span><b>${e}</b></button></li>`).join('')}</ul>
+    <p style="color:var(--dim);font-size:12.5px;margin-top:10px">Tiempos aproximados de cada etapa para este cohete. Las Shenzhou y Tianzhou de hoy alcanzan la estación en unas 3 a 6 horas; los módulos tardaron unas 13 horas. Aquí lo resumimos en la llegada final.</p>`;
+}
+
+// ---------- bucle ----------
+function resize(){ renderer.setSize(innerWidth, innerHeight); if (mode !== 'dentro') cam.fov = innerWidth < innerHeight ? 72 : 55; for (const c of [cam, gcam]){ c.aspect = innerWidth/innerHeight; c.updateProjectionMatrix(); } }
+addEventListener('resize', resize);
+let frames = 0, tPrev = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - tPrev)/1000); tPrev = now;
+  if (!cine) simT += dt*1000*(mode === 'orbita' ? speed : 1);
+  if (!orbit) return;
+  if (launch){ launch.step(dt); if (launch.phase === 'orb'){ ctl.update(); orbit.at(new Date(simT)); sunECI(simT, sunE); } launch.render(); return; }
+  orbit.at(new Date(simT)); sunECI(simT, sunE);
+  if (mode === 'orbita' && view === 'globo'){
+    const s = sky.update(orbit, sunE, simT, 'globe');
+    const toG = new THREE.Matrix4().makeBasis(V(1,0,0), V(0,0,-1), V(0,1,0));
+    issDot.position.copy(orbit.r).applyMatrix4(toG);
+    const lat = -2.19*Math.PI/180, lon = -79.89*Math.PI/180, ecef = V(Math.cos(lat)*Math.cos(lon), Math.cos(lat)*Math.sin(lon), Math.sin(lat)).multiplyScalar(6378 + 20);
+    gyeDot.position.copy(ecef.applyAxisAngle(V(0,0,1), orbit.gmst)).applyMatrix4(toG);
+    if (Math.abs(simT - orbitDrawnAt) > 60e3) drawOrbitGlobe();
+    gctl.update(); renderer.setClearColor(0x000000); renderer.clear(); renderer.render(sky.scene, gcam);
+    for (const [el, p] of [[lblISS, issDot.position], [lblGYE, gyeDot.position]]){ const q = p.clone().project(gcam), occl = p.clone().normalize().dot(gcam.position.clone().sub(p)) < 0;
+      el.hidden = q.z > 1 || occl; el.style.left = (q.x*.5+.5)*innerWidth + 'px'; el.style.top = (-q.y*.5+.5)*innerHeight + 'px'; }
+    if ((frames++ % 15) === 0) liveOrbit();
+    return;
+  }
+  for (let i = tasks.length - 1; i >= 0; i--){ const t = tasks[i]; t.t += dt; t.fn(Math.min(1, t.t/t.dur)); if (t.t >= t.dur){ tasks.splice(i, 1); t.done && t.done(); } }
+  if (cine){ stepCine(dt); if (cine){ drawStation(ext, cine.cam); return; } }
+  if (mode === 'dentro'){ stepInside(dt); intr.update(now/1000, dt); }
+  else ctl.update();
+  drawStation(mode === 'dentro' && !EVA.out ? inn : ext);
+  if ((frames++) % 10 === 0){ suitHud(); if (winOn && orbit){ const g = orbit.geo(); $('where').textContent = `Debajo de ti: ${Math.abs(g.lat).toFixed(1)}° ${g.lat >= 0 ? 'N' : 'S'}, ${Math.abs(g.lon).toFixed(1)}° ${g.lon >= 0 ? 'E' : 'O'} · ${lastLit ? 'de día' : 'de noche'}`; } }
+  if ((frames++ % 15) === 0 && mode === 'orbita') liveOrbit();
+}
+// dibuja la Tierra de fondo y la estación (por fuera o por dentro) con la luz real del Sol
+let lastLit = true;
+function drawStation(scn = ext, c = cam){
+  const s = sky.update(orbit, sunE, simT, 'station'); lastLit = s.lit;
+  sun.position.copy(s.sunLocal).multiplyScalar(150); sun.target.position.set(0,0,0); sun.intensity = s.lit ? 3.4 : 0;
+  earthShine.intensity = .55*Math.max(0, Math.min(1, s.sunLocal.y + .25)) + .03;
+  station.track(s.sunLocal);
+  gcam.quaternion.copy(c.quaternion); gcam.position.copy(c.position).multiplyScalar(.001); gcam.fov = c.fov; gcam.aspect = c.aspect; gcam.near = .02; gcam.far = 4e5; gcam.updateProjectionMatrix();
+  renderer.setClearColor(0x000000); renderer.clear(); renderer.render(sky.scene, gcam); renderer.clearDepth();
+  renderer.toneMappingExposure = scn === inn ? .78 : 1; renderer.render(scn, c); renderer.toneMappingExposure = 1;
+}
+
+// ---------- panel de información: se puede minimizar (en el celular empieza minimizado) ----------
+function setPanel(min, save = true){
+  document.body.classList.toggle('min', min);
+  $('sideT').textContent = min ? '▴ Ver info' : '▾ Ocultar'; $('sideT').setAttribute('aria-expanded', String(!min));
+  $('sideT').title = min ? 'Mostrar la descripción' : 'Minimizar la descripción para ver la estación';
+  if (save) try { localStorage.setItem('tiangong-panel-min', min ? '1' : '0'); } catch {}
+}
+$('sideT').onclick = () => setPanel(!document.body.classList.contains('min'));
+{ let saved = null; try { saved = localStorage.getItem('tiangong-panel-min'); } catch {}
+  setPanel(saved === null ? innerWidth <= 900 : saved === '1', false); }
+// la barra de botones y las flechas se acomodan a la altura real del panel
+new ResizeObserver(() => document.body.style.setProperty('--sideH', $('side').offsetHeight + 'px')).observe($('side'));
+
+// ---------- inicio ----------
+await initOrbit();
+const startMode = (location.hash || '').slice(1);
+setMode(['orbita','dentro','armado'].includes(startMode) ? startMode : 'orbita');
+$('ldg').style.opacity = 0; setTimeout(() => $('ldg').hidden = true, 700);
+requestAnimationFrame(loop);
+window.__iss = { skip(){ if (travel) travel.t = .999; for (const t of tasks) t.t = t.dur - .01; }, tasks, EVA, runAct, nextEVA, startTransposicion, startVentana, startFuturo, playMoment, get cine(){ return cine; }, FLIGHTS, renderer, look, setTime:(t) => { simT = t; }, get simT(){ return simT; }, cam, station, intr, setMode, goTo, get orbit(){ return orbit; }, selectSpot, pickFlight, startLaunch, get launch(){ return launch; } };
+</script>
+</body>
+</html>
