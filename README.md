@@ -83,6 +83,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   `interactivo.js` agrega lo que se puede hacer por dentro: entrar a las cabinas para dormir (4 en Harmony, 2 kayutas en Zvezdá),
   salir a una caminata espacial desde la esclusa Quest (traje, despresurización y salida atado a la estación) y experimentos en los laboratorios
   (guantera con agua en Destiny, ventana de ciencia, huerto Veggie en Columbus y CubeSats desde Kibō). Las texturas se dibujan en canvas (`tex.js`): no descarga imágenes nuevas.
+  `mir/` es la Mir (1986–2001): reutiliza los módulos, texturas y la órbita de `iss/`; órbita histórica con TLE sintético (51,6°, ≈ 390 km) y deslizador de fecha; interior con kayutas, esclusa de Kvant‑2 con trajes Orlan, invernadero Svet y el incendio de 1997 (`interactivo.js`); escenas del choque de la Progress M‑34 y de la reentrada de 2001; armado con 7 vuelos (Protón‑K y STS‑74).
 - `tools/hornear_osm.py`: descarga los edificios de OpenStreetMap y los guarda en `edificios-osm.bin` (formato compacto OSB2);
   un flujo de GitHub Actions lo ejecuta una vez al mes.
 - `datos/incrustado.js`: copia de datos y texturas para abrir `index.html` con doble clic (sin servidor). En la web no se descarga.
