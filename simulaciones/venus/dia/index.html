@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El día más largo que el año · Venus</title>
+<meta name="description" content="Venus gira al revés y muy despacio: una vuelta sobre sí mismo (243,02 días) dura más que su año (224,70 días), el Sol sale por el oeste cada 116,75 días y las nubes dan la vuelta en unos 4 días (superrotación).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la órbita de Venus a pantalla completa, "reloj doble" y cielo del muñequito a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.88); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --ven:#f2c27a; --ven-ink:#2a1804;
+  --sun:#ffc94a; --rot:#ff8a5c; --orb:#7fd8ff; --sol:#ffb547; --earth:#6fb2ff; --cloud:#e9e2cf; --ok:#7ee2a8;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ven)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ven);border-color:var(--ven);color:var(--ven-ink)}
+.chip:hover{border-color:var(--line2)}
+.chip.cl{border-color:var(--cloud)}
+.chip.cl[aria-pressed=true]{background:var(--cloud);color:#1d1a12}
+/* reloj doble */
+.clock{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:320px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.clock h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.date{font:500 13px var(--f-data);color:var(--ink);margin:2px 0 6px}
+.speed{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.speed .chip{padding:4px 8px;font-size:12px}
+.dials{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.dial{text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 4px;background:rgba(255,255,255,.02)}
+.dial svg{width:64px;height:64px;display:block;margin:0 auto}
+.dial b{display:block;font:500 15px var(--f-data);margin-top:2px}
+.dial small{display:block;font-size:11px;color:var(--dim);line-height:1.3}
+.dial.r b{color:var(--rot)} .dial.o b{color:var(--orb)} .dial.s b{color:var(--sun)}
+.msg{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--dim);min-height:2.9em}
+.msg b{color:var(--ink)}
+.sky{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.sky h3{margin:0 0 4px;font:600 12.5px var(--f-display);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+#skyc{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#07080d}
+.skyinfo{font-size:12px;color:var(--dim);margin-top:4px;line-height:1.4}
+.skyinfo b{color:var(--sun);font-weight:500}
+/* tarjeta */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:390px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--ven);border-color:var(--ven);color:var(--ven-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--ven)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);text-align:right}
+.src a{color:var(--orb)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.formula{font:500 12.5px var(--f-data);background:#07080d;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.6}
+.formula .r{color:var(--rot)} .formula .o{color:var(--orb)} .formula .s{color:var(--sun)}
+svg.fig{width:100%;height:auto;display:block;background:#07080d;border-radius:8px;border:1px solid var(--line);margin:6px 0}
+.play{border:1px solid var(--line2);border-radius:10px;padding:10px;margin:8px 0;background:rgba(255,255,255,.02)}
+.play .row{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.play .row .chip{font-size:12px;padding:4px 8px}
+input[type=range]{width:100%;accent-color:var(--ven);margin:4px 0}
+.big{font:500 22px var(--f-data);color:var(--sun)}
+.big.inf{color:var(--ok)}
+/* etiquetas */
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.lbl i{font-style:normal;font-weight:500;color:var(--dim);display:block;font-size:10.5px}
+.warn{position:fixed;z-index:3;font-size:11px;color:var(--faint);pointer-events:none;text-shadow:0 1px 2px #000;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--bot));text-align:center;width:max-content;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(28px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--sun)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .clock{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .clock h2{display:none}
+  .date{margin:0 0 2px;font-size:11.5px}
+  .speed{margin:4px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .speed .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .dials{margin-top:5px;gap:4px}
+  .dial{padding:3px;display:grid;grid-template-columns:34px 1fr;align-items:center;text-align:left;gap:4px}
+  .dial svg{width:34px;height:34px;margin:0}
+  .dial b{font-size:12px;margin:0}
+  .dial small{font-size:9.5px;line-height:1.15}
+  .msg{display:none}
+  .sky{margin-top:5px;padding-top:5px;display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center}
+  .sky h3{display:none}
+  #skyc{height:70px}
+  .skyinfo{font-size:11px;margin:0}
+  .card{width:auto;left:var(--gl);top:auto;height:31vh}
+  .toast{bottom:calc(31vh + 26px + var(--bot))}
+  .warn{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Venus girando al revés mientras da la vuelta al Sol"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Venus · física real</div><h1>El día más largo que el año</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="orbit" aria-pressed="true">Órbita</button>
+    <button class="chip" data-view="near" aria-pressed="false">Venus de cerca</button>
+    <button class="chip cl" id="clouds" aria-pressed="false">Ver las nubes</button>
+  </div>
+</div>
+
+<section class="clock panel" aria-label="Reloj doble">
+  <h2>Reloj doble</h2>
+  <div class="date" id="date">—</div>
+  <div class="speed" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" data-spd="0" aria-pressed="false">Pausa</button>
+    <button class="chip" data-spd="1" aria-pressed="false">1 día/s</button>
+    <button class="chip" data-spd="5" aria-pressed="true">5 días/s</button>
+    <button class="chip" data-spd="20" aria-pressed="false">20 días/s</button>
+    <button class="chip" id="reset">Empezar de nuevo</button>
+  </div>
+  <div class="dials">
+    <div class="dial r"><svg id="dR" viewBox="-50 -50 100 100"></svg><div><b id="nR">0,00</b><small>vueltas sobre sí mismo</small></div></div>
+    <div class="dial o"><svg id="dO" viewBox="-50 -50 100 100"></svg><div><b id="nO">0,00</b><small>vueltas al Sol (años)</small></div></div>
+    <div class="dial s"><svg id="dS" viewBox="-50 -50 100 100"></svg><div><b id="nS">0,00</b><small>días solares (amaneceres)</small></div></div>
+  </div>
+  <div class="msg" id="msg">—</div>
+  <div class="sky">
+    <h3>El cielo del muñequito</h3>
+    <canvas id="skyc" aria-label="Cielo visto por el muñequito, mirando al norte: el oeste a la izquierda y el este a la derecha"></canvas>
+    <div class="skyinfo" id="skyinfo">—</div>
+  </div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="reves" aria-pressed="true">Al revés</button>
+    <button data-tab="dia" aria-pressed="false">Día y año</button>
+    <button data-tab="juega" aria-pressed="false">Cambia el giro</button>
+    <button data-tab="nubes" aria-pressed="false">Nubes veloces</button>
+    <button data-tab="tierra" aria-pressed="false">Tierra vs Venus</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<div class="warn" id="warn">Tamaños de Venus, del Sol y del muñequito muy agrandados · órbitas casi circulares, posiciones ilustrativas</div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const nf = (x, d=1) => x.toFixed(d).replace('.', ',');
+const TAU = Math.PI*2;
+
+/* ---------- Datos reales (NASA NSSDCA, hojas de datos de Venus y de la Tierra) ----------
+   Venus: rotación sideral −5832,6 h = 243,025 días (el signo menos = gira al revés), periodo orbital 224,701 días,
+   duración del día solar 2802,0 h = 116,75 días, oblicuidad 177,36°, radio medio 6051,8 km, distancia media 108,21 millones de km.
+   Tierra: rotación sideral 23,9345 h, periodo orbital 365,256 días, distancia media 149,6 millones de km. */
+const V = { Psid:243.025, Porb:224.701, Dsol:116.75, R:6051.8, a:108.21, obl:177.36 };
+const E = { Psid:23.9345/24, Porb:365.256, a:149.60 };
+const CLOUD_P = 4;            // las nubes de arriba dan la vuelta en unos 4 días (aprox., JAXA/Akatsuki)
+const CLOUD_H = 70;           // cima de las nubes, ~70 km (aprox.)
+// día solar: 1/Ds = |ω_giro − ω_órbita|, con ω positivo en el sentido en que el planeta recorre su órbita.
+const solarDay = (rotSigned, Porb) => { const w = 1/rotSigned - 1/Porb; return Math.abs(w) < 1e-12 ? Infinity : 1/Math.abs(w); };
+const DS_V = solarDay(-V.Psid, V.Porb), DS_E = solarDay(E.Psid, E.Porb);
+
+/* ---------- Estado ---------- */
+const S = { t:0, spd:5, view:'orbit', clouds:false, rot:-V.Psid, spin:0, cloudA:0, sunrises:0, lastAlt:null };
+
+/* ---------- Escena ---------- */
+const OR = 10, ER = OR*E.a/V.a, VR = 1.5;          // radio de órbita de Venus = 10 unidades; Tierra a escala de distancias
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 5000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.minDistance = 2.5; controls.maxDistance = 200;
+
+(function stars(){ const g = new THREE.BufferGeometry(), N = 2200, p = new Float32Array(N*3);
+  for (let i=0;i<N;i++){ const u = Math.random()*2-1, t = Math.random()*TAU, s = Math.sqrt(1-u*u), r = 1500;
+    p[i*3]=r*s*Math.cos(t); p[i*3+1]=r*u; p[i*3+2]=r*s*Math.sin(t); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa6c8, size:1.2, sizeAttenuation:false }))); })();
+scene.add(new THREE.AmbientLight(0xffffff, 0.06));
+const sunLight = new THREE.PointLight(0xfff2dd, 3.2, 0, 0); scene.add(sunLight);
+
+function glowTex(){ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64,64,4,64,64,64); g.addColorStop(0,'rgba(255,240,200,1)'); g.addColorStop(.25,'rgba(255,200,90,.55)'); g.addColorStop(1,'rgba(255,160,40,0)');
+  x.fillStyle = g; x.fillRect(0,0,128,128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1.1, 32, 16), new THREE.MeshBasicMaterial({ color:0xffd27a }));
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex(), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
+glow.scale.setScalar(7); sunMesh.add(glow); scene.add(sunMesh);
+
+function ring(r, color, dashed){
+  const pts = []; for (let i=0;i<=256;i++){ const a = i/256*TAU; pts.push(new THREE.Vector3(r*Math.cos(a), 0, -r*Math.sin(a))); }
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const m = dashed ? new THREE.LineDashedMaterial({ color, dashSize:.5, gapSize:.4, transparent:true, opacity:.45 }) : new THREE.LineBasicMaterial({ color, transparent:true, opacity:.55 });
+  const l = new THREE.Line(g, m); if (dashed) l.computeLineDistances(); scene.add(l); return l; }
+ring(OR, 0x7fd8ff, false); ring(ER, 0x6fb2ff, true);
+// flechas del sentido de la órbita (antihorario visto desde el norte de la eclíptica)
+for (let k=0;k<6;k++){ const a = k/6*TAU + .3, c = new THREE.Mesh(new THREE.ConeGeometry(.16,.5,12), new THREE.MeshBasicMaterial({ color:0x7fd8ff }));
+  c.position.set(OR*Math.cos(a), 0, -OR*Math.sin(a)); const tg = new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a));
+  c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), tg); scene.add(c); }
+
+// superficie ilustrativa (las nubes no dejan ver el suelo; no es un mapa real)
+function surfaceTex(){ const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#9a5a2c'; x.fillRect(0,0,1024,512);
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647;
+  for (let i=0;i<900;i++){ const px = rnd()*1024, py = 40 + rnd()*432, r = 4 + rnd()*60*rnd();
+    x.fillStyle = rnd() < .5 ? `rgba(70,35,15,${.08+rnd()*.18})` : `rgba(220,150,90,${.06+rnd()*.14})`;
+    x.beginPath(); x.ellipse(px, py, r*1.6, r, rnd()*3, 0, TAU); x.fill(); }
+  for (let i=0;i<40;i++){ const px = rnd()*1024, py = 60 + rnd()*392; x.strokeStyle = 'rgba(50,25,10,.35)'; x.lineWidth = 1 + rnd()*2;
+    x.beginPath(); x.arc(px, py, 3 + rnd()*14, 0, TAU); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+
+const venus = new THREE.Group(); scene.add(venus);
+const spinG = new THREE.Group(); venus.add(spinG);
+const ground = new THREE.Mesh(new THREE.SphereGeometry(VR, 64, 32), new THREE.MeshStandardMaterial({ map:surfaceTex(), roughness:1, metalness:0 }));
+spinG.add(ground);
+// meridiano del muñequito, para ver girar el suelo
+{ const pts = []; for (let i=0;i<=64;i++){ const a = -Math.PI/2 + i/64*Math.PI; pts.push(new THREE.Vector3(VR*1.004*Math.cos(a), VR*1.004*Math.sin(a), 0)); }
+  spinG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0xffe0b0, transparent:true, opacity:.6 }))); }
+// el muñequito en el ecuador (en +x del grupo que gira)
+const kid = new THREE.Group();
+{ const skin = new THREE.MeshStandardMaterial({ color:0xffd7b0, roughness:.8 }), suit = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.6, emissive:0x222222 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.05,.13,4,10), suit); body.position.y = .14; kid.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.055,16,10), skin); head.position.y = .3; kid.add(head);
+  for (const s of [-1,1]){ const l = new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.11,8), suit); l.position.set(s*.028,.04,0); kid.add(l);
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.12,8), suit); a.position.set(s*.075,.17,0); a.rotation.z = s*.5; kid.add(a); }
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(.04,.1,10), new THREE.MeshBasicMaterial({ color:0xff8a5c })); pin.position.y = .45; pin.rotation.x = Math.PI; kid.add(pin); }
+kid.scale.setScalar(1.05); kid.position.set(VR, 0, 0); kid.rotation.z = -Math.PI/2; spinG.add(kid);
+
+// nubes: la capa de arriba, que da la vuelta en ~4 días
+const texLoader = new THREE.TextureLoader();
+const cloudMat = new THREE.MeshStandardMaterial({ color:0xfff1d6, transparent:true, opacity:0, roughness:1, depthWrite:false });
+texLoader.load('../../tex/venus.webp', t => { t.colorSpace = THREE.SRGBColorSpace; cloudMat.map = t; cloudMat.needsUpdate = true; });
+const cloudG = new THREE.Mesh(new THREE.SphereGeometry(VR*1.09, 64, 32), cloudMat); venus.add(cloudG);
+
+// flecha del giro (no gira con el planeta): arco con punta, en el sentido de las agujas del reloj visto desde el norte
+function spinArrow(color, r, y){ const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color });
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(r, .03, 8, 64, Math.PI*1.4), m); arc.rotation.x = Math.PI/2; g.add(arc);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(.09,.25,12), m);
+  // el arco va de 0 a 1,4π (puntos (cos a, 0, sin a)): horario visto desde arriba. La punta va al final, apuntando hacia adelante.
+  const a1 = Math.PI*1.4; tip.position.set(r*Math.cos(a1), 0, r*Math.sin(a1));
+  tip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3(-Math.sin(a1), 0, Math.cos(a1))); g.add(tip); g.position.y = y; return g; }
+const arrowSpin = spinArrow(0xff8a5c, VR*1.32, .0); venus.add(arrowSpin);
+
+// la Tierra (para comparar la distancia y el año)
+const earth = new THREE.Mesh(new THREE.SphereGeometry(.5, 32, 16), new THREE.MeshStandardMaterial({ color:0x6fb2ff, roughness:.9 }));
+texLoader.load('../../tex/tierra-dia.webp', t => { t.colorSpace = THREE.SRGBColorSpace; earth.material.map = t; earth.material.color.set(0xffffff); earth.material.needsUpdate = true; });
+scene.add(earth);
+
+// etiquetas
+function label(html){ const d = document.createElement('div'); d.className = 'lbl'; d.innerHTML = html; document.body.appendChild(d); return d; }
+const L = { sun:label('Sol'), ven:label('Venus<i>gira al revés ↻</i>'), earth:label('Tierra<i>año de 365 días</i>') };
+const tmpV = new THREE.Vector3();
+function place(el, v, dx=8, dy=-8){ tmpV.copy(v).project(camera);
+  if (tmpV.z > 1){ el.style.display = 'none'; return; }
+  el.style.display = ''; el.style.transform = `translate(${(tmpV.x*.5+.5)*innerWidth + dx}px,${(-tmpV.y*.5+.5)*innerHeight + dy}px)`; }
+
+/* ---------- Física del muñequito ----------
+   Escena: y = norte de la eclíptica. Órbita: ángulo θ = 2π t / P_orb (antihorario visto desde el norte).
+   Giro: ángulo s, con ω = 2π / P_giro (negativo = al revés). El muñequito está en el ecuador; su "arriba" es (cos s, 0, −sin s).
+   Este local = norte × arriba (norte = el de la eclíptica, como cuando se dice "el Sol sale por el oeste"). */
+const orbAng = t => TAU*t/V.Porb;
+function sky(t, spin){ const th = orbAng(t), toSun = [-Math.cos(th), 0, Math.sin(th)];
+  const up = [Math.cos(spin), 0, -Math.sin(spin)], east = [up[2], 0, -up[0]];   // (0,1,0)×up
+  const y = toSun[0]*up[0] + toSun[2]*up[2], x = toSun[0]*east[0] + toSun[2]*east[2];
+  return { alt:Math.asin(Math.max(-1, Math.min(1, y))), ang:Math.atan2(y, x) }; }
+const spinAt = (t) => TAU*t/S.rot;
+// cuánto falta para el próximo amanecer (búsqueda simple hacia adelante)
+function nextEvent(want){ const ds = solarDay(S.rot, V.Porb); if (!isFinite(ds)) return null;
+  const step = ds/720; let a = sky(S.t, S.spin).alt;
+  for (let k=1;k<=760;k++){ const t = S.t + k*step, b = sky(t, S.spin + TAU*k*step/S.rot).alt;
+    if (want === 'rise' ? (a <= 0 && b > 0) : (a > 0 && b <= 0)) return k*step; a = b; }
+  return null; }
+
+/* ---------- Cielo del muñequito (canvas 2D, mirando al norte: oeste a la izquierda, este a la derecha) ---------- */
+const skyc = $('skyc'), sx = skyc.getContext('2d');
+const skyStars = Array.from({length:70}, () => [Math.random(), Math.random()]);
+const cloudPuffs = Array.from({length:9}, (_,i) => [i/9, .15 + Math.random()*.55, .5 + Math.random()*.7]);
+function drawSky(){
+  const w = skyc.clientWidth, h = skyc.clientHeight, dpr = Math.min(devicePixelRatio, 2);
+  if (skyc.width !== Math.round(w*dpr)) { skyc.width = Math.round(w*dpr); skyc.height = Math.round(h*dpr); }
+  sx.setTransform(dpr,0,0,dpr,0,0);
+  const { alt, ang } = sky(S.t, S.spin), e = Math.sin(alt);
+  const hz = h*.82, cx = w/2, r = Math.min(w*.44, hz*.92);
+  // color del cielo según la altura del Sol (si se pudiera ver: en Venus real el cielo está siempre cubierto)
+  const day = Math.max(0, Math.min(1, (e + .08)/.3));
+  const g = sx.createLinearGradient(0,0,0,hz);
+  g.addColorStop(0, `rgb(${10+150*day|0},${12+80*day|0},${30+10*day|0})`); g.addColorStop(1, `rgb(${20+210*day|0},${16+130*day|0},${30+30*day|0})`);
+  sx.fillStyle = g; sx.fillRect(0,0,w,hz);
+  if (day < .6){ sx.fillStyle = `rgba(220,225,255,${.8*(1-day/.6)})`; for (const [a,b] of skyStars) sx.fillRect(a*w, b*hz*.95, 1.2, 1.2); }
+  // arco del Sol
+  sx.strokeStyle = 'rgba(255,201,74,.35)'; sx.setLineDash([3,4]); sx.beginPath(); sx.arc(cx, hz, r, Math.PI, TAU); sx.stroke(); sx.setLineDash([]);
+  // nubes que corren hacia el oeste (izquierda)
+  if (S.clouds){ for (const p of cloudPuffs){ const u = (((p[0] + (S.cloudA - S.spin)/TAU*3) % 1) + 1) % 1, px = u*(w+80) - 40, py = p[1]*hz;
+      sx.fillStyle = `rgba(240,225,190,${.25+.35*day})`; for (let k=0;k<4;k++){ sx.beginPath(); sx.ellipse(px + k*12*p[2], py + (k%2)*4, 16*p[2], 7*p[2], 0, 0, TAU); sx.fill(); } } }
+  // Sol
+  if (alt > -0.12){ const px = cx + r*Math.cos(ang), py = hz - r*Math.sin(ang);
+    const sg = sx.createRadialGradient(px,py,2,px,py,16); sg.addColorStop(0,'rgba(255,250,220,1)'); sg.addColorStop(.4,'rgba(255,205,90,.9)'); sg.addColorStop(1,'rgba(255,170,40,0)');
+    sx.fillStyle = sg; sx.beginPath(); sx.arc(px,py,16,0,TAU); sx.fill(); }
+  // suelo
+  sx.fillStyle = '#3a2412'; sx.fillRect(0,hz,w,h-hz);
+  sx.fillStyle = '#e8d7c0'; sx.font = '600 11px Jost, system-ui, sans-serif'; sx.textBaseline = 'middle';
+  const narrow = w < 230;
+  sx.textAlign = 'left'; sx.fillText(narrow ? 'O' : 'O (oeste)', 6, hz + (h-hz)/2);
+  sx.textAlign = 'right'; sx.fillText(narrow ? 'E' : 'E (este)', w-6, hz + (h-hz)/2);
+  sx.textAlign = 'center'; sx.fillStyle = '#9a9fb3'; sx.fillText(narrow ? 'mirando al N' : 'mirando al norte', cx, hz + (h-hz)/2);
+}
+
+/* ---------- Reloj doble ---------- */
+function dialSVG(el, col){ el.innerHTML = `<circle r="44" fill="none" stroke="#232a3d" stroke-width="6"/><path id="${el.id}a" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/><line id="${el.id}h" x1="0" y1="0" x2="0" y2="-34" stroke="${col}" stroke-width="4" stroke-linecap="round"/><circle r="4" fill="${col}"/>`; }
+dialSVG($('dR'),'#ff8a5c'); dialSVG($('dO'),'#7fd8ff'); dialSVG($('dS'),'#ffc94a');
+function setDial(id, frac, ccw){ const f = ((frac % 1) + 1) % 1, a = (ccw ? -1 : 1)*f*TAU;
+  const x = 44*Math.sin(a), y = -44*Math.cos(a), large = f > .5 ? 1 : 0, sweep = ccw ? 0 : 1;
+  $(id+'a').setAttribute('d', f < 1e-4 ? '' : `M0,-44 A44,44 0 ${large} ${sweep} ${x.toFixed(2)},${y.toFixed(2)}`);
+  $(id+'h').setAttribute('x2', (34*Math.sin(a)).toFixed(2)); $(id+'h').setAttribute('y2', (-34*Math.cos(a)).toFixed(2)); }
+
+/* ---------- Tarjeta ---------- */
+const TABS = {
+  reves: () => `
+    <h3>Un planeta que gira al revés</h3>
+    <p>Casi todos los planetas giran sobre sí mismos en el mismo sentido en que dan la vuelta al Sol: vistos desde arriba (desde el norte), en contra de las agujas del reloj. <b>Venus gira al revés</b>: a favor de las agujas del reloj (la flecha naranja). Su eje está inclinado <b>${nf(V.obl,2)}°</b>: es como si estuviera casi de cabeza.</p>
+    <p>Y gira <b>muy despacio</b>: tarda <b>${nf(V.Psid,2)} días</b> de la Tierra en dar una vuelta completa respecto a las estrellas. El suelo del ecuador se mueve a solo <b>${nf(TAU*V.R/(V.Psid*24),1)} km/h</b>, más o menos lo que camina una persona apurada. En la Tierra el ecuador va a unos 1 670 km/h.</p>
+    <h4>El Sol sale por el oeste</h4>
+    <p>Como el suelo gira hacia el oeste, el cielo parece moverse al revés que en la Tierra: <b>el Sol sale por el oeste y se pone por el este</b>. Míralo en «El cielo del muñequito»: el Sol entra por la izquierda (oeste) y se va por la derecha (este).</p>
+    <div class="note">En el Venus de verdad las nubes cubren todo el cielo y no se ve el disco del Sol: desde el suelo se vería como un día muy nublado, con luz anaranjada. Aquí lo dibujamos como si las nubes no estuvieran, para ver adónde está el Sol.</div>
+    <h4>¿Por qué gira al revés?</h4>
+    <p>Nadie lo sabe con seguridad. Las ideas que estudian los científicos son un gran choque cuando se formaba, o que las mareas del Sol sobre su atmósfera tan gruesa fueron frenando y cambiando su giro durante miles de millones de años. Es una pregunta abierta.</p>`,
+  dia: () => `
+    <h3>Un día que dura más que el año</h3>
+    <p>Hay dos relojes distintos, y el reloj doble de la izquierda los muestra a la vez:</p>
+    <ul><li><b style="color:var(--rot)">Una vuelta sobre sí mismo</b> (respecto a las estrellas): <b>${nf(V.Psid,2)} días</b>.</li>
+    <li><b style="color:var(--orb)">Una vuelta al Sol</b> (un año de Venus): <b>${nf(V.Porb,2)} días</b>.</li></ul>
+    <p>¡El año es más corto que la vuelta sobre sí mismo! Si vivieras en Venus, tu cumpleaños llegaría cuando el planeta todavía no termina de dar una vuelta (le falta un ${nf((1-V.Porb/V.Psid)*100,0)} %).</p>
+    <h4>Y el día solar: de un amanecer al siguiente</h4>
+    <p>Lo que tú llamas «un día» es de un amanecer al siguiente: el <b style="color:var(--sun)">día solar</b>. En Venus el giro (al revés) y la vuelta al Sol (al derecho) se suman, así que el Sol vuelve más pronto de lo que tarda el giro:</p>
+    <div class="formula">1/<span class="s">día solar</span> = 1/<span class="r">${nf(V.Psid,3)}</span> + 1/<span class="o">${nf(V.Porb,3)}</span><br>día solar = <span class="s">${nf(DS_V,2)} días</span> <span style="color:var(--faint)">(calculado aquí)</span></div>
+    <p>La NASA da <b>${nf(V.Dsol,2)} días</b> (2 802 horas): coincide. Más o menos la mitad, unos ${nf(DS_V/2,0)} días seguidos, hay luz, y la otra mitad es de noche. En un año de Venus hay <b>${nf(V.Porb/DS_V,2)}</b> días solares: menos de dos amaneceres por cumpleaños.</p>
+    <h4>En la Tierra el signo es menos</h4>
+    <p>La Tierra gira al derecho, así que el giro y la vuelta al Sol se restan: 1/día = 1/${nf(E.Psid,5)} − 1/${nf(E.Porb,3)} → <b>${nf(DS_E*24,3)} horas</b>. Por eso el día solar de 24 h es unos 4 minutos más largo que el giro respecto a las estrellas (23 h 56 min).</p>`,
+  juega: () => `
+    <h3>Cambia el giro de Venus</h3>
+    <p>Elige cuánto tarda Venus en dar una vuelta sobre sí mismo y en qué sentido. La simulación usa tu giro y la página calcula el nuevo día solar.</p>
+    <div class="play">
+      <div class="row"><button class="chip" data-dir="-1">↻ Al revés</button><button class="chip" data-dir="1">↺ Al derecho</button></div>
+      <input type="range" id="rotP" min="-0.3" max="3" step="0.001" aria-label="Duración de una vuelta">
+      <div>Una vuelta tarda <b id="rotV">—</b></div>
+      <div style="margin-top:6px">Día solar (de un amanecer al siguiente):</div>
+      <div class="big" id="dsV">—</div>
+      <div id="dsTxt" style="color:var(--dim);font-size:12.5px;margin-top:4px">—</div>
+      <div class="row" style="margin-top:8px">
+        <button class="chip" data-pre="venus">Como Venus</button>
+        <button class="chip" data-pre="tierra">Como la Tierra (1 día)</button>
+        <button class="chip" data-pre="lock">Cara fija al Sol</button>
+        <button class="chip" data-pre="back">Al derecho, 300 días</button>
+      </div>
+    </div>
+    <p><b>Prueba «Cara fija al Sol»</b>: girando al derecho en exactamente ${nf(V.Porb,1)} días (lo mismo que tarda en dar la vuelta al Sol), el día solar se hace <b>infinito</b>: siempre es mediodía de un lado y medianoche del otro. Así le pasa a la Luna con la Tierra: siempre nos muestra la misma cara.</p>
+    <p>Y si gira al derecho pero <b>más despacio</b> que su vuelta al Sol, el Sol también sale por el oeste. Para ver salir el Sol por el este hay que girar al derecho y más rápido que la vuelta al Sol, como la Tierra.</p>`,
+  nubes: () => `
+    <h3>Las nubes que corren más que el planeta</h3>
+    <p>El suelo de Venus tarda ${nf(V.Psid,0)} días en dar una vuelta, pero la capa de arriba de las nubes da la vuelta completa en <b>unos ${CLOUD_P} días</b>. Va unas <b>${nf(V.Psid/CLOUD_P,0)} veces</b> más rápido que el suelo y en el mismo sentido (hacia el oeste). A esto se le llama <b>superrotación</b>.</p>
+    <p>A unos ${CLOUD_H} km de altura, una vuelta en ${CLOUD_P} días es una velocidad de unos <b>${nf(TAU*(V.R+CLOUD_H)/(CLOUD_P*24),0)} km/h</b> (cálculo aproximado de esta página: perímetro ÷ tiempo), unos 100 m/s. Es más que los vientos de un huracán muy fuerte en la Tierra. Pero abajo, junto al suelo, el aire casi no se mueve: apenas unos metros por segundo (aprox.).</p>
+    <p>Pulsa <b>«Ver las nubes»</b>: la capa de nubes da muchas vueltas mientras la raya del muñequito apenas se mueve. En el cielo del muñequito las nubes corren hacia la izquierda (oeste).</p>
+    <h4>¿Qué la mantiene?</h4>
+    <p>Es uno de los grandes misterios de Venus. La sonda japonesa <b>Akatsuki</b> (en órbita de Venus de 2015 a 2024) siguió las nubes con sus cámaras y encontró que unas «ondas de marea» que crea el calor del Sol en la atmósfera empujan las nubes y ayudan a mantener la superrotación cerca del ecuador.</p>
+    <div class="note">Las imágenes de las nubes son un mapa ilustrativo. Las velocidades del viento cambian con la latitud, la altura y el tiempo; aquí usamos los valores típicos del ecuador.</div>`,
+  tierra: () => {
+    const rows = [['Vuelta sobre sí mismo', V.Psid, E.Psid], ['Vuelta al Sol (año)', V.Porb, E.Porb], ['Día solar', DS_V, DS_E]];
+    const max = 365.256, bar = (v, y, col) => `<rect x="120" y="${y}" width="${Math.max(1.5, v/max*220).toFixed(1)}" height="9" rx="2" fill="${col}"/><text x="${(124+Math.max(1.5,v/max*220)).toFixed(1)}" y="${y+8}" fill="#ecebf2" font-size="9" font-family="IBM Plex Mono, monospace">${v < 2 ? nf(v*24,1)+' h' : nf(v,1)+' d'}</text>`;
+    return `
+    <h3>Tierra vs Venus</h3>
+    <p>Venus y la Tierra son casi del mismo tamaño, pero sus relojes son muy distintos. Las barras usan la misma escala (días de la Tierra):</p>
+    <svg class="fig" viewBox="0 0 400 ${rows.length*40+16}" role="img" aria-label="Barras de la duración del giro, el año y el día solar en Venus y la Tierra">
+      ${rows.map((r,i) => `<text x="8" y="${18+i*40}" fill="#9a9fb3" font-size="10" font-family="IBM Plex Sans, sans-serif">${r[0]}</text>
+        <text x="8" y="${30+i*40}" fill="#f2c27a" font-size="9" font-family="Jost, sans-serif">Venus</text>${bar(r[1], 22+i*40-12+1, '#f2c27a')}
+        <text x="60" y="${30+i*40}" fill="#6fb2ff" font-size="9" font-family="Jost, sans-serif">Tierra</text>${bar(r[2], 22+i*40, '#6fb2ff')}`).join('')}
+    </svg>
+    <table><tr><th></th><th style="text-align:right">Venus</th><th style="text-align:right">Tierra</th></tr>
+      <tr><td>Sentido del giro</td><td class="n">al revés</td><td class="n">al derecho</td></tr>
+      <tr><td>Vuelta sobre sí mismo</td><td class="n">${nf(V.Psid,2)} d</td><td class="n">23 h 56 min</td></tr>
+      <tr><td>Año</td><td class="n">${nf(V.Porb,2)} d</td><td class="n">${nf(E.Porb,2)} d</td></tr>
+      <tr><td>Día solar</td><td class="n">${nf(DS_V,2)} d</td><td class="n">24 h</td></tr>
+      <tr><td>Días solares en un año</td><td class="n">${nf(V.Porb/DS_V,2)}</td><td class="n">${nf(E.Porb/DS_E - 0,2)}</td></tr>
+      <tr><td>El Sol sale por el</td><td class="n">oeste</td><td class="n">este</td></tr>
+      <tr><td>Inclinación del eje</td><td class="n">${nf(V.obl,2)}°</td><td class="n">23,44°</td></tr>
+      <tr><td>Distancia al Sol</td><td class="n">${nf(V.a,1)} M km</td><td class="n">${nf(E.a,1)} M km</td></tr></table>
+    <p>En la Tierra hay 365 amaneceres por año; en Venus, menos de 2. Un niño de 8 años de la Tierra habría visto en Venus unos ${nf(8*E.Porb/DS_V,0)} amaneceres.</p>`; },
+  datos: () => `
+    <h3>Datos y fuentes</h3>
+    <div class="kv">
+      <span>Rotación sideral</span><b>−5 832,6 h = ${nf(V.Psid,3)} d (retrógrada)</b>
+      <span>Periodo orbital</span><b>${nf(V.Porb,3)} d</b>
+      <span>Día solar (NASA)</span><b>2 802,0 h = ${nf(V.Dsol,2)} d</b>
+      <span>Día solar (calculado)</span><b>${nf(DS_V,2)} d</b>
+      <span>Oblicuidad</span><b>${nf(V.obl,2)}°</b>
+      <span>Radio medio</span><b>${nf(V.R,1)} km</b>
+      <span>Distancia media al Sol</span><b>${nf(V.a,2)} millones de km</b>
+      <span>Nubes de arriba</span><b>una vuelta en ~4 d, ~100 m/s (aprox.)</b>
+    </div>
+    <h4>Cómo está hecha la simulación</h4>
+    <p>Venus da la vuelta al Sol en una órbita circular (la de verdad es casi circular: excentricidad 0,0068) y gira con su periodo real. Para el dibujo el eje se pone exactamente al revés (180°) en vez de 177,36°. El cielo del muñequito se calcula con la dirección al Sol y su vertical en cada momento; los contadores de amaneceres cuentan cada vez que el Sol cruza el horizonte. El suelo es ilustrativo: no es el mapa de radar de Venus. Las posiciones de Venus y la Tierra no corresponden a la fecha de hoy.</p>
+    <h4>Fuentes</h4>
+    <ul class="src">
+      <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html" target="_blank" rel="noopener">NASA NSSDCA · Venus Fact Sheet</a> (rotación, año, día, oblicuidad, radio)</li>
+      <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener">NASA NSSDCA · Earth Fact Sheet</a></li>
+      <li><a href="https://spaceplace.nasa.gov/all-about-venus/en/" target="_blank" rel="noopener">NASA Space Place · All About Venus</a> (gira al revés, el Sol sale por el oeste)</li>
+      <li><a href="https://science.nasa.gov/venus/facts/" target="_blank" rel="noopener">NASA Science · Venus: Facts</a></li>
+      <li><a href="https://www.isas.jaxa.jp/en/topics/002013.html" target="_blank" rel="noopener">JAXA/ISAS · Superrotación y nubes de Venus (Akatsuki)</a></li>
+      <li><a href="https://www.isas.jaxa.jp/en/topics/001076.html" target="_blank" rel="noopener">JAXA/ISAS · Akatsuki descubre la corriente en chorro ecuatorial</a></li>
+      <li><a href="https://www.esa.int/About_Us/ESAC/Cloudy_Venus" target="_blank" rel="noopener">ESA · Cloudy Venus (Venus Express)</a></li>
+    </ul>`
+};
+let tab = 'reves';
+function showTab(t){ tab = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t)); $('body').innerHTML = TABS[t](); $('body').scrollTop = 0; if (t === 'juega') bindPlay(); }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- Cambia el giro ---------- */
+const fmtDays = d => d < 2 ? `${nf(d*24,1)} horas` : `${nf(d,d < 20 ? 2 : 1)} días`;
+function setRot(signedP, quiet){ S.rot = signedP; S.sunrises = 0; S.lastAlt = null; S.t0 = S.t; refreshPlay(); if (!quiet) updateMsg(); }
+function refreshPlay(){ if (tab !== 'juega' || !$('rotP')) return;
+  const P = Math.abs(S.rot), dir = Math.sign(S.rot);
+  $('rotP').value = Math.log10(P);
+  document.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.dir === dir));
+  $('rotV').textContent = `${fmtDays(P)} ${dir < 0 ? '(al revés)' : '(al derecho)'}`;
+  const ds = solarDay(S.rot, V.Porb), el = $('dsV');
+  el.classList.toggle('inf', !isFinite(ds) || ds > 1e5);
+  el.textContent = (!isFinite(ds) || ds > 1e5) ? '∞ (nunca amanece)' : fmtDays(ds);
+  const sunDir = (1/S.rot - 1/V.Porb) > 0 ? 'este' : 'oeste';
+  $('dsTxt').innerHTML = (!isFinite(ds) || ds > 1e5) ? 'El Sol se queda quieto en el cielo: un lado tiene día para siempre y el otro, noche.'
+    : `1/día solar = |${dir<0?'−':''}1/${nf(P,2)} − 1/${nf(V.Porb,2)}| · El Sol sale por el <b>${sunDir}</b>. Hay ${nf(V.Porb/ds, V.Porb/ds < 10 ? 2 : 0)} amaneceres por año.`; }
+function bindPlay(){
+  $('rotP').oninput = e => { let P = Math.pow(10, +e.target.value); const dir = Math.sign(S.rot);
+    if (dir > 0 && Math.abs(P - V.Porb) < 1.2) P = V.Porb;           // imán en la cara fija
+    if (dir < 0 && Math.abs(P - V.Psid) < 2) P = V.Psid;              // imán en el Venus real
+    setRot(dir*P, true); };
+  document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => setRot(+b.dataset.dir*Math.abs(S.rot)));
+  document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => {
+    const p = b.dataset.pre; setRot(p==='venus' ? -V.Psid : p==='tierra' ? E.Psid : p==='lock' ? V.Porb : 300);
+    if (p === 'tierra') { setSpeed(1); toast('Con un giro de un día el muñequito ve <b>un amanecer cada día</b>. Pusimos el tiempo a 1 día/s.'); }
+    if (p === 'lock') toast('Cara fija: el muñequito se queda en el mismo lugar del día para siempre.'); });
+  refreshPlay(); }
+
+/* ---------- Controles ---------- */
+let toastT = 0;
+function toast(html, ms=4200){ const t = $('toast'); t.innerHTML = html; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, ms); }
+function setSpeed(v){ S.spd = v; document.querySelectorAll('[data-spd]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.spd === v)); }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpeed(+b.dataset.spd));
+$('reset').onclick = () => setState({ t:0 });
+function setClouds(on){ S.clouds = on; $('clouds').setAttribute('aria-pressed', on);
+  if (on && S.spd > 1){ setSpeed(1); toast('Las nubes dan la vuelta en <b>unos 4 días</b>: pusimos el tiempo a 1 día/s para que se vean.'); } }
+$('clouds').onclick = () => setClouds(!S.clouds);
+let lastTarget = new THREE.Vector3();
+function setView(v){ S.view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  const vp = venus.position;
+  if (v === 'orbit'){ const k = innerWidth < 700 ? 1.25 : 1; controls.target.set(0,0,0); camera.position.set(0, 27*k, 31*k); lastTarget.set(0,0,0); }
+  else { const th = orbAng(S.t), tg = new THREE.Vector3(-Math.sin(th), 0, -Math.cos(th)), out = vp.clone().normalize();
+    controls.target.copy(vp); lastTarget.copy(vp);
+    const k = innerWidth < 700 ? 1.35 : 1; camera.position.copy(vp).addScaledVector(tg, -5.5*k).addScaledVector(out, -5*k).add(new THREE.Vector3(0, 4.5*k, 0)); }
+  controls.update(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+function setState(o = {}){
+  if ('rot' in o) S.rot = o.rot;
+  if ('t' in o){ S.t = o.t; S.spin = spinAt(S.t); S.cloudA = -TAU*S.t/CLOUD_P; S.sunrises = 0; S.lastAlt = null; S.t0 = 0; }
+  if ('clouds' in o) setClouds(!!o.clouds);
+  if ('spd' in o) setSpeed(o.spd);
+  if ('tab' in o) showTab(o.tab);
+  frame(0);
+  if ('view' in o) setView(o.view); else if (S.view === 'near') setView('near');
+  refreshPlay(); updateMsg(); }
+window.__venusDia = setState;
+
+/* ---------- Bucle ---------- */
+function updateMsg(){
+  const nR = (S.t - (S.t0||0))/Math.abs(S.rot), nO = S.t/V.Porb;
+  let m;
+  if (S.rot !== -V.Psid) m = `Estás probando un giro inventado: ${fmtDays(Math.abs(S.rot))} ${S.rot<0?'al revés':'al derecho'}.`;
+  else if (nO >= 1 && nR < 1) m = `<b>¡Cumpleaños de Venus!</b> Ya dio una vuelta al Sol, pero todavía no termina una vuelta sobre sí mismo (${nf(nR*100,0)} %).`;
+  else if (nO >= 1) m = `Ya pasó un año de Venus (${nf(V.Porb,1)} d) antes de completar un giro (${nf(V.Psid,1)} d): el día sideral es más largo que el año.`;
+  else m = `Mira: el <b style="color:var(--orb)">año</b> (azul) llegará a 1 antes que el <b style="color:var(--rot)">giro</b> (naranja).`;
+  $('msg').innerHTML = m; }
+
+function frame(dt){
+  const dd = dt*S.spd;
+  if (dd){ S.t += dd; S.spin += TAU*dd/S.rot; S.cloudA -= TAU*dd/CLOUD_P; }
+  const th = orbAng(S.t);
+  venus.position.set(OR*Math.cos(th), 0, -OR*Math.sin(th));
+  spinG.rotation.y = S.spin; cloudG.rotation.y = S.cloudA;
+  arrowSpin.rotation.y = 0; arrowSpin.scale.set(1, 1, S.rot < 0 ? 1 : -1);
+  const ce = TAU*S.t/E.Porb + 2.2; earth.position.set(ER*Math.cos(ce), 0, -ER*Math.sin(ce));
+  earth.rotation.y = TAU*S.t/E.Psid;
+  cloudMat.opacity += ((S.clouds ? .9 : 0) - cloudMat.opacity)*Math.min(1, dt*6 || 1);
+  cloudG.visible = cloudMat.opacity > .01;
+  // amaneceres
+  const sk = sky(S.t, S.spin);
+  if (S.lastAlt !== null && S.lastAlt <= 0 && sk.alt > 0) S.sunrises++;
+  S.lastAlt = sk.alt;
+  // reloj
+  const nR = (S.t - (S.t0||0))/Math.abs(S.rot), nO = S.t/V.Porb, ds = solarDay(S.rot, V.Porb), nS = isFinite(ds) ? (S.t - (S.t0||0))/ds : 0;
+  $('nR').textContent = nf(nR, 2); $('nO').textContent = nf(nO, 2); $('nS').textContent = isFinite(ds) ? nf(nS, 2) : '∞';
+  setDial('dR', nR, S.rot > 0); setDial('dO', nO, true); setDial('dS', nS, false);
+  $('date').textContent = `Día ${nf(S.t, 1)} (días de la Tierra)`;
+  // texto del cielo
+  if (!frame.k || ++frame.k > 8){ frame.k = 1;
+    const altD = sk.alt*180/Math.PI, up = sk.alt > 0;
+    const nx = nextEvent(up ? 'set' : 'rise');
+    const where = up ? (Math.cos(sk.ang) < 0 ? 'en el lado oeste del cielo' : 'en el lado este del cielo') : 'bajo el horizonte';
+    const ev = !isFinite(ds) ? 'El Sol no se mueve en el cielo.' : nx == null ? '' : up ? `Se pondrá por el <b>${(1/S.rot - 1/V.Porb) > 0 ? 'oeste' : 'este'}</b> en ${nf(nx,1)} días.` : `Saldrá por el <b>${(1/S.rot - 1/V.Porb) > 0 ? 'este' : 'oeste'}</b> en ${nf(nx,1)} días.`;
+    $('skyinfo').innerHTML = `${up ? 'De día' : 'De noche'}: Sol a ${nf(altD,0)}° ${where}. ${ev}`;
+    updateMsg(); }
+  drawSky();
+}
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  frame(dt);
+  if (S.view === 'near'){ const d = venus.position.clone().sub(lastTarget); camera.position.add(d); controls.target.copy(venus.position); lastTarget.copy(venus.position); }
+  controls.update();
+  renderer.render(scene, camera);
+  place(L.sun, sunMesh.position, 12, -10); if (S.view === 'near') L.ven.style.display = 'none'; else place(L.ven, venus.position, 22, -18); place(L.earth, earth.position, 14, -12);
+  requestAnimationFrame(loop);
+}
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h;
+  camera.fov = w < 700 ? 58 : 40; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+showTab('reves'); setState({ t:0, view:'orbit' });
+setTimeout(() => toast('Venus da la vuelta al Sol (flechas azules) pero <b>gira sobre sí mismo al revés</b> (flecha naranja). Mira el cielo del muñequito: el Sol sale por el oeste.', 6500), 600);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

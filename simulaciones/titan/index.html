@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Aterriza en Titán · Huygens</title>
+<meta name="description" content="El descenso de la sonda Huygens en Titán (14 ene 2005): entrada, tres paracaídas, 2 h 27 min a través de la neblina naranja, el suelo de guijarros de hielo y los 72 minutos de señal desde la superficie. Con un juego para decidir cuándo cambiar de paracaídas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la sonda a pantalla completa, datos en vivo a la izquierda, explicación a la derecha, línea de tiempo abajo. */
+:root{
+  --void:#04060c; --panel:rgba(12,10,10,.86); --line:#2e2620; --line2:#4a3b2e;
+  --ink:#f1ece6; --dim:#b2a597; --faint:#7a6d61;
+  --tit:#f0a24a; --tit-ink:#1d1003; --sol:#ffb547; --hot:#ff6a3d; --cold:#8fc8ff; --ok:#7ee2a8; --bad:#ff7b7b; --cas:#a9b8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--tit)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line2);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--tit);border-color:var(--tit);color:var(--tit-ink)}
+.chip:hover:not(:disabled){border-color:var(--tit)}
+/* datos en vivo */
+.live{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:300px;z-index:4;padding:12px;max-height:calc(100vh - 170px - var(--top) - var(--bot));overflow:auto;scrollbar-width:thin}
+.live h2{margin:0 0 4px;font:600 12px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.phase{font:600 15px/1.25 var(--f-display);color:var(--tit);margin:0 0 2px}
+.phase small{display:block;font:400 12px/1.4 var(--f-body);color:var(--dim);margin-top:2px}
+.clk{font:500 12.5px var(--f-data);color:var(--ink);margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.m{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.m span{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
+.m b{display:block;font:500 17px/1.2 var(--f-data);color:var(--ink)}
+.m i{display:block;font:400 11px var(--f-data);font-style:normal;color:var(--faint)}
+.m.t b{color:var(--cold)} .m.p b{color:var(--sol)}
+canvas.chart{width:100%;height:150px;display:block;background:#0a0807;border-radius:8px;border:1px solid var(--line);margin-top:8px}
+.cas{margin-top:8px;font-size:12px;color:var(--cas);border:1px solid #2c3450;border-radius:8px;padding:6px 8px}
+/* tarjeta */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(96px + var(--bot));width:390px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line2);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--tit);border-color:var(--tit);color:var(--tit-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--tit)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:3px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--sol)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.go{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.go .chip{font-size:12px;padding:4px 8px}
+.res{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;margin:8px 0;background:rgba(240,162,74,.06)}
+.res b.ok{color:var(--ok)} .res b.bad{color:var(--bad)}
+/* línea de tiempo */
+.tl{position:fixed;left:var(--gl);right:var(--gr);bottom:calc(14px + var(--bot));z-index:4;padding:8px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+.tl .ctr{display:flex;gap:4px;flex-wrap:wrap}
+.tl .ctr .chip{padding:4px 8px;font-size:12px}
+.track{position:relative;height:30px}
+.track input{position:absolute;inset:6px 0 auto;width:100%;accent-color:var(--tit);margin:0}
+.ev{position:absolute;top:22px;font:500 10px var(--f-data);color:var(--faint);transform:translateX(-50%);white-space:nowrap;cursor:pointer}
+.ev:hover{color:var(--ink)}
+/* juego */
+.act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + var(--bot));z-index:6;display:flex;gap:8px;align-items:center}
+.big{border:0;border-radius:12px;padding:12px 18px;font:600 15px var(--f-display);letter-spacing:.03em;background:var(--tit);color:var(--tit-ink);box-shadow:0 4px 24px rgba(240,162,74,.35)}
+.big.alt{background:#9fd0ff;color:#06121f;box-shadow:0 4px 24px rgba(159,208,255,.3)}
+.hint{font:500 12px var(--f-data);color:var(--ink);text-shadow:0 1px 3px #000;padding:6px 10px}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.lbl i{font-style:normal;color:var(--dim);display:block;font:500 10.5px var(--f-body)}
+.toast{position:fixed;left:50%;top:calc(84px + var(--top));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:7;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s;pointer-events:none}
+.toast b{color:var(--sol)}
+.warn{position:fixed;z-index:3;font-size:11px;color:var(--faint);pointer-events:none;text-shadow:0 1px 2px #000;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--bot))}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .live{width:auto;right:var(--gr);top:calc(104px + var(--top));padding:6px 8px;max-height:none;overflow:visible}
+  .live h2,.chart,.phase small{display:none}
+  .phase{font-size:12.5px}
+  .clk{margin:2px 0;font-size:11px}
+  .grid{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:3px}
+  .m{padding:3px 5px}
+  .m span{font-size:9px}
+  .m b{font-size:12.5px}
+  .m i{display:none}
+  .cas{margin-top:4px;padding:3px 6px;font-size:11px}
+  .card{width:auto;left:var(--gl);top:auto;bottom:calc(84px + var(--bot));height:27vh}
+  .tabs{padding:6px 8px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs button{flex:none;font-size:11.5px;padding:3px 7px}
+  .body{padding:6px 10px 10px;font-size:12.5px}
+  .tl{grid-template-columns:1fr;padding:6px 8px;gap:2px}
+  .tl .ctr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tl .ctr .chip{flex:none;font-size:11px;padding:3px 6px}
+  .ev{font-size:9px}
+  .ev.minor{display:none}
+  .act{bottom:calc(27vh + 96px + var(--bot));flex-direction:column;gap:4px}
+  .big{padding:9px 14px;font-size:13.5px}
+  .toast{top:calc(196px + var(--top))}
+  .warn{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="La sonda Huygens bajando por la atmósfera de Titán"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Titán · Huygens · 14 ene 2005</div><h1>Aterriza en Titán</h1></div>
+  <div class="views panel" role="group" aria-label="Momento">
+    <button class="chip" data-jump="sep">Separación</button>
+    <button class="chip" data-jump="entry">Entrada</button>
+    <button class="chip" data-jump="chute">Paracaídas</button>
+    <button class="chip" data-jump="haze">Neblina</button>
+    <button class="chip" data-jump="low">Últimos km</button>
+    <button class="chip" data-jump="land">Suelo</button>
+    <button class="chip" id="gameBtn" aria-pressed="false">Juego</button>
+  </div>
+</div>
+
+<section class="live panel" aria-label="Datos en vivo">
+  <h2 id="liveH">Datos en vivo · misión real</h2>
+  <div class="phase" id="phase">—<small></small></div>
+  <div class="clk" id="clk">—</div>
+  <div class="grid">
+    <div class="m"><span>Altitud</span><b id="vAlt">—</b><i id="vAlt2"></i></div>
+    <div class="m"><span>Velocidad</span><b id="vVel">—</b><i id="vVel2"></i></div>
+    <div class="m p"><span>Presión</span><b id="vP">—</b><i id="vP2"></i></div>
+    <div class="m t"><span>Temperatura</span><b id="vT">—</b><i id="vT2"></i></div>
+  </div>
+  <canvas class="chart" id="chart" width="560" height="300" aria-label="Temperatura y presión según la altitud"></canvas>
+  <div class="cas" id="cas" hidden></div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="mision" aria-pressed="true">La misión</button>
+    <button data-tab="aire" aria-pressed="false">El aire</button>
+    <button data-tab="suelo" aria-pressed="false">El suelo</button>
+    <button data-tab="juego" aria-pressed="false">Juego</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<div class="act" id="act" hidden>
+  <span class="hint panel" id="hint"></span>
+  <button class="big" id="bOpen">Abrir paracaídas</button>
+  <button class="big alt" id="bCut" hidden>Cambiar al paracaídas pequeño</button>
+</div>
+
+<section class="tl panel" aria-label="Línea de tiempo">
+  <div class="ctr" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" id="play" aria-pressed="false">▶ Reproducir</button>
+    <button class="chip" data-spd="1" aria-pressed="false">×1</button>
+    <button class="chip" data-spd="10" aria-pressed="false">×10</button>
+    <button class="chip" data-spd="60" aria-pressed="true">×60</button>
+    <button class="chip" data-spd="300" aria-pressed="false">×300</button>
+  </div>
+  <div class="track">
+    <input type="range" id="tslider" min="0" max="1000" step="1" value="0" aria-label="Momento del descenso">
+    <div id="evs"></div>
+  </div>
+</section>
+
+<div class="warn" id="warn">Altura de los paracaídas y tamaño del paisaje no están a escala</div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const nf = (x, d=1) => x.toFixed(d).replace('.', ',');
+const nfs = (x, d=0) => { const s = x.toFixed(d).split('.'); s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return s.join(','); };
+const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+const lerp = (a,b,t) => a + (b-a)*t;
+const smooth = (a,b,x) => { const t = clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+
+/* ===================== ATMÓSFERA (modelo) =====================
+   Puntos firmes medidos por HASI (Fulchignoni et al., Nature 2005): suelo 93,65 K y 1467 hPa; tropopausa 70,43 K a 44 km.
+   Entre ellos la curva de temperatura es una aproximación suave al perfil publicado; la presión y la densidad
+   se calculan con equilibrio hidrostático y gas ideal (aprox.). */
+const RT = 2574.7e3, GM = 8.978e12, Rg = 8.314;
+const gT = z => GM/((RT+z)*(RT+z));
+const TK = [[0,93.65],[5,87.5],[10,82],[20,75],[30,71.5],[44,70.43],[60,78],[80,105],[100,130],[150,165],[250,186],[490,152],[600,165],[1400,170]];
+function tempK(z){ const k = z/1000; if (k <= 0) return TK[0][1]; for (let i=1;i<TK.length;i++) if (k <= TK[i][0]) { const a=TK[i-1], b=TK[i]; return a[1]+(b[1]-a[1])*(k-a[0])/(b[0]-a[0]); } return 170; }
+const molM = z => (z >= 40e3 ? 27.9 : 27.4 + 0.5*z/40e3)/1000;      // N2 con ~5 % de metano abajo
+const DZ = 250, NZ = Math.round(1400e3/DZ), PT = new Float64Array(NZ+1); PT[0] = 146700;
+for (let i=0;i<NZ;i++){ const z=(i+.5)*DZ; PT[i+1] = PT[i]*Math.exp(-DZ*molM(z)*gT(z)/(Rg*tempK(z))); }
+function presPa(z){ if (z <= 0) return PT[0]; const f = z/DZ, i = Math.min(NZ-1, Math.floor(f)); return PT[i]*Math.pow(PT[i+1]/PT[i], f-i); }
+const rho = z => presPa(z)*molM(z)/(Rg*tempK(z));
+const sound = z => Math.sqrt(1.4*Rg*tempK(z)/molM(z));
+
+/* ===================== LA SONDA (modelo de caída) =====================
+   Tamaños reales: escudo 2,7 m; paracaídas piloto 2,59 m, principal 8,3 m, estabilizador 3,03 m.
+   Masas y coeficientes de arrastre: aproximados (ajustados para que el modelo repita la misión real). */
+const CH = { pilot:2.59, main:8.3, drogue:3.03 };
+const M_ENTRY = 318, M_DESC = 205;
+const A_SHIELD = Math.PI*1.35*1.35, A_BODY = Math.PI*0.65*0.65;
+const CD_SHIELD = 1.5, CD_BODY = 0.8, CD_MAIN = 0.55, CD_DROG = 0.53;
+const ENTRY_Z = 1270e3, ENTRY_V = 6000, ENTRY_GAMMA = 65*Math.PI/180;
+const Q_TEAR = 600;   // regla del juego (aprox.): presión dinámica máxima que aguanta el paracaídas al abrirse
+function newState(){ return { t:0, z:ENTRY_Z, vx:ENTRY_V*Math.cos(ENTRY_GAMMA), vz:-ENTRY_V*Math.sin(ENTRY_GAMMA), m:M_ENTRY, chute:'none', tOpen:null, tCut:null, shield:true, landed:false, tLand:null, vLand:null, torn:false, qmax:0, gmax:0 }; }
+function cdA(s){
+  let a = s.shield ? CD_SHIELD*A_SHIELD : CD_BODY*A_BODY;
+  if (s.chute==='pilot') a += 0.55*Math.PI*(CH.pilot/2)**2;
+  if (s.chute==='main') a += CD_MAIN*Math.PI*(CH.main/2)**2;
+  if (s.chute==='drogue') a += CD_DROG*Math.PI*(CH.drogue/2)**2;
+  return a;
+}
+function step(s, dt){
+  if (s.landed){ s.t += dt; return; }
+  const v = Math.hypot(s.vx, s.vz), r = rho(s.z), q = .5*r*v*v, D = q*cdA(s)/s.m;
+  s.qmax = Math.max(s.qmax, q); s.gmax = Math.max(s.gmax, D/9.80665);
+  s.vx -= D*s.vx/v*dt; s.vz += (-D*s.vz/v - gT(s.z))*dt; s.z += s.vz*dt; s.t += dt;
+  if (s.tOpen !== null && s.chute==='pilot' && s.t - s.tOpen > 2.5) s.chute = 'main';
+  if (s.tOpen !== null && s.shield && !s.torn && s.t - s.tOpen > 32){ s.shield = false; s.m = M_DESC; }
+  if (s.z <= 0){ s.z = 0; s.landed = true; s.tLand = s.t; s.vLand = Math.hypot(s.vx, s.vz); s.vx = s.vz = 0; }
+}
+function openChute(s){
+  if (s.tOpen !== null) return;
+  s.tOpen = s.t; const v = Math.hypot(s.vx,s.vz), q = .5*rho(s.z)*v*v; s.qOpen = q; s.machOpen = v/sound(s.z); s.zOpen = s.z;
+  if (q > Q_TEAR){ s.torn = true; s.chute = 'none'; } else s.chute = 'pilot';
+}
+function cutMain(s){ if (s.chute==='main' && s.tCut===null){ s.chute='drogue'; s.tCut=s.t; s.zCut=s.z; } }
+
+/* Misión real: se abre a Mach 1,5 (como el acelerómetro de Huygens) y se cambia de paracaídas a los 15 min. */
+const REAL = (() => {
+  const s = newState(), dt = 0.05, rec = []; let next = 0;
+  while (!s.landed){
+    if (s.tOpen===null && Math.hypot(s.vx,s.vz)/sound(s.z) < 1.5) openChute(s);
+    if (s.tOpen!==null && s.chute==='main' && s.t - s.tOpen >= 900) cutMain(s);
+    step(s, dt);
+    if (s.t >= next){ rec.push([s.t, s.z, Math.hypot(s.vx,s.vz), Math.atan2(-s.vz, s.vx)]); next += 1; }
+  }
+  rec.push([s.t, 0, 0, Math.PI/2]);
+  return { rec, tOpen:s.tOpen, tCut:s.tCut, tLand:s.tLand, vLand:s.vLand, zOpen:s.zOpen, zCut:s.zCut, gmax:s.gmax, qOpen:s.qOpen };
+})();
+/* Reloj: los momentos clave se anclan a las horas reales en Titán (UTC). */
+const U_ENTRY = 9*3600+5*60+53, U_T0 = 9*3600+10*60+21, U_LAND = 11*3600+38*60+11, SURF = 72*60, U_CASS = U_LAND + SURF;
+const K1 = (U_T0-U_ENTRY)/REAL.tOpen, K2 = (U_LAND-U_T0)/(REAL.tLand-REAL.tOpen);
+const T_END = REAL.tLand + SURF + 6*60;
+function utcOf(t){ if (t < REAL.tOpen) return U_ENTRY + t*K1; if (t < REAL.tLand) return U_T0 + (t-REAL.tOpen)*K2; return U_LAND + (t-REAL.tLand); }
+function tOfUtc(u){ if (u < U_T0) return (u-U_ENTRY)/K1; if (u < U_LAND) return REAL.tOpen + (u-U_T0)/K2; return REAL.tLand + (u-U_LAND); }
+const hms = u => { u = Math.round(u); const h=Math.floor(u/3600), m=Math.floor(u/60)%60, s=u%60; return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
+const mmss = s => { s = Math.max(0, Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s/60)%60, x=s%60; return h ? `${h} h ${String(m).padStart(2,'0')} min` : `${m} min ${String(x).padStart(2,'0')} s`; };
+function realAt(t){
+  const R = REAL.rec; if (t >= REAL.tLand) return { z:0, v:0, ang:Math.PI/2 };
+  const i = clamp(Math.floor(t), 0, R.length-2), a = R[i], b = R[i+1], f = clamp((t-a[0])/((b[0]-a[0])||1),0,1);
+  return { z:lerp(a[1],b[1],f), v:lerp(a[2],b[2],f), ang:lerp(a[3],b[3],f) };
+}
+function realChute(t){
+  if (t < REAL.tOpen) return 'none'; if (t < REAL.tOpen+2.5) return 'pilot'; if (t < REAL.tCut) return 'main'; if (t < REAL.tLand) return 'drogue'; return 'landed';
+}
+
+/* ===================== ESCENA ===================== */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 2e8);
+camera.position.set(9, 3, 11);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 4; controls.maxDistance = 140;
+scene.fog = new THREE.FogExp2(0x000000, 0);
+
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.2); sun.position.set(40, 60, 20); scene.add(sun);
+const hemi = new THREE.HemisphereLight(0xffc488, 0x3a2410, .6); scene.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, .12); scene.add(amb);
+const loader = new THREE.TextureLoader();
+const texOK = t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+/* --- textura de canvas genérica --- */
+function cnv(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+/* --- la sonda --- */
+const probe = new THREE.Group(); scene.add(probe);
+const tilt = new THREE.Group(); probe.add(tilt);          // inclinación de la trayectoria
+const spin = new THREE.Group(); tilt.add(spin);           // giro de la sonda
+const matTile = new THREE.MeshStandardMaterial({ color:0x7a5a3c, roughness:.85, metalness:.05, map:cnv(256,256,(g,w,h)=>{ g.fillStyle='#8b6a4a'; g.fillRect(0,0,w,h); for(let i=0;i<900;i++){ g.fillStyle=`rgba(${60+rnd()*60|0},${40+rnd()*40|0},${25+rnd()*20|0},.35)`; g.fillRect(rnd()*w,rnd()*h,3,3);} g.strokeStyle='rgba(30,20,10,.5)'; for(let r=12;r<128;r+=14){ g.beginPath(); g.arc(w/2,h/2,r,0,7); g.stroke(); } }) });
+const matGold = new THREE.MeshStandardMaterial({ color:0xd9a441, roughness:.35, metalness:.8 });
+const matSilver = new THREE.MeshStandardMaterial({ color:0xc9ccd2, roughness:.35, metalness:.75 });
+const matWhite = new THREE.MeshStandardMaterial({ color:0xe9e6df, roughness:.6, metalness:.1 });
+const matDark = new THREE.MeshStandardMaterial({ color:0x2b2c30, roughness:.6, metalness:.3 });
+// escudo frontal: cono de 60° de semiángulo, 2,7 m de diámetro
+const shield = new THREE.Group(); spin.add(shield);
+{ const cone = new THREE.Mesh(new THREE.ConeGeometry(1.35, 0.78, 64, 1, true), matTile); cone.rotation.x = Math.PI; cone.position.y = -0.55; shield.add(cone);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16, 0, Math.PI*2, Math.PI*.62, Math.PI*.38), matTile); nose.position.y = -0.73; shield.add(nose);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.03, 8, 64), matDark); rim.rotation.x = Math.PI/2; rim.position.y = -0.16; shield.add(rim);
+  const back = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.33, 0.75, 64, 1, true), matWhite); back.position.y = 0.22; shield.add(back);
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(0.55, 48), matWhite); cap.rotation.x = -Math.PI/2; cap.position.y = 0.6; shield.add(cap); }
+// módulo de descenso (aprox. 1,3 m de diámetro) con aletas de giro
+const dm = new THREE.Group(); spin.add(dm);
+{ const base = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.6, 0.32, 48), matGold); base.position.y = -0.12; dm.add(base);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.65, 0.22, 48), matSilver); top.position.y = 0.14; dm.add(top);
+  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.16, 48), matSilver); bottom.position.y = -0.36; dm.add(bottom);
+  for (let i=0;i<36;i++){ const a = i/36*Math.PI*2; const f = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.18, 0.09), matSilver); f.position.set(Math.cos(a)*0.69, -0.12, Math.sin(a)*0.69); f.rotation.y = -a; f.rotation.z = .35; dm.add(f); }
+  for (const s of [-1,1]){ const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.55, 8), matDark); boom.rotation.z = Math.PI/2; boom.position.set(s*0.9, -0.05, 0); dm.add(boom); }
+  const disr = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.14), matDark); disr.position.set(0, -0.45, 0.32); dm.add(disr);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), new THREE.MeshBasicMaterial({ color:0xfff3c4 })); lamp.position.set(0.08, -0.52, 0.34); lamp.name='lamp'; dm.add(lamp); }
+const lampLight = new THREE.SpotLight(0xfff0d0, 0, 12, .7, .5); lampLight.position.set(0,-0.5,0.3); probe.add(lampLight); lampLight.target.position.set(0,-3,0.6); probe.add(lampLight.target);
+// brillo del plasma frente al escudo
+const glowTex = cnv(128,128,(g,w,h)=>{ const gr = g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); gr.addColorStop(0,'rgba(255,250,230,1)'); gr.addColorStop(.25,'rgba(255,190,90,.85)'); gr.addColorStop(.6,'rgba(255,90,30,.3)'); gr.addColorStop(1,'rgba(255,40,0,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); });
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, fog:false }));
+glow.scale.set(6,6,1); glow.position.y = -1.1; tilt.add(glow);
+const trail = new THREE.Mesh(new THREE.ConeGeometry(1.25, 5, 32, 1, true), new THREE.MeshBasicMaterial({ color:0xff7a2a, transparent:true, opacity:.12, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false }));
+trail.position.y = 2.0; tilt.add(trail);
+
+/* paracaídas: casquete con gajos y cuerdas (alturas no a escala) */
+function makeChute(d, hAbove, color){
+  const g = new THREE.Group(); const r = d/2;
+  const tex = cnv(512,128,(c,w,h)=>{ for(let i=0;i<16;i++){ c.fillStyle = i%2 ? color[0] : color[1]; c.fillRect(i*w/16,0,w/16,h); } c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(0,h*.86,w,h*.14); });
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(r*1.05, 32, 12, 0, Math.PI*2, 0.12, Math.PI*.36), new THREE.MeshStandardMaterial({ map:tex, side:THREE.DoubleSide, roughness:.9 }));
+  cap.position.y = hAbove - r*0.55; g.add(cap);
+  const pts = []; const rim = r*1.05*Math.sin(Math.PI*.48), yr = hAbove - r*0.55 + r*1.05*Math.cos(Math.PI*.48);
+  for (let i=0;i<16;i++){ const a = i/16*Math.PI*2; pts.push(0, 0.3, 0, Math.cos(a)*rim, yr, Math.sin(a)*rim); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color:0xd8d0c4, transparent:true, opacity:.7 })));
+  g.visible = false; probe.add(g); g.userData.r = r; return g;
+}
+const chPilot = makeChute(CH.pilot, 7, ['#e8e2d6','#d08a3a']);
+const chMain = makeChute(CH.main, 22, ['#efe9dd','#c96a2a']);
+const chDrog = makeChute(CH.drogue, 11, ['#efe9dd','#3c6fb0']);
+const chTorn = new THREE.Group(); probe.add(chTorn); chTorn.visible = false;
+for (let i=0;i<7;i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8+rnd(), 0.4+rnd()*.6), new THREE.MeshStandardMaterial({ color:i%2?0xefe9dd:0xc96a2a, side:THREE.DoubleSide })); m.position.set((rnd()-.5)*5, 5+rnd()*8, (rnd()-.5)*5); m.rotation.set(rnd()*3, rnd()*3, rnd()*3); chTorn.add(m); }
+// escudo que cae al separarse
+const shieldDrop = new THREE.Group(); scene.add(shieldDrop); shieldDrop.visible = false;
+{ const c = shield.children[0].clone(); shieldDrop.add(c); const n = shield.children[1].clone(); shieldDrop.add(n); }
+
+/* --- Titán visto desde arriba (esfera) --- */
+const titanTex = texOK(loader.load('../tex/titan.webp'));
+const titanBall = new THREE.Mesh(new THREE.SphereGeometry(RT, 96, 64), new THREE.MeshStandardMaterial({ map:titanTex, roughness:1, color:0xffd2a0 }));
+scene.add(titanBall);
+const hazeShell = new THREE.Mesh(new THREE.SphereGeometry(RT+600e3, 96, 64), new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, side:THREE.BackSide, fog:false,
+  uniforms:{ uSun:{ value:new THREE.Vector3(.5,.7,.3).normalize() } },
+  vertexShader:`varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`varying vec3 vN; varying vec3 vV; uniform vec3 uSun; void main(){ float r = 1.0 - abs(dot(vN, vV)); float a = pow(r, 2.5)*0.95; float l = 0.35 + 0.65*max(dot(-vN, uSun), 0.0); gl_FragColor = vec4(vec3(0.95,0.6,0.25)*l, a); }`
+}));
+scene.add(hazeShell);
+const saturnTex = texOK(loader.load('../tex/saturno.webp'));
+
+/* --- suelo cerca del sitio de aterrizaje (40 × 40 km, paisaje inventado a partir de las fotos de DISR) --- */
+const groundTex = cnv(2048, 2048, (g, w, h) => {
+  // llanura oscura
+  g.fillStyle = '#5a4532'; g.fillRect(0,0,w,h);
+  for (let i=0;i<4000;i++){ const x=rnd()*w, y=rnd()*h, r=2+rnd()*30; g.fillStyle=`rgba(${70+rnd()*40|0},${52+rnd()*30|0},${36+rnd()*20|0},.18)`; g.beginPath(); g.ellipse(x,y,r*2.2,r,0.3,0,7); g.fill(); }
+  // tierras altas claras al norte con borde ondulado ("costa")
+  const coast = x => h*0.44 + Math.sin(x/w*9)*h*0.025 + Math.sin(x/w*23+1)*h*0.012 + Math.sin(x/w*61)*h*0.005;
+  g.fillStyle = '#a88d6e'; g.beginPath(); g.moveTo(0,0); for (let x=0;x<=w;x+=8) g.lineTo(x, coast(x)); g.lineTo(w,0); g.closePath(); g.fill();
+  for (let i=0;i<2500;i++){ const x=rnd()*w, y=rnd()*coast(x); g.fillStyle=`rgba(${150+rnd()*40|0},${125+rnd()*30|0},${98+rnd()*25|0},.25)`; g.beginPath(); g.arc(x,y,3+rnd()*22,0,7); g.fill(); }
+  // canales de drenaje oscuros que bajan a la llanura (ramificados)
+  g.lineCap = 'round';
+  function branch(x, y, ang, len, wid, depth){
+    if (depth > 6 || len < 6) return; let cx = x, cy = y;
+    g.strokeStyle = `rgba(38,26,16,${.55+.07*(6-depth)})`; g.lineWidth = wid; g.beginPath(); g.moveTo(cx, cy);
+    const n = 6; for (let i=0;i<n;i++){ ang += (rnd()-.5)*.6; cx += Math.cos(ang)*len/n; cy += Math.sin(ang)*len/n; g.lineTo(cx, cy); }
+    g.stroke();
+    branch(cx, cy, ang - .5 - rnd()*.5, len*.62, wid*.7, depth+1); branch(cx, cy, ang + .5 + rnd()*.5, len*.62, wid*.7, depth+1);
+  }
+  for (let i=0;i<9;i++){ const x = w*(.07 + i*.105 + (rnd()-.5)*.04); branch(x, coast(x)+4, -Math.PI/2 + (rnd()-.5)*.5, 220+rnd()*160, 7, 0); }
+  // manchas y vetas en la llanura (como la "playa" de las fotos)
+  g.globalAlpha = .25; for (let i=0;i<60;i++){ const y = h*(.5+rnd()*.5); g.strokeStyle = rnd()<.5 ? '#7a6248' : '#3d2e20'; g.lineWidth = 4+rnd()*14; g.beginPath(); g.moveTo(rnd()*w, y); g.bezierCurveTo(rnd()*w, y+(rnd()-.5)*80, rnd()*w, y+(rnd()-.5)*80, rnd()*w, y+(rnd()-.5)*60); g.stroke(); } g.globalAlpha = 1;
+});
+groundTex.wrapS = groundTex.wrapT = THREE.ClampToEdgeWrapping;
+const GROUND = 40000;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND, GROUND), new THREE.MeshStandardMaterial({ map:groundTex, roughness:1 }));
+ground.rotation.x = -Math.PI/2; scene.add(ground);
+const LAND_UV = [0.5, 0.56]; // sitio de aterrizaje en la textura: un poco al sur de la costa
+const farGround = new THREE.Mesh(new THREE.PlaneGeometry(400000, 400000), new THREE.MeshStandardMaterial({ color:0x5d4734, roughness:1 }));
+farGround.rotation.x = -Math.PI/2; scene.add(farGround);
+// detalle cercano: arena húmeda y guijarros de hielo redondeados (hasta ~15 cm)
+const detailTex = cnv(1024,1024,(g,w,h)=>{ g.fillStyle='#4e3b2a'; g.fillRect(0,0,w,h); for(let i=0;i<30000;i++){ const v=50+rnd()*50|0; g.fillStyle=`rgba(${v+25},${v+8},${v-8},.35)`; g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2);} for(let i=0;i<500;i++){ g.fillStyle='rgba(150,135,118,.35)'; g.beginPath(); g.ellipse(rnd()*w,rnd()*h,2+rnd()*5,1.5+rnd()*3,rnd()*3,0,7); g.fill(); } });
+detailTex.wrapS = detailTex.wrapT = THREE.RepeatWrapping; detailTex.repeat.set(30,30);
+const detail = new THREE.Mesh(new THREE.CircleGeometry(300, 64), new THREE.MeshStandardMaterial({ map:detailTex, roughness:1, transparent:true }));
+detail.rotation.x = -Math.PI/2; scene.add(detail);
+const pebbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshStandardMaterial({ color:0xc9bfb2, roughness:.7 }), 420);
+{ const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let i=0;i<420;i++){ let x, z; do { x = (rnd()-.5)*16; z = (rnd()-.5)*16; } while (Math.hypot(x,z) < 0.75);
+    const s = 0.015 + Math.pow(rnd(), 2.5)*0.065; p.set(x, s*0.35, z); e.set(rnd()*.4, rnd()*3, rnd()*.4); q.setFromEuler(e); sc.set(s*(1+rnd()*.4), s*.6, s);
+    m.compose(p, q, sc); pebbles.setMatrixAt(i, m); const c = .75+rnd()*.3; pebbles.setColorAt(i, new THREE.Color(c, c*.95, c*.88)); } }
+scene.add(pebbles);
+const footprint = new THREE.Mesh(new THREE.RingGeometry(0.0, 0.62, 48), new THREE.MeshStandardMaterial({ color:0x3a2a1d, roughness:1, transparent:true, opacity:.8 }));
+footprint.rotation.x = -Math.PI/2; scene.add(footprint);
+
+/* --- escena de la separación (25 dic 2004) --- */
+const sepGroup = new THREE.Group(); scene.add(sepGroup); sepGroup.visible = false;
+const sepTitan = new THREE.Mesh(new THREE.SphereGeometry(30, 64, 48), new THREE.MeshStandardMaterial({ map:titanTex, roughness:1, color:0xffcf9a }));
+sepTitan.position.set(-60, -20, -140); sepGroup.add(sepTitan);
+const sepSat = new THREE.Group(); sepSat.position.set(180, 40, -420); sepGroup.add(sepSat);
+sepSat.add(new THREE.Mesh(new THREE.SphereGeometry(40, 64, 48), new THREE.MeshStandardMaterial({ map:saturnTex, roughness:1 })));
+{ const ring = new THREE.Mesh(new THREE.RingGeometry(52, 92, 96), new THREE.MeshBasicMaterial({ color:0xd8c39a, side:THREE.DoubleSide, transparent:true, opacity:.55 })); ring.rotation.x = Math.PI/2.3; sepSat.add(ring); }
+const cassini = new THREE.Group(); sepGroup.add(cassini);
+{ const body = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 3.4, 24), matGold); cassini.add(body);
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.7, 10), matDark); bus.position.y = 1.9; cassini.add(bus);
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(2.3, 40, 12, 0, Math.PI*2, 0, 0.55), matWhite); dish.rotation.x = Math.PI; dish.position.y = 3.6; cassini.add(dish);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 11, 6), matDark); boom.rotation.z = Math.PI/2; boom.position.set(5.5, 1.6, 0); cassini.add(boom);
+  for (const s of [-1,1]){ const rtg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.1, 12), matDark); rtg.rotation.z = Math.PI/2; rtg.position.set(s*1.4, -1.2, 0.5); cassini.add(rtg); }
+  const eng = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.9, 16, 1, true), matDark); eng.position.y = -2.1; cassini.add(eng); }
+cassini.rotation.z = 0.25; cassini.position.set(0, 0, 0);
+const sepProbe = new THREE.Group(); sepGroup.add(sepProbe);
+{ const c = shield.clone(true); c.visible = true; sepProbe.add(c); }
+const stars = (() => { const n = 2500, p = new Float32Array(n*3); for (let i=0;i<n;i++){ const u = rnd()*2-1, a = rnd()*Math.PI*2, r = 5e7; p[i*3] = r*Math.sqrt(1-u*u)*Math.cos(a); p[i*3+1] = r*u; p[i*3+2] = r*Math.sqrt(1-u*u)*Math.sin(a); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p,3)); return new THREE.Points(g, new THREE.PointsMaterial({ color:0xffffff, size:1.6, sizeAttenuation:false, fog:false, transparent:true })); })();
+scene.add(stars);
+
+/* ===================== ESTADO ===================== */
+const ST = { mode:'real', t:0, playing:false, spd:60, game:null, gameSpd:20, sepT:0, ended:false, lastPhase:'' };
+window.__titan = {
+  go: (t) => { setMode('real'); setT(t); },
+  utc: (hhmmss) => { const [h,m,s] = hhmmss.split(':').map(Number); setMode('real'); setT(tOfUtc(h*3600+m*60+(s||0))); },
+  jump: (k) => jump(k), real: REAL, rho, tempK, presPa,
+  game: () => startGame(), open: () => { if (ST.game) openChute(ST.game); }, cut: () => { if (ST.game) cutMain(ST.game); },
+  fast: (sec) => { if (ST.game){ for (let i=0;i<sec*20 && !ST.game.landed;i++) step(ST.game, 0.05); } }
+};
+
+/* ===================== INTERFAZ ===================== */
+const EVENTS = [
+  { k:'entry', t:0, l:'Entrada', minor:false },
+  { k:'cut', t:REAL.tCut, l:'Estabilizador', minor:true },
+  { k:'haze', t:tOfUtc(U_T0 + 60*60), l:'Neblina', minor:true },
+  { k:'land', t:REAL.tLand, l:'Suelo', minor:false },
+  { k:'cass', t:REAL.tLand + SURF, l:'Cassini se oculta', minor:true }
+];
+const evs = $('evs');
+for (const e of EVENTS){ const d = document.createElement('div'); d.className = 'ev' + (e.minor ? ' minor' : ''); d.textContent = e.l; d.style.left = (e.t/T_END*100) + '%'; if (e.t===0) d.style.transform = 'none'; d.onclick = () => { setMode('real'); setT(e.t + (e.k==='land' ? -40 : 0)); }; evs.appendChild(d); }
+const slider = $('tslider');
+slider.oninput = () => { setMode('real'); setT(slider.value/1000*T_END); };
+$('play').onclick = () => { if (ST.mode==='sep'){ if (ST.sepT > 16) ST.sepT = 0; ST.playing = !ST.playing; } else { if (ST.mode==='real' && ST.t >= T_END-1) setT(0); ST.playing = !ST.playing; } syncPlay(); };
+function syncPlay(){ $('play').setAttribute('aria-pressed', ST.playing); $('play').textContent = ST.playing ? '❚❚ Pausa' : '▶ Reproducir'; }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { ST.spd = +b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x===b)); if (!ST.playing){ ST.playing = true; syncPlay(); } });
+document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => jump(b.dataset.jump));
+$('gameBtn').onclick = () => { if (ST.mode==='game') { setMode('real'); setT(0); } else { startGame(); } };
+$('bOpen').onclick = () => { if (ST.game) { openChute(ST.game); afterOpen(); } };
+$('bCut').onclick = () => { if (ST.game) { cutMain(ST.game); toast(`Cambiaste al paracaídas pequeño a <b>${nf(ST.game.z/1000,1)} km</b>. Ahora bajas más rápido.`); } };
+
+function jump(k){
+  if (k==='sep'){ setMode('sep'); ST.sepT = 0; ST.playing = true; syncPlay(); return; }
+  setMode('real');
+  const map = { entry:20, chute:REAL.tOpen-4, haze:tOfUtc(U_T0+70*60), low:tOfUtc(U_LAND-6*60), land:REAL.tLand+30 };
+  setT(map[k] ?? 0);
+  if (k==='entry' || k==='chute'){ ST.spd = k==='chute' ? 1 : 10; } else ST.spd = 60;
+  document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.spd===ST.spd));
+  ST.playing = true; syncPlay();
+}
+function setT(t){ ST.t = clamp(t, 0, T_END); ST.ended = false; }
+function setMode(m){
+  if (ST.mode === m) return;
+  ST.mode = m; ST.phaseKey = null; $('gameBtn').setAttribute('aria-pressed', m==='game'); $('act').hidden = m!=='game';
+  sepGroup.visible = m==='sep';
+  $('liveH').textContent = m==='game' ? 'Datos en vivo · tu descenso' : (m==='sep' ? 'Separación · 25 dic 2004' : 'Datos en vivo · misión real');
+  if (m==='game'){ controls.target.set(0,0,0); }
+  if (m==='sep'){ camera.position.set(4, 6, 26); controls.target.set(5,0.5,0); controls.maxDistance = 400; }
+  else { controls.target.set(0,0,0); controls.maxDistance = 140; camera.position.set(9, 3, 11); }
+  if (m!=='game') ST.game = null;
+  if (m==='real') { $('bCut').hidden = true; }
+  if (m==='game') { tab = 'juego'; renderTab(); }
+}
+function startGame(){
+  setMode('real'); setMode('game'); ST.game = newState(); ST.gameSpd = 20; ST.playing = true; syncPlay(); ST.game.done = false;
+  $('bOpen').hidden = false; $('bOpen').disabled = true; $('bCut').hidden = true;
+  camera.position.set(9, 3, 11);
+  toast('Estás entrando a Titán a <b>6 km/s</b>. Abre el paracaídas cuando creas que es seguro.');
+}
+function afterOpen(){
+  const s = ST.game; $('bOpen').hidden = true;
+  if (s.torn){ toast(`<b>¡Se rompió!</b> Ibas a Mach ${nf(s.machOpen,1)}: el aire empujó demasiado fuerte la tela.`); ST.gameSpd = 60; }
+  else { toast(`Paracaídas abierto a <b>${nf(s.zOpen/1000,0)} km</b> y Mach ${nf(s.machOpen,1)}. En 32 s se soltará el escudo.`); ST.gameSpd = 10; }
+}
+const toastEl = $('toast'); let toastT = 0;
+function toast(html, ms=4200){ toastEl.innerHTML = html; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, ms); }
+
+/* ===================== TEXTOS ===================== */
+let tab = 'mision';
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderTab(); });
+const vChuteMainSurf = Math.sqrt(2*M_DESC*gT(0)/(rho(0)*(CD_MAIN*Math.PI*(CH.main/2)**2 + CD_BODY*A_BODY)));
+const vDrogSurf = Math.sqrt(2*M_DESC*gT(0)/(rho(0)*(CD_DROG*Math.PI*(CH.drogue/2)**2 + CD_BODY*A_BODY)));
+const NOCUT = (() => { const s = newState(); while (!s.landed && s.t < 40000){ if (s.tOpen===null && Math.hypot(s.vx,s.vz)/sound(s.z) < 1.5) openChute(s); step(s, 0.1); } return s; })();
+const SRC = `<ul class="src">
+  <li><a href="https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Huygens_descent_timeline" target="_blank" rel="noopener">ESA · Huygens descent timeline</a></li>
+  <li><a href="https://sci.esa.int/web/cassini-huygens/-/36280-titan-surface-landing" target="_blank" rel="noopener">ESA · Titan surface landing</a></li>
+  <li><a href="https://science.nasa.gov/mission/cassini/spacecraft/huygens-probe/" target="_blank" rel="noopener">NASA · Huygens Probe</a></li>
+  <li><a href="https://sci.esa.int/web/cassini-huygens/-/55210-fulchignoni-et-al-2005" target="_blank" rel="noopener">Fulchignoni et al. 2005, Nature 438 (HASI: temperatura y presión)</a></li>
+  <li><a href="https://www.researchgate.net/publication/232748616_An_overview_of_the_descent_and_landing_of_the_Huygens_probe_on_Titan" target="_blank" rel="noopener">Lebreton et al. 2005, Nature 438: el descenso y el aterrizaje</a></li>
+  <li><a href="https://www.jpl.nasa.gov/news/bounce-skid-wobble-how-huygens-landed-on-titan/" target="_blank" rel="noopener">NASA JPL · Bounce, skid, wobble: how Huygens landed on Titan</a></li>
+  <li><a href="https://www.esa.int/Enabling_Support/Operations/Cassini-Huygens_operations" target="_blank" rel="noopener">ESA · Operaciones de Cassini‑Huygens</a></li>
+  <li><a href="https://www.ingenia.org.uk/articles/how-to-land-on-titan/" target="_blank" rel="noopener">Ingenia · How to land on Titan (ingeniería de los paracaídas)</a></li>
+</ul>`;
+function gameResult(){
+  const s = ST.game; if (!s || !s.landed) return '';
+  const uLand = U_ENTRY + s.tLand, heard = U_CASS - uLand, tDesc = s.tOpen!==null ? s.tLand - s.tOpen : null;
+  let h = `<div class="res"><b>Resultado de tu descenso</b><div class="kv">`;
+  if (s.torn) h += `<span>Paracaídas</span><b class="bad">se rompió a Mach ${nf(s.machOpen,1)}</b><span>Escudo</span><b class="bad">nunca se soltó: instrumentos tapados</b>`;
+  else if (s.tOpen===null) h += `<span>Paracaídas</span><b class="bad">nunca se abrió</b>`;
+  else h += `<span>Abriste a</span><b>${nf(s.zOpen/1000,0)} km (real: ~${nf(REAL.zOpen/1000,0)} km)</b>`;
+  if (s.tCut!==null) h += `<span>Cambiaste a</span><b>${nf(s.zCut/1000,0)} km (real: ~${nf(REAL.zCut/1000,0)} km)</b>`;
+  else if (!s.torn && s.tOpen!==null) h += `<span>Cambio</span><b>nunca: bajaste con el grande</b>`;
+  if (tDesc!==null) h += `<span>Descenso</span><b>${mmss(tDesc)} (real: 2 h 27 min)</b>`;
+  h += `<span>Toque</span><b>${nf(s.vLand,1)} m/s (${nf(s.vLand*3.6,0)} km/h)</b><span>Hora del toque</span><b>${hms(uLand)} UTC</b>`;
+  h += heard > 0 ? `<span>Cassini te oyó en el suelo</span><b class="${heard>30*60?'ok':''}">${mmss(heard)} (real: 72 min)</b>` : `<span>Cassini</span><b class="bad">ya se había ocultado: el final se perdió</b>`;
+  h += `</div>`;
+  let moral;
+  if (s.torn) moral = 'Abrir muy rápido rompe la tela: por eso Huygens esperaba a ir a Mach 1,5 (la regla de rotura del juego es aproximada).';
+  else if (heard <= 0) moral = 'Bajaste tan despacio que Cassini se ocultó antes de que llegaras: por eso había que cambiar al paracaídas pequeño.';
+  else if (s.vLand > 6) moral = 'Llegaste más rápido que Huygens.';
+  else moral = 'Fíjate: la velocidad del toque casi no depende de cuándo cambiaste. La decide el paracaídas que llevas y lo espeso que es el aire abajo.';
+  return h + `<p>${moral}</p></div>`;
+}
+function renderTab(){
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===tab));
+  const B = $('body');
+  if (tab==='mision') B.innerHTML = `
+    <h3>El aterrizaje más lejano</h3>
+    <p>Titán es la luna más grande de Saturno y la única luna con una atmósfera gruesa. El 14 de enero de 2005 la sonda europea <b>Huygens</b> bajó a través de su neblina naranja y se posó en el suelo: es el aterrizaje más lejano de la historia, a unos 1 200 millones de km de la Tierra (aprox.).</p>
+    <h4>1 · Separación (25 dic 2004)</h4>
+    <p>Huygens viajó pegada a la nave <b>Cassini</b> (NASA, ESA y la agencia italiana ASI) desde 1997. Se soltó el día de Navidad de 2004, girando sobre sí misma para no desviarse, y viajó sola unos 20 días hasta Titán, sin motores: solo cayendo.</p>
+    <h4>2 · Entrada</h4>
+    <p>Llegó a unos <b>6 km/s</b> (21 600 km/h). El aire frenó tanto la sonda que el gas delante del escudo se volvió incandescente. En unos 4 minutos y medio pasó de 6 km/s a solo unos 400 m/s.</p>
+    <h4>3 · Tres paracaídas</h4>
+    <p>Hacia las 09:10 UTC se abrió el <b>piloto</b> (2,59 m), que sacó al <b>principal</b> (8,3 m). Luego se soltó el escudo. A los 15 minutos el principal se cortó y se abrió el <b>estabilizador</b> (3,03 m), más pequeño, para bajar más rápido.</p>
+    <h4>4 · El descenso: 2 h 27 min</h4>
+    <p>Mientras bajaba midió la temperatura, la presión, el viento y los gases, y tomó fotos del paisaje: colinas claras con <b>canales oscuros</b>, como ríos secos, que bajan hacia una llanura.</p>
+    <h4>5 · En el suelo</h4>
+    <p>Tocó el suelo a las <b>11:38 UTC</b>, a unos <b>4,5 m/s</b> (unos 16 km/h). Siguió hablando con Cassini durante <b>72 minutos</b>, hasta que Cassini se ocultó bajo el horizonte de Titán.</p>
+    <div class="go"><button class="chip" data-j="sep">Ver la separación</button><button class="chip" data-j="entry">Ver la entrada</button><button class="chip" data-j="chute">Ver los paracaídas</button><button class="chip" data-j="land">Ir al suelo</button></div>
+    <p class="note">Las horas son en Titán (UTC). La señal tardaba más de una hora en llegar a la Tierra (unos 67 min, aprox.), así que en la Tierra todo se supo después.</p>`;
+  if (tab==='aire') B.innerHTML = `
+    <h3>Un aire espeso y helado</h3>
+    <p>El aire de Titán es sobre todo <b>nitrógeno</b>, como el nuestro, con un poco de <b>metano</b> (cerca del 5 % junto al suelo). En el suelo Huygens midió:</p>
+    <div class="kv"><span>Temperatura</span><b>93,65 K = −179,5 °C</b><span>Presión</span><b>1 467 hPa ≈ 1,47 bar (la Tierra: 1,01)</b><span>Lo más frío</span><b>70,43 K (−202,7 °C) a 44 km: la tropopausa</b><span>Gravedad</span><b>1,35 m/s², el 14 % de la Tierra</b></div>
+    <p>Como hace tanto frío, el gas está muy apretado: el modelo de esta página da unos <b>${nf(rho(0),1)} kg/m³</b> junto al suelo, unas ${nf(rho(0)/1.225,0)} veces más denso que el aire de la Tierra (aprox.). Aire espeso y poca gravedad: por eso Huygens bajó tan despacio.</p>
+    <h4>Cómo leer la gráfica</h4>
+    <p>La línea celeste es la temperatura y la naranja la presión, según la altura. El punto blanco eres tú. Fíjate que la temperatura baja hasta 44 km y luego vuelve a subir: arriba, la neblina absorbe la luz del Sol y calienta el aire.</p>
+    <h4>La neblina naranja</h4>
+    <p>La luz del Sol rompe moléculas de metano y nitrógeno y con los pedazos se forman partículas orgánicas que flotan como una niebla color naranja. Por eso desde arriba no se ve el suelo.</p>
+    <p class="note">Puntos medidos: suelo y tropopausa (instrumento HASI, Fulchignoni et al. 2005). El resto de la curva es una aproximación suave al perfil publicado, y la presión y la densidad se calculan con la física de los gases (equilibrio hidrostático).</p>`;
+  if (tab==='suelo') B.innerHTML = `
+    <h3>Un suelo de piedras de hielo</h3>
+    <p>La cámara DISR vio que Huygens se posó en una llanura oscura cerca de colinas más claras cruzadas por <b>canales oscuros</b>. Parecen cauces de ríos: allí llueve <b>metano</b> líquido, que corre y talla el terreno.</p>
+    <p>En el suelo había <b>guijarros redondeados</b> de unos centímetros (los mayores, de unos 15 cm, aprox.). No son de roca: a −179 °C el <b>hielo de agua</b> es duro como piedra. Están redondeados como las piedras de un río, gastados por un líquido que corrió.</p>
+    <p>Huygens no se hundió: el suelo era como <b>arena húmeda</b> con una costra fina. El aparato que olía los gases notó que salía metano del suelo cuando la sonda, más tibia, lo calentó: el suelo estaba empapado de metano.</p>
+    <h4>El toque</h4>
+    <p>Llegó a unos 4,5 m/s. Un estudio de 2012 encontró que <b>rebotó</b>, se deslizó unos 30 a 40 cm y se tambaleó unos segundos antes de quedarse quieta (aprox.).</p>
+    <h4>72 minutos de señal</h4>
+    <p>Huygens no podía hablar con la Tierra: le enviaba todo a Cassini, que lo guardaba. Cassini la escuchó 72 minutos en el suelo, hasta que se ocultó bajo el horizonte. Por un error en una orden, uno de los dos canales de radio no se recibió y se perdieron parte de las fotos y una medición del viento (aprox. la mitad de las fotos).</p>
+    <div class="go"><button class="chip" data-j="low">Ver los últimos km</button><button class="chip" data-j="land">Ir al suelo</button></div>`;
+  if (tab==='juego') B.innerHTML = `
+    <h3>Tú decides los paracaídas</h3>
+    <ol><li>Empiezas entrando a 6 km/s. Pulsa <b>Abrir paracaídas</b>. Si lo abres demasiado rápido, la tela se rompe.</li>
+    <li>Con el paracaídas grande bajas despacio. Pulsa <b>Cambiar al paracaídas pequeño</b> cuando quieras.</li>
+    <li>Cassini solo te escucha hasta las ${hms(U_CASS)} UTC. ¿Llegarás a tiempo para mandar datos desde el suelo?</li></ol>
+    <div class="go"><button class="chip" id="gStart">${ST.mode==='game' ? 'Empezar de nuevo' : 'Jugar'}</button></div>
+    ${gameResult()}
+    <h4>La física</h4>
+    <p>Al caer, el aire empuja hacia arriba: <b>F = ½·ρ·v²·C·A</b> (ρ es lo espeso del aire, v la velocidad, A el tamaño del paracaídas). Cuando ese empuje iguala al peso, la sonda deja de acelerar: es la <b>velocidad terminal</b>, v = √(2·m·g / (ρ·C·A)).</p>
+    <p>Con el modelo de esta página, junto al suelo el estabilizador da unos <b>${nf(vDrogSurf,1)} m/s</b>. Con el grande serían solo <b>${nf(vChuteMainSurf,1)} m/s</b>: bajar todo con él tomaría unas <b>${nf((NOCUT.tLand-NOCUT.tOpen)/3600,1)} horas</b>, y Cassini no esperaba tanto. Por eso Huygens cambió de paracaídas a los 15 minutos.</p>
+    <p class="note">Modelo aproximado: masas (318 kg al entrar, unos 205 kg sin escudo) y coeficientes de arrastre ajustados para que la misión real dé ~2 h 27 min y ~4,5 m/s. La regla de rotura (presión del aire mayor que ${Q_TEAR} Pa al abrir) es un invento del juego, inspirado en que Huygens abría a Mach 1,5.</p>`;
+  if (tab==='datos') B.innerHTML = `
+    <h3>Datos y fuentes</h3>
+    <table>
+      <tr><th>Momento (14 ene 2005, UTC en Titán)</th><th>Dato</th></tr>
+      <tr><td>Separación de Cassini</td><td class="n">25 dic 2004</td></tr>
+      <tr><td>Entrada a la atmósfera (~1 270 km)</td><td class="n">≈ 09:06</td></tr>
+      <tr><td>Paracaídas piloto y principal</td><td class="n">≈ 09:10</td></tr>
+      <tr><td>Cambio al estabilizador</td><td class="n">+15 min</td></tr>
+      <tr><td>Toque</td><td class="n">11:38</td></tr>
+      <tr><td>Duración del descenso</td><td class="n">2 h 27 min</td></tr>
+      <tr><td>Señal desde el suelo hasta que Cassini se ocultó</td><td class="n">72 min</td></tr>
+    </table>
+    <table>
+      <tr><th>Medida</th><th>Valor</th></tr>
+      <tr><td>Velocidad de entrada</td><td class="n">≈ 6 km/s</td></tr>
+      <tr><td>Paracaídas: piloto · principal · estabilizador</td><td class="n">2,59 · 8,3 · 3,03 m</td></tr>
+      <tr><td>Escudo frontal</td><td class="n">2,7 m</td></tr>
+      <tr><td>Masa al entrar</td><td class="n">≈ 320 kg</td></tr>
+      <tr><td>Velocidad del toque</td><td class="n">≈ 4,5 m/s</td></tr>
+      <tr><td>Temperatura y presión en el suelo</td><td class="n">93,65 K · 1 467 hPa</td></tr>
+      <tr><td>Tropopausa</td><td class="n">70,43 K a 44 km</td></tr>
+      <tr><td>Gravedad en el suelo</td><td class="n">1,35 m/s²</td></tr>
+    </table>
+    <h4>Qué es modelo y qué es medido</h4>
+    <p>Las horas, tamaños y medidas de las tablas son de la misión. La curva de altitud y velocidad de la animación sale de un modelo de caída con arrastre (masas y coeficientes aproximados) que repite la misión real: abre a ${nf(REAL.zOpen/1000,0)} km, cambia de paracaídas a ${nf(REAL.zCut/1000,0)} km y toca a ${nf(REAL.vLand,1)} m/s. El paisaje es un dibujo inspirado en las fotos de DISR, no un mapa.</p>
+    <h4>Fuentes</h4>${SRC}`;
+  B.querySelectorAll('[data-j]').forEach(b => b.onclick = () => jump(b.dataset.j));
+  const gs = B.querySelector('#gStart'); if (gs) gs.onclick = () => startGame();
+}
+renderTab();
+
+/* ===================== GRÁFICA ===================== */
+const chart = $('chart'), cg = chart.getContext('2d');
+function drawChart(z){
+  const W = chart.width, H = chart.height, L = 54, Rr = 16, T0 = 14, Bm = 36;
+  cg.clearRect(0,0,W,H); cg.font = '500 18px IBM Plex Mono, monospace';
+  const zMax = 160e3, y = zz => T0 + (1 - zz/zMax)*(H-T0-Bm);
+  const xT = T => L + (T-60)/(190-60)*(W-L-Rr);
+  const xP = P => L + (Math.log10(P) - 0)/(Math.log10(2000))*(W-L-Rr);   // hPa, escala logarítmica
+  cg.strokeStyle = '#2e2620'; cg.lineWidth = 1;
+  for (let k=0;k<=160;k+=40){ cg.beginPath(); cg.moveTo(L, y(k*1e3)); cg.lineTo(W-Rr, y(k*1e3)); cg.stroke(); cg.fillStyle = '#7a6d61'; cg.fillText(k+' km', 2, y(k*1e3)+6); }
+  // temperatura
+  cg.strokeStyle = '#8fc8ff'; cg.lineWidth = 3; cg.beginPath(); for (let zz=0; zz<=zMax; zz+=1000){ const X = xT(tempK(zz)), Y = y(zz); zz ? cg.lineTo(X,Y) : cg.moveTo(X,Y); } cg.stroke();
+  // presión
+  cg.strokeStyle = '#ffb547'; cg.beginPath(); for (let zz=0; zz<=zMax; zz+=1000){ const X = xP(presPa(zz)/100), Y = y(zz); zz ? cg.lineTo(X,Y) : cg.moveTo(X,Y); } cg.stroke();
+  // puntos medidos (HASI)
+  cg.fillStyle = '#8fc8ff'; for (const [zz,T] of [[0,93.65],[44e3,70.43]]){ cg.beginPath(); cg.arc(xT(T), y(zz), 6, 0, 7); cg.fill(); }
+  cg.fillStyle = '#ffb547'; cg.beginPath(); cg.arc(xP(1467), y(0), 6, 0, 7); cg.fill();
+  // tú
+  const zc = clamp(z, 0, zMax); cg.strokeStyle = 'rgba(255,255,255,.35)'; cg.setLineDash([6,6]); cg.beginPath(); cg.moveTo(L, y(zc)); cg.lineTo(W-Rr, y(zc)); cg.stroke(); cg.setLineDash([]);
+  cg.fillStyle = '#fff'; for (const X of [xT(tempK(zc)), xP(presPa(zc)/100)]){ cg.beginPath(); cg.arc(X, y(zc), 7, 0, 7); cg.fill(); }
+  cg.fillStyle = '#8fc8ff'; cg.fillText('temperatura (60–190 K)', L, H-10);
+  cg.fillStyle = '#ffb547'; cg.textAlign = 'right'; cg.fillText('presión', W-Rr, H-10); cg.textAlign = 'left';
+}
+
+/* ===================== ACTUALIZAR ===================== */
+const _v = new THREE.Vector3();
+function phaseInfo(z, chute, landed, t, s){
+  if (landed) return ['En el suelo de Titán', 'Huygens manda datos a Cassini desde el suelo.'];
+  if (chute==='none' && (!s || !s.torn)) return z > 500e3 ? ['Entrada: aire finísimo', 'Casi no hay aire todavía. La sonda cae a 6 km/s.'] : ['Entrada: el escudo brilla', 'El aire frena la sonda y el gas frente al escudo se pone incandescente.'];
+  if (s && s.torn) return ['Sin paracaídas', 'El paracaídas se rompió y el escudo sigue puesto.'];
+  if (chute==='pilot') return ['Se abre el paracaídas piloto', 'El piloto (2,59 m) arranca la tapa trasera y saca al principal.'];
+  if (chute==='main') return [`Paracaídas principal (8,3 m)`, (s ? s.shield : t < REAL.tOpen+32) ? 'En unos segundos se suelta el escudo.' : 'Escudo suelto: los instrumentos ya tocan el aire.'];
+  if (chute==='drogue') return z > 30e3 ? ['Estabilizador (3,03 m) en la neblina', 'Baja más rápido por la neblina naranja. Midiendo y tomando fotos.'] : (z > 2e3 ? ['Estabilizador: aparece el suelo', 'Colinas claras con canales oscuros que bajan a una llanura.'] : ['Últimos metros', z < 700 ? 'Se encendió la lámpara para iluminar el suelo (aprox.).' : 'El suelo se acerca.']);
+  return ['—',''];
+}
+let groundOffset = new THREE.Vector2(0,0);
+function update(dtReal){
+  let z, v, ang, chute, landed, t, s = null, uNow;
+  if (ST.mode==='sep'){ updateSep(dtReal); return; }
+  if (ST.mode==='game'){
+    s = ST.game;
+    if (ST.playing){ const sub = Math.min(800, Math.ceil(dtReal*ST.gameSpd/0.05)); for (let i=0;i<sub;i++) step(s, dtReal*ST.gameSpd/sub); }
+    // ayuda del juego
+    const vv = Math.hypot(s.vx, s.vz), mach = vv/sound(s.z), q = .5*rho(s.z)*vv*vv;
+    if (s.tOpen===null){ $('bOpen').disabled = s.z > 400e3; $('hint').textContent = `Mach ${nf(mach,1)} · presión del aire ${nfs(q,0)} Pa`; if (s.z > 400e3) ST.gameSpd = 20; else ST.gameSpd = 4; }
+    else if (!s.torn && s.chute==='main' && !s.shield){ $('bCut').hidden = false; $('hint').textContent = `${nf(s.z/1000,1)} km · ${nf(vv,1)} m/s`; ST.gameSpd = 60; }
+    else if (s.chute==='drogue'){ $('bCut').hidden = true; $('hint').textContent = `${nf(s.z/1000,1)} km · ${nf(vv,1)} m/s`; ST.gameSpd = s.z < 1500 ? 20 : 120; }
+    else $('hint').textContent = `${nf(s.z/1000,1)} km · ${nf(vv,1)} m/s`;
+    if (s.chute==='main' && s.t - s.tOpen > 6000) ST.gameSpd = 300;
+    if (s.landed && !s.done){ s.done = true; $('bCut').hidden = true; $('act').hidden = true; tab = 'juego'; renderTab(); const heard = U_CASS - (U_ENTRY+s.tLand); toast(heard>0 ? `Tocaste el suelo a <b>${nf(s.vLand,1)} m/s</b>. Cassini te oye ${mmss(heard)} más.` : `Tocaste el suelo, pero <b>Cassini ya se había ocultado</b>.`, 6000); }
+    if (s.landed && s.t - s.tLand > 20) ST.playing = false, syncPlay();
+    z = s.z; v = Math.hypot(s.vx,s.vz); ang = Math.atan2(-s.vz, s.vx); chute = s.chute; landed = s.landed; t = s.t; uNow = U_ENTRY + s.t;
+    if (landed) v = 0;
+  } else {
+    if (ST.playing){ ST.t += dtReal*ST.spd; if (ST.t >= T_END){ ST.t = T_END; ST.playing = false; syncPlay(); } }
+    t = ST.t; const r = realAt(t); z = r.z; v = r.v; ang = r.ang; chute = realChute(t); landed = chute==='landed'; uNow = utcOf(t);
+    slider.value = Math.round(t/T_END*1000);
+  }
+  // fase y paneles
+  const [ph, phs] = phaseInfo(z, chute, landed, t, s);
+  $('phase').innerHTML = `${ph}<small>${phs}</small>`;
+  const tSince = ST.mode==='game' ? (s.tOpen!==null ? s.t - s.tOpen : null) : (uNow - U_T0);
+  $('clk').textContent = `${hms(uNow)} UTC` + (tSince!==null && tSince >= 0 && !landed ? ` · paracaídas + ${tSince < 60 ? Math.round(tSince)+' s' : Math.floor(tSince/3600) ? Math.floor(tSince/3600)+' h '+String(Math.floor(tSince/60)%60).padStart(2,'0')+' min' : Math.floor(tSince/60)+' min'}` : '');
+  $('vAlt').textContent = z >= 10e3 ? `${nf(z/1000,0)} km` : (z >= 1000 ? `${nf(z/1000,1)} km` : `${nfs(z,0)} m`);
+  $('vAlt2').textContent = landed ? 'tocó suelo' : `${nfs(z,0)} m`;
+  $('vVel').textContent = v >= 1000 ? `${nf(v/1000,2)} km/s` : `${nf(v, v<20?1:0)} m/s`;
+  $('vVel2').textContent = `${nfs(v*3.6,0)} km/h`;
+  const P = presPa(z)/100, T = tempK(z);
+  $('vP').textContent = P >= 100 ? `${nfs(P,0)} hPa` : (P >= 1 ? `${nf(P,1)} hPa` : `${P.toExponential(1).replace('.',',')} hPa`);
+  { const pc = P/1013.25*100; $('vP2').textContent = pc < 0.01 ? 'menos del 0,01 % de la Tierra' : `${nf(pc, pc>=10?0:2)} % de la Tierra`; }
+  $('vT').textContent = `${nf(T,1)} K`; $('vT2').textContent = `${nf(T-273.15,1)} °C`;
+  drawChart(z);
+  const cas = $('cas');
+  if (landed){ const left = U_CASS - uNow; cas.hidden = false; cas.textContent = left > 0 ? `Cassini escucha: quedan ${mmss(left)}` : 'Cassini se ocultó bajo el horizonte: fin de la señal'; }
+  else if (ST.mode==='game'){ const left = U_CASS - uNow; cas.hidden = false; cas.textContent = `Cassini escucha hasta las ${hms(U_CASS)} · faltan ${mmss(left)}`; }
+  else cas.hidden = true;
+
+  // --- sonda ---
+  const shieldOn = s ? s.shield : t < REAL.tOpen + 32;
+  shield.visible = shieldOn; dm.visible = !shieldOn;
+  if (s) dm.visible = !shieldOn;
+  const entryAngle = chute==='none' || chute==='pilot' ? (Math.PI/2 - ang) : 0;
+  tilt.rotation.z = lerp(tilt.rotation.z, clamp(entryAngle, -1, 1)*0.9, 0.05);
+  spin.rotation.y += dtReal * (landed ? 0 : (shieldOn ? 0.6 : 2.0)) * Math.min(ST.mode==='game' ? 3 : 1 + Math.log10(Math.max(1,ST.spd)), 4);
+  const heat = (chute==='none' && z < 600e3) ? clamp(rho(z)*v*v*v/4e5, 0, 1) : 0;
+  glow.visible = trail.visible = heat > 0.02; glow.material.opacity = heat; glow.scale.setScalar(3 + 5*heat); trail.material.opacity = .12*heat;
+  chPilot.visible = chute==='pilot'; chMain.visible = chute==='main'; chDrog.visible = chute==='drogue' || (landed && t - (s ? s.tLand : REAL.tLand) < 4);
+  chTorn.visible = !!(s && s.torn);
+  if (chMain.visible){ const sway = Math.sin(performance.now()/1300)*.04; chMain.rotation.z = sway; }
+  if (chDrog.visible){ chDrog.rotation.z = Math.sin(performance.now()/900)*.05; if (landed){ const k = clamp((t - (s ? s.tLand : REAL.tLand))/4, 0, 1); chDrog.rotation.z = k*1.3; chDrog.position.y = -k*6; } else chDrog.position.y = 0; }
+  // escudo que cae (misión real y juego)
+  const tShield = s ? (s.tOpen!==null ? s.tOpen + 32 : null) : REAL.tOpen + 32;
+  if (tShield!==null && !shieldOn && (t - tShield) < 25 && !(s && s.torn)){ const k = t - tShield; shieldDrop.visible = true; shieldDrop.position.set(0, -1.2 - 0.5*1.35*k*k*0.6, 0); shieldDrop.rotation.z = k*0.15; } else shieldDrop.visible = false;
+  // aterrizaje: rebote y deslizamiento (aprox.)
+  const tl = landed ? t - (s ? s.tLand : REAL.tLand) : -1;
+  let py = 0, px = 0, tiltL = 0;
+  if (landed){ if (tl < 1.2) py = Math.max(0, Math.sin(tl/1.2*Math.PI))*0.06; px = Math.min(tl, 1.6)/1.6*0.35; tiltL = tl < 6 ? Math.sin(tl*5)*0.06*Math.exp(-tl) : 0; }
+  // lámpara (se encendió poco antes de tocar, aprox. 700 m)
+  const lampOn = !shieldOn && z < 700;
+  lampLight.intensity = lampOn ? 6 : 0; dm.getObjectByName('lamp').material.color.set(lampOn ? 0xfff3c4 : 0x444444);
+
+  // --- suelo, cielo y niebla ---
+  const zVis = Math.max(z, 0);
+  const altKm = zVis/1000;
+  ground.position.set(-(LAND_UV[0]-.5)*GROUND - px, -zVis - 0.5 + py, -(LAND_UV[1]-.5)*GROUND);
+  farGround.position.set(0, -zVis - 2 - 0.5, 0);
+  detail.position.set(-px, -zVis - 0.49 + py, 0); pebbles.position.set(-px, -zVis - 0.5 + py, 0); footprint.position.set(-px, -zVis - 0.495 + py, 0);
+  probe.rotation.z = tiltL;
+  ground.visible = farGround.visible = zVis < 220e3;
+  detail.visible = pebbles.visible = footprint.visible = zVis < 140;
+  footprint.visible = landed;
+  detail.material.opacity = 1 - smooth(40, 140, zVis);
+  titanBall.visible = hazeShell.visible = zVis > 120e3;
+  titanBall.position.set(0, -(RT + zVis) - 0.5, 0); hazeShell.position.copy(titanBall.position);
+  titanBall.material.opacity = 1;
+  const inAtm = 1 - smooth(150e3, 450e3, zVis);           // dentro de la neblina
+  const deep = smooth(0, 80e3, zVis);                       // 0 = suelo, 1 = alto
+  const col = new THREE.Color().setRGB(lerp(.36, .78, deep), lerp(.22, .45, deep), lerp(.10, .17, deep));
+  const bg = new THREE.Color(0x000000).lerp(col, inAtm);
+  scene.background = bg;
+  scene.fog.color.copy(col);
+  const k = 0.06 + 0.12*Math.sqrt(Math.max(altKm, 0.001));
+  scene.fog.density = zVis > 220e3 ? 0 : k/Math.max(zVis, 150);
+  stars.material.opacity = 1 - inAtm; stars.visible = inAtm < .98;
+  hemi.intensity = .45 + .35*deep; sun.intensity = lerp(1.2, 2.2, deep);
+  hemi.color.setRGB(1, .72, .45);
+  renderer.toneMappingExposure = lerp(1.25, 1.0, deep);
+  // cámara: distancia según el paracaídas
+  const want = chute==='main' ? 46 : chute==='drogue' ? 34 : chute==='pilot' ? 18 : landed ? 6.5 : 11;
+  const d = camera.position.distanceTo(controls.target);
+  if (ST.phaseKey !== chute){ ST.phaseKey = chute; ST.camWant = want; const off = camera.position.clone().sub(controls.target); const az = Math.atan2(off.z, off.x), el = landed ? 0.42 : (chute==='none' ? 0.25 : chute==='drogue' ? 0.78 : 0.62); camera.position.set(controls.target.x + Math.cos(az)*Math.cos(el)*d, controls.target.y + Math.sin(el)*d, controls.target.z + Math.sin(az)*Math.cos(el)*d); }
+  if (ST.camWant){ const nd = lerp(d, ST.camWant, 0.04); camera.position.sub(controls.target).setLength(nd).add(controls.target); if (Math.abs(nd - ST.camWant) < 0.3) ST.camWant = 0; }
+  controls.target.set(0, chute==='main' ? 6 : chute==='drogue' ? 4.5 : 0, 0);
+  if (landed && camera.position.y < -0.3) camera.position.y = -0.3;
+  $('warn').hidden = !(chute==='main' || chute==='drogue');
+}
+function updateSep(dt){
+  if (ST.playing) ST.sepT += dt;
+  const T = ST.sepT;  // segundos de animación
+  // Huygens se aleja despacio (unos 35 cm/s en la realidad, aprox.) girando; aquí acelerado
+  const k = Math.min(T/14, 1);
+  sepProbe.position.set(Math.cos(0.25)*(2.3 + k*14), Math.sin(0.25)*(2.3 + k*14) - 0.3, 0); sepProbe.rotation.set(0, sepProbe.rotation.y + dt*1.2, -Math.PI/2 + 0.25);
+  cassini.rotation.y += dt*0.02;
+  scene.background = new THREE.Color(0x000000); scene.fog.density = 0; stars.visible = true; stars.material.opacity = 1;
+  ground.visible = farGround.visible = detail.visible = pebbles.visible = footprint.visible = titanBall.visible = hazeShell.visible = false;
+  shield.visible = dm.visible = glow.visible = trail.visible = chPilot.visible = chMain.visible = chDrog.visible = chTorn.visible = shieldDrop.visible = false;
+  lampLight.intensity = 0;
+  $('phase').innerHTML = `Huygens se suelta de Cassini<small>25 dic 2004. Gira para mantener la dirección y viaja sola unos 20 días hasta Titán, sin motores.</small>`;
+  $('clk').textContent = `25 dic 2004 · faltan unos 20 días`;
+  $('vAlt').textContent = '~4 mill. km'; $('vAlt2').textContent = 'hasta Titán (aprox.)';
+  $('vVel').textContent = '~35 cm/s'; $('vVel2').textContent = 'al separarse (aprox.)';
+  $('vP').textContent = '0'; $('vP2').textContent = 'espacio vacío'; $('vT').textContent = '—'; $('vT2').textContent = '';
+  $('cas').hidden = true; drawChart(1e9);
+  $('warn').hidden = false; $('warn').textContent = 'Titán y Saturno no están a escala ni en su posición real';
+  if (T > 16 && ST.playing){ ST.playing = false; syncPlay(); toast('20 días después, Huygens llega a Titán. <b>Pulsa «Entrada»</b>.'); }
+}
+
+/* ===================== BUCLE ===================== */
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w < 700 ? 58 : 45; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.1, (now - last)/1000); last = now;
+  update(dt);
+  if (ST.mode!=='sep') $('warn').textContent = 'Altura de los paracaídas y tamaño del paisaje no están a escala';
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setT(20); ST.spd = 10; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.spd===10));
+</script>
+</body>
+</html>

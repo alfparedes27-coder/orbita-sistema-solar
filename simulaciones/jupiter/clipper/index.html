@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Róbale velocidad a un planeta · Europa Clipper</title>
+<meta name="description" content="La asistencia gravitatoria de Europa Clipper en la Tierra (3 dic 2026): la hipérbola vista desde la Tierra, la suma de vectores vista desde el Sol y el viaje completo a Júpiter, con los vectores de estado de JPL Horizons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la escena 3D a pantalla completa; controles y vista desde el Sol a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.88); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffb547; --acc-ink:#1d1300;
+  --earth:#6fb2ff; --vin:#b9c0d4; --vout:#7ee2a8; --before:#ff9a5c; --after:#7ee2a8; --bad:#ff6b6b; --sun:#ffc94a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover{border-color:var(--line2)}
+/* controles */
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:320px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top) - var(--bot));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 4px;font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--dim);margin-top:4px}
+.lab b{font:500 14px var(--f-data);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0 2px}
+.row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.num{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.num small{display:block;font-size:11px;color:var(--dim);line-height:1.3}
+.num b{display:block;font:500 16px var(--f-data);margin-top:2px}
+.num.wide{grid-column:span 2}
+#gain{font-size:18px}
+.good{color:var(--after)} .loss{color:var(--before)} .bad{color:var(--bad)}
+#vec{width:100%;height:220px;display:block;background:#07080d;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.cap{font-size:11px;color:var(--faint);margin-top:3px;line-height:1.35}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--dim);margin-top:4px}
+.sw{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+/* viaje */
+.date{font:500 13px var(--f-data);color:var(--ink);margin:2px 0 4px}
+/* tarjeta */
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:390px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:3px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.src a{color:#7fd8ff}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.calc{font:500 12px var(--f-data);background:#07080d;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.6;overflow-x:auto;white-space:nowrap}
+.body a{color:#7fd8ff}
+/* etiquetas */
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.lbl i{font-style:normal;color:var(--dim);font-weight:500;display:block;font-size:10.5px}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+.warn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--bot));font-size:11px;color:var(--faint);pointer-events:none;text-shadow:0 1px 2px #000;z-index:2;white-space:nowrap}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{padding:4px}
+  .views .chip{font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(104px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,.cap,.leg,.hidem{display:none}
+  .lab{margin-top:0;font-size:11.5px}
+  .lab b{font-size:12.5px}
+  input[type=range]{margin:2px 0 0}
+  .row{margin-top:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .nums{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px}
+  .num{padding:3px 6px}
+  .num small{font-size:10px}
+  .num b{font-size:11.5px;margin-top:0;white-space:nowrap}
+  .num.wide{grid-column:span 1}
+  #gain{font-size:13px}
+  #vec{height:104px;margin-top:5px}
+  .card{width:auto;left:var(--gl);top:auto;height:30vh}
+  .toast{bottom:calc(30vh + 26px + var(--bot))}
+  .warn{display:none}
+  .lbl{font-size:10.5px}
+  .lbl i,.lbl .hp{display:none}
+}
+@media (max-width:980px) and (max-height:700px){ #vec{display:none} }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Europa Clipper pasando junto a la Tierra"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Europa Clipper · física real</div><h1>Róbale velocidad a un planeta</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="fb" aria-pressed="true">El sobrevuelo</button>
+    <button class="chip" data-view="trip" aria-pressed="false">El viaje a Júpiter</button>
+  </div>
+</div>
+
+<!-- controles del sobrevuelo -->
+<section class="ctl panel" id="ctlFb" aria-label="Controles del sobrevuelo">
+  <h2>Elige cómo pasa la nave</h2>
+  <div class="lab"><span>Altura sobre la Tierra</span><b id="hv">3 200 km</b></div>
+  <input type="range" id="h" min="0" max="1000" step="1" aria-label="Altura del paso">
+  <div class="row" role="group" aria-label="Lado del paso">
+    <button class="chip" id="sBehind" aria-pressed="true">Por detrás</button>
+    <button class="chip" id="sFront" aria-pressed="false">Por delante</button>
+    <button class="chip" id="real">El paso real</button>
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+  </div>
+  <div class="nums">
+    <div class="num"><small>Se dobla</small><b id="dv">—</b></div>
+    <div class="num hidem"><small>Rapidez ahora (Tierra)</small><b id="vnow">—</b></div>
+    <div class="num hidem"><small>Rapidez ahora (Sol)</small><b id="vsnow">—</b></div>
+    <div class="num"><small>Antes (Sol)</small><b id="vb" class="loss">—</b></div>
+    <div class="num"><small>Después (Sol)</small><b id="va" class="good">—</b></div>
+    <div class="num gn"><small>Gana (Sol)</small><b id="gain">—</b></div>
+  </div>
+  <canvas id="vec" aria-label="Suma de vectores vista desde el Sol"></canvas>
+  <div class="cap">Visto desde el Sol: la velocidad de la Tierra (azul) más la de la nave respecto a la Tierra. La nave solo cambia de dirección sobre el círculo, pero la suma crece o se encoge.</div>
+  <div class="leg"><span><i class="sw" style="background:var(--earth)"></i>Tierra</span><span><i class="sw" style="background:var(--vin)"></i>v∞ entrando</span><span><i class="sw" style="background:var(--vout)"></i>v∞ saliendo</span><span><i class="sw" style="background:var(--before)"></i>antes</span><span><i class="sw" style="background:var(--after)"></i>después</span></div>
+</section>
+
+<!-- controles del viaje -->
+<section class="ctl panel" id="ctlTrip" aria-label="Controles del viaje" hidden>
+  <h2>El viaje de Europa Clipper</h2>
+  <div class="date" id="tdate">—</div>
+  <input type="range" id="tt" min="0" max="1000" step="0.1" aria-label="Fecha">
+  <div class="row">
+    <button class="chip" id="tplay" aria-pressed="true">Pausa</button>
+    <button class="chip" data-ev="lan">Despegue</button>
+    <button class="chip" data-ev="mar">Marte</button>
+    <button class="chip" data-ev="ear">Tierra</button>
+    <button class="chip" data-ev="jup">Júpiter</button>
+  </div>
+  <div class="nums">
+    <div class="num"><small>Rapidez (Sol)</small><b id="tv">—</b></div>
+    <div class="num"><small>Distancia al Sol</small><b id="tr">—</b></div>
+    <div class="num"><small>Distancia a la Tierra</small><b id="te">—</b></div>
+  </div>
+  <div class="cap">Posiciones de la nave: vectores de estado de JPL Horizons (objeto −159) unidos con órbitas de Kepler alrededor del Sol. Los planetas, con los elementos aproximados de JPL. Tamaños muy agrandados.</div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="columpio" aria-pressed="true">El columpio</button>
+    <button data-tab="hoy" aria-pressed="false">3 dic 2026</button>
+    <button data-tab="tierra" aria-pressed="false">¿Y la Tierra?</button>
+    <button data-tab="naves" aria-pressed="false">Otras naves</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<div class="warn" id="warn">Tierra y trayectoria a escala real · flechas de velocidad sin escala de distancia</div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ',');
+const nfk = x => Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const isPhone = () => innerWidth <= 980;
+
+/* =====================================================================
+   DATOS
+   Vectores de estado heliocéntricos de Europa Clipper (JPL Horizons, objeto −159; eclíptica J2000):
+   [JD, x, y, z (UA), vx, vy, vz (UA/día)]. Copia de datos/efemerides.json del simulador.
+   ===================================================================== */
+const CL = [[2460599.5,0.916485684,0.390108163,0.000927505437,-0.00895452262,0.0188418766,0.000740150802],
+[2460650.5,0.190638223,1.10148191,0.0336840713,-0.0174040764,0.0081028517,0.000491780852],
+[2460720.5,-0.97004056,1.21299186,0.0524266579,-0.0144878162,-0.00323541698,8.3682602e-05],
+[2460735.25,-1.17535347,1.15561085,0.0532349539,-0.0133499903,-0.00449604503,2.74247336e-05],
+[2460737.25,-1.20115174,1.14708919,0.0536413377,-0.0124324803,-0.00404666694,0.000377750156],
+[2460800.5,-1.83768936,0.779857382,0.0710867391,-0.00779752133,-0.00709691551,0.00018388399],
+[2460950.5,-2.31527642,-0.426764003,0.0735774139,0.00103723569,-0.00806825716,-0.000126954708],
+[2461100.5,-1.59010829,-1.42215107,0.037684077,0.00854079689,-0.0043881968,-0.000339263108],
+[2461250.5,0.17018266,-1.29483844,-0.0204980326,0.0135665626,0.00915884264,-0.000355353789],
+[2461360.5,0.585775741,0.671130774,-0.0122062848,-0.0133934414,0.0173058471,0.000650636214],
+[2461370.5,0.441083413,0.82976205,-0.0054992053,-0.015397996,0.0143961741,0.000685559561],
+[2461374.5,0.378319546,0.88498694,-0.00274374776,-0.0159627745,0.0132183275,0.000691533601],
+[2461376.5,0.346152972,0.910841846,-0.00135873689,-0.0161988259,0.0126387151,0.000693459731],
+[2461378.5,0.313041055,0.935576463,0.000118833657,-0.0195061644,0.0114423695,0.00115717232],
+[2461380.5,0.273919701,0.957711446,0.00240081092,-0.0196407182,0.0107653346,0.00113771149],
+[2461384.5,0.194781829,0.998478512,0.0069397762,-0.0199108911,0.0096240767,0.00113129356],
+[2461395.5,-0.0262070147,1.08789309,0.0192070599,-0.0201577382,0.00669093152,0.00109473778],
+[2461450.5,-1.05536724,1.1736465,0.0708681873,-0.0166810027,-0.00206255885,0.000780476866],
+[2461700.5,-3.55447171,-0.250326566,0.169384808,-0.00565492236,-0.0065153483,0.000168347509],
+[2461950.5,-4.39768873,-1.77435921,0.185254229,-0.00153239897,-0.00555100795,-1.78166863e-05],
+[2462200.5,-4.44838319,-2.99674989,0.167138048,0.000975670385,-0.00419191012,-0.000119328034],
+[2462400.5,-4.09284623,-3.71264765,0.137403604,0.00251867332,-0.00292983969,-0.000176098335],
+[2462550.5,-3.64277946,-4.06632102,0.10807999,0.00341467906,-0.00168536804,-0.000216987862],
+[2462590.5,-3.50641861,-4.12048768,0.0989256274,0.00320625763,-0.000807957462,-0.000251671819]];
+const AU = 149597870.7, KMS = AU/86400, MU = 2.9591220828559115e-4;   // UA³/día² (Sol)
+const MUE = 398600.435, RE = 6371.0;                                     // Tierra: GM (km³/s²) y radio medio (km), NASA/JPL
+const ATM = 100;                                                         // línea de Kármán (km): por debajo la nave se frenaría y se quemaría
+const H_REAL = 3200;                                                     // altura del paso real (km), NASA: unas 2 000 millas ≈ 3 200 km
+const JD_FB = 2461378.343;                                               // 3 dic 2026, 20:14 UTC (hora citada del máximo acercamiento)
+const JD_LAN = 2460598.171;                                              // 14 oct 2024, 16:06 UTC (Falcon Heavy, LC‑39A)
+const JD_MAR = 2460736.2;                                                // 1 mar 2025 (Marte, a 884 km de la superficie)
+const M_SC = 6000;                                                       // kg, masa al despegue con combustible (aprox.)
+const M_E = 5.9722e24;                                                   // kg, masa de la Tierra (NASA)
+
+/* ---------- vectores ---------- */
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>Math.sqrt(dot(a,a)), sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k], unit=a=>scl(a,1/nrm(a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+function rot(v, k, ang){ // Rodrigues: gira v alrededor del eje unitario k
+  const c=Math.cos(ang), s=Math.sin(ang);
+  return add(add(scl(v,c), scl(cross(k,v),s)), scl(k, dot(k,v)*(1-c)));
+}
+
+/* ---------- planetas: elementos keplerianos aproximados de JPL (1800–2050) ---------- */
+const PL = {
+  ear:{ el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] },
+  mar:{ el:[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891], rate:[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343] },
+  jup:{ el:[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909], rate:[-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106] },
+};
+function ppos(id, jd){
+  const Tc=(jd-2451545)/36525, p=PL[id], [a,e,I,L,w,O]=p.el.map((v,i)=>v+p.rate[i]*Tc), om=(w-O)*D2R;
+  let M=(((L-w)%360)+540)%360-180; M*=D2R;
+  let E=M+e*Math.sin(M); for(let i=0;i<30;i++) E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const xp=a*(Math.cos(E)-e), yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+  const co=Math.cos(om), so=Math.sin(om), cO=Math.cos(O*D2R), sO=Math.sin(O*D2R), cI=Math.cos(I*D2R), sI=Math.sin(I*D2R);
+  return [ (co*cO-so*sO*cI)*xp + (-so*cO-co*sO*cI)*yp, (co*sO+so*cO*cI)*xp + (-so*sO+co*cO*cI)*yp, (so*sI)*xp + (co*sI)*yp ];
+}
+function pvel(id, jd){ const a=ppos(id,jd-0.01), b=ppos(id,jd+0.01); return b.map((x,i)=>(x-a[i])/0.02*KMS); } // km/s
+
+/* ---------- la nave: Kepler alrededor del Sol desde el vector de Horizons anterior ---------- */
+function kepler(r, v, dt){ // variables universales; r UA, v UA/día, dt días
+  const r0=nrm(r), vr0=dot(r,v)/r0, alpha=2/r0-dot(v,v)/MU, sq=Math.sqrt(MU);
+  const C=z=>z>1e-8?(1-Math.cos(Math.sqrt(z)))/z:z<-1e-8?(Math.cosh(Math.sqrt(-z))-1)/(-z):0.5-z/24;
+  const S=z=>z>1e-8?(Math.sqrt(z)-Math.sin(Math.sqrt(z)))/Math.pow(z,1.5):z<-1e-8?(Math.sinh(Math.sqrt(-z))-Math.sqrt(-z))/Math.pow(-z,1.5):1/6-z/120;
+  let x=sq*Math.abs(alpha)*dt;
+  for(let i=0;i<60;i++){ const z=alpha*x*x, c=C(z), s=S(z);
+    const F=r0*vr0/sq*x*x*c+(1-alpha*r0)*x*x*x*s+r0*x-sq*dt;
+    const dF=r0*vr0/sq*x*(1-alpha*x*x*s)+(1-alpha*r0)*x*x*c+r0;
+    const dx=F/dF; x-=dx; if(Math.abs(dx)<1e-12) break; }
+  const z=alpha*x*x, c=C(z), s=S(z), f=1-x*x/r0*c, g=dt-x*x*x/sq*s;
+  const rr=add(scl(r,f),scl(v,g)), R=nrm(rr), fd=sq/(R*r0)*(alpha*x*x*x*s-x), gd=1-x*x/R*c;
+  return { r:rr, v:add(scl(r,fd),scl(v,gd)) };
+}
+function sc(jd){ let i=0; while(i<CL.length-1 && CL[i+1][0]<=jd) i++;
+  const row=CL[i]; if (jd<row[0]) return { r:row.slice(1,4), v:row.slice(4,7) };
+  return kepler(row.slice(1,4), row.slice(4,7), jd-row[0]); }
+const rowAt = jd => CL.find(r=>Math.abs(r[0]-jd)<1e-6);
+
+/* =====================================================================
+   EL SOBREVUELO: v∞ antes y después a partir de Horizons
+   Se usan los vectores de 1,8 días antes y 2,2 días después (a ~2 millones de km, ya fuera de la zona
+   donde manda la Tierra): v∞ = v_nave − v_Tierra.
+   ===================================================================== */
+const rB=rowAt(2461376.5), rA=rowAt(2461380.5);
+const VIN = sub(scl(rB.slice(4,7),KMS), pvel('ear',rB[0]));
+const VOUT = sub(scl(rA.slice(4,7),KMS), pvel('ear',rA[0]));
+const VINF = (nrm(VIN)+nrm(VOUT))/2;
+const DEL_H = Math.acos(dot(VIN,VOUT)/(nrm(VIN)*nrm(VOUT)));          // ángulo medido con Horizons
+const NAX = unit(cross(VIN,VOUT));                                      // eje del giro real
+const VE = pvel('ear', JD_FB);                                          // velocidad de la Tierra ese día (km/s)
+const VIN_HAT = unit(VIN);
+// Marte: cuánto cambió la rapidez respecto al Sol (vectores de Horizons de 1 día antes y 1 día después)
+const mB=rowAt(2460735.25), mA=rowAt(2460737.25);
+const MARS_B = nrm(mB.slice(4,7))*KMS, MARS_A = nrm(mA.slice(4,7))*KMS;
+
+function flyby(h, side){
+  const rp=RE+h, e=1+rp*VINF*VINF/MUE, del=2*Math.asin(1/e), k=scl(NAX, side);
+  const Q=rot(VIN_HAT,k,del/2), P=cross(Q,k);                            // P: hacia el punto más cercano; Q: velocidad allí
+  const vout=scl(rot(VIN_HAT,k,del),VINF), vin=scl(VIN_HAT,VINF);
+  const before=nrm(add(VE,vin)), after=nrm(add(VE,vout));
+  const behind = dot(P, VE) < 0;                                          // el punto más cercano queda detrás de la Tierra
+  return { h, side, rp, e, del, k, P, Q, vin, vout, before, after, gain:after-before, behind, crash:h<ATM, a:MUE/(VINF*VINF) };
+}
+const SIDE_BEHIND = flyby(H_REAL, 1).behind ? 1 : -1;                    // qué giro es «por detrás»
+const REAL = flyby(H_REAL, 1);
+
+/* =====================================================================
+   ESCENA
+   ===================================================================== */
+const canvas=$('gl');
+const renderer=new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const tex=new THREE.TextureLoader();
+const dotTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,255,255,.6)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+function stars(n, R){ const g=new THREE.BufferGeometry(), p=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ const u=Math.random()*2-1, t=Math.random()*Math.PI*2, s=Math.sqrt(1-u*u); p.set([R*s*Math.cos(t),R*u,R*s*Math.sin(t)],i*3); }
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({color:0x9aa4bd,size:1.4,sizeAttenuation:false})); }
+// eclíptica (x,y,z) → escena (x, z, −y): el norte de la eclíptica hacia arriba
+const E2S = (a,k=1) => new THREE.Vector3(a[0]*k, a[2]*k, -a[1]*k);
+
+/* ---------- escena 1: el sobrevuelo (1 unidad = 1 000 km) ---------- */
+const S1=new THREE.Scene(); S1.add(stars(2500, 4000));
+const cam1=new THREE.PerspectiveCamera(42,1,0.5,20000);
+const ctl1=new OrbitControls(cam1, canvas); ctl1.enableDamping=true; ctl1.minDistance=12; ctl1.maxDistance=900;
+const sunDir1=unit(scl(ppos('ear',JD_FB),-1));
+const sunL=new THREE.DirectionalLight(0xffffff,2.6); sunL.position.copy(E2S(sunDir1,100)); S1.add(sunL);
+S1.add(new THREE.AmbientLight(0x56627e,1.1));
+const earth=new THREE.Mesh(new THREE.SphereGeometry(RE/1000,96,64), new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0}));
+tex.load('../../tex/tierra-dia.webp', t=>{ t.colorSpace=THREE.SRGBColorSpace; earth.material.map=t; earth.material.needsUpdate=true; });
+earth.rotation.z=-23.44*D2R; S1.add(earth);
+const atm=new THREE.Mesh(new THREE.SphereGeometry((RE+ATM)/1000,64,48), new THREE.MeshBasicMaterial({color:0x5aa8ff,transparent:true,opacity:.16,side:THREE.BackSide}));
+S1.add(atm);
+const pathGeo=new THREE.BufferGeometry(); const pathMat=new THREE.LineBasicMaterial({color:0xffb547});
+const path=new THREE.Line(pathGeo,pathMat); S1.add(path);
+const ghostGeo=new THREE.BufferGeometry(); const ghost=new THREE.Line(ghostGeo,new THREE.LineDashedMaterial({color:0x7c869e,dashSize:3,gapSize:3})); S1.add(ghost);
+const craft=new THREE.Group(); S1.add(craft);
+{ const m=new THREE.MeshStandardMaterial({color:0xd8dce6,metalness:.4,roughness:.5});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.1,16),m); craft.add(body);
+  const pm=new THREE.MeshStandardMaterial({color:0x1d2d5c,metalness:.3,roughness:.4,side:THREE.DoubleSide});
+  for(const s of [-1,1]){ const p=new THREE.Mesh(new THREE.BoxGeometry(5,0.05,1.1),pm); p.position.x=s*2.9; craft.add(p); }
+  const dish=new THREE.Mesh(new THREE.SphereGeometry(.7,24,12,0,Math.PI*2,0,Math.PI/2.6),m); dish.position.y=.55; craft.add(dish);
+  craft.scale.setScalar(.8); }
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xffd27a,transparent:true,opacity:.9,depthTest:false}));
+glow.scale.set(2.2,2.2,1); craft.add(glow);
+function arrow(col){ const a=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),10,col,2.4,1.2); S1.add(a); return a; }
+const arIn=arrow(0xb9c0d4), arOut=arrow(0x7ee2a8), arE=arrow(0x6fb2ff), arSun=arrow(0xffc94a);
+
+/* ---------- escena 2: el viaje (1 unidad = 0,1 UA) ---------- */
+const S2=new THREE.Scene(); S2.add(stars(2500, 3000));
+const cam2=new THREE.PerspectiveCamera(42,1,0.1,10000);
+const ctl2=new OrbitControls(cam2, canvas); ctl2.enableDamping=true; ctl2.minDistance=8; ctl2.maxDistance=400;
+const K2=10;
+S2.add(new THREE.PointLight(0xffffff,3,0,0)); S2.add(new THREE.AmbientLight(0x404858,.8));
+const sun2=new THREE.Mesh(new THREE.SphereGeometry(1.1,32,16),new THREE.MeshBasicMaterial({color:0xffd27a})); S2.add(sun2);
+const sunG=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xffb547,transparent:true,opacity:.8,depthWrite:false})); sunG.scale.set(5,5,1); S2.add(sunG);
+const PLV={ ear:{c:0x6fb2ff,r:.45,t:'tierra-dia.webp',n:'Tierra',P:365.256}, mar:{c:0xff8a5c,r:.35,t:'marte.webp',n:'Marte',P:686.98}, jup:{c:0xe0c8a0,r:.9,t:'jupiter.webp',n:'Júpiter',P:4332.6} };
+for (const [id,o] of Object.entries(PLV)){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(o.r,32,16),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}));
+  tex.load('../../tex/'+o.t, t=>{ t.colorSpace=THREE.SRGBColorSpace; m.material.map=t; m.material.needsUpdate=true; });
+  S2.add(m); o.mesh=m;
+  const pts=[]; for(let i=0;i<=256;i++) pts.push(E2S(ppos(id, JD_FB + o.P*i/256),K2));
+  S2.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:o.c,transparent:true,opacity:.35})));
+}
+const JD_END = CL[CL.length-1][0];
+const tripPts=[]; for(let jd=JD_LAN; jd<=JD_END; jd+=1) tripPts.push(E2S(sc(jd).r,K2));
+const tripGeo=new THREE.BufferGeometry().setFromPoints(tripPts);
+S2.add(new THREE.Line(tripGeo,new THREE.LineBasicMaterial({color:0x5c6884})));
+const doneGeo=new THREE.BufferGeometry(); const done=new THREE.Line(doneGeo,new THREE.LineBasicMaterial({color:0xffb547})); S2.add(done);
+const ship2=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshBasicMaterial({color:0xffd27a})); S2.add(ship2);
+const ship2g=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xffb547,transparent:true,opacity:.9,depthWrite:false})); ship2g.scale.set(2.4,2.4,1); ship2.add(ship2g);
+const EV = { lan:{jd:JD_LAN,n:'Despegue',d:'14 oct 2024'}, mar:{jd:JD_MAR,n:'<span class="hp">Sobrevuelo de </span>Marte',d:'1 mar 2025'}, ear:{jd:JD_FB,n:'<span class="hp">Sobrevuelo de la </span>Tierra',d:'3 dic 2026'}, jup:{jd:JD_END,n:'Júpiter',d:'abril de 2030'} };
+const evMk={}; for (const [id,e] of Object.entries(EV)){ const m=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffffff})); m.position.copy(E2S(sc(e.jd).r,K2)); S2.add(m); evMk[id]=m; }
+
+/* ---------- etiquetas HTML ---------- */
+const LBL=[];
+function label(html, obj, scene, off=[0,0]){ const d=document.createElement('div'); d.className='lbl'; d.innerHTML=html; document.body.appendChild(d); const L={d,obj,scene,off}; LBL.push(L); return L; }
+const lEarth=label('Tierra', earth, S1, [10,-8]);
+const lCraft=label('Europa Clipper', craft, S1, [12,4]);
+const lIn=label('v∞ entrando', arIn.cone, S1, [6,-4]), lOut=label('v∞ saliendo', arOut.cone, S1, [6,-4]);
+const lE=label('La Tierra avanza<i>30 km/s alrededor del Sol</i>', arE.cone, S1, [6,-4]);
+const lSun=label('Hacia el Sol', arSun.cone, S1, [6,-4]);
+for (const [id,o] of Object.entries(PLV)) label(o.n, o.mesh, S2, [8,-20]);
+label('Sol', sun2, S2, [12,-6]);
+const lShip=label('Europa Clipper', ship2, S2, [-100,-4]);
+for (const [id,e] of Object.entries(EV)) label(`<span style="color:var(--acc)">${e.n}</span><i>${e.d}</i>`, evMk[id], S2, [8,12]);
+
+/* =====================================================================
+   ESTADO DEL SOBREVUELO
+   ===================================================================== */
+const H_MIN=20, H_MAX=100000;
+const h2s = h => 1000*Math.log(h/H_MIN)/Math.log(H_MAX/H_MIN);
+const s2h = s => H_MIN*Math.pow(H_MAX/H_MIN, s/1000);
+let FB=REAL, side=1, fbT=-1, playing=true, view='fb';
+const FMAX=()=>{ const rmax=Math.max(40000, 3*FB.rp); return Math.acosh((rmax/FB.a+1)/FB.e); };
+function posF(F){ const a=FB.a, e=FB.e; return add(scl(FB.P, a*(e-Math.cosh(F))), scl(FB.Q, a*Math.sqrt(e*e-1)*Math.sinh(F))); } // km, centrado en la Tierra
+function velF(F){ const a=FB.a, e=FB.e, n=Math.sqrt(MUE/(a*a*a)), r=a*(e*Math.cosh(F)-1), Fd=n*a/r;
+  return add(scl(FB.P, -a*Math.sinh(F)*Fd), scl(FB.Q, a*Math.sqrt(e*e-1)*Math.cosh(F)*Fd)); }        // km/s
+function rebuild(){
+  const Fm=FMAX(), pts=[], gh=[];
+  let Fcr=null;
+  for(let i=0;i<=400;i++){ const F=-Fm+2*Fm*i/400, p=posF(F);
+    if (FB.crash && nrm(p)<RE+ATM && Fcr===null) Fcr=F;
+    if (Fcr===null) pts.push(E2S(p,1/1000)); else gh.push(E2S(p,1/1000)); }
+  FB.Fcr=Fcr;
+  pathGeo.setFromPoints(pts); ghostGeo.setFromPoints(gh.length>1?gh:[new THREE.Vector3(),new THREE.Vector3()]); ghost.computeLineDistances(); ghost.visible=gh.length>1;
+  pathMat.color.set(FB.crash?0xff6b6b:0xffb547);
+  const far=Math.max(40000,3*FB.rp)/1000, L=Math.min(16, far*.32);
+  const pin=E2S(posF(-Fm),1/1000), pout=E2S(posF(Fm),1/1000);
+  const din=E2S(FB.vin).normalize(), dout=E2S(FB.vout).normalize();
+  arIn.position.copy(pin.clone().addScaledVector(din,-L)); arIn.setDirection(din); arIn.setLength(L,2.6,1.3);
+  arOut.position.copy(pout); arOut.setDirection(dout); arOut.setLength(FB.crash?0.001:L,2.6,1.3);
+  arOut.visible=!FB.crash; lOut.d.dataset.off=FB.crash?'1':'0';
+  const de=E2S(VE).normalize(); arE.position.set(0,0,0).addScaledVector(de,RE/1000*1.05); arE.setDirection(de); arE.setLength(L*.9,2.6,1.3);
+  const ds=E2S(sunDir1).normalize(); arSun.position.set(0,0,0).addScaledVector(ds,RE/1000*1.05); arSun.setDirection(ds); arSun.setLength(L*.6,2.2,1.1);
+  readout(); drawVec();
+}
+function setFB(h, s){ side=s; FB=flyby(h, s); fbT=-1;
+  $('hv').textContent=nfk(h)+' km'; $('h').value=h2s(h);
+  $('sBehind').setAttribute('aria-pressed', String(s===SIDE_BEHIND)); $('sFront').setAttribute('aria-pressed', String(s!==SIDE_BEHIND));
+  rebuild(); if (Math.max(40000,3*FB.rp)/1000!==lastFar && lastFar) placeCams(); }
+function readout(){
+  const g=FB.gain;
+  $('dv').textContent = FB.crash ? '—' : nf(FB.del/D2R,1)+'°';
+  $('vb').textContent = nf(FB.before,2)+' km/s';
+  $('va').textContent = FB.crash ? 'choca' : nf(FB.after,2)+' km/s';
+  const gn=$('gain'); gn.textContent = FB.crash ? '¡Choca!' : (g>=0?'+':'−')+nf(Math.abs(g),2)+' km/s';
+  gn.className = FB.crash ? 'bad' : (g>=0?'good':'loss');
+  $('va').className = FB.crash ? 'bad' : (g>=0?'good':'loss');
+}
+/* ---------- vista desde el Sol (lienzo 2D) ---------- */
+function drawVec(vrel){
+  const c=$('vec'), W=c.clientWidth, H=c.clientHeight; if(!W||!H) return;
+  const dpr=Math.min(devicePixelRatio,2); if (c.width!==W*dpr){ c.width=W*dpr; c.height=H*dpr; }
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  // giro: la Tierra apunta a la derecha
+  const ang=Math.atan2(VE[1],VE[0]), ca=Math.cos(-ang), sa=Math.sin(-ang);
+  const R2=v=>[v[0]*ca-v[1]*sa, v[0]*sa+v[1]*ca];
+  const vin=R2(FB.vin), vout=R2(FB.vout), ve=R2(VE);
+  const ext=[0,ve[0]+VINF, ve[0]-VINF], eyt=[0, VINF, -VINF];
+  const minx=Math.min(...ext)-2, maxx=Math.max(...ext)+2, miny=Math.min(...eyt)-2, maxy=Math.max(...eyt)+2;
+  const k=Math.min((W-16)/(maxx-minx),(H-16)/(maxy-miny));
+  const ox=8+(-minx)*k+((W-16)-(maxx-minx)*k)/2, oy=H/2;
+  const P=v=>[ox+v[0]*k, oy-v[1]*k];
+  function arr(a,b,col,w=2,dash){ const A=P(a), B=P(b); g.strokeStyle=col; g.fillStyle=col; g.lineWidth=w; g.setLineDash(dash||[]);
+    g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke(); g.setLineDash([]);
+    const t=Math.atan2(B[1]-A[1],B[0]-A[0]), s=7; g.beginPath(); g.moveTo(B[0],B[1]);
+    g.lineTo(B[0]-s*Math.cos(t-.4),B[1]-s*Math.sin(t-.4)); g.lineTo(B[0]-s*Math.cos(t+.4),B[1]-s*Math.sin(t+.4)); g.closePath(); g.fill(); }
+  // círculo de v∞
+  const C=P(ve); g.strokeStyle='#33405c'; g.setLineDash([3,3]); g.lineWidth=1; g.beginPath(); g.arc(C[0],C[1],VINF*k,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+  const O=P([0,0]); g.fillStyle='#ffc94a'; g.beginPath(); g.arc(O[0],O[1],4,0,7); g.fill();
+  arr([0,0], ve, '#6fb2ff', 2.5);
+  arr(ve, [ve[0]+vin[0], ve[1]+vin[1]], '#b9c0d4', 1.5, [4,3]);
+  arr([0,0], [ve[0]+vin[0], ve[1]+vin[1]], '#ff9a5c', 2);
+  if (!FB.crash){ arr(ve, [ve[0]+vout[0], ve[1]+vout[1]], '#7ee2a8', 1.5, [4,3]); arr([0,0], [ve[0]+vout[0], ve[1]+vout[1]], '#7ee2a8', 2.5); }
+  if (vrel){ const v=R2(vrel); const A=P([ve[0]+v[0], ve[1]+v[1]]); g.fillStyle='#ffd27a'; g.beginPath(); g.arc(A[0],A[1],3.5,0,7); g.fill(); }
+  g.font='500 10.5px "IBM Plex Mono", monospace'; g.fillStyle='#9a9fb3';
+  g.fillText('Sol', O[0]-8, O[1]+16); const Ct=P([ve[0]*.5,0]); g.fillStyle='#6fb2ff'; g.fillText('Tierra '+nf(nrm(VE),1)+' km/s', Ct[0]-40, Ct[1]-7);
+}
+
+/* =====================================================================
+   VIAJE
+   ===================================================================== */
+let tripT=JD_LAN, tripPlay=true;
+const fmtDate = jd => { const d=new Date((jd-2440587.5)*86400000); return d.toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); };
+function setTrip(jd){
+  tripT=Math.max(JD_LAN,Math.min(JD_END,jd));
+  $('tt').value = 1000*(tripT-JD_LAN)/(JD_END-JD_LAN);
+  const s=sc(tripT), r=s.r;
+  ship2.position.copy(E2S(r,K2));
+  for (const [id,o] of Object.entries(PLV)) o.mesh.position.copy(E2S(ppos(id,tripT),K2));
+  const n=Math.max(2,Math.round(tripT-JD_LAN)+1); doneGeo.setFromPoints(tripPts.slice(0,Math.min(n,tripPts.length)));
+  $('tdate').textContent=fmtDate(tripT) + (tripT>=JD_END-0.5?' · llega en abril de 2030':'');
+  $('tv').textContent=nf(nrm(s.v)*KMS,1)+' km/s';
+  $('tr').textContent=nf(nrm(r),2)+' UA';
+  const de=nrm(sub(r,ppos('ear',tripT)))*AU;
+  $('te').textContent= de<1e6 ? 'menos de 1 M km' : de<1e7 ? nf(de/1e6,1)+' M km' : nf(de/1e6,0)+' M km';
+}
+
+/* =====================================================================
+   TEXTOS
+   ===================================================================== */
+const gainReal=REAL.gain, dE=M_SC*2*VINF*1000*Math.sin(REAL.del/2)/M_E;   // m/s
+const TABS = {
+columpio: () => `
+  <h3>El truco del columpio</h3>
+  <p>Mira la nave <b>desde la Tierra</b> (la escena grande): llega con una rapidez, se acelera al caer hacia la Tierra, pasa cerca, se frena al alejarse… y sale <b>exactamente con la misma rapidez</b> con la que llegó: <b>${nf(VINF,1)} km/s</b>. Lo único que cambió fue la <b>dirección</b>: se dobló <b>${nf(REAL.del/D2R,1)}°</b>.</p>
+  <p>¿Entonces cómo gana velocidad? Porque la Tierra no está quieta: viaja alrededor del Sol a unos <b>30 km/s</b>. Mira ahora el cuadro pequeño, <b>visto desde el Sol</b>: la velocidad de la nave es la flecha azul de la Tierra <b>más</b> la flecha de la nave respecto a la Tierra. Esa segunda flecha solo gira sobre el círculo, pero al girar hacia donde va la Tierra la suma se hace más larga.</p>
+  <h4>Por detrás o por delante</h4>
+  <p>Si la nave pasa <b>por detrás</b> de la Tierra (por el lado de donde la Tierra viene), la gravedad la arrastra hacia adelante y <b>gana</b> velocidad respecto al Sol. Si pasa <b>por delante</b>, la Tierra la frena y <b>pierde</b>. Prueba los dos botones.</p>
+  <h4>Más cerca, más giro</h4>
+  <p>Cuanto más cerca pasa, más se dobla. El ángulo sale de una fórmula de la física de las órbitas:</p>
+  <div class="calc">sin(δ/2) = 1 / (1 + r<sub>p</sub>·v∞² / μ)</div>
+  <p>donde r<sub>p</sub> es la distancia al centro de la Tierra, v∞ la rapidez de llegada y μ = GM de la Tierra. Pero no se puede pasar demasiado cerca: por debajo de unos <b>${ATM} km</b> la nave entraría en el aire, se frenaría y se quemaría. Baja la altura al mínimo y mira.</p>
+  <p class="note">Una pelota que rebota en la parte delantera de un tren que viene hacia ti sale más rápido de lo que la tiraste. La nave hace lo mismo, pero sin tocar nada: la «pared» es la gravedad.</p>`,
+hoy: () => `
+  <h3>Lo que pasó el 3 de diciembre de 2026</h3>
+  <p>Europa Clipper pasó a unos <b>3 200 km</b> sobre la Tierra hacia las <b>20:14 UTC</b> (15:14 en Ecuador). Era su segunda asistencia gravitatoria: la primera fue en <b>Marte, el 1 de marzo de 2025</b>, a 884 km de su superficie. Aprovechó el paso para probar sus instrumentos.</p>
+  <h4>Lo que calcula esta página</h4>
+  <div class="kv">
+    <span>v∞ (rapidez respecto a la Tierra, lejos)</span><b>${nf(VINF,2)} km/s</b>
+    <span>Rapidez en el punto más cercano</span><b>${nf(Math.sqrt(VINF*VINF+2*MUE/(RE+H_REAL)),2)} km/s</b>
+    <span>Giro medido con Horizons</span><b>${nf(DEL_H/D2R,1)}°</b>
+    <span>Giro con la fórmula y 3 200 km</span><b>${nf(REAL.del/D2R,1)}°</b>
+    <span>Rapidez respecto al Sol antes</span><b>${nf(REAL.before,2)} km/s</b>
+    <span>Rapidez respecto al Sol después</span><b>${nf(REAL.after,2)} km/s</b>
+    <span>Ganancia</span><b>+${nf(gainReal,2)} km/s (≈ ${nfk(Math.round(gainReal*36)*100)} km/h)</b>
+  </div>
+  <p>Los dos ángulos casi coinciden: los vectores de la NASA y la fórmula de Kepler cuentan la misma historia. La NASA no publicó la ganancia de velocidad; la cifra de arriba la calcula esta página y coincide con la estimación publicada por la revista Martin Cid (de unos 35,3 a 39,0 km/s).</p>
+  <h4>Marte: el paso «por delante»</h4>
+  <p>En Marte la nave hizo lo contrario: según los vectores de Horizons pasó de <b>${nf(MARS_B,1)}</b> a <b>${nf(MARS_A,1)} km/s</b> respecto al Sol. Perder velocidad la hizo caer hacia el Sol y volver a encontrarse con la Tierra 21 meses después, justo a tiempo para el gran empujón.</p>
+  <h4>Lo que viene</h4>
+  <p>Llega a Júpiter en <b>abril de 2030</b>, después de recorrer unos 2 900 millones de km. Allí dará vueltas a Júpiter y pasará <b>49 veces</b> junto a Europa, la luna que esconde un océano bajo el hielo. Mira el viaje completo en <b>El viaje a Júpiter</b>.</p>`,
+tierra: () => `
+  <h3>¿Y la Tierra no pierde nada?</h3>
+  <p>Sí: la energía que gana la nave sale de la Tierra. Cuando la nave pasa por detrás, la Tierra tira de ella hacia adelante… y la nave tira de la Tierra hacia atrás con la misma fuerza (tercera ley de Newton). Pero la Tierra pesa muchísimo más.</p>
+  <p>La cuenta, con la cantidad de movimiento que se conserva:</p>
+  <div class="calc">Δv<sub>Tierra</sub> = m<sub>nave</sub> · Δv<sub>nave</sub> / M<sub>Tierra</sub><br>
+  = ${nfk(M_SC)} kg × ${nf(2*VINF*Math.sin(REAL.del/2),2)} km/s / 5,97×10²⁴ kg<br>
+  ≈ ${nf(dE*1e18,1)}×10⁻¹⁸ m/s</div>
+  <p>(Δv<sub>nave</sub> es cuánto cambió la flecha de la nave al girar: 2·v∞·sin(δ/2). La masa de la nave es la del despegue, con combustible: unas 6 toneladas, aprox.)</p>
+  <p>Con ese cambio, en un año entero la Tierra quedaría corrida unos <b>${nf(dE*3.156e7*1e10,1)}×10⁻¹⁰ m</b>: más o menos <b>el ancho de un átomo</b>. Imposible de medir. Por eso se dice que la nave «le roba» velocidad al planeta sin que nadie lo note.</p>`,
+naves: () => `
+  <h3>Otras naves que usaron el columpio</h3>
+  <ul>
+    <li><b>Mariner 10</b> (1974): pasó por Venus para llegar a Mercurio; fue la primera nave en usar una asistencia gravitatoria para ir a otro planeta.</li>
+    <li><b>Voyager 2</b> (1977): usó Júpiter, Saturno y Urano para llegar hasta Neptuno en 1989.</li>
+    <li><b>Galileo</b> (1989): Venus en 1990 y la Tierra dos veces (1990 y 1992) antes de llegar a Júpiter.</li>
+    <li><b>Cassini</b> (1997): Venus dos veces, la Tierra en 1999 y Júpiter en 2000, rumbo a Saturno.</li>
+    <li><b>Juno</b> (2011): pasó por la Tierra el 9 de octubre de 2013 para ir a Júpiter.</li>
+    <li><b>JUICE</b> (2023, Europa): hizo el primer sobrevuelo doble de la Luna y la Tierra, en agosto de 2024; también va a Júpiter.</li>
+    <li><b>Parker Solar Probe</b>: usa Venus al revés, pasando por delante para <b>frenar</b> y acercarse al Sol. <a href="../../sol/#parker">Míralo en el Sol</a>.</li>
+    <li><b>BepiColombo</b>: 9 sobrevuelos de la Tierra, Venus y Mercurio para frenar y quedarse en Mercurio. <a href="../../mercurio/">Míralo aquí</a>.</li>
+  </ul>
+  <p class="note">Ganar o perder: el mismo truco sirve para ir hacia afuera (Júpiter, Saturno) o hacia adentro (Mercurio, el Sol). Solo cambia por qué lado se pasa.</p>`,
+datos: () => `
+  <h3>Datos y fuentes</h3>
+  <div class="kv">
+    <span>Despegue</span><b>14 oct 2024, Falcon Heavy, LC‑39A</b>
+    <span>Marte</span><b>1 mar 2025, a 884 km</b>
+    <span>Tierra</span><b>3 dic 2026, ~3 200 km, ~20:14 UTC</b>
+    <span>Llegada a Júpiter</span><b>abril de 2030</b>
+    <span>Sobrevuelos de Europa</span><b>49</b>
+    <span>GM de la Tierra</span><b>398 600,4 km³/s²</b>
+    <span>Radio medio de la Tierra</span><b>6 371 km</b>
+  </div>
+  <h4>Cómo se calcula</h4>
+  <p>La nave: vectores de estado de <b>JPL Horizons</b> (objeto −159), unidos con órbitas de Kepler alrededor del Sol. La Tierra, Marte y Júpiter: elementos keplerianos aproximados de JPL. v∞ = velocidad de la nave − velocidad de la Tierra, con los vectores de 1,8 días antes y 2,2 días después del paso.</p>
+  <p class="note">Aproximado: los elementos de JPL dan el centro de masa Tierra‑Luna (la Tierra se mueve unos 12 m/s distinto), y la hipérbola de la escena se calcula solo con la gravedad de la Tierra. La hora del paso es la citada en los anuncios; la ganancia de velocidad no es una cifra oficial de la NASA.</p>
+  <div class="src">
+  <p><a href="https://science.nasa.gov/mission/europa-clipper/mission-timeline/" target="_blank" rel="noopener">NASA · Cronología de Europa Clipper</a><br>
+  <a href="https://science.nasa.gov/blogs/europa-clipper/2026/12/03/nasas-europa-clipper-successfully-completes-earth-gravity-assist/" target="_blank" rel="noopener">NASA · Europa Clipper completa la asistencia gravitatoria de la Tierra (3 dic 2026)</a><br>
+  <a href="https://science.nasa.gov/mission/europa-clipper/earth-flyby/" target="_blank" rel="noopener">NASA · Europa Clipper Earth Flyby</a><br>
+  <a href="https://www.jpl.nasa.gov/news/nasas-europa-clipper-uses-mars-to-go-the-distance/" target="_blank" rel="noopener">JPL · Europa Clipper usa Marte (1 mar 2025)</a><br>
+  <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL · Elementos aproximados de los planetas</a><br>
+  <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener">NASA · Ficha de la Tierra</a><br>
+  <a href="https://www.universetoday.com/articles/slingshot-earth-nasas-europa-clipper-will-gain-speed-and-tests-its-instruments-during-its-earth-flyb" target="_blank" rel="noopener">Universe Today · El sobrevuelo de la Tierra (26 nov 2026)</a><br>
+  <a href="https://www.martincid.com/science/europa-clipper-earth-flyby-december-3-gravity-assist-jupiter/" target="_blank" rel="noopener">Martin Cid Magazine · Estimación de la ganancia con Horizons</a></p></div>`,
+};
+let tab='columpio';
+function showTab(t){ tab=t; document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t))); $('body').innerHTML=TABS[t](); $('body').scrollTop=0; }
+document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+let toastT=0; function toast(h){ const t=$('toast'); t.innerHTML=h; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0,4200); }
+
+/* =====================================================================
+   CONTROLES
+   ===================================================================== */
+$('h').oninput=e=>{ const h=Math.round(s2h(+e.target.value)/10)*10||H_MIN; setFB(h, side); if (FB.crash) toast('A menos de <b>100 km</b> la nave entraría en la atmósfera y se quemaría.'); };
+$('sBehind').onclick=()=>setFB(FB.h, SIDE_BEHIND);
+$('sFront').onclick=()=>{ setFB(FB.h, -SIDE_BEHIND); if(!FB.crash) toast('Pasando <b>por delante</b>, la Tierra frena a la nave: pierde velocidad respecto al Sol.'); };
+$('real').onclick=()=>{ setFB(H_REAL, 1); toast('El paso real: <b>3 200 km</b> sobre la Tierra, el 3 dic 2026.'); };
+$('play').onclick=()=>{ playing=!playing; $('play').textContent=playing?'Pausa':'Seguir'; $('play').setAttribute('aria-pressed',String(playing)); };
+$('tt').oninput=e=>setTrip(JD_LAN+(+e.target.value)/1000*(JD_END-JD_LAN));
+$('tplay').onclick=()=>{ tripPlay=!tripPlay; $('tplay').textContent=tripPlay?'Pausa':'Seguir'; $('tplay').setAttribute('aria-pressed',String(tripPlay)); };
+document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{ setTrip(EV[b.dataset.ev].jd); tripPlay=false; $('tplay').textContent='Seguir'; $('tplay').setAttribute('aria-pressed','false'); });
+function setView(v){ view=v; document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+  $('ctlFb').hidden=v!=='fb'; $('ctlTrip').hidden=v!=='trip'; $('warn').hidden=v!=='fb';
+  ctl1.enabled=v==='fb'; ctl2.enabled=v==='trip';
+  if (v==='trip') setTrip(tripT); else drawVec(); resize(); }
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+let lastFar=0;
+function placeCams(){
+  const ph=isPhone();
+  // sobrevuelo: mirando desde el norte de la eclíptica, un poco inclinado
+  const far=Math.max(40000,3*FB.rp)/1000; lastFar=far;
+  cam1.position.set(far*.25, far*(ph?6.2:3.3), far*(ph?2.0:1.2)); ctl1.target.set(0,0,0); ctl1.update();
+  cam2.position.set(-17, ph?290:135, ph?125:80); ctl2.target.set(-17, 0, 15); ctl2.update();
+}
+function resize(){
+  const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false);
+  for (const c of [cam1,cam2]){ c.aspect=w/h; c.updateProjectionMatrix(); }
+  // desplaza el centro de la imagen hacia el hueco libre entre paneles
+  // centra la escena en el hueco libre entre los paneles
+  const ctlEl = $('ctlFb').hidden ? $('ctlTrip') : $('ctlFb'), a=ctlEl.getBoundingClientRect(), b=document.querySelector('.card').getBoundingClientRect();
+  const Dx = isPhone() ? 0 : (a.right + b.left)/2 - w/2, Dy = isPhone() ? (a.bottom + b.top)/2 - h/2 : 0;
+  for (const c of [cam1,cam2]) c.setViewOffset(w,h,-Dx,-Dy,w,h);
+  drawVec();
+}
+addEventListener('resize', ()=>{ resize(); });
+
+/* =====================================================================
+   BUCLE
+   ===================================================================== */
+const V=new THREE.Vector3();
+function placeLabels(scene, cam){
+  const w=innerWidth, h=innerHeight;
+  for (const L of LBL){
+    if (L.scene!==scene || L.d.dataset.off==='1' || !L.obj.visible){ L.d.style.display='none'; continue; }
+    L.obj.getWorldPosition(V); V.project(cam);
+    if (V.z>1){ L.d.style.display='none'; continue; }
+    L.d.style.display='block';
+    L.d.style.transform=`translate(${(V.x*.5+.5)*w+L.off[0]}px,${(-V.y*.5+.5)*h+L.off[1]}px)`;
+  }
+}
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if (view==='fb'){
+    const Fm=FMAX();
+    if (playing){ fbT+=dt/7; if (fbT>1.25) fbT=-1; }
+    let F=Fm*Math.max(-1,Math.min(1,fbT));
+    if (FB.Fcr!==null && FB.Fcr!==undefined && F>FB.Fcr) F=FB.Fcr;
+    const p=posF(F), v=velF(F);
+    craft.position.copy(E2S(p,1/1000));
+    const vd=E2S(v).normalize(); craft.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), vd);
+    const crashed = FB.Fcr!==null && FB.Fcr!==undefined && F>=FB.Fcr;
+    glow.material.color.set(crashed?0xff6b6b:0xffd27a); glow.scale.setScalar(crashed?4:2.2);
+    $('vnow').textContent= crashed ? '—' : nf(nrm(v),2)+' km/s';
+    $('vsnow').textContent= crashed ? '—' : nf(nrm(add(VE,v)),2)+' km/s';
+    earth.rotateY(dt*.05);
+    if (Math.floor(now/120)!==Math.floor((now-dt*1000)/120)) drawVec(crashed?null:v);
+    ctl1.update(); renderer.render(S1,cam1); placeLabels(S1,cam1);
+  } else {
+    if (tripPlay){ let t=tripT+dt*90; if (t>JD_END) t=JD_LAN; setTrip(t); }
+    ctl2.update(); renderer.render(S2,cam2); placeLabels(S2,cam2);
+  }
+  requestAnimationFrame(tick);
+}
+
+// para pruebas y capturas: window.__clipper.fb(altura_km, lado(1 real / −1), fracción −1…1) · .trip(JD o 'mar'|'ear'|…) · .tab(id)
+window.__clipper = {
+  fb(h=H_REAL, s=1, f=0){ setView('fb'); setFB(h, s); fbT=f; playing=false; $('play').textContent='Seguir'; },
+  trip(x='ear'){ setView('trip'); tripPlay=false; setTrip(typeof x==='string'?EV[x].jd:x); },
+  tab: showTab, real:REAL, vinf:VINF, delH:DEL_H/D2R,
+};
+
+setFB(H_REAL, 1); showTab('columpio'); resize(); placeCams(); setTrip(JD_LAN);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
