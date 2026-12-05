@@ -1309,6 +1309,120 @@ function buildBlueGhost(hf) {
   return { group: g, parts, act, reset };
 }
 
+// ======================= Apolo 11, 12, 14, 15, 16 y 17: módulo lunar, astronautas, bandera, experimentos, vehículo lunar y despegue =======================
+function astronaut(col = 0xf2f0ea) {
+  const a = new THREE.Group(), suit = Mt(col, { roughness: .8 }), m = new THREE.Group(); a.add(m);
+  m.add(at(cyl(.2, .22, .55, suit, 12), 0, 1.0, 0)); m.add(at(box(.36, .45, .2, Mt(0xe8e6e0, { roughness: .8 })), 0, 1.08, .2));
+  m.add(at(new THREE.Mesh(new THREE.SphereGeometry(.17, 16, 12), Mt(0xf4f2ec, { roughness: .5 })), 0, 1.45, 0)); m.add(at(new THREE.Mesh(new THREE.SphereGeometry(.13, 14, 10, 0, Math.PI), Mt(0xd9a441, { metalness: .9, roughness: .15 })), 0, 1.46, -.07, 0, Math.PI, 0));
+  const legs = [], arms = []; for (const s of [-1, 1]) { const l = new THREE.Group(); l.position.set(s * .1, .72, 0); l.add(at(cyl(.08, .08, .62, suit, 8), 0, -.31, 0)); l.add(at(box(.14, .1, .24, Mt(0x8a8a88)), 0, -.66, -.04)); m.add(l); legs.push(l);
+    const ar = new THREE.Group(); ar.position.set(s * .25, 1.22, 0); ar.add(at(cyl(.06, .06, .5, suit, 8), 0, -.25, 0)); m.add(ar); arms.push(ar); }
+  a.userData = { m, legs, arms }; a.scale.setScalar(1.0); return a;
+}
+function walkPose(a, ph, moving) { const { m, legs, arms } = a.userData, s = moving ? Math.sin(ph) : 0; legs[0].rotation.x = s * .5; legs[1].rotation.x = -s * .5; arms[0].rotation.x = -s * .3; arms[1].rotation.x = s * .3; m.position.y = moving ? Math.abs(Math.sin(ph)) * .18 : 0; }
+// vehículo lunar (LRV): chasis, 4 ruedas de malla, asientos, antena parabólica y cámara de TV
+function buildLRV() {
+  const v = new THREE.Group(), wheels = []; v.add(at(box(1.15, .06, 2.4, M.alu), 0, .45, 0));
+  for (const [x, z] of [[-.75, -.95], [.75, -.95], [-.75, .95], [.75, .95]]) { const w = new THREE.Group(); w.position.set(x, .41, z); w.add(at(cyl(.41, .41, .23, Mt(0x8a8c90, { metalness: .7, roughness: .4, wireframe: false }), 18), 0, 0, 0, 0, 0, Math.PI / 2)); w.add(at(box(.24, .1, .9, Mt(0xc8c0a8)), x > 0 ? .05 : -.05, .4, 0)); v.add(w); wheels.push(w); }
+  for (const x of [-.3, .3]) { v.add(at(box(.45, .05, .45, Mt(0x4a6a8a)), x, .62, .15)); v.add(at(box(.45, .45, .05, Mt(0x4a6a8a)), x, .85, .38)); }
+  v.add(at(box(.4, .3, .1, M.dark), 0, .8, -.6)); v.add(rod(V3(.35, .5, -.95), V3(.35, 1.5, -.95), .02, M.alu)); v.add(at(new THREE.Mesh(new THREE.SphereGeometry(.45, 18, 6, 0, Math.PI * 2, 0, .7), Mt(0xf2f0ea, { side: THREE.DoubleSide })), .35, 1.6, -.95, -.3));
+  v.add(rod(V3(-.35, .5, -1.0), V3(-.35, 1.15, -1.0), .02, M.alu)); v.add(at(box(.15, .12, .2, M.white), -.35, 1.2, -1.0)); v.add(at(box(.6, .25, .35, M.white), 0, .62, 1.15));
+  v.userData.wheels = wheels; return v;
+}
+function buildApollo11to17(hf, mis) {
+  const { g, inner, parts, part, gy, kit } = crashBase(hf), J = [15, 16, 17].includes(mis);
+  // etapa de descenso: octogonal dorada con 4 patas, platos y sondas de contacto
+  const des = new THREE.Group(); const oct = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8; oct.push([Math.cos(a) * 2.1, Math.sin(a) * 2.1]); }
+  des.add(flatShape(oct, M.gold, .9, 1.7)); des.add(flatShape(oct.map(p => [p[0] * .98, p[1] * .98]), Mt(0x2a2a2a, { roughness: .8 }), .88, .03)); des.add(at(cyl(.5, .8, .8, M.dark, 18), 0, .7, 0));
+  for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), fx = c * 4.1, fz = s * 4.1;
+    des.add(rod(V3(c * 2.0, 2.4, s * 2.0), V3(fx, .2, fz), .1, M.gold)); des.add(rod(V3(c * 2.0, 1.0, s * 2.0), V3(fx, .25, fz), .05, M.alu)); des.add(at(cyl(.45, .5, .12, M.alu, 18), fx, .08, fz)); }
+  const lad = new THREE.Group(); for (let i = 0; i < 9; i++) lad.add(at(box(.6, .04, .05, M.alu), 0, .4 + i * .22, 0)); lad.add(rod(V3(-.3, .3, 0), V3(-.3, 2.3, 0), .025, M.alu)); lad.add(rod(V3(.3, .3, 0), V3(.3, 2.3, 0), .025, M.alu)); lad.position.set(0, 0, -2.75); lad.rotation.x = -.42; des.add(lad);
+  des.add(at(box(1.1, .1, .9, M.alu), 0, 2.55, -2.2));
+  kit.addFlame(0, .25, 0, 2.2); kit.addFlame(0, .3, 0, 3.5);
+  part('descenso', 'Etapa de descenso', des, V3(0, -.5, 0), 'La mitad de abajo del módulo lunar: el motor regulable para alunizar, los tanques, cuatro patas con platos y sondas de 1,7 m que encendían una luz al tocar el suelo («contact light»). Se queda en la Luna y sirve de plataforma de lanzamiento: ahí siguen las seis, con una placa en la pata delantera.' + (mis === 11 ? ' La del Eagle dice: «Aquí, hombres del planeta Tierra pusieron pie por primera vez en la Luna, julio de 1969 d. C. Vinimos en paz por toda la humanidad».' : ''));
+  // etapa de ascenso: cabina facetada gris con ventanas, escotilla, propulsores y antenas
+  const asc = new THREE.Group(); asc.position.set(0, 2.6, 0);
+  const cab = at(new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 0), Mt(0xb7b9bc, { metalness: .55, roughness: .45, flatShading: true })), 0, 1.2, 0); cab.scale.set(1.25, .85, 1.1); asc.add(cab); asc.add(at(box(1.0, 1.0, .9, Mt(0x9c9ea2, { metalness: .5, flatShading: true })), 0, 1.0, 1.1));
+  for (const s of [-1, 1]) asc.add(at(box(.35, .45, .05, Mt(0x0a1020, { metalness: .9, roughness: .05 })), s * .55, 1.55, -1.2, .3, s * .35));
+  asc.add(at(box(.75, .75, .06, M.alu), 0, .7, -1.45)); asc.add(at(cyl(.4, .4, .3, M.alu, 16), 0, 2.4, 0));
+  for (const [x, z] of [[-1.7, -1.2], [1.7, -1.2], [-1.7, 1.2], [1.7, 1.2]]) { asc.add(at(box(.2, .2, .2, M.aluDark), x, 1.6, z)); for (const d of [[.2, 0, 0], [-.2, 0, 0], [0, .2, 0], [0, -.2, 0]]) asc.add(at(cyl(.035, .06, .14, M.dark, 8), x + d[0], 1.6 + d[1], z)); }
+  asc.add(rod(V3(.9, 2.0, .6), V3(1.4, 2.7, .9), .03, M.alu)); asc.add(at(new THREE.Mesh(new THREE.SphereGeometry(.4, 16, 6, 0, Math.PI * 2, 0, .8), Mt(0xf2f0ea, { side: THREE.DoubleSide })), 1.45, 2.8, .95, -.5));
+  part('ascenso', 'Etapa de ascenso', asc, V3(0, 1.2, 0), 'La cabina presurizada donde iban de pie los dos astronautas, sin asientos, mirando por dos ventanas triangulares. Era tan liviana que sus paredes, en algunas partes, eran más delgadas que tres hojas de papel. Al final despega usando la etapa de abajo como plataforma y se une al módulo de mando en órbita.');
+  // astronautas, bandera y experimentos
+  const A = [astronaut(), astronaut(0xf2f0ea)]; A[1].userData.m.children[0].material = Mt(0xf2f0ea, { roughness: .8 }); const crew = new THREE.Group(); A.forEach(a => crew.add(a)); g.add(crew);
+  if (mis >= 13) { const band = at(cyl(.205, .205, .08, Mt(0xc8352b), 12), 0, 1.15, 0); A[0].userData.m.add(band); }       // desde el Apolo 13, el comandante lleva franjas rojas
+  const flag = new THREE.Group(); flag.add(at(cyl(.025, .025, 2.2, M.alu, 6), 0, 1.1, 0)); flag.add(at(cyl(.015, .015, .95, M.alu, 6), .47, 2.15, 0, 0, 0, Math.PI / 2));
+  const fc = document.createElement('canvas'); fc.width = 190; fc.height = 100; { const x = fc.getContext('2d'); for (let i = 0; i < 13; i++) { x.fillStyle = i % 2 ? '#fff' : '#b22234'; x.fillRect(0, i * 100 / 13, 190, 100 / 13 + 1); } x.fillStyle = '#3c3b6e'; x.fillRect(0, 0, 76, 54); x.fillStyle = '#fff'; for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) x.fillRect(5 + c * 12, 4 + r * 10, 3, 3); }
+  const ftx = new THREE.CanvasTexture(fc); ftx.colorSpace = THREE.SRGBColorSpace; const cloth = at(new THREE.Mesh(new THREE.PlaneGeometry(.95, .55, 8, 1), new THREE.MeshStandardMaterial({ map: ftx, side: THREE.DoubleSide, roughness: .8 })), .47, 1.85, 0);
+  { const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * .03); } flag.add(cloth); const FP = mis === 11 ? V3(-3.2, 0, -7) : V3(-4.5, 0, -6.5); flag.position.set(FP.x, gy(FP.x, FP.z), FP.z); g.add(flag);
+  const sci = new THREE.Group(); const SP = mis === 11 ? V3(4, 0, -7) : V3(6, 0, -12); sci.position.set(SP.x, gy(SP.x, SP.z), SP.z);
+  if (mis === 11) { sci.add(at(box(.6, .45, .6, M.gold), 0, .25, 0)); for (const s of [-1, 1]) sci.add(at(box(.9, .02, .5, M.solar), s * .75, .4, 0)); sci.add(at(box(.6, .1, .6, Mt(0x9aa0a6, { metalness: .6 })), 1.8, .4, .6, -.5)); sci.add(rod(V3(1.8, 0, .6), V3(1.8, .35, .6), .03, M.alu)); }
+  else { sci.add(at(box(.7, .35, .55, M.white), 0, .2, 0)); sci.add(at(cyl(.06, .06, .6, M.alu, 8), 0, .7, 0)); sci.add(at(new THREE.Mesh(new THREE.SphereGeometry(.18, 14, 6, 0, Math.PI * 2, 0, .8), Mt(0xf2f0ea, { side: THREE.DoubleSide })), 0, 1.0, 0, -.6));
+    sci.add(at(cyl(.2, .2, .45, Mt(0x4a4c50, { metalness: .6 }), 12), -1.3, .25, .5)); for (let k = 0; k < 6; k++) sci.add(at(box(.02, .45, .12, M.aluDark), -1.3 + Math.cos(k) * .22, .25, .5 + Math.sin(k) * .22, 0, -k));
+    sci.add(at(cyl(.15, .2, .25, Mt(0xd0c8a0, { metalness: .8 }), 12), 1.4, .13, -.4)); }
+  part('ciencia', mis === 11 ? 'Experimentos (EASEP)' : 'Estación científica ALSEP', sci, V3(0, .3, 0), mis === 11 ? 'Un sismógrafo con paneles solares y el retrorreflector láser: espejitos a los que los observatorios aún disparan láseres para medir la distancia a la Luna al milímetro. Así sabemos que se aleja 3,8 cm por año.' : 'La estación central con su antena hacia la Tierra, una batería nuclear (RTG) de plutonio que daba unos 70 W, un sismógrafo y otros experimentos unidos por cables. Las estaciones ALSEP mandaron datos hasta 1977; sus sismógrafos midieron lunamotos y choques de meteoritos.');
+  // vehículo lunar (15, 16, 17) o carrito MET (14) o la Surveyor 3 (12)
+  let lrv = null, met = null, surv = null, ball = null, feather = null, hammer = null, orange = null;
+  if (J) { lrv = buildLRV(); g.add(lrv); }
+  if (mis === 14) { met = new THREE.Group(); met.add(at(box(.6, .3, .9, M.alu), 0, .55, 0)); for (const s of [-1, 1]) met.add(at(cyl(.2, .2, .1, Mt(0x3a3a3a), 14), s * .38, .2, .2, 0, 0, Math.PI / 2)); met.add(rod(V3(0, .6, -.45), V3(0, 1.0, -1.1), .02, M.alu)); g.add(met);
+    ball = at(new THREE.Mesh(new THREE.SphereGeometry(.04, 10, 8), M.white), 0, 0, 0); g.add(ball); }
+  if (mis === 12) { surv = new THREE.Group(); surv.add(at(cyl(.06, .06, 1.4, M.alu, 6), 0, .7, 0)); for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2; surv.add(rod(V3(0, .6, 0), V3(Math.cos(a) * 1.3, .05, Math.sin(a) * 1.3), .03, M.alu)); } surv.add(at(box(.8, .02, .6, M.solar), 0, 1.5, 0, -.5)); surv.add(at(box(.4, .3, .3, M.white), .3, .7, 0)); surv.position.set(14, gy(14, -14), -14); g.add(surv); }
+  if (mis === 15) { hammer = at(box(.06, .3, .06, M.aluDark), 0, 0, 0); feather = at(box(.02, .2, .06, Mt(0xe8e0d0)), 0, 0, 0); g.add(hammer, feather); }
+  if (mis === 17) { orange = at(new THREE.Mesh(new THREE.CircleGeometry(.8, 16), Mt(0xd9792b, { roughness: 1 })), 9, gy(9, 4) + .02, 4, -Math.PI / 2); orange.visible = false; g.add(orange); }
+  const prints = new THREE.InstancedMesh(new THREE.BoxGeometry(.13, .006, .3), Mt(0x5a5853, { roughness: 1 }), 300), pm = new THREE.Matrix4(); prints.count = 0; g.add(prints); let pN = 0, lastP = [V3(), V3()];
+  const tracks = new THREE.InstancedMesh(new THREE.BoxGeometry(.24, .006, .35), Mt(0x55534e, { roughness: 1 }), 400); tracks.count = 0; g.add(tracks); let tN = 0, lastT = V3();
+  const T = J ? 60 : 50, LIFT = J ? 52 : 42, LADDER = V3(0, 0, -3.6);
+  // caminos de los astronautas: [t, x, z]
+  const p1 = [[0, 0, -3.3], [7, 0, -3.3], [8.5, LADDER.x - .3, -4.2], [12, FP.x + .7, FP.z + .6], [15, FP.x + .7, FP.z + .6], [18, SP.x - 1, SP.z + 1], [24, SP.x - 1, SP.z + 1]];
+  const p2 = [[0, 0, -3.3], [9, 0, -3.3], [10.5, LADDER.x + .5, -4.3], [13, FP.x - .6, FP.z + .8], [15, FP.x - .6, FP.z + .8], [18.5, SP.x + 1, SP.z + 1], [24, SP.x + 1, SP.z + 1]];
+  const ext = [];
+  if (mis === 11) { p1.push([30, 2, -9], [35, -1, -6], [38, 0, -3.3]); p2.push([30, -2, -9], [34, 1, -6], [39, 0, -3.3]); }
+  if (mis === 12) { p1.push([30, 11, -12.5], [33, 11, -12.5], [38, 0, -3.3]); p2.push([30, 12, -11.5], [33, 12, -11.5], [39, 0, -3.3]); }
+  if (mis === 14) { p1.push([28, 3, -15], [31, 3, -15], [36, 0, -3.3]); p2.push([28, 4, -14], [33, 4, -14], [38, 0, -3.3]); }
+  const LRVP = [[0, 3.2, 1.5], [24, 3.2, 1.5], [26, 5, -2], [30, 12, -8], [34, 8, -18], [38, -6, -16], [42, -10, -4], [46, -4, 4], [49, 3.5, 3]];
+  if (J) { p1.push([25, 2.8, 1.0], [26, 2.8, 1.0]); p2.push([25, 3.6, 1.0], [26, 3.6, 1.0]); p1.push([49, 2.8, 1.0], [51, 0, -3.3]); p2.push([49, 3.6, 1.0], [51.5, 0, -3.3]); }
+  const toK = P => P.map(([t, x, z]) => [t, x, 0, z]);
+  const K1 = toK(p1), K2 = toK(p2), KL = toK(LRVP);
+  function act(time, env) {
+    const t = time % T; kit.reset(); let step = 0;
+    if (t < 1) { pN = 0; prints.count = 0; tN = 0; tracks.count = 0; lastP.forEach(p => p.set(0, -99, 0)); lastT.set(0, -99, 0); }
+    // descenso
+    if (t < 6) { const y = 12 * (1 - t / 6) ** 1.6; inner.position.set(0, y, 0); kit.flames[1].visible = true; kit.flames[1].material.opacity = .8 * flick(t); kit.flame.position.set(0, y, 0); kit.impact(t > 4.5 ? t - 4.5 : -1, .9, 0); crew.visible = false; }
+    else { inner.position.set(0, 0, 0); crew.visible = t < LIFT - .5; }
+    const sh = (o, from) => { o.visible = t > from; };
+    sh(flag, 13); flag.rotation.z = mis === 11 && t > LIFT + .6 ? Math.min(1.45, (t - LIFT - .6) * 3) : 0; sh(sci, 18);
+    // astronautas
+    [[A[0], K1], [A[1], K2]].forEach(([a, K], i) => { const k = track(K, t), n = track(K, t + .05); const moving = n.p.distanceTo(k.p) > .002 && t > 6;
+      const onLadder = t > 6 && t < (i ? 10.5 : 8.5) && t > (i ? 9 : 7), inside = t < (i ? 9 : 7);
+      a.visible = !inside; let y = gy(k.p.x, k.p.z); if (onLadder) { const u = (t - (i ? 9 : 7)) / 1.5; y = 2.3 * (1 - u) + y * u; }
+      const ride = J && t > 26 && t < 49; if (ride && lrv) { a.position.copy(lrv.position).add(V3(i ? .3 : -.3, .25, .15).applyAxisAngle(V3(0, 1, 0), lrv.rotation.y)); a.rotation.y = lrv.rotation.y; walkPose(a, 0, false); a.userData.m.position.y = 0; return; }
+      a.position.set(k.p.x, y, k.p.z); if (moving) a.rotation.y = Math.atan2(-(n.p.x - k.p.x), -(n.p.z - k.p.z)); walkPose(a, t * 7 + i, moving);
+      if (mis === 16 && i === 0 && t > 15 && t < 17.5) { a.userData.m.position.y = Math.max(0, Math.sin((t - 15) * 2.4) * .6); a.userData.arms[1].rotation.x = -2.6; }
+      if (moving && !onLadder && pN < 300) { const lp = lastP[i]; if (lp.distanceToSquared(a.position) > .2) { lp.copy(a.position); pm.compose(V3(a.position.x, gy(a.position.x, a.position.z) + .005, a.position.z), new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), a.rotation.y), V3(1, 1, 1)); prints.setMatrixAt(pN++, pm); prints.count = pN; prints.instanceMatrix.needsUpdate = true; } } });
+    // vehículo lunar: se despliega de la etapa de descenso y da una vuelta
+    if (lrv) { const unf = sm(19, 23, t); lrv.visible = t > 19; const k = track(KL, t), n = track(KL, t + .1); const y = gy(k.p.x, k.p.z) * unf + 1.6 * (1 - unf);
+      lrv.position.set(k.p.x, y, k.p.z); if (n.p.distanceTo(k.p) > .001) lrv.rotation.y = Math.atan2(-(n.p.x - k.p.x), -(n.p.z - k.p.z)); lrv.rotation.x = (1 - unf) * 1.2; lrv.userData.wheels.forEach(w => w.children[0].rotation.x = -t * 6);
+      if (t > 26 && t < 49 && tN < 400 && lastT.distanceToSquared(lrv.position) > .3) { lastT.copy(lrv.position); for (const s of [-.75, .75]) { const o = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), lrv.rotation.y).add(lrv.position); pm.compose(V3(o.x, gy(o.x, o.z) + .005, o.z), new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), lrv.rotation.y), V3(1, 1, 1)); tracks.setMatrixAt(tN++, pm); } tracks.count = tN; tracks.instanceMatrix.needsUpdate = true; } }
+    if (met) { const k = track(K1, t); met.visible = t > 12; met.position.set(k.p.x + .9, gy(k.p.x + .9, k.p.z) , k.p.z + .3); met.rotation.y = A[0].rotation.y;
+      const bt = t - 32; ball.visible = bt > 0 && bt < 6; if (ball.visible) { const u = bt / 6; ball.position.set(4 + u * 14, gy(4, -14) + .1 + Math.sin(u * Math.PI) * 6, -14 - u * 10); } }
+    if (hammer) { const d = t - 30, show = d > -3 && d < 6, h = d < 0 ? 1.3 : Math.max(.03, 1.3 - .5 * 1.62 * d * d * .3); hammer.visible = feather.visible = show; const k = track(K1, t); hammer.position.set(k.p.x - .4, gy(k.p.x, k.p.z) + h, k.p.z - .5); feather.position.set(k.p.x + .4, gy(k.p.x, k.p.z) + h, k.p.z - .5);
+      if (d > -3 && d < 6) A[0].userData.arms.forEach(a => a.rotation.x = -1.4); }
+    if (orange) orange.visible = t > 38;
+    // despegue de la etapa de ascenso
+    const asc0 = V3(0, 2.6, 0), u = liftoff(kit, asc, asc0, t, LIFT, 0); if (u > 0 && u < .8) kit.impact(u, .6, 0);
+    if (t < 6) step = 0; else if (t < 13) step = 1; else if (t < 18) step = 2; else if (t < (J ? 26 : 26)) step = 3; else if (t < LIFT) step = 4; else step = 5;
+    if (env && env.sun) { env.sun.intensity = 3.2; }
+    const look = t < 6 ? Math.max(2, inner.position.y * .8 + 2) : u > 0 ? Math.min(20, 2.6 + asc.position.y * .7) : 1.5;
+    return { step, look, lookX: J && t > 24 && t < 49 && lrv ? lrv.position.x * .4 : 0,
+      kv: [['Momento', ['Descenso', 'Bajan por la escalera', 'La bandera', 'Los experimentos', J ? 'En el vehículo lunar' : mis === 14 ? 'Caminata con el carrito MET' : mis === 12 ? 'Visita a la Surveyor 3' : 'Caminata y muestras', 'Despegue'][step]], ['Muestras traídas', ({ 11: '21,5 kg', 12: '34,4 kg', 14: '42 kg', 15: '77 kg', 16: '95,8 kg', 17: '110,5 kg' })[mis]], ['Tiempo fuera del módulo', ({ 11: '2 h 31 min', 12: '7 h 45 min (2 salidas)', 14: '9 h 22 min (2 salidas)', 15: '18 h 30 min (3 salidas)', 16: '20 h 14 min (3 salidas)', 17: '22 h (3 salidas)' })[mis]], ['Distancia en el vehículo', J ? ({ 15: '27,8 km', 16: '26,7 km', 17: '35,9 km' })[mis] : '— (a pie)']] };
+  }
+  function reset() { kit.reset(); inner.position.set(0, 0, 0); asc.position.set(0, 2.6, 0); asc.visible = true; crew.visible = true; flag.visible = sci.visible = true; flag.rotation.z = 0;
+    A[0].position.set(-1.2, gy(-1.2, -5), -5); A[1].position.set(1.4, gy(1.4, -5.2), -5.2); A.forEach(a => { a.visible = true; a.rotation.y = 0; walkPose(a, 0, false); });
+    if (lrv) { lrv.visible = true; lrv.position.set(4.5, gy(4.5, -3), -3); lrv.rotation.set(0, .6, 0); } if (met) { met.visible = true; met.position.set(-2.5, gy(-2.5, -4.5), -4.5); } if (ball) ball.visible = false; if (hammer) hammer.visible = feather.visible = false; if (orange) orange.visible = true;
+    prints.count = 0; pN = 0; tracks.count = 0; tN = 0; lastP.forEach(p => p.set(0, -99, 0)); lastT.set(0, -99, 0); }
+  shadows(g); prints.castShadow = tracks.castShadow = false; reset();
+  return { group: g, parts, act, reset };
+}
+
 // ---------- fichas: lanzamiento, viaje, llegada (datos NASA/JPL) ----------
 const ROVERS = {
   m2020: { name: 'Perseverance', sub: 'Mars 2020 · NASA/JPL', build: () => buildMSL('perse'), mass: '1.025 kg', size: '3,0 m de largo · 2,7 m de ancho · 2,2 m de alto', speed: 'hasta 152 m/h (0,042 m/s)',
@@ -1492,6 +1606,36 @@ const ROVERS = {
     launch: [['Despegue', '15 de enero de 2025, 06:11 UTC'], ['Cohete', 'Falcon 9, compartido con Resilience de ispace'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Viaje', 'unos 46 días'], ['Alunizaje', '2 de marzo de 2025, 08:34 UTC'], ['Lugar', 'cerca de Mons Latreille, Mar de las Crisis (18,56° N, 61,81° E)'], ['Fin', '16 de marzo de 2025, unas 5 horas después de caer la noche']],
     edl: [['Viaje', 'semanas de vueltas a la Tierra, después a la Luna'], ['Récord', 'su receptor LuGRE captó GPS a 391.000 km de la Tierra'], ['Bajada', 'motor principal y propulsores'], ['Suelo', 'de pie, al borde de un cráter de 12 m']],
     firsts: ['Primer alunizaje privado completamente exitoso', 'Primera posición calculada con GPS en otro mundo', 'Vio un eclipse de Sol desde la Luna'] },
+  a11: { name: 'Apolo 11', sub: 'Apollo 11 · Eagle · NASA', build: hf => buildApollo11to17(hf, 11), lander: true, noSim: true, world: 'luna', earth: [270, 65], mass: 'unos 15.100 kg al separarse (módulo lunar)', size: 'unos 7 m de alto · 9,4 m de ancho con las patas', speed: 'no se mueve (el módulo); los astronautas caminan', speedLabel: 'Movimiento', view: { ty: 2.4, cam: [12, 7, -14], drv: [15, 9, -20], back: 6, up: 2.6, max: 30 }, edlTitle: 'El alunizaje',
+    act: { title: 'El primer paso', text: 'Armstrong y Aldrin bajan, plantan la bandera, dejan un sismógrafo y un retrorreflector, y despegan. Al despegar, el chorro del motor tumbó la bandera, como contó Aldrin.', steps: ['El módulo lunar baja y se posa', 'Los astronautas bajan por la escalera', 'Plantan la bandera', 'Instalan los experimentos', 'Caminata y muestras: 21,5 kg en 2 h 31 min', 'Despega la etapa de ascenso: la de abajo se queda'] },
+    launch: [['Despegue de la Tierra', '16 de julio de 1969, 13:32 UTC'], ['Cohete', 'Saturn V (SA‑506)'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '20 de julio de 1969, 20:17 UTC'], ['Lugar', 'Mar de la Tranquilidad (0,67° N, 23,47° E)'], ['Despegue lunar', '21 de julio de 1969, 17:54 UTC'], ['Tripulación', 'Neil Armstrong y Buzz Aldrin en la Luna; Michael Collins en órbita']],
+    edl: [['Descenso', 'unos 12 minutos desde 15 km de altura'], ['Alarma de contacto', 'las sondas de las patas encienden la luz «contact light»'], ['Motor', 'se apaga justo al tocar'], ['Regreso', 'la etapa de ascenso despega y se une en órbita al módulo de mando']],
+    firsts: ['Primeras personas en la Luna', 'Su retrorreflector todavía se usa para medir la distancia a la Luna', 'Armstrong pilotó a mano para esquivar un cráter lleno de rocas'] },
+  a12: { name: 'Apolo 12', sub: 'Apollo 12 · Intrepid · NASA', build: hf => buildApollo11to17(hf, 12), lander: true, noSim: true, world: 'luna', earth: [90, 66], mass: 'unos 15.200 kg (módulo lunar)', size: 'unos 7 m de alto · 9,4 m de ancho con las patas', speed: 'no se mueve (el módulo); los astronautas caminan', speedLabel: 'Movimiento', view: { ty: 2.4, cam: [12, 7, -14], drv: [15, 9, -20], back: 6, up: 2.6, max: 30 }, edlTitle: 'El alunizaje',
+    act: { title: 'Alunizaje de precisión', text: 'Conrad y Bean bajan a unos 180 m de la sonda Surveyor 3 (aquí más cerca, para que se vea), instalan la primera estación ALSEP completa y caminan hasta la sonda.', steps: ['El módulo lunar baja y se posa', 'Los astronautas bajan por la escalera', 'Plantan la bandera', 'Instalan los experimentos', 'Caminan hasta la Surveyor 3 y le cortan piezas', 'Despega la etapa de ascenso: la de abajo se queda'] },
+    launch: [['Despegue de la Tierra', '14 de noviembre de 1969, 16:22 UTC: le cayeron 2 rayos'], ['Cohete', 'Saturn V (SA‑507)'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '19 de noviembre de 1969, 06:54 UTC'], ['Lugar', 'Océano de las Tormentas (3,01° S, 23,42° O)'], ['Despegue lunar', '20 de noviembre de 1969, 14:25 UTC'], ['Tripulación', 'Pete Conrad y Alan Bean en la Luna; Richard Gordon en órbita']],
+    edl: [['Descenso', 'unos 12 minutos desde 15 km de altura'], ['Alarma de contacto', 'las sondas de las patas encienden la luz «contact light»'], ['Motor', 'se apaga justo al tocar'], ['Regreso', 'la etapa de ascenso despega y se une en órbita al módulo de mando']],
+    firsts: ['Primer alunizaje de precisión', 'Primera estación científica ALSEP con batería nuclear', 'Los únicos que visitaron una nave robot en otro mundo'] },
+  a14: { name: 'Apolo 14', sub: 'Apollo 14 · Antares · NASA', build: hf => buildApollo11to17(hf, 14), lander: true, noSim: true, world: 'luna', earth: [90, 70], mass: 'unos 15.300 kg (módulo lunar)', size: 'unos 7 m de alto · 9,4 m de ancho con las patas', speed: 'no se mueve (el módulo); los astronautas caminan', speedLabel: 'Movimiento', view: { ty: 2.4, cam: [12, 7, -14], drv: [15, 9, -20], back: 6, up: 2.6, max: 30 }, edlTitle: 'El alunizaje',
+    act: { title: 'Fra Mauro y el golf', text: 'Shepard y Mitchell usan el MET, un carrito de mano para herramientas y muestras. Al final, Shepard golpea una pelota de golf con una herramienta convertida en palo.', steps: ['El módulo lunar baja y se posa', 'Los astronautas bajan por la escalera', 'Plantan la bandera', 'Instalan los experimentos', 'Caminata con el carrito MET y el golpe de golf', 'Despega la etapa de ascenso: la de abajo se queda'] },
+    launch: [['Despegue de la Tierra', '31 de enero de 1971, 21:03 UTC'], ['Cohete', 'Saturn V (SA‑509)'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '5 de febrero de 1971, 09:18 UTC'], ['Lugar', 'Fra Mauro (3,65° S, 17,47° O)'], ['Despegue lunar', '6 de febrero de 1971, 18:48 UTC'], ['Tripulación', 'Alan Shepard y Edgar Mitchell en la Luna; Stuart Roosa en órbita']],
+    edl: [['Descenso', 'unos 12 minutos desde 15 km de altura'], ['Alarma de contacto', 'las sondas de las patas encienden la luz «contact light»'], ['Motor', 'se apaga justo al tocar'], ['Regreso', 'la etapa de ascenso despega y se une en órbita al módulo de mando']],
+    firsts: ['Shepard, el primer estadounidense en el espacio, pisó la Luna a los 47 años', 'Primer carrito de mano en la Luna (MET)', 'El primer golpe de golf fuera de la Tierra'] },
+  a15: { name: 'Apolo 15', sub: 'Apollo 15 · Falcon · NASA', build: hf => buildApollo11to17(hf, 15), lander: true, noSim: true, world: 'luna', earth: [180, 62], mass: 'unos 16.400 kg (módulo lunar más grande)', size: 'unos 7 m de alto · 9,4 m de ancho con las patas', speed: 'no se mueve (el módulo); los astronautas caminan', speedLabel: 'Movimiento', view: { ty: 2.4, cam: [12, 7, -14], drv: [15, 9, -20], back: 6, up: 2.6, max: 30 }, edlTitle: 'El alunizaje',
+    act: { title: 'El primer auto lunar', text: 'Scott e Irwin despliegan el vehículo lunar desde un costado del módulo y exploran el valle de Hadley. Antes de irse, Scott suelta un martillo y una pluma de halcón: sin aire, caen juntos.', steps: ['El módulo lunar baja y se posa', 'Los astronautas bajan por la escalera', 'Plantan la bandera', 'Instalan los experimentos', 'Paseo en el vehículo lunar y el martillo con la pluma', 'Despega la etapa de ascenso: la de abajo se queda'] },
+    launch: [['Despegue de la Tierra', '26 de julio de 1971, 13:34 UTC'], ['Cohete', 'Saturn V (SA‑510)'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '30 de julio de 1971, 22:16 UTC'], ['Lugar', 'Hadley‑Apeninos (26,13° N, 3,63° E)'], ['Despegue lunar', '2 de agosto de 1971, 17:11 UTC, filmado por la cámara del vehículo lunar'], ['Tripulación', 'David Scott y James Irwin en la Luna; Alfred Worden en órbita']],
+    edl: [['Descenso', 'unos 12 minutos desde 15 km de altura'], ['Alarma de contacto', 'las sondas de las patas encienden la luz «contact light»'], ['Motor', 'se apaga justo al tocar'], ['Regreso', 'la etapa de ascenso despega y se une en órbita al módulo de mando']],
+    firsts: ['Primer vehículo lunar: 27,8 km recorridos', 'La «roca del Génesis», de unos 4.000 millones de años', 'Primer despegue lunar filmado desde el suelo'] },
+  a16: { name: 'Apolo 16', sub: 'Apollo 16 · Orion · NASA', build: hf => buildApollo11to17(hf, 16), lander: true, noSim: true, world: 'luna', earth: [270, 73], mass: 'unos 16.400 kg (módulo lunar)', size: 'unos 7 m de alto · 9,4 m de ancho con las patas', speed: 'no se mueve (el módulo); los astronautas caminan', speedLabel: 'Movimiento', view: { ty: 2.4, cam: [12, 7, -14], drv: [15, 9, -20], back: 6, up: 2.6, max: 30 }, edlTitle: 'El alunizaje',
+    act: { title: 'Las tierras altas', text: 'Young y Duke recorren el altiplano Descartes en el vehículo lunar. Young salta y saluda a la bandera; después prueban el vehículo a toda velocidad en el «Gran Premio».', steps: ['El módulo lunar baja y se posa', 'Los astronautas bajan por la escalera', 'Plantan la bandera', 'Instalan los experimentos', 'El salto de Young y el «Gran Premio» del vehículo', 'Despega la etapa de ascenso: la de abajo se queda'] },
+    launch: [['Despegue de la Tierra', '16 de abril de 1972, 17:54 UTC'], ['Cohete', 'Saturn V (SA‑511)'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '21 de abril de 1972, 02:23 UTC'], ['Lugar', 'altiplanicie Descartes (8,97° S, 15,50° E)'], ['Despegue lunar', '24 de abril de 1972, 01:25 UTC'], ['Tripulación', 'John Young y Charles Duke en la Luna; Ken Mattingly en órbita']],
+    edl: [['Descenso', 'unos 12 minutos desde 15 km de altura'], ['Alarma de contacto', 'las sondas de las patas encienden la luz «contact light»'], ['Motor', 'se apaga justo al tocar'], ['Regreso', 'la etapa de ascenso despega y se une en órbita al módulo de mando']],
+    firsts: ['Única misión a las tierras altas del centro', 'Primer telescopio en la Luna (ultravioleta)', 'Duke dejó en el suelo una foto de su familia'] },
+  a17: { name: 'Apolo 17', sub: 'Apollo 17 · Challenger · NASA', build: hf => buildApollo11to17(hf, 17), lander: true, noSim: true, world: 'luna', earth: [250, 55], mass: 'unos 16.500 kg (módulo lunar)', size: 'unos 7 m de alto · 9,4 m de ancho con las patas', speed: 'no se mueve (el módulo); los astronautas caminan', speedLabel: 'Movimiento', view: { ty: 2.4, cam: [12, 7, -14], drv: [15, 9, -20], back: 6, up: 2.6, max: 30 }, edlTitle: 'El alunizaje',
+    act: { title: 'Los últimos en la Luna', text: 'Cernan y Schmitt, el único geólogo que pisó la Luna, recorren el valle Taurus‑Littrow en el vehículo lunar y encuentran «suelo naranja», vidrio volcánico. Desde 1972 nadie ha vuelto.', steps: ['El módulo lunar baja y se posa', 'Los astronautas bajan por la escalera', 'Plantan la bandera', 'Instalan los experimentos', 'El vehículo lunar y el suelo naranja', 'Despega la etapa de ascenso: la de abajo se queda'] },
+    launch: [['Despegue de la Tierra', '7 de diciembre de 1972, 05:33 UTC: el único despegue nocturno de un Saturn V'], ['Cohete', 'Saturn V (SA‑512)'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '11 de diciembre de 1972, 19:54 UTC'], ['Lugar', 'valle Taurus‑Littrow (20,19° N, 30,77° E)'], ['Despegue lunar', '14 de diciembre de 1972, 22:54 UTC'], ['Tripulación', 'Eugene Cernan y Harrison Schmitt en la Luna; Ronald Evans en órbita']],
+    edl: [['Descenso', 'unos 12 minutos desde 15 km de altura'], ['Alarma de contacto', 'las sondas de las patas encienden la luz «contact light»'], ['Motor', 'se apaga justo al tocar'], ['Regreso', 'la etapa de ascenso despega y se une en órbita al módulo de mando']],
+    firsts: ['El récord: 110,5 kg de muestras y 22 h fuera del módulo', 'El único científico (geólogo) en la Luna', 'Los últimos humanos en pisar la Luna, hasta hoy'] },
 };
 export const ROVER_IDS = Object.keys(ROVERS);
 
