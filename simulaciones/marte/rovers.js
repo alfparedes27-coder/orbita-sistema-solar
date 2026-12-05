@@ -1412,7 +1412,8 @@ function buildApollo11to17(hf, mis) {
     if (t < 6) step = 0; else if (t < 13) step = 1; else if (t < 18) step = 2; else if (t < (J ? 26 : 26)) step = 3; else if (t < LIFT) step = 4; else step = 5;
     if (env && env.sun) { env.sun.intensity = 3.2; }
     const look = t < 6 ? Math.max(2, inner.position.y * .8 + 2) : u > 0 ? Math.min(20, 2.6 + asc.position.y * .7) : 1.5;
-    return { step, look, lookX: J && t > 24 && t < 49 && lrv ? lrv.position.x * .4 : 0,
+    const foc = J && t > 24 && t < 49 && lrv ? lrv.position.clone() : t > 6 && t < LIFT ? A[0].position.clone().add(A[1].position).multiplyScalar(.5) : V3();
+    return { step, look, lookX: foc.x * .6, lookZ: foc.z * .6,
       kv: [['Momento', ['Descenso', 'Bajan por la escalera', 'La bandera', 'Los experimentos', J ? 'En el vehículo lunar' : mis === 14 ? 'Caminata con el carrito MET' : mis === 12 ? 'Visita a la Surveyor 3' : 'Caminata y muestras', 'Despegue'][step]], ['Muestras traídas', ({ 11: '21,5 kg', 12: '34,4 kg', 14: '42 kg', 15: '77 kg', 16: '95,8 kg', 17: '110,5 kg' })[mis]], ['Tiempo fuera del módulo', ({ 11: '2 h 31 min', 12: '7 h 45 min (2 salidas)', 14: '9 h 22 min (2 salidas)', 15: '18 h 30 min (3 salidas)', 16: '20 h 14 min (3 salidas)', 17: '22 h (3 salidas)' })[mis]], ['Distancia en el vehículo', J ? ({ 15: '27,8 km', 16: '26,7 km', 17: '35,9 km' })[mis] : '— (a pie)']] };
   }
   function reset() { kit.reset(); inner.position.set(0, 0, 0); asc.position.set(0, 2.6, 0); asc.visible = true; crew.visible = true; flag.visible = sci.visible = true; flag.rotation.z = 0;
@@ -1784,7 +1785,7 @@ export function abrirRover(id, onClose) {
       x.strokeStyle = '#7ee0a1'; x.lineWidth = 2; x.beginPath(); for (let k = 0; k < n; k++) { const v = a[(i + k) % n], y = Hh / 2 - Math.max(-1, Math.min(1, v)) * Hh * .45; k ? x.lineTo(k / (n - 1) * W, y) : x.moveTo(0, y); } x.stroke();
       x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '20px system-ui'; x.fillText('SEIS · sismograma', 10, 24); }
     const sc = r.scan && side.querySelector('#rv-scan'); if (sc) drawScan(sc, r.scan);
-    const tgt = tmpV.set(r.lookX ?? 0, r.look ?? TY * .75, r.look != null ? 0 : -.9); ctl.target.lerp(tgt, r.look != null ? .15 : .08);
+    const tgt = tmpV.set(r.lookX ?? 0, r.look ?? TY * .75, r.lookZ ?? (r.look != null ? 0 : -.9)); { const before = ctl.target.clone(); ctl.target.lerp(tgt, r.look != null ? .15 : .08); if (r.lookZ != null) cam.position.add(ctl.target.clone().sub(before).setY(0)); }   // con lookZ la cámara acompaña al grupo
   }
   // cámara de barrido del Viking: se saca la imagen desde la cabeza de la cámara y se revela una columna a la vez, como llegaba en 1976
   const SW = 320, SH = 200, scanRT = new THREE.WebGLRenderTarget(SW, SH), scanCam = new THREE.PerspectiveCamera(46, SW / SH, .03, 300), scanBuf = new Uint8Array(SW * SH * 4); let scanImg = null, scanCycle = -1;
