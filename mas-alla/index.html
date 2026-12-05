@@ -549,10 +549,10 @@ const VIDEOS = {
   nubes:{ id:'oWOXpPuaslU', ch:'Núcleo Milenio TITANs (Chile)', t:'Las Nubes de Magallanes: un tesoro del cielo austral', t0:0, t1:300 },
   globulares:{ id:'3FZccx2nq6I', ch:'Wolfgang Steffen (astrofísico, UNAM)', t:'Cúmulo globular', t0:0, t1:300 },
   disco:{ id:'oh_yZlKa2Kg', ch:'astrovlog', t:'La extraña forma de la Vía Láctea', t0:0, t1:300 },
-  barra:{ id:'7KG-bDGzjMM', ch:'YouTube', t:'¿Cómo sabemos el tamaño y forma de la Vía Láctea?', t0:0, t1:300 },
+  barra:{ id:'7KG-bDGzjMM', ch:'Ciencias de la Ciencia', t:'¿Cómo sabemos el tamaño y forma de la Vía Láctea?', t0:0, t1:300 },
   sgra:{ id:'7qdQSp8Htqc', ch:'Alex Riveiro', t:'Así es Sagitario A*, el agujero negro de la Vía Láctea', t0:0, t1:300 },
-  burbujas:{ id:'U_vMUTw1Jd8', ch:'YouTube', t:'¿Qué son las enormes burbujas del centro de nuestra galaxia?', t0:0, t1:300 },
-  vecindario:{ id:'KU42ofHcxW8', ch:'YouTube', t:'¿Qué es la Burbuja Local?', t0:0, t1:300 },
+  burbujas:{ id:'U_vMUTw1Jd8', ch:'EXOPLANETAS Noticias Ciencia y Tecnología', t:'¿Qué son las enormes burbujas del centro de nuestra galaxia?', t0:0, t1:300 },
+  vecindario:{ id:'KU42ofHcxW8', ch:'Alex Riveiro', t:'¿Qué es la Burbuja Local?', t0:0, t1:300 },
 };
 const CAN_EMBED = /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test(location.hostname);
 let vReturn = null;
@@ -742,7 +742,7 @@ $('c-min').onclick = () => $('card').classList.toggle('min');
 
 /* ---------- lista de capas ---------- */
 $('laylist').innerHTML = LAYERS.map(l => `<div class="lay" data-id="${l.id}" style="--c:${l.c}"><span class="n">${l.n}</span><span><b>${l.name}</b><small>${l.small}</small></span><input type="checkbox" aria-label="Mostrar ${l.name}"></div>`).join('')
-  + `<div class="sep">Después</div><div class="lay soon"><span class="n">→</span><span><b>Más allá de la Vía Láctea</b><small>El Grupo Local: Andrómeda y sus vecinas</small></span><span class="tag">pronto</span></div>`;
+  + `<div class="sep">Siguiente</div><a class="lay" href="../grupo-local/" style="--c:#ffcf9a;text-decoration:none;color:inherit"><span class="n">→</span><span><b>Más allá de la Vía Láctea</b><small>El Grupo Local y Andrómeda</small></span><span class="tag">abrir</span></a>`;
 const rowOf = id => document.querySelector(`.lay[data-id="${id}"]`);
 function setOn(l, on){ l.on = on; rowOf(l.id).querySelector('input').checked = on; }
 $('laylist').addEventListener('click', e => {

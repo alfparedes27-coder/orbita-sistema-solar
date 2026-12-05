@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Más allá de la Vía Láctea · El Grupo Local</title>
+<meta name="description" content="El Grupo Local en 3D: Andrómeda con su orientación real, sus 37 satélites, la Galaxia del Triángulo y un modelo del posible choque con la Vía Láctea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la galaxia a pantalla completa, vista desde afuera. Capas numeradas de afuera hacia adentro a la izquierda,
+   ficha de la capa u objeto a la derecha. Mismo lenguaje visual que el resto del simulador (Jost + IBM Plex, paneles oscuros). */
+:root{
+  --void:#020309; --panel:rgba(9,11,20,.86); --line:#222a3e; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9aa0b5; --faint:#626a82;
+  --acc:#b9a6ff; --acc-ink:#120a2a; --sun:#ffd36a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(14px, env(safe-area-inset-left,0px)); --gr:max(14px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#a9c8ff}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;z-index:6;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12.5px;padding:9px 11px}
+.back:hover{color:var(--ink)}
+.title{padding:7px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.acts{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12.5px;color:var(--ink);min-height:34px}
+.chip:hover{border-color:var(--line2)}
+.chip.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+/* capas */
+#layers{position:fixed;left:var(--gl);top:calc(78px + var(--top));width:272px;z-index:5;padding:10px;max-height:calc(100vh - 150px);overflow:auto}
+#layers h2{margin:0 0 2px;font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#layers .sub{margin:0 0 8px;color:var(--faint);font-size:11.5px}
+.lay{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:7px 6px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+.lay:hover{background:rgba(255,255,255,.03)}
+.lay.on{border-color:var(--line2);background:rgba(185,166,255,.07)}
+.lay .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-display);color:var(--acc-ink);background:var(--c,#888)}
+.lay b{display:block;font:600 13px/1.25 var(--f-display)}
+.lay small{display:block;color:var(--dim);font-size:11.5px;line-height:1.3}
+.lay input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.lay.soon{cursor:default;opacity:.5}
+.lay.soon .n{background:transparent;border:1px dashed var(--faint);color:var(--faint)}
+.lay .tag{font:500 10px var(--f-data);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.sep{margin:8px 6px 4px;font:600 10.5px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+/* ficha */
+#card{position:fixed;right:var(--gr);top:calc(78px + var(--top));bottom:calc(14px + var(--bot));width:380px;z-index:5;display:flex;flex-direction:column;overflow:hidden}
+.chead{display:flex;align-items:flex-start;gap:8px;padding:12px 14px 4px}
+.chead .k{font:600 10.5px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--acc))}
+.chead h3{margin:3px 0 0;font:600 19px/1.2 var(--f-display)}
+.chead .x{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:7px;width:32px;height:32px;flex:none}
+.cbody{padding:4px 14px 16px;overflow:auto;flex:1;font-size:13.2px;line-height:1.55}
+.cbody p{margin:7px 0}
+.cbody .lead{font-size:14px;color:#dcdbe6}
+.cbody h4{margin:14px 0 3px;font:600 13.5px var(--f-display);color:var(--c,var(--acc))}
+.cbody ul{margin:5px 0;padding-left:18px}.cbody li{margin:4px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:10px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:#a9c8ff}
+.vbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;margin:10px 0 4px}
+.vbtn:hover{border-color:var(--acc)}
+.vplay{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink)}
+.vplay svg{width:17px;height:17px;margin-left:2px}
+.vbtn b{display:block;font:600 13px var(--f-display)} .vbtn small{color:var(--dim);font-size:11.5px}
+.legend{display:grid;gap:4px;margin:8px 0;font-size:12.5px}
+.legend span{display:flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:22px;height:0;border-top:2px solid var(--c)}
+.sw.dash{border-top-style:dashed;opacity:.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.navrow{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.navrow .chip{flex:1 1 auto}
+.golink{display:block;text-align:center;text-decoration:none;margin-top:10px}
+/* etiquetas en 3D */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;font:500 11.5px var(--f-body);color:var(--c,#cfd3e6);text-shadow:0 0 4px #000,0 0 8px #000;transform:translate(-50%,-50%);will-change:transform}
+.lb.big{font:600 13px var(--f-display);letter-spacing:.02em}
+.lb.ring{font:500 10.5px var(--f-data);color:#6d7592}
+.lb.sun{font:600 12.5px var(--f-display);color:var(--sun)}
+.lb.sun::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:1.5px solid var(--sun);border-radius:50%;animation:pulse 2s ease-out infinite}
+@keyframes pulse{from{transform:scale(.6);opacity:1}to{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lb.sun::before{animation:none}}
+#tip{position:fixed;z-index:7;pointer-events:none;padding:5px 8px;font-size:12px;border-radius:6px;background:rgba(9,11,20,.92);border:1px solid var(--line2)}
+/* barra inferior */
+#foot{position:fixed;left:calc(var(--gl) + 286px);bottom:calc(14px + var(--bot));z-index:4;display:flex;gap:14px;align-items:flex-end;pointer-events:none}
+#scale{font:500 11.5px var(--f-data);color:var(--dim)}
+#scale i{display:block;height:6px;border:1.5px solid var(--dim);border-top:0;margin-bottom:4px}
+#hint{font-size:11.5px;color:var(--faint)}
+#tourbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--bot));z-index:6;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px)}
+#tourbar span{font:600 13px var(--f-display)}
+#tourbar .chip{min-height:30px;padding:4px 10px}
+/* video */
+#vmodal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(2,4,9,.74);backdrop-filter:blur(6px)}
+.vcard{width:min(860px,100%);overflow:hidden}
+.vhead{display:flex;align-items:flex-start;gap:10px;padding:12px 14px}
+.vhead h3{margin:3px 0 0;font:600 16px var(--f-display)}
+.vframe{position:relative;aspect-ratio:16/9;background:#000}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vfall{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.vfall p{color:var(--dim);font-size:13px;max-width:420px}
+.vfoot{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;font-size:12px;color:var(--dim)}
+.vfoot a{text-decoration:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:var(--void);font:600 14px var(--f-display);color:var(--dim);letter-spacing:.06em;transition:opacity .6s}
+@media (max-width:860px){
+  #layers{top:auto;bottom:calc(10px + var(--bot));left:var(--gl);right:var(--gr);width:auto;max-height:none;padding:6px;display:flex;gap:4px;overflow-x:auto}
+  #layers h2,#layers .sub,.sep,.lay small,.lay .tag,.lay.soon{display:none}
+  .lay{grid-template-columns:22px auto 18px;flex:none;padding:6px 8px}
+  .lay b{font-size:12px;white-space:nowrap}
+  #card{top:auto;left:var(--gl);right:var(--gr);width:auto;bottom:calc(64px + var(--bot));max-height:44vh}
+  #card.min .cbody{display:none}
+  #card{max-height:40vh}
+  #foot{left:var(--gl);bottom:auto;top:calc(250px + var(--top))}
+  #hint{display:none}
+  .acts .chip{font-size:12px;padding:5px 8px}
+  #tourbar{bottom:auto;top:calc(198px + var(--top));left:var(--gl);right:auto;transform:none;padding:5px 6px 5px 10px}
+  #tourbar span{font-size:12px}
+  .title h1{font-size:15px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="El Grupo Local en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
+<div id="labels"></div>
+<div id="tip" hidden></div>
+<div id="loading">Armando la galaxia…</div>
+
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← La Vía Láctea</a>
+  <div class="title panel"><div class="kick">Más allá de la Vía Láctea</div><h1>El Grupo Local y Andrómeda</h1></div>
+  <div class="acts panel">
+    <button class="chip pri" id="b-tour" type="button">▶ Recorrido desde afuera</button>
+    <button class="chip" id="b-top" type="button">Todo el grupo</button>
+    <button class="chip" id="b-edge" type="button">Andrómeda de frente</button>
+    <button class="chip" id="b-sun" type="button">Como la vemos desde aquí</button>
+  </div>
+</div>
+
+<aside id="layers" class="panel" aria-label="Capas de la galaxia">
+  <h2>Más allá de la Vía Láctea</h2>
+  <p class="sub">Toca una capa para ir a ella; la casilla la muestra u oculta.</p>
+  <div id="laylist"></div>
+</aside>
+
+<aside id="card" class="panel" aria-live="polite">
+  <div class="chead"><div><div class="k" id="c-kick"></div><h3 id="c-title"></h3></div>
+    <button class="x" id="c-min" type="button" aria-label="Minimizar la ficha">–</button></div>
+  <div class="cbody" id="c-body"></div>
+</aside>
+
+<div id="foot"><div id="scale"><i></i><span></span></div><div id="hint">Arrastra para girar · rueda o pellizca para acercar · clic derecho o dos dedos para desplazar · toca un punto para ver su ficha</div></div>
+<div id="tourbar" class="panel" hidden><span id="tb-txt"></span><button class="chip" id="tb-next" type="button">Siguiente ›</button><button class="chip" id="tb-stop" type="button">Detener</button></div>
+
+<div id="vmodal" hidden>
+  <div class="vcard panel" role="dialog" aria-modal="true" aria-labelledby="vm-title">
+    <div class="vhead"><div><div class="kick" id="vm-kind"></div><h3 id="vm-title"></h3></div>
+      <button class="chip" id="vm-close" type="button" aria-label="Cerrar video" style="margin-left:auto">×</button></div>
+    <div class="vframe" id="vm-frame"></div>
+    <div class="vfoot"><span id="vm-credit"></span><a id="vm-yt" class="chip" href="#" target="_blank" rel="noopener">Ver en YouTube ↗</a></div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const DEG = Math.PI/180, LY = 3261.56;                      // años luz por kiloparsec
+const R0 = 8.15, ZSUN = 0.0208;                             // Sol: distancia al centro (Reid 2019) y altura sobre el plano (kpc)
+const fmt = (n, d=0) => { const s = Math.abs(n) >= 1e4 ? Math.round(n).toString() : n.toFixed(d); const [a,b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ') + (b ? ','+b : ''); };
+const ly = kpc => kpc*LY >= 1e6 ? fmt(kpc*LY/1e6, 2) + ' millones de años luz' : fmt(Math.round(kpc*LY/100)*100) + ' años luz';
+const kpcs = kpc => fmt(kpc, kpc < 10 ? 1 : 0).replace(/,0$/,'') + ' kpc';
+
+/* ---------- coordenadas ----------
+   Marco galactocéntrico: x del Sol hacia el centro, y hacia donde gira la galaxia (l = 90°), z hacia el polo norte galáctico.
+   En la escena: plano de la galaxia = XZ, Y = polo norte.  1 unidad = 1 kiloparsec (3 262 años luz). */
+const gc = (x, y, z) => new THREE.Vector3(x, z, -y);
+const helio = (l, b, d) => { const L = l*DEG, B = b*DEG; return gc(d*Math.cos(B)*Math.cos(L) - R0, d*Math.cos(B)*Math.sin(L), d*Math.sin(B) + ZSUN); };
+const SUN = gc(-R0, 0, ZSUN);
+
+/* ---------- escena ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#020309');
+const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 40000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.02; controls.maxDistance = 9000; controls.zoomSpeed = 1.2;
+let pxScale = 1;
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); pxScale = h*renderer.getPixelRatio()/(2*Math.tan(camera.fov*DEG/2)); for (const m of pointMats) m.uniforms.uScale.value = pxScale; }
+
+let seed = 20251122; const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0)/4294967296;
+const gauss = () => Math.sqrt(-2*Math.log(rnd() + 1e-12))*Math.cos(2*Math.PI*rnd());
+const sphere = () => { const u = 2*rnd() - 1, p = 2*Math.PI*rnd(), c = Math.sqrt(1 - u*u); return [c*Math.cos(p), u, c*Math.sin(p)]; };
+
+/* puntos que brillan (mezcla aditiva); tamaño en kpc reales, con un mínimo en píxeles para que se vean desde lejos */
+const pointMats = [];
+function points(pos, col, size, opt={}){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('acol', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('asize', new THREE.Float32BufferAttribute(size, 1));
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms:{ uFade:{value:0}, uScale:{value:pxScale}, uMin:{value:opt.min ?? 1}, uMax:{value:opt.max ?? 24} },
+    vertexShader:`attribute vec3 acol; attribute float asize; uniform float uScale, uMin, uMax; varying vec3 vC; varying float vK;
+      void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); gl_Position = projectionMatrix*mv;
+        float s = asize*uScale/max(-mv.z, 1e-4); vK = clamp(s/uMin, 0.25, 1.0); vC = acol; gl_PointSize = clamp(s, uMin, uMax); }`,
+    fragmentShader:`uniform float uFade; varying vec3 vC; varying float vK;
+      void main(){ float r = length(gl_PointCoord - 0.5)*2.0; if (r > 1.0) discard; float a = pow(1.0 - r, 1.7);
+        gl_FragColor = vec4(vC*a*uFade*vK, 1.0); }` });
+  pointMats.push(m);
+  const p = new THREE.Points(g, m); p.frustumCulled = false; scene.add(p); return p;
+}
+function lineMat(color, opacity, dashed){
+  const m = dashed ? new THREE.LineDashedMaterial({ color, transparent:true, opacity:0, depthWrite:false, dashSize:0.35, gapSize:0.3 })
+                   : new THREE.LineBasicMaterial({ color, transparent:true, opacity:0, depthWrite:false });
+  m.userData.base = opacity; return m;
+}
+function polyline(pts, mat){ const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, mat); if (mat.isLineDashedMaterial) l.computeLineDistances(); l.frustumCulled = false; scene.add(l); return l; }
+function circle(r, y=0, n=256){ const a = []; for (let i=0;i<=n;i++){ const t = i/n*2*Math.PI; a.push(new THREE.Vector3(r*Math.cos(t), y, r*Math.sin(t))); } return a; }
+
+/* ---------- capas: de afuera hacia adentro ---------- */
+const g2s = v => new THREE.Vector3(v[0], v[2], -v[1]);            // dirección galáctica (x, y, z) → escena
+const M31 = helio(121.17, -21.57, 765), M33 = helio(133.61, -31.33, 840);
+const M31A = g2s([-0.69652, -0.09259, 0.71153]), M31U = g2s([0.58874, -0.64061, 0.49296]), M31N = g2s([-0.41017, -0.76226, -0.50071]);
+const M33A = g2s([-0.48963, 0.23865, 0.83864]), M33U = g2s([0.85129, -0.07719, 0.51898]);
+const BARY = M31.clone().multiplyScalar(1.4/2.4);                  // centro de masa aproximado del Grupo Local
+const LAYERS = [
+  { id:'grupo', n:1, c:'#9fb4ff', name:'El Grupo Local', small:'Nuestra familia de galaxias', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:2900, el:24, az:120}, tgt:BARY },
+  { id:'andromeda', n:2, c:'#ffcf9a', name:'Andrómeda (M31)', small:'La galaxia grande más cercana', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:95, el:18, az:150}, tgt:M31 },
+  { id:'satelites', n:3, c:'#9be3c4', name:'Los satélites de Andrómeda', small:'37 galaxias enanas a su alrededor', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:900, el:20, az:150}, tgt:M31 },
+  { id:'choque', n:4, c:'#ff9a9a', name:'¿Chocaremos?', small:'El futuro de la Vía Láctea y Andrómeda', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:1500, el:35, az:120}, tgt:BARY },
+];
+const L = Object.fromEntries(LAYERS.map(l => [l.id, l]));
+const labels = [];
+function label(text, pos, layer, opt={}){
+  const el = document.createElement('div'); el.className = 'lb ' + (opt.cls || ''); el.textContent = text; el.style.display = 'none';
+  if (opt.color) el.style.setProperty('--c', opt.color);
+  $('labels').appendChild(el);
+  const o = { el, pos, layer, min:opt.min ?? 0, max:opt.max ?? 1e9, pri:opt.pri ?? 1, w:0, h:0, show:false };
+  labels.push(o); if (layer) layer.labels.push(o); return o;
+}
+const picks = [];
+const pick = (o) => (picks.push(o), o);
+
+/* halo luminoso visto de frente (densidad proyectada de Hernquist/NFW aproximada) */
+function haloSprite(center, R, col, layer, k=0.5){
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms:{ uFade:{value:0}, uR:{value:R}, uCol:{value:new THREE.Color(col)}, uK:{value:k} },
+    vertexShader:`uniform float uR; varying vec2 vP; void main(){ vP = position.xy; vec4 c = modelViewMatrix*vec4(0.0,0.0,0.0,1.0); c.xy += position.xy*uR; gl_Position = projectionMatrix*c; }`,
+    fragmentShader:`uniform float uFade, uK; uniform vec3 uCol; varying vec2 vP; void main(){ float q = length(vP); if (q > 1.0) discard;
+      float g = pow(max(1.0 - q, 0.0), 1.6)*0.6 + exp(-pow((q - 0.985)/0.012, 2.0))*0.5; gl_FragColor = vec4(uCol*g*uK*uFade, 1.0); }` });
+  m.userData.halo = {c:center.clone(), R}; const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); mesh.position.copy(center); mesh.frustumCulled = false; scene.add(mesh); layer.mats.push(m); return m;
+}
+
+/* galaxia espiral genérica de puntos en su orientación real */
+function spiral(o){
+  const pos = [], col = [], siz = [], c = o.center, e1 = o.e1, e2 = o.e2, n = new THREE.Vector3().crossVectors(e1, e2).normalize();
+  const put = (x, y, z, cc, s) => { pos.push(c.x + x*e1.x + y*e2.x + z*n.x, c.y + x*e1.y + y*e2.y + z*n.y, c.z + x*e1.z + y*e2.z + z*n.z); col.push(cc[0], cc[1], cc[2]); siz.push(s); };
+  const S = o.size ?? 0.09, k = o.scale ?? 1;
+  for (let i=0;i<o.nDisk;i++){ const R = -o.Rd*Math.log(rnd()*rnd() + 1e-9); if (R > o.Rmax || R < 0.3*k) continue; const t = 2*Math.PI*rnd(), w = 0.1 + 0.06*rnd();
+    put(R*Math.cos(t), R*Math.sin(t), gauss()*o.hz, [w, w*0.93, w*0.8], S); }
+  for (const rg of (o.rings || [])) for (let i=0;i<rg.n;i++){ const t = 2*Math.PI*rnd(), R = rg.R + gauss()*rg.w, w = 0.24 + 0.2*rnd();
+    const x = R*Math.cos(t) + (rg.dx || 0), y = R*Math.sin(t)*(rg.q || 1) + (rg.dy || 0);
+    put(x, y, gauss()*o.hz*0.4, [w*0.75, w*0.9, w*1.25], S*1.3); if (rnd() < 0.06) put(x, y, 0, [0.6, 0.2, 0.34], S*2.4); }
+  if (o.arms) for (let j=0;j<o.arms.n;j++) for (let i=0;i<o.arms.per;i++){
+    const R = o.arms.R0 + rnd()*(o.arms.R1 - o.arms.R0), t = o.arms.t0 + j*2*Math.PI/o.arms.n - Math.log(R/o.arms.R0)/Math.tan(o.arms.pitch*DEG) + gauss()*0.08;
+    const w = 0.2 + 0.15*rnd(), rr = R + gauss()*o.arms.w; put(rr*Math.cos(t), rr*Math.sin(t), gauss()*o.hz*0.5, [w*0.75, w*0.9, w*1.25], S); if (rnd() < 0.03) put(rr*Math.cos(t), rr*Math.sin(t), 0, [0.5, 0.18, 0.3], S*2.2); }
+  if (o.bar) for (let i=0;i<o.bar.n;i++){ const a = gauss()*o.bar.L, b = gauss()*o.bar.W, ca = Math.cos(o.bar.ang*DEG), sa = Math.sin(o.bar.ang*DEG), w = 0.26 + 0.1*rnd();
+    put(a*ca - b*sa, a*sa + b*ca, gauss()*o.bar.W*0.7, [w, w*0.8, w*0.55], S); }
+  if (o.bulge) for (let i=0;i<o.bulge.n;i++){ const r = Math.abs(gauss())*o.bulge.r, s = sphere(), w = 0.3 + 0.12*rnd(); put(r*s[0], r*s[2], r*s[1]*(o.bulge.q || 0.8), [w, w*0.82, w*0.55], S); }
+  return points(pos, col, siz, {min:o.min ?? 1, max:o.max ?? 7});
+}
+
+/* ===== 1. El Grupo Local ===== */
+const GRP = L.grupo;
+{
+  // la Vía Láctea: brazos del modelo de Reid et al. (2019), barra y bulbo
+  const ARMS = [[-23,115,40,8.87,10.3,8.7,0.35,-120,220],[0,104,23,4.91,14.1,12.1,0.23,-240,140],[2,97,24,6.04,17.1,1.0,0.27,-150,150],[-8,34,9,8.26,11.4,11.4,0.31,-30,60],[-16,71,18,12.24,3.0,9.4,0.65,-70,362],[5,54,18,4.46,-1.0,19.5,0.14,0,80]];
+  const pos = [], col = [], siz = [];
+  const put = (x, y, z, c, s) => { const v = gc(x, y, z); pos.push(v.x, v.y, v.z); col.push(c[0], c[1], c[2]); siz.push(s); };
+  for (let i=0;i<14000;i++){ const R = -2.6*Math.log(rnd()*rnd() + 1e-9); if (R > 17 || R < 0.6) continue; const t = 2*Math.PI*rnd(), w = 0.17 + 0.08*rnd(); put(R*Math.cos(t), R*Math.sin(t), gauss()*0.28, [w, w*0.92, w*0.78], 0.09); }
+  for (const [bmin, bmax, bk, rk, p1, p2, w0, e0, e1] of ARMS){
+    for (let i=0;i<2600;i++){ const beta = e0 + rnd()*(e1 - e0), R0_ = rk*Math.exp(-(beta - bk)*DEG*Math.tan((beta < bk ? p1 : p2)*DEG)); if (R0_ < 3.2 || R0_ > 16.5) continue;
+      if ((beta < bmin || beta > bmax) && rnd() < .45) continue; const R = R0_ + gauss()*w0*1.3, w = 0.16 + 0.12*rnd();
+      put(-R*Math.cos(beta*DEG), R*Math.sin(beta*DEG), gauss()*0.09, [w*0.75, w*0.9, w*1.25], 0.09); } }
+  const ux = -Math.cos(27*DEG), uy = Math.sin(27*DEG);
+  for (let i=0;i<6000;i++){ const a = gauss()*1.3, b = gauss()*0.45, w = 0.3 + 0.1*rnd(); put(a*ux + b*uy, a*uy - b*ux, gauss()*0.3, [w, w*0.78, w*0.5], 0.09); }
+  GRP.mats.push(points(pos, col, siz, {min:1, max:7}).material);
+  GRP.mats.push(points([SUN.x, SUN.y, SUN.z], [1.4, 1.15, 0.6], [0.1], {min:5, max:12}).material);
+  label('Vía Láctea', new THREE.Vector3(0, 9, 0), GRP, {cls:'big', color:'#a9c8ff', min:30, pri:5});
+  label('Sol · tú estás aquí', SUN, GRP, {cls:'sun', min:0, max:120, pri:5});
+  pick({kind:'info', name:'La Vía Láctea', pos:new THREE.Vector3(), layer:GRP, ref:'mw'});
+  // Nubes de Magallanes (para tener escala)
+  const cl = (c, s, n, col_) => { const p = [], cc = [], ss = []; for (let i=0;i<n;i++){ p.push(c.x + gauss()*s, c.y + gauss()*s*0.4, c.z + gauss()*s); const w = 0.25 + 0.2*rnd(); cc.push(w*col_[0], w*col_[1], w*col_[2]); ss.push(0.09); } GRP.mats.push(points(p, cc, ss, {min:1, max:5}).material); };
+  const LMC = helio(280.47, -32.89, 49.6), SMC = helio(302.80, -44.30, 62.1);
+  cl(LMC, 1.6, 2500, [0.8, 0.9, 1.1]); cl(SMC, 1.0, 1200, [0.8, 0.9, 1.1]);
+  label('Nubes de Magallanes', LMC.clone().lerp(SMC, 0.5), GRP, {color:'#a8e2ff', min:20, max:900, pri:2});
+  // halos de materia oscura de las dos grandes
+  haloSprite(new THREE.Vector3(), 220, '#7d6bd8', GRP, 0.35); haloSprite(M31, 250, '#d8a86b', GRP, 0.35);
+  // M33, la del Triángulo
+  GRP.mats.push(spiral({center:M33, e1:M33A, e2:M33U, nDisk:3500, Rd:1.8, Rmax:9, hz:0.15, arms:{n:2, per:1500, R0:0.8, R1:8, pitch:22, t0:0.4, w:0.35}, bulge:{n:400, r:0.25}, min:1, max:6}).material);
+  label('Galaxia del Triángulo (M33)', M33, GRP, {cls:'big', color:'#9be3c4', min:15, pri:4});
+  pick({kind:'info', name:'Galaxia del Triángulo (M33)', pos:M33, layer:GRP, ref:'m33'});
+  // otras galaxias del Grupo Local que no son satélites de las dos grandes (McConnachie 2012)
+  const OTHERS = [['IC 1613',129.73,-60.58,755,'Irregular enana; tiene cefeidas que sirven para medir distancias'],['NGC 6822 (Galaxia de Barnard)',25.34,-18.40,459,'Irregular enana; Hubble midió su distancia en 1925, antes que la de Andrómeda'],
+    ['WLM',75.86,-73.62,933,'Irregular enana aislada, en el borde del Grupo Local'],['Leo A',196.90,52.42,798,'Irregular enana con estrellas muy jóvenes en su mayoría'],['Sextans A',246.15,39.88,1432,'En el borde exterior; quizá no esté atada al Grupo Local'],
+    ['Sextans B',233.20,43.78,1426,'Pareja de Sextans A, en el borde exterior'],['NGC 3109',262.10,23.07,1300,'La más grande del borde exterior, en un pequeño grupo propio'],['IC 10',118.97,-3.34,794,'Una irregular llena de estrellas nuevas, cerca de Andrómeda en el cielo'],
+    ['Enana irregular de Pegaso',94.77,-43.55,920,'Irregular enana pequeña'],['Acuario (DDO 210)',34.05,-31.34,1072,'Una de las galaxias más aisladas del grupo'],['Tucana',322.91,-47.37,887,'Esferoidal aislada: no está cerca de ninguna galaxia grande'],
+    ['Fénix',272.16,-68.95,415,'Mitad esferoidal, mitad irregular: aún tiene un poco de gas'],['Leo T',214.85,43.66,409,'Ultradébil pero con gas y estrellas jóvenes; descubierta en 2007'],['Cetus',101.44,-72.85,755,'Esferoidal aislada'],['Enana irregular de Sagitario',21.06,-16.28,1067,'Irregular aislada, al otro lado del cielo que Andrómeda']];
+  const p = [], cc = [], ss = [];
+  for (const [nm, l, b, d, txt] of OTHERS){ const v = helio(l, b, d); p.push(v.x, v.y, v.z); cc.push(0.6, 0.65, 0.8); ss.push(1.2);
+    label(nm, v, GRP, {color:'#b9c3e6', min:200, max:9000, pri:1}); pick({kind:'other', name:nm, pos:v, layer:GRP, ref:{l, b, d, txt}}); }
+  GRP.mats.push(points(p, cc, ss, {min:3, max:8}).material);
+  // borde aproximado del Grupo Local: radio de velocidad cero ≈ 1 Mpc alrededor del centro de masa
+  haloSprite(BARY, 1000, '#6f86c8', GRP, 0.22);
+  label('Borde aproximado del Grupo Local · ≈ 1 Mpc', BARY.clone().add(new THREE.Vector3(0, 820, 0)), GRP, {cls:'big', color:'#9fb4ff', min:1600, pri:2});
+  // línea Vía Láctea – Andrómeda
+  const ln = polyline([new THREE.Vector3(), M31], lineMat('#6b78a8', .5, true)); ln.material.dashSize = 12; ln.material.gapSize = 10; GRP.lines.push(ln.material);
+  label('2,5 millones de años luz', M31.clone().multiplyScalar(0.5), GRP, {cls:'ring', min:300, pri:3});
+}
+
+/* ===== 2. Andrómeda (M31) ===== */
+const AND = L.andromeda;
+{
+  // disco exponencial de 5,3 kpc, anillo de formación estelar a 10 kpc y anillo externo a 15 kpc, barra y bulbo (Courteau y colaboradores 2011)
+  AND.mats.push(spiral({center:M31, e1:M31A, e2:M31U, nDisk:30000, Rd:5.3, Rmax:30, hz:0.4,
+    rings:[{R:10, w:0.9, n:9000, dx:-0.5, dy:0.3}, {R:14.8, w:1.3, n:4500, q:0.97}, {R:5.5, w:0.6, n:1500}],
+    arms:{n:2, per:2600, R0:6, R1:22, pitch:8, t0:1.0, w:0.7}, bar:{n:3500, L:1.6, W:0.5, ang:35}, bulge:{n:9000, r:0.9, q:0.75}, min:1, max:7}).material);
+  AND.mats.push(points([M31.x, M31.y, M31.z], [1.6, 1.4, 1.1], [0.05], {min:6, max:12}).material);
+  // halo estelar (PAndAS): se extiende a más de 150 kpc, ρ ∝ r^-3,3 aprox. (Ibata y colaboradores 2014)
+  const hp = [], hc = [], hs = [];
+  for (let i=0;i<7000;i++){ const r = 8*Math.pow(1 - rnd()*0.98, -1/1.3); if (r > 180) continue; const s = sphere(), w = 0.2 + 0.2*rnd();
+    hp.push(M31.x + r*s[0], M31.y + r*s[1], M31.z + r*s[2]); hc.push(w, w*0.78, w*0.55); hs.push(0.12); }
+  AND.mats.push(points(hp, hc, hs, {min:1.1, max:3}).material);
+  // Corriente Gigante (Ibata y colaboradores 2001): sale hacia el sureste y se aleja hasta ≈ 100 kpc detrás de Andrómeda (trazo aproximado)
+  const toSun = SUN.clone().sub(M31).normalize(), eN = g2s([-0.22128, 0.29558, 0.92934]), eE = g2s([-0.84812, -0.52873, -0.03378]);   // norte y este del cielo en Andrómeda
+  const sp = [], sc = [], ss = [], streamPts = [];
+  for (let i=0;i<3200;i++){ const s = Math.pow(rnd(), 0.8), ang = (135 + 20*s)*DEG, proj = 6 + 60*s, back = -15 + 115*s;
+    const v = M31.clone().addScaledVector(eN, Math.cos(ang)*proj).addScaledVector(eE, Math.sin(ang)*proj).addScaledVector(toSun, -back);
+    v.x += gauss()*2.5; v.y += gauss()*2.5; v.z += gauss()*2.5; sp.push(v.x, v.y, v.z); const w = 0.25 + 0.2*rnd(); sc.push(w, w*0.8, w*0.55); ss.push(0.15); if (i < 1) streamPts.push(v); }
+  AND.mats.push(points(sp, sc, ss, {min:1.2, max:4}).material);
+  const streamMid = M31.clone().addScaledVector(eN, Math.cos(145*DEG)*36).addScaledVector(eE, Math.sin(145*DEG)*36).addScaledVector(toSun, -45);
+  label('Corriente Gigante', streamMid, AND, {cls:'big', color:'#ffd6a0', min:40, max:900, pri:3});
+  pick({kind:'info', name:'La Corriente Gigante', pos:streamMid, layer:AND, ref:'stream'});
+  const inDisk = (x, y) => M31.clone().addScaledVector(M31A, x).addScaledVector(M31U, y);
+  label('Andrómeda (M31)', M31.clone().addScaledVector(M31N, 14), AND, {cls:'big', color:'#ffcf9a', min:120, max:4000, pri:4});
+  label('Núcleo doble y agujero negro', M31, AND, {color:'#fff1c8', min:0, max:60, pri:4});
+  label('Anillo de 10 kpc', inDisk(10.3, 0), AND, {color:'#a9c8ff', min:8, max:120, pri:3});
+  label('Cefeida V1 de Hubble', inDisk(-3.0, 7.6), AND, {color:'#ffe08a', min:4, max:70, pri:3});
+  pick({kind:'info', name:'El núcleo doble y el agujero negro', pos:M31, layer:AND, ref:'nucleo'});
+  pick({kind:'info', name:'El anillo de 10 kpc', pos:inDisk(10.3, 0), layer:AND, ref:'anillo'});
+  pick({kind:'info', name:'La cefeida V1 de Hubble', pos:inDisk(-3.0, 7.6), layer:AND, ref:'v1'});
+  AND.mats.push(points((v => [v.x, v.y, v.z])(inDisk(-3.0, 7.6)), [1.2, 1.0, 0.4], [0.2], {min:5, max:10}).material);
+  haloSprite(M31, 180, '#d8a86b', AND, 0.18);
+}
+
+/* ===== 3. Los satélites de Andrómeda ===== */
+const SAT = L.satelites;
+const SATS = [["M32","Elíptica compacta",121.15,-21.98,760.0,1749,1],["M110 (NGC 205)","Elíptica enana",120.72,-21.14,825.0,1773,1],["NGC 185","Elíptica enana",120.79,-14.48,616.0,1787,1],["NGC 147","Elíptica enana",119.82,-14.25,675.0,1829,1],["Andrómeda I","Esferoidal enana",121.68,-24.81,745.0,1970,1],["Andrómeda II","Esferoidal enana",128.91,-29.15,653.0,1970,1],["Andrómeda III","Esferoidal enana",119.37,-26.26,748.0,1970,1],["Andrómeda V","Esferoidal enana",126.22,-15.12,773.0,1998,1],["Andrómeda VI (Pegaso)","Esferoidal enana",106.04,-36.33,782.0,1998,1],["Andrómeda VII (Casiopea)","Esferoidal enana",109.47,-9.96,763.0,1998,1],["Andrómeda IX","Esferoidal enana",123.21,-19.67,766.0,2004,1],["Andrómeda X","Esferoidal enana",125.75,-17.98,889.0,2005,1],["Andrómeda XVI","Esferoidal enana",124.91,-30.47,657.0,2007,1],["Andrómeda XXXII (Casiopea III)","Esferoidal enana",120.49,-11.24,840.0,2013,1],["Andrómeda XXXIII (Perseo I)","Esferoidal enana",147.82,-15.52,739.0,2013,1],["Pegaso V","Esferoidal ultradébil",101.49,-25.61,682.0,2022,1],["Andrómeda XXXV","Esferoidal ultradébil",117.8,-22.52,926.0,2025,1],["Andrómeda XI","Esferoidal enana",121.72,-29.06,765,2006,0],["Andrómeda XII","Esferoidal enana",121.98,-29.49,765,2006,0],["Andrómeda XIII","Esferoidal enana",123.03,-29.86,765,2006,0],["Andrómeda XIV","Esferoidal enana",120.38,-33.13,765,2007,0],["Andrómeda XV","Esferoidal enana",127.88,-24.53,765,2007,0],["Andrómeda XVII","Esferoidal enana",120.23,-18.47,765,2008,0],["Andrómeda XVIII","Esferoidal enana",113.89,-16.92,765,2008,0],["Andrómeda XIX","Esferoidal enana",115.58,-27.37,765,2008,0],["Andrómeda XX","Esferoidal enana",112.87,-26.88,765,2008,0],["Andrómeda XXI","Esferoidal enana",111.92,-19.19,765,2009,0],["Andrómeda XXII","Esferoidal enana",116.57,-34.49,765,2009,0],["Andrómeda XXIII","Esferoidal enana",130.99,-23.56,765,2011,0],["Andrómeda XXIV","Esferoidal enana",127.79,-16.25,765,2011,0],["Andrómeda XXV","Esferoidal enana",119.15,-15.86,765,2011,0],["Andrómeda XXVI","Esferoidal enana",118.14,-14.7,765,2011,0],["Andrómeda XXVII","Esferoidal enana",120.36,-17.41,765,2011,0],["Andrómeda XXVIII","Esferoidal enana",91.03,-22.93,765,2011,0],["Andrómeda XXIX","Esferoidal enana",109.8,-30.77,765,2011,0],["Andrómeda XXX (Casiopea II)","Esferoidal enana",120.46,-13.15,765,2013,0],["Andrómeda XXXI (Lacerta I)","Esferoidal enana",101.1,-16.73,765,2013,0]];
+{
+  const p = [], cc = [], ss = [];
+  for (const [nm, tipo, l, b, d, y, medida] of SATS){
+    const v = helio(l, b, d); p.push(v.x, v.y, v.z); if (medida){ cc.push(0.55, 0.95, 0.75); ss.push(1.4); } else { cc.push(0.3, 0.5, 0.42); ss.push(1.0); }
+    const big = ['M32','M110 (NGC 205)','NGC 185','NGC 147'].includes(nm);
+    label(nm, v, SAT, {color: medida ? '#b5f0d6' : '#7fa898', min: big ? 5 : 60, max:5000, pri: big ? 3 : medida ? 2 : 1, cls: big ? 'big' : ''});
+    pick({kind:'sat', name:nm, pos:v, layer:SAT, ref:{tipo, l, b, d, y, medida}});
+    const ln = polyline([M31, v], lineMat(medida ? '#2f6b57' : '#24423a', medida ? .45 : .25, true)); ln.material.dashSize = 2; ln.material.gapSize = 2.5; ln.material.userData.far = true; SAT.lines.push(ln.material);
+  }
+  SAT.mats.push(points(p, cc, ss, {min:3, max:9}).material);
+  // M32 y M110 dibujadas con su forma, pegadas al disco
+  const blob = (c, r, n, q) => { const pp = [], c2 = [], s2 = []; for (let i=0;i<n;i++){ const rr = Math.abs(gauss())*r; const s = sphere(); pp.push(c.x + rr*s[0], c.y + rr*s[1]*q, c.z + rr*s[2]); const w = 0.3 + 0.15*rnd(); c2.push(w, w*0.85, w*0.65); s2.push(0.06); } SAT.mats.push(points(pp, c2, s2, {min:1, max:5}).material); };
+  blob(helio(121.15, -21.98, 760), 0.25, 1500, 0.8); blob(helio(120.72, -21.14, 825), 0.9, 1800, 0.55);
+}
+
+/* ===== 4. ¿Chocaremos? Modelo simplificado ===== */
+const CH = L.choque;
+const SIM = (() => {
+  const Gc = 4.498e-6, KMS = 1.0227, NP = 2600;
+  const Mw = 1.0e12, aw = 25, Ma = 1.4e12, aa = 30, lnL = 3.5;
+  const P = [M31.x, -M31.z, M31.y];                                 // de escena a galáctico
+  const rP = Math.hypot(...P), rh = P.map(v => v/rP);
+  let td = [0, 0, -1]; { const dp = td[2]*rh[2]; td = td.map((v, i) => v - dp*rh[i]); const n = Math.hypot(...td); td = td.map(v => v/n); }
+  const erf = x => { const t = 1/(1 + 0.3275911*x); return 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x); };
+  const rho = (M, a, r) => M*a/(2*Math.PI*r*Math.pow(r + a, 3));
+  const S = { geo:null, pts:null, st:null, playing:false, vt:57, speed:2 };
+  function init(vt){
+    S.vt = vt; const mt = Mw + Ma, vrel = rh.map((v, i) => (-110*v + vt*td[i])*KMS);
+    const st = { t:0, x1:[0, 0, 0], x2:P.slice(), v1:vrel.map(v => -v*Ma/mt), v2:vrel.map(v => v*Mw/mt), merged:false, tm:null, peri:null, dmin:1e9, lastr:rP, dec:true };
+    // partículas de prueba en órbitas circulares (método de Toomre y Toomre, 1972)
+    const x = new Float64Array(NP*2*3), v = new Float64Array(NP*2*3);
+    const disk = (k0, c, vc, M, a, Rd, e1, e2) => { const nrm = [e1[1]*e2[2] - e1[2]*e2[1], e1[2]*e2[0] - e1[0]*e2[2], e1[0]*e2[1] - e1[1]*e2[0]];
+      for (let i=0;i<NP;i++){ let R; do R = -Rd*Math.log(rnd()*rnd() + 1e-9); while (R < 1.5 || R > 25);
+        const t = 2*Math.PI*rnd(), cs = Math.cos(t), sn = Math.sin(t), sp = Math.sqrt(Gc*M*R)/(R + a), j = (k0 + i)*3;
+        for (let q=0;q<3;q++){ x[j + q] = c[q] + R*(cs*e1[q] + sn*e2[q]); v[j + q] = vc[q] + sp*(-sn*e1[q] + cs*e2[q]); } } };
+    // Vía Láctea: gira en sentido horario visto desde el norte galáctico → e1 = x, e2 = −y
+    disk(0, st.x1, st.v1, Mw, aw, 3, [1, 0, 0], [0, -1, 0]);
+    const A = [M31A.x, -M31A.z, M31A.y], U = [M31U.x, -M31U.z, M31U.y];
+    disk(NP, st.x2, st.v2, Ma, aa, 5.3, A, U);
+    st.x = x; st.v = v; S.st = st; writeBuf();
+  }
+  function accGal(st){
+    const dx = [0, 1, 2].map(i => st.x2[i] - st.x1[i]), r = Math.max(Math.hypot(...dx), 0.5);
+    const f1 = Gc*Ma/((r + aa)**2), f2 = Gc*Mw/((r + aw)**2), a1 = dx.map(q => f1*q/r), a2 = dx.map(q => -f2*q/r);
+    const dv = [0, 1, 2].map(i => st.v2[i] - st.v1[i]), vv = Math.max(Math.hypot(...dv), 1), rs = Math.max(r, 8);
+    const fr = (M, a, Mo) => { const s2 = Gc*M/(4*(r + a)), X = vv/Math.sqrt(2*s2); return 4*Math.PI*Gc*Gc*Mo*rho(M, a, rs)*lnL*(erf(X) - 2*X/Math.sqrt(Math.PI)*Math.exp(-X*X))/(vv*vv); };
+    const d2 = fr(Mw, aw, Ma), d1 = fr(Ma, aa, Mw);
+    for (let i=0;i<3;i++){ a2[i] -= d2*dv[i]/vv; a1[i] += d1*dv[i]/vv; }
+    return [a1, a2, r];
+  }
+  function step(dt){
+    const st = S.st; let [a1, a2] = accGal(st);
+    for (let i=0;i<3;i++){ st.v1[i] += a1[i]*dt/2; st.v2[i] += a2[i]*dt/2; st.x1[i] += st.v1[i]*dt; st.x2[i] += st.v2[i]*dt; }
+    // partículas: kick-drift-kick en el potencial de los dos halos
+    const x = st.x, v = st.v, N = NP*2;
+    const accP = (j, out) => { out[0] = out[1] = out[2] = 0;
+      for (const [c, M, a] of [[st.x1, Mw, aw], [st.x2, Ma, aa]]){ const dx = x[j] - c[0], dy = x[j + 1] - c[1], dz = x[j + 2] - c[2], r = Math.sqrt(dx*dx + dy*dy + dz*dz) + 0.05, f = -Gc*M/(r*(r + a)*(r + a));
+        out[0] += f*dx; out[1] += f*dy; out[2] += f*dz; } };
+    const o = [0, 0, 0];
+    for (let i=0;i<N;i++){ const j = i*3; accP(j, o); v[j] += o[0]*dt/2; v[j + 1] += o[1]*dt/2; v[j + 2] += o[2]*dt/2; x[j] += v[j]*dt; x[j + 1] += v[j + 1]*dt; x[j + 2] += v[j + 2]*dt; }
+    let r; [a1, a2, r] = accGal(st);
+    for (let i=0;i<3;i++){ st.v1[i] += a1[i]*dt/2; st.v2[i] += a2[i]*dt/2; }
+    for (let i=0;i<N;i++){ const j = i*3; accP(j, o); v[j] += o[0]*dt/2; v[j + 1] += o[1]*dt/2; v[j + 2] += o[2]*dt/2; }
+    st.t += dt; st.dmin = Math.min(st.dmin, r);
+    if (r > st.lastr && st.dec && st.peri === null && st.t > 0.5) st.peri = {t:st.t, r:st.lastr};
+    st.dec = r < st.lastr; st.lastr = r;
+    const dv = Math.hypot(...[0, 1, 2].map(i => st.v2[i] - st.v1[i]))/KMS;
+    if (!st.merged && r < 15 && dv < 120){ st.merged = true; st.tm = st.t; }
+    return r;
+  }
+  function writeBuf(){ const st = S.st, a = S.geo.attributes.position.array, N = NP*2;
+    for (let i=0;i<N;i++){ const j = i*3; a[j] = st.x[j]; a[j + 1] = st.x[j + 2]; a[j + 2] = -st.x[j + 1]; }
+    S.geo.attributes.position.needsUpdate = true; }
+  // geometría de puntos
+  { const N = NP*2, pos = new Float32Array(N*3), col = [], siz = [];
+    for (let i=0;i<N;i++){ const w = 0.35 + 0.25*rnd(); if (i < NP) col.push(w*0.7, w*0.85, w*1.2); else col.push(w*1.15, w*0.85, w*0.55); siz.push(0.6); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('acol', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('asize', new THREE.Float32BufferAttribute(siz, 1));
+    const m = points([0, 0, 0], [0, 0, 0], [0], {min:1.4, max:5}).material; const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); CH.mats.push(m); S.geo = g; }
+  S.init = init; S.step = step; S.writeBuf = writeBuf; S.KMS = KMS;
+  S.centers = () => [new THREE.Vector3(S.st.x1[0], S.st.x1[2], -S.st.x1[1]), new THREE.Vector3(S.st.x2[0], S.st.x2[2], -S.st.x2[1])];
+  init(57);
+  return S;
+})();
+const simLab1 = label('Vía Láctea', new THREE.Vector3(), CH, {cls:'big', color:'#a9c8ff', min:20, pri:4}), simLab2 = label('Andrómeda', M31.clone(), CH, {cls:'big', color:'#ffcf9a', min:20, pri:4});
+
+
+/* ---------- videos (canal confirmado con oEmbed) ---------- */
+const VIDEOS = {
+  grupo:{ id:'Nev6SPfayIc', ch:'Carlos Ernesto', t:'La Vía Láctea y el Grupo Local', t0:0, t1:300 },
+  andromeda:{ id:'zZQDNZgk1uw', ch:'NMás', t:'La Galaxia Andrómeda', t0:0, t1:300 },
+  choque:{ id:'tA_D9p5Z3iY', ch:'Hernán Gil', t:'Colisión Vía Láctea – Andrómeda (simulación)', t0:0, t1:300 },
+};
+
+const CAN_EMBED = /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test(location.hostname);
+let vReturn = null;
+function openVideo(key, kind){
+  const v = VIDEOS[key]; if (!v) return; vReturn = document.activeElement;
+  $('vm-kind').textContent = kind + ' · video de hasta 5 minutos'; $('vm-title').textContent = v.t; $('vm-credit').textContent = 'Video: ' + v.ch;
+  const watch = `https://www.youtube.com/watch?v=${v.id}&t=${v.t0}s`; $('vm-yt').href = watch;
+  const fr = $('vm-frame'); fr.innerHTML = '';
+  if (CAN_EMBED){ const q = new URLSearchParams({autoplay:'1', start:String(v.t0), end:String(v.t1), rel:'0', playsinline:'1', modestbranding:'1', hl:'es', origin:location.origin});
+    const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v.id}?${q}`; f.title = v.t;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; fr.appendChild(f); }
+  else fr.innerHTML = `<div class="vfall"><div><a class="chip pri" href="${watch}" target="_blank" rel="noopener">Ver el video en YouTube ↗</a><p>Aquí el reproductor no puede insertarse, así que el video se abre en una pestaña nueva. En la página del simulador sí se ve dentro.</p></div></div>`;
+  $('vmodal').hidden = false; $('vm-close').focus();
+}
+function closeVideo(){ if ($('vmodal').hidden) return; $('vm-frame').innerHTML = ''; $('vmodal').hidden = true; if (vReturn && vReturn.focus) vReturn.focus(); }
+$('vm-close').onclick = closeVideo; $('vmodal').onclick = e => { if (e.target === $('vmodal')) closeVideo(); };
+const vbtn = (key, kind) => { const v = VIDEOS[key]; return `<button class="vbtn" type="button" data-vid="${key}" data-kind="${kind}"><span class="vplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>${v.t}</b><small>${v.ch} · YouTube</small></span></button>`; };
+
+/* ---------- fichas ---------- */
+const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+const src = a => `<p class="src">Fuentes: ${a.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</p>`;
+
+const CARDS = {
+ grupo:() => `<p class="lead">La Vía Láctea no está sola. Junto con <b>Andrómeda</b>, la <b>Galaxia del Triángulo</b> y cerca de cien galaxias enanas forma el <b>Grupo Local</b>: una familia de galaxias atadas por su gravedad, en una región de unos 6 millones de años luz de ancho.</p>
+   ${kv({'Galaxias grandes':'3: Andrómeda, Vía Láctea y Triángulo', 'Satélites confirmados':'88 (49 de la Vía Láctea y 39 de Andrómeda)', 'Distancia a Andrómeda':'≈ 765 kpc · 2,5 millones de años luz', 'Tamaño del grupo':'≈ 1 Mpc de radio · '+ly(1000), 'Masa total':'unos 2 a 5 billones de soles'})}
+   <h4>Dos gigantes y su séquito</h4>
+   <p>Casi toda la masa está en las dos grandes, cada una rodeada por su halo de materia oscura (los brillos violeta y dorado) y por sus satélites. Las demás galaxias del grupo flotan solas por el espacio entre ellas: toca los puntos grises para ver cuáles son.</p>
+   <p>Fíjate en la escala: las Nubes de Magallanes, que en la página anterior parecían lejísimos, aquí están pegadas a la Vía Láctea.</p>
+   <h4>¿Qué quiere decir el borde?</h4>
+   <p>Todo el universo se expande, pero dentro de ≈ 1 Mpc la gravedad del grupo gana y las galaxias no se alejan entre sí. Más allá, la expansión se las lleva. Ese límite se llama «radio de velocidad cero».</p>
+   <div class="note">Posiciones y distancias medidas (McConnachie 2012). Las distancias tienen errores de unos 5 %, que en Andrómeda son ±40 kpc a lo largo de la línea de vista. Las galaxias se dibujan con su orientación real; los puntos de adentro son ilustrativos.</div>
+   ${vbtn('grupo','El Grupo Local')}
+   ${src([['McConnachie 2012','https://arxiv.org/abs/1204.1562'],['Doliva‑Dolinsky, Collins y Martin 2025 (satélites)','https://arxiv.org/abs/2502.06948']])}`,
+ andromeda:() => `<p class="lead"><b>Andrómeda</b> es la galaxia grande más cercana y el objeto más lejano que se puede ver a simple vista: su luz salió hace 2,5 millones de años, cuando en la Tierra aparecían los primeros humanos del género <i>Homo</i>. Es una espiral parecida a la nuestra, un poco más grande en estrellas.</p>
+   ${kv({'Distancia':'≈ 765 kpc · 2,5 millones de años luz', 'Diámetro del disco':'≈ 150 000 años luz (las estrellas sueltas llegan mucho más lejos)', 'Estrellas':'≈ 1 billón (10¹²)', 'Inclinación':'77° (la vemos casi de canto)', 'Agujero negro central':'≈ 140 millones de soles', 'Se acerca a':'≈ 110 km/s · unos 400 000 km/h'})}
+   <h4>La cefeida que agrandó el universo</h4>
+   <p>Hasta 1920 se discutía si las «nebulosas espirales» eran nubes dentro de la Vía Láctea o galaxias enteras. En 1923, Edwin Hubble encontró en Andrómeda una estrella cefeida, V1, que cambia de brillo cada 31 días. Con ese ritmo calculó la distancia: estaba muchísimo más lejos que cualquier estrella de la Vía Láctea. Andrómeda era otra galaxia. Toca el punto amarillo «Cefeida V1».</p>
+   <h4>Qué hay en el dibujo</h4>
+   <ul><li>El <b>anillo de 10 kpc</b>, donde nacen casi todas sus estrellas nuevas.</li>
+   <li>El <b>núcleo doble</b> con su agujero negro, unas 30 veces más pesado que el nuestro.</li>
+   <li>El <b>halo de estrellas</b>, que llega a más de 150 kpc, y la <b>Corriente Gigante</b>: los restos de una galaxia que Andrómeda se tragó.</li></ul>
+   <p>Pulsa «Como la vemos desde aquí» y verás que el dibujo coincide con las fotos: ovalada y de lado, porque está inclinada de verdad así.</p>
+   <h4>Para verla desde Ecuador</h4>
+   <p>Diciembre es buen mes: al anochecer está baja hacia el norte, en la constelación de Andrómeda. Desde Guayaquil sube como máximo unos 46° sobre el horizonte. Con cielo oscuro se ve como una manchita alargada; con binoculares, mucho mejor.</p>
+   <div class="note">Orientación real (inclinación 77°, ángulo de posición 38°) y estructura según Courteau y colaboradores (2011). La Corriente Gigante y el halo tienen forma aproximada; los puntos son ilustrativos.</div>
+   ${vbtn('andromeda','Andrómeda')}
+   ${src([['Ibata et al. 2001 (Corriente Gigante)','https://arxiv.org/abs/astro-ph/0107090'],['Bender et al. 2005 (agujero negro)','https://arxiv.org/abs/astro-ph/0509839'],['McConnachie 2012','https://arxiv.org/abs/1204.1562']])}`,
+ satelites:() => `<p class="lead">Andrómeda tiene su propio séquito: se conocen al menos <b>37 galaxias enanas</b> a su alrededor, casi todas descubiertas desde 2004 con grandes cartografías del cielo. Las dos más famosas, M32 y M110, se ven en las fotos pegadas a ella.</p>
+   ${kv({'Más cercana a su centro':'M32, a pocos kpc del disco', 'Más grande':'M110 (NGC 205)', 'Más recientes':'Andrómeda XXXV (2025) y XXXVI (2026)', 'Primeras descubiertas':'M32 (1749) y M110 (1773)'})}
+   <h4>Un misterio: muchos giran en un plano</h4>
+   <p>En 2013 se descubrió que cerca de la mitad de los satélites de Andrómeda están en un disco delgadísimo, de unos 400 kpc de ancho y solo unos 14 kpc de grosor, y casi todos giran en el mismo sentido. Los modelos de formación de galaxias no lo predicen fácilmente: todavía se investiga por qué.</p>
+   <h4>¿Y la del Triángulo?</h4>
+   <p>M33 podría ser un satélite muy grande de Andrómeda o ir por su cuenta: depende de su órbita, que aún no se conoce bien. Tócala en la capa 1.</p>
+   <p>Toca cualquier punto verde. Los verdes brillantes tienen distancia medida; los apagados solo tienen posición en el cielo y se dibujan a la distancia de Andrómeda.</p>
+   <div class="note">Posiciones y distancias: lista de satélites de Andrómeda (Wikipedia, con datos de McConnachie 2012 y estudios posteriores). Un error de distancia de 5 % mueve un satélite ±40 kpc hacia adelante o atrás.</div>
+   ${src([['Ibata et al. 2013 (plano de satélites)','https://arxiv.org/abs/1301.0446'],['Lista de satélites','https://en.wikipedia.org/wiki/List_of_Andromeda%27s_satellite_galaxies']])}`,
+ choque:() => `<p class="lead">Andrómeda se acerca a unos 110 km/s. Durante años se dijo que chocaría con nosotros en unos 4 500 millones de años. En 2025, un estudio con datos de Hubble y Gaia encontró que la probabilidad real es de <b>alrededor del 50 %</b> en los próximos 10 000 millones de años.</p>
+   <h4>Pruébalo tú</h4>
+   <p>Todo depende de qué tan rápido se mueve Andrómeda «de lado», algo muy difícil de medir. Elige una velocidad lateral y dale play:</p>
+   <div class="navrow" id="sim-vt">
+     <button class="chip" type="button" data-vt="17">17 km/s · Hubble 2012</button>
+     <button class="chip" type="button" data-vt="57">57 km/s · Gaia 2019</button>
+     <button class="chip" type="button" data-vt="100">100 km/s · dentro del error</button></div>
+   <div class="navrow"><button class="chip pri" type="button" id="sim-play">▶ Reproducir</button><button class="chip" type="button" id="sim-reset">Reiniciar</button><button class="chip" type="button" id="sim-speed">Velocidad ×2</button><button class="chip" type="button" id="sim-follow" aria-pressed="true">Seguir</button></div>
+   <div class="kv" id="sim-out"><span>Dentro de</span><b id="so-t">0 años</b><span>Separación</span><b id="so-r">–</b><span>Qué pasa</span><b id="so-s">Andrómeda se acerca</b></div>
+   <h4>¿Y el Sol?</h4>
+   <p>Aunque choquen, las estrellas casi nunca se tocan: hay muchísimo espacio entre ellas. El Sol probablemente terminaría lanzado más lejos del centro. Para entonces el Sol estará envejeciendo: en unos 5 000 millones de años se convertirá en gigante roja.</p>
+   <div class="note">Modelo simplificado hecho para esta página, no los cálculos del estudio: dos halos de materia oscura que se atraen y se frenan entre sí (fricción dinámica) y estrellas de prueba que solo sienten su gravedad (método de Toomre, 1972). Está calibrado para que, de frente, el primer paso cercano ocurra en unos 4 000 millones de años, como en van der Marel y colaboradores (2012). No incluye a M33 ni a la Gran Nube de Magallanes, que según Sawala y colaboradores (2025) cambian el resultado. La dirección del movimiento lateral es ilustrativa.</div>
+   ${vbtn('choque','El choque')}
+   ${src([['Sawala et al. 2025','https://arxiv.org/abs/2408.00064'],['van der Marel et al. 2012','https://arxiv.org/abs/1205.6864'],['van der Marel et al. 2019 (Gaia)','https://arxiv.org/abs/1805.04079']])}`,
+};
+const INFO = {
+ mw:'Nuestra galaxia: una espiral barrada de 100 000 a 400 000 millones de estrellas. Desde aquí se ve como la vería un astrónomo de Andrómeda. Su recorrido completo, capa por capa, está en la página anterior.',
+ m33:'La tercera galaxia más grande del Grupo Local: unos 60 000 años luz de diámetro y unos 40 000 millones de estrellas, sin bulbo central. Tiene NGC 604, una de las nubes donde nacen estrellas más grandes conocidas, de unos 1 500 años luz. Con cielo muy oscuro se puede ver a simple vista.',
+ stream:'Una cinta de estrellas que sale de Andrómeda hacia el sureste y se aleja hasta unos 100 kpc detrás de ella. Son los restos de una galaxia que Andrómeda se tragó en los últimos 1 000 a 2 000 millones de años. Se descubrió en 2001 con el telescopio Isaac Newton.',
+ nucleo:'En 1993 el telescopio Hubble vio que el centro de Andrómeda tiene dos manchas brillantes. No son dos agujeros negros: es un disco de estrellas en órbitas alargadas que se amontonan en un extremo. El agujero negro, de unos 140 millones de soles, está en la mancha más tenue.',
+ anillo:'Un anillo de polvo y gas a unos 10 kpc del centro, donde nacen la mayoría de las estrellas nuevas de Andrómeda. Se ve muy bien en luz infrarroja (telescopio Spitzer). Su forma un poco descentrada pudo deberse al paso de M32 a través del disco.',
+ v1:'La estrella con la que Edwin Hubble demostró, en 1923, que Andrómeda es otra galaxia. Es una cefeida: brilla y se apaga cada 31,4 días, y ese ritmo dice cuánta luz emite de verdad. En su placa fotográfica Hubble tachó la «N» de nova y escribió «VAR!» (variable). Aquí está en su posición real dentro del disco.',
+};
+let cardState = null;
+function showLayerCard(l){
+  cardState = {layer:l};
+  $('card').style.setProperty('--c', l.c);
+  $('c-kick').textContent = `Capa ${l.n} de 4 · más allá de la Vía Láctea`; $('c-title').textContent = l.name;
+  $('c-body').innerHTML = CARDS[l.id](); $('c-body').scrollTop = 0; $('card').classList.remove('min');
+  if (l.id === 'choque') simUI();
+}
+function showObjCard(o){
+  cardState = {obj:o};
+  const back = `<div class="navrow"><button class="chip" type="button" data-layer="${o.layer.id}">← ${o.layer.name}</button></div>`;
+  $('card').style.setProperty('--c', o.layer.c); $('card').classList.remove('min');
+  let k = '', h = '';
+  const dS = o.pos.distanceTo(SUN), dA = o.pos.distanceTo(M31);
+  if (o.kind === 'info'){ k = o.layer.name; h = `<p class="lead">${INFO[o.ref]}</p>` + kv({'Distancia al Sol':kpcs(dS)+' · '+ly(dS)}); }
+  else if (o.kind === 'other'){ const s = o.ref; k = 'Galaxia del Grupo Local';
+    h = `<p class="lead">${s.txt}.</p>${kv({'Distancia al Sol':kpcs(s.d)+' · '+ly(s.d), 'Distancia a Andrómeda':kpcs(dA)+' · '+ly(dA), 'Posición (l, b)':`${fmt(s.l,1)}°, ${fmt(s.b,1)}°`})}<p class="src">Datos: McConnachie (2012).</p>`; }
+  else if (o.kind === 'sat'){ const s = o.ref; k = 'Satélite de Andrómeda';
+    h = `<p class="lead">${s.tipo}, descubierta en ${s.y}.${s.medida ? '' : ' Su distancia aún no está bien medida: se dibuja a la distancia de Andrómeda.'}</p>${kv({'Distancia al Sol':s.medida ? kpcs(s.d)+' · '+ly(s.d) : 'sin medir con precisión', 'Distancia a Andrómeda':s.medida ? kpcs(dA)+' · '+ly(dA) : '—', 'Posición (l, b)':`${fmt(s.l,2)}°, ${fmt(s.b,2)}°`})}`; }
+  $('c-kick').textContent = k; $('c-title').textContent = o.name; $('c-body').innerHTML = h + back; $('c-body').scrollTop = 0;
+}
+$('c-body').addEventListener('click', e => {
+  const v = e.target.closest('[data-vid]'); if (v) return openVideo(v.dataset.vid, v.dataset.kind);
+  const l = e.target.closest('[data-layer]'); if (l){ showLayerCard(L[l.dataset.layer]); return; }
+  const vt = e.target.closest('[data-vt]'); if (vt){ SIM.playing = false; SIM.init(+vt.dataset.vt); simUI(); return; }
+  if (e.target.closest('#sim-play')){ SIM.playing = !SIM.playing; if (SIM.st.t >= 10) { SIM.init(SIM.vt); SIM.playing = true; } simUI(); return; }
+  if (e.target.closest('#sim-reset')){ SIM.playing = false; SIM.init(SIM.vt); simUI(); return; }
+  if (e.target.closest('#sim-speed')){ SIM.speed = SIM.speed === 1 ? 2 : SIM.speed === 2 ? 5 : 1; simUI(); return; }
+  if (e.target.closest('#sim-follow')){ SIM.follow = !SIM.follow; simUI(); return; }
+});
+SIM.follow = true;
+function simUI(){
+  document.querySelectorAll('#sim-vt [data-vt]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.vt === SIM.vt)));
+  const p = $('sim-play'); if (p) p.textContent = SIM.playing ? '❚❚ Pausa' : (SIM.st.t > 0 ? '▶ Seguir' : '▶ Reproducir');
+  const s = $('sim-speed'); if (s) s.textContent = 'Velocidad ×' + SIM.speed;
+  const f = $('sim-follow'); if (f) f.setAttribute('aria-pressed', String(SIM.follow));
+  simOut();
+}
+function simOut(){
+  const st = SIM.st, t = $('so-t'); if (!t) return;
+  t.textContent = st.t < 0.01 ? 'hoy' : fmt(st.t, 1) + ' mil millones de años';
+  $('so-r').textContent = kpcs(st.lastr) + ' · ' + ly(st.lastr);
+  let s = 'Andrómeda se acerca';
+  if (st.merged) s = `Se fusionaron a los ${fmt(st.tm, 1)} mil millones de años: nace «Lactómeda», una galaxia elíptica`;
+  else if (st.peri) s = st.peri.r < 60 ? `Primer paso muy cercano a los ${fmt(st.peri.t, 1)} mil millones de años (a ${kpcs(st.peri.r)}); las mareas arrancan colas de estrellas` : `Se cruzaron a ${kpcs(st.peri.r)} sin chocar (a los ${fmt(st.peri.t, 1)} mil millones de años)`;
+  if (!st.merged && !st.peri && st.lastr < 90) s = 'Se están atravesando: las mareas arrancan colas de estrellas';
+  if (st.t >= 10 && !st.merged) s += '. En 10 000 millones de años no se fusionaron';
+  $('so-s').textContent = s;
+}
+
+
+/* ---------- lista de capas ---------- */
+$('laylist').innerHTML = LAYERS.map(l => `<div class="lay" data-id="${l.id}" style="--c:${l.c}"><span class="n">${l.n}</span><span><b>${l.name}</b><small>${l.small}</small></span><input type="checkbox" aria-label="Mostrar ${l.name}"></div>`).join('')
+  + `<div class="sep">Después</div><div class="lay soon"><span class="n">→</span><span><b>Más allá del Grupo Local</b><small>Los grupos vecinos y el cúmulo de Virgo</small></span><span class="tag">pronto</span></div>`;
+const rowOf = id => document.querySelector(`.lay[data-id="${id}"]`);
+function setOn(l, on){ l.on = on; rowOf(l.id).querySelector('input').checked = on; }
+$('laylist').addEventListener('click', e => {
+  const row = e.target.closest('.lay[data-id]'); if (!row) return; const l = L[row.dataset.id];
+  if (e.target.matches('input')){ setOn(l, e.target.checked); return; }
+  stopTour(); setOn(l, true); focusLayer(l);
+});
+function focusLayer(l){ document.querySelectorAll('.lay').forEach(r => r.classList.toggle('on', r.dataset.id === l.id)); showLayerCard(l); fly(l.cam, l.tgt || new THREE.Vector3()); }
+
+/* ---------- cámara ---------- */
+let flight = null;
+const sph = (c, target) => { const r = c.r, el = c.el*DEG, az = c.az*DEG; return new THREE.Vector3(target.x + r*Math.cos(el)*Math.cos(az), target.y + r*Math.sin(el), target.z + r*Math.cos(el)*Math.sin(az)); };
+function fly(c, target, ms=2800){
+  const off0 = camera.position.clone().sub(controls.target), s0 = new THREE.Spherical().setFromVector3(off0);
+  const s1 = new THREE.Spherical().setFromVector3(sph(c, new THREE.Vector3()));
+  let dth = s1.theta - s0.theta; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
+  flight = { t0:performance.now(), ms, s0, s1, dth, a:controls.target.clone(), b:target.clone() };
+}
+function stepFlight(now){
+  if (!flight) return; let u = Math.min(1, (now - flight.t0)/flight.ms); const e = u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+  const {s0, s1} = flight, r = Math.exp(Math.log(s0.radius)*(1 - e) + Math.log(s1.radius)*e);
+  const s = new THREE.Spherical(r, s0.phi + (s1.phi - s0.phi)*e, s0.theta + flight.dth*e);
+  controls.target.lerpVectors(flight.a, flight.b, e); camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
+  if (u >= 1) flight = null;
+}
+
+function flyDir(d, r, target){ const s = new THREE.Spherical().setFromVector3(d); fly({r, el:90 - s.phi/DEG, az:Math.atan2(d.z, d.x)/DEG}, target); }
+$('b-top').onclick = () => { stopTour(); fly({r:2900, el:24, az:120}, BARY); };
+// de frente: la cámara sobre el eje de giro de Andrómeda
+$('b-edge').onclick = () => { stopTour(); setOn(L.andromeda, true); flyDir(M31N.clone(), 80, M31); };
+// como la vemos: la cámara en la línea Sol–Andrómeda, a 70 kpc de ella
+$('b-sun').onclick = () => { stopTour(); setOn(L.andromeda, true); showLayerCard(L.andromeda); flyDir(SUN.clone().sub(M31).normalize(), 70, M31); };
+
+/* ---------- recorrido: se dibuja de afuera hacia adentro ---------- */
+let tour = null;
+const TOUR_MS = 11000;
+function startTour(){
+  for (const l of LAYERS){ setOn(l, false); l.fade = 0; }
+  camera.position.copy(sph({r:7000, el:28, az:110}, BARY)); controls.target.copy(BARY);
+  tour = { i:-1, next:0 }; $('tourbar').hidden = false; tourStep();
+}
+function tourStep(){
+  if (!tour) return; tour.i++;
+  if (tour.i >= LAYERS.length){ stopTour(true); return; }
+  const l = LAYERS[tour.i]; setOn(l, true); focusLayer(l);
+  $('tb-txt').textContent = `Capa ${l.n}: ${l.name}`; $('tb-next').textContent = tour.i === LAYERS.length - 1 ? 'Terminar' : 'Siguiente ›';
+  tour.next = performance.now() + TOUR_MS;
+}
+function stopTour(finished){
+  if (!tour) return; tour = null; $('tourbar').hidden = true;
+  for (const l of LAYERS) setOn(l, true);
+}
+$('b-tour').onclick = startTour; $('tb-next').onclick = tourStep; $('tb-stop').onclick = () => stopTour(false);
+controls.addEventListener('start', () => { flight = null; if (tour) tour.next = Infinity; });
+
+/* ---------- tocar objetos ---------- */
+const v3 = new THREE.Vector3();
+function nearest(cx, cy, maxPx){
+  const rect = canvas.getBoundingClientRect(); let best = null, bd = maxPx*maxPx;
+  for (const o of picks){ if (o.layer.fade < .3) continue; v3.copy(o.pos).project(camera); if (v3.z > 1) continue;
+    const x = (v3.x + 1)/2*rect.width, y = (1 - v3.y)/2*rect.height, d = (x - cx)**2 + (y - cy)**2;
+    if (d < bd){ bd = d; best = o; } }
+  return best;
+}
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY}; });
+canvas.addEventListener('pointerup', e => { if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null; if (moved > 6) return;
+  const o = nearest(e.clientX, e.clientY, e.pointerType === 'touch' ? 26 : 16); if (o){ stopTour(); showObjCard(o); } });
+canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) { $('tip').hidden = true; return; }
+  const o = nearest(e.clientX, e.clientY, 14); const t = $('tip');
+  if (o){ t.textContent = o.name; t.hidden = false; t.style.left = (e.clientX + 14) + 'px'; t.style.top = (e.clientY + 12) + 'px'; canvas.style.cursor = 'pointer'; }
+  else { t.hidden = true; canvas.style.cursor = ''; } });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeVideo(); });
+
+/* ---------- etiquetas y escala ---------- */
+function updateLabels(){
+  const w = innerWidth, h = innerHeight, dist = camera.position.distanceTo(controls.target), boxes = [];
+  const vis = [];
+  for (const o of labels){
+    const f = o.layer ? o.layer.fade*(o.layer.labK ?? 1) : 1; let ok = f > .25 && dist >= o.min && dist <= o.max;
+    if (ok){ v3.copy(o.pos).project(camera); ok = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1; }
+    if (ok){ o.sx = (v3.x + 1)/2*w; o.sy = (1 - v3.y)/2*h; o.f = f; vis.push(o); } else if (o.show){ o.el.style.display = 'none'; o.show = false; }
+  }
+  vis.sort((a, b) => b.pri - a.pri);
+  for (const o of vis){
+    if (!o.w){ o.el.style.display = 'block'; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; o.el.style.display = 'none'; }
+    const bx = [o.sx - o.w/2 - 3, o.sy - o.h/2 - 2, o.sx + o.w/2 + 3, o.sy + o.h/2 + 2];
+    const clash = o.pri < 5 && boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
+    if (clash){ if (o.show){ o.el.style.display = 'none'; o.show = false; } continue; }
+    boxes.push(bx);
+    if (!o.show){ o.el.style.display = 'block'; o.show = true; }
+    o.el.style.transform = `translate(${o.sx.toFixed(1)}px,${(o.sy - (o.el.classList.contains('ring') || o.el.classList.contains('sun') ? 0 : 12)).toFixed(1)}px) translate(-50%,-50%)`;
+    o.el.style.opacity = Math.min(1, o.f*1.3).toFixed(2);
+  }
+  // barra de escala: el tramo «redondo» más largo que quepa en 150 px a la distancia del punto mirado
+  const kpcPerPx = 2*dist*Math.tan(camera.fov*DEG/2)/h;
+  const nice = [100,200,500,1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7];
+  let pick_ = nice[0]; for (const n of nice) if (n/LY/kpcPerPx <= 150) pick_ = n;
+  $('scale').querySelector('i').style.width = (pick_/LY/kpcPerPx).toFixed(0) + 'px';
+  $('scale').querySelector('span').textContent = (pick_ >= 1e6 ? fmt(pick_/1e6) + (pick_ >= 2e6 ? ' millones' : ' millón') : fmt(pick_)) + ' años luz';
+}
+
+
+/* ---------- bucle ---------- */
+let lastT = 0;
+function frame(now){
+  requestAnimationFrame(frame);
+  // simulación del choque: 3 pasos de 2 millones de años por cuadro y por nivel de velocidad
+  if (SIM.playing && L.choque.on){
+    for (let k=0;k<SIM.speed*3;k++){ if (SIM.st.t >= 10){ SIM.playing = false; simUI(); break; } SIM.step(0.002); }
+    SIM.writeBuf();
+    const [c1, c2] = SIM.centers(); simLab1.pos.copy(c1); simLab2.pos.copy(c2);
+    if (SIM.follow && !flight){ const mid = c1.clone().multiplyScalar(1/2.4).add(c2.clone().multiplyScalar(1.4/2.4)), d = mid.sub(controls.target); controls.target.add(d); camera.position.add(d);
+      // la cámara se acerca o se aleja según la separación, para que siempre se vean las dos
+      const off = camera.position.clone().sub(controls.target), want = THREE.MathUtils.clamp(c1.distanceTo(c2)*1.9, 90, 1600); off.setLength(off.length() + (want - off.length())*0.04); camera.position.copy(controls.target).add(off); }
+    if (now - lastT > 200){ simOut(); lastT = now; } }
+  stepFlight(now); controls.update();
+  if (tour && now > tour.next) tourStep();
+  const dist = camera.position.distanceTo(controls.target);
+  const nr = Math.min(5, Math.max(1e-4, dist*0.002)); if (Math.abs(nr - camera.near)/camera.near > 0.2){ camera.near = nr; camera.updateProjectionMatrix(); }
+  // mientras corre el choque, lo demás se atenúa; las partículas del choque solo se ven en su capa
+  const simOn = L.choque.on && (SIM.playing || SIM.st.t > 0), chOpen = cardState && cardState.layer === L.choque;
+  for (const l of LAYERS){ const tgt = l.on ? 1 : 0; l.fade += (tgt - l.fade)*0.045; if (Math.abs(tgt - l.fade) < .002) l.fade = tgt;
+    const k = l.id === 'choque' ? ((simOn || chOpen) ? 1 : 0) : (simOn ? 0.1 : 1);
+    l.labK = k;
+    for (const m of l.mats){ const h = m.userData.halo; m.uniforms.uFade.value = l.fade*k*(h ? THREE.MathUtils.smoothstep(camera.position.distanceTo(h.c), h.R*0.95, h.R*1.6) : 1); }
+    for (const m of l.lines) m.opacity = m.userData.base*l.fade*k*(m.userData.far ? THREE.MathUtils.smoothstep(dist, 120, 500) : 1); }
+  for (const o of L.choque.labels) o.min = (simOn || chOpen) ? 20 : 1e12;
+  updateLabels();
+  renderer.render(scene, camera);
+}
+addEventListener('resize', resize); resize();
+camera.position.copy(sph({r:7000, el:28, az:110}, BARY)); controls.target.copy(BARY);
+requestAnimationFrame(frame);
+$('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
+const start = location.hash.slice(1);
+if (L[start]){ for (const l of LAYERS) setOn(l, true); focusLayer(L[start]); }
+else startTour();
+window.grupo = { LAYERS, picks, camera, controls, startTour, stopTour, focusLayer, fly, SIM };
+</script>
+</body>
+</html>
