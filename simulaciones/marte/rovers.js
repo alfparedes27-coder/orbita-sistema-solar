@@ -1145,6 +1145,170 @@ function buildOdysseus(hf) {
   return { group: g, parts, act, reset };
 }
 
+// ======================= Luna (tanda 3): los que se estrellaron (Beresheet, Vikram de Chandrayaan‑2, Hakuto‑R, Luna 25), Athena de costado y Blue Ghost, que lo logró =======================
+function setFlames(kit, on, t, pos) { if (pos) kit.flame.position.copy(pos); kit.flames.forEach(f => { f.visible = on; f.material.opacity = .8 * flick(t); }); }
+// pared o ladera grande para las reconstrucciones (borde de un cráter)
+function slopeWall(g, gy, x, z, w, h, rotY, tilt, col = 0x7d7b76) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 24, 12), Mt(col, { roughness: 1, side: THREE.DoubleSide }));
+  const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .7) * .4 + Math.sin(p.getY(i) * 1.3 + p.getX(i)) * .3); m.geometry.computeVertexNormals();
+  m.position.set(x, gy(x, z) + h * Math.sin(tilt) / 2 - .2, z); m.rotation.set(-Math.PI / 2 + tilt, rotY, 0, 'YXZ'); m.receiveShadow = true; g.add(m); return m; }
+
+// Beresheet (Israel, 2019): un reinicio de la computadora apagó el motor a 14 km; llegó rozando el suelo a casi 1 km/s
+function buildBeresheet(hf) {
+  const { g, inner, parts, part, gy, kit } = crashBase(hf);
+  const body = new THREE.Group(); body.add(at(cyl(.55, .55, .9, M.gold, 16), 0, 1.0, 0)); for (const s of [-1, 1]) body.add(at(new THREE.Mesh(new THREE.SphereGeometry(.42, 16, 12), Mt(0xc4c8cc, { metalness: .6 })), s * .45, 1.05, 0));
+  body.add(at(cyl(.15, .25, .3, M.dark, 14), 0, .42, 0)); kit.addFlame(0, .25, 0, 1.6);
+  for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4; body.add(at(box(.5, .7, .02, M.solar), Math.cos(a) * .57, 1.05, Math.sin(a) * .57, 0, -a + Math.PI / 2)); }
+  body.add(at(box(.3, .02, .2, Mt(0x1a2a4a, { metalness: .5 })), 0, 1.47, 0)); body.add(at(box(.18, .12, .02, M.white), .3, 1.3, -.56));
+  part('cuerpo', 'Cuerpo, tanques y motor', body, V3(0, .3, 0), 'Beresheet («en el principio», en hebreo) medía 1,5 m de alto y 2 m de ancho, y casi todo su peso era combustible. Abajo, un motor LEROS 2b británico; a los costados, paneles solares pegados al cuerpo. La construyó SpaceIL, que nació para competir en el premio Google Lunar XPRIZE.');
+  const legs = new THREE.Group(); for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), fx = c * 1.0, fz = s * 1.0; legs.add(rod(V3(c * .5, .7, s * .5), V3(fx, .06, fz), .035, M.alu)); legs.add(at(cyl(.12, .14, .05, M.alu, 14), fx, .03, fz)); }
+  part('patas', 'Cuatro patas', legs, V3(0, -.3, 0), 'Cuatro patas que nunca llegaron a usarse: la nave llegó al suelo casi de lado y muy rápido.');
+  const cap = new THREE.Group(); cap.add(at(cyl(.06, .06, .01, Mt(0xd8c8a0, { metalness: .9, roughness: .2 }), 24), -.2, 1.47, .25)); cap.add(at(box(.12, .02, .08, M.alu), .2, 1.47, .25));
+  part('capsula', 'Biblioteca Lunar y retrorreflector', cap, V3(0, .4, .2), 'Un disco de 100 g del tamaño de un DVD, con 25 capas de níquel y unos 30 millones de páginas, entre ellas toda la Wikipedia en inglés. Junto a él viajaban tardígrados deshidratados, animalitos microscópicos muy resistentes; nadie sabe si sobrevivieron. También llevaba un retrorreflector láser de la NASA y un magnetómetro.');
+  const T = 26, P0 = V3(-26, 16, 6);
+  function act(time) {
+    const t = time % T; kit.reset(); let step;
+    if (t < 13) { const u = t / 13, p = P0.clone().lerp(V3(0, 0, 0), u * u * (3 - 2 * u) * .2 + u * .8); inner.visible = true; inner.position.copy(p); inner.position.y = 16 * (1 - u); inner.rotation.set(0, 0, -1.25 - (t > 5 ? Math.sin(t * 3) * .08 : 0));
+      const eng = t < 4 || (t > 8 && t < 9) || (t > 10 && t < 10.4); setFlames(kit, eng, t, inner.position); kit.flame.rotation.set(0, 0, inner.rotation.z); step = t < 4 ? 0 : t < 8 ? 1 : 2; }
+    else { inner.visible = false; kit.impact(t - 13, 1.0, .9); step = t < 18 ? 3 : 4; }
+    const alt = t < 13 ? Math.round(14000 * (1 - t / 13) ** 1.6) : 0;
+    return { step, look: Math.max(1.5, Math.min(14, inner.position.y * .9)), lookX: t < 13 ? inner.position.x * .8 : 0, kv: [['Altura', t < 13 ? `${alt.toLocaleString('es-EC')} m` : 'en el suelo'], ['Sensor de orientación', t < 4 ? 'bien' : 'falló a 14 km'], ['Motor principal', t < 4 ? 'encendido' : t < 13 ? 'apagado por el reinicio; intentan reencenderlo' : '—'], ['Llegada', t < 13 ? 'última señal a 149 m de altura' : 'casi 1 km/s, rozando el suelo (menos de 10°)']] };
+  }
+  function reset() { kit.reset(); inner.visible = true; inner.position.set(0, 0, 0); inner.rotation.set(0, 0, 0); kit.flame.rotation.set(0, 0, 0); }
+  shadows(g); reset();
+  return { group: g, parts, act, reset };
+}
+
+// Vikram de Chandrayaan‑2 (India, 2019): frenó más de lo previsto en la segunda fase y cayó duro a 2,1 km de lo normal
+function buildVikram2(hf) {
+  const { g, inner, parts, part, gy, kit } = crashBase(hf);
+  const body = new THREE.Group(); body.add(at(box(1.6, 1.0, 1.6, M.gold, .04), 0, 1.05, 0)); body.add(at(box(1.62, .05, 1.62, M.alu), 0, 1.57, 0));
+  for (const [x, z] of [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55], [0, 0]]) { body.add(at(cyl(.08, .14, .22, M.dark, 12), x, .45, z)); kit.addFlame(x, .34, z, 1.1); }
+  body.add(at(box(1.4, .02, 1.0, M.solar), 0, 1.25, .82, Math.PI / 2 - .2)); body.add(at(cyl(.15, .15, .3, M.white, 12), .5, 1.75, .4));
+  part('vikram', 'Módulo Vikram', body, V3(0, .4, 0), 'Vikram, nombrado por Vikram Sarabhai, tenía 5 motores regulables de 800 N: 4 en las esquinas y uno en el centro. Llevaba 650 W de paneles solares para trabajar un día lunar (14 días de la Tierra), y adentro iba guardado el rover Pragyan.');
+  const legs = new THREE.Group(); for (let k = 0; k < 4; k++) { const x = k % 2 ? 1 : -1, z = k > 1 ? 1 : -1; legs.add(rod(V3(x * .78, .9, z * .78), V3(x * 1.4, .06, z * 1.4), .05, M.alu)); legs.add(at(cyl(.2, .22, .06, M.alu, 16), x * 1.4, .03, z * 1.4)); }
+  part('patas', 'Patas', legs, V3(0, -.3, 0), 'Cuatro patas para llegar suave. Después de este choque, para Chandrayaan‑3 se reforzaron, se quitó el motor del centro y se ampliaron las zonas donde la nave podía elegir posarse.');
+  const pr = new THREE.Group(); pr.add(at(box(.6, .25, .55, M.gold, .02), 0, 1.0, -.3)); pr.visible = true;
+  part('pragyan', 'Rover Pragyan (guardado)', pr, V3(0, .2, -1), 'El rover de 27 kg y 6 ruedas iba plegado dentro, junto a una rampa. Debía salir a recorrer hasta 500 m con dos espectrómetros para saber de qué están hechas las rocas. Nunca salió.');
+  const T = 28;
+  function act(time) {
+    const t = time % T; kit.reset(); let step, alt, v;
+    if (t < 14) { const y = t < 6 ? 18 - t * 1.0 : t < 10 ? 12 - (t - 6) * 1.6 : Math.max(0, 5.6 - (t - 10) * 1.6); inner.visible = true; inner.position.set(t < 6 ? 0 : (t - 6) * .5, y, 0); inner.rotation.set(0, 0, t < 6 ? 0 : -Math.min(.9, (t - 6) * .12));
+      setFlames(kit, t < 10.5, t, inner.position); kit.flame.rotation.set(0, 0, inner.rotation.z);
+      alt = t < 6 ? 30 - t * 3.77 : t < 10 ? 7.4 - (t - 6) * 1.32 : Math.max(0, 2.1 - (t - 10) * .55); v = t < 6 ? 1683 - t * 256 : t < 10 ? 146 - (t - 6) * 20 : 66 + (t - 10) * 10; step = t < 6 ? 0 : t < 10 ? 1 : 2; }
+    else { inner.visible = false; kit.impact(t - 14, 1.3, .8); alt = 0; v = 0; step = t < 20 ? 3 : 4; }
+    return { step, look: Math.max(1.5, Math.min(14, inner.position.y * .9)), kv: [['Altura', t < 14 ? `${alt.toFixed(1).replace('.', ',')} km` : '0'], ['Velocidad', t < 14 ? `${Math.round(v)} m/s` : 'choque'], ['Fase', t < 6 ? 'frenado fuerte: bien' : t < 10 ? 'frenó más de lo previsto' : t < 14 ? 'sin contacto desde 2,1 km' : 'aterrizaje duro'], ['Restos', t < 14 ? '—' : 'esparcidos hasta 750 m (encontrados por un aficionado)']] };
+  }
+  function reset() { kit.reset(); inner.visible = true; inner.position.set(0, 0, 0); inner.rotation.set(0, 0, 0); kit.flame.rotation.set(0, 0, 0); }
+  shadows(g); reset();
+  return { group: g, parts, act, reset };
+}
+
+// Hakuto‑R M1 (ispace, 2023): al pasar sobre el borde del cráter Atlas dejó de creerle a su sensor de altura; se quedó sin combustible a 5 km
+function buildHakuto(hf) {
+  const { g, inner, parts, part, gy, kit } = crashBase(hf);
+  const body = new THREE.Group(); const oct = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8; oct.push([Math.cos(a) * .8, Math.sin(a) * .8]); }
+  body.add(flatShape(oct, Mt(0xe4e2dc, { roughness: .5 }), .7, 1.0)); body.add(flatShape(oct.map(p => [p[0] * 1.01, p[1] * 1.01]), M.gold, 1.7, .04));
+  for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2; body.add(at(box(.7, .8, .02, M.solar), Math.cos(a) * .76, 1.2, Math.sin(a) * .76, 0, -a + Math.PI / 2)); }
+  body.add(at(cyl(.15, .3, .35, M.dark, 14), 0, .55, 0)); kit.addFlame(0, .38, 0, 1.6);
+  part('cuerpo', 'Cuerpo y motores', body, V3(0, .3, 0), 'El módulo Hakuto‑R de la empresa japonesa ispace, armado en Alemania con ArianeGroup, que hizo sus motores. Medía 2,3 m de alto y 2,6 m de ancho con las patas abiertas; casi dos tercios de su peso al despegar eran combustible.');
+  const legs = new THREE.Group(); for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a); legs.add(rod(V3(c * .6, .9, s * .6), V3(c * 1.3, .06, s * 1.3), .04, M.alu)); legs.add(at(cyl(.15, .17, .05, M.alu, 14), c * 1.3, .03, s * 1.3)); }
+  part('patas', 'Patas', legs, V3(0, -.3, 0), 'Cuatro patas plegables. ispace usó el mismo diseño en su segunda misión, Resilience (2025), que también se estrelló, esta vez por una falla de su telémetro láser.');
+  const pay = new THREE.Group(); pay.add(at(box(.53, .25, .53, M.gold), .95, .8, 0)); for (const [x, z] of [[.75, -.2], [1.15, -.2], [.75, .2], [1.15, .2]]) pay.add(at(cyl(.07, .07, .05, M.dark, 10), x, .66, z, 0, 0, Math.PI / 2)); pay.add(at(new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 8), Mt(0xd8d0c0, { metalness: .4 })), -.9, .9, 0));
+  part('carga', 'Rover Rashid y robot de JAXA', pay, V3(.4, .2, 0), 'Llevaba el rover Rashid de los Emiratos Árabes Unidos (53 × 53 cm, 4 ruedas) y una bolita transformable de JAXA de 250 g, hermana de la que después fotografió a SLIM. También un disco con la canción «SORATO» de la banda Sakanaction.');
+  const wall = slopeWall(g, gy, -10, -6, 16, 10, .6, 1.0);
+  const T = 30;
+  function act(time) {
+    const t = time % T; kit.reset(); let step, real, think, fuel;
+    if (t < 20) { const y = t < 4 ? 20 : 20 - (t - 4) * .25; inner.visible = true; inner.position.set(t < 4 ? -8 + t * 2 : 0, t < 17 ? y : Math.max(0, 16 - 4.25 * (t - 17) ** 2 * 1.3), 0); inner.rotation.set(0, 0, 0);
+      setFlames(kit, t < 17, t, inner.position); real = t < 17 ? 5 - (t - 4) * .04 : Math.max(0, 4.5 * (1 - ((t - 17) / 3) ** 2)); think = t < 4 ? real : 0; fuel = t < 17 ? Math.max(0, 100 - t * 6) : 0; step = t < 4 ? 0 : t < 12 ? 1 : t < 17 ? 2 : 3; }
+    else { inner.visible = false; kit.impact(t - 20, 1.1, .5); real = 0; think = 0; fuel = 0; step = 4; }
+    return { step, look: Math.max(1.5, Math.min(16, inner.position.y * .9)), lookX: t < 4 ? inner.position.x * .8 : 0, kv: [['Altura real', `${real.toFixed(1).replace('.', ',')} km`], ['Altura que creía', t < 4 ? `${real.toFixed(1).replace('.', ',')} km` : '0 m: «ya estoy en el suelo»'], ['Combustible', `${Math.round(fuel)} %`], ['Al caer', t < 17 ? '—' : 'unos 130 m/s (470 km/h)']] };
+  }
+  function reset() { kit.reset(); inner.visible = true; inner.position.set(0, 0, 0); inner.rotation.set(0, 0, 0); }
+  shadows(g); reset();
+  return { group: g, parts, act, reset };
+}
+
+// Luna 25 (Rusia, 2023): el motor funcionó 127 s en vez de 84 y la nueva órbita cruzaba el suelo
+function buildLuna25(hf) {
+  const { g, inner, parts, part, gy, kit } = crashBase(hf);
+  const base = new THREE.Group(); base.add(at(cyl(.8, .8, .4, Mt(0x9aa0a6, { metalness: .5 }), 12), 0, .75, 0)); for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2; base.add(at(new THREE.Mesh(new THREE.SphereGeometry(.3, 16, 12), Mt(0xc0c4c8, { metalness: .6 })), Math.cos(a) * .7, .6, Math.sin(a) * .7)); }
+  for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a); base.add(rod(V3(c * .6, .7, s * .6), V3(c * 1.35, .06, s * 1.35), .04, M.alu)); base.add(at(cyl(.15, .17, .05, M.alu, 14), c * 1.35, .03, s * 1.35)); }
+  base.add(at(cyl(.15, .28, .3, M.dark, 14), 0, .4, 0)); kit.addFlame(0, .25, 0, 1.7);
+  part('base', 'Etapa de aterrizaje', base, V3(0, -.3, 0), 'La parte de abajo, con tanques, motores de frenado y cuatro patas. Luna 25 fue la primera nave rusa a la Luna en 47 años, desde Luna 24 (1976). La construyó NPO Lavochkin, la misma empresa de las Luna soviéticas.');
+  const top = new THREE.Group(); top.add(at(cyl(.55, .6, .7, M.gold, 12), 0, 1.3, 0)); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; top.add(at(box(.5, .6, .02, M.solar), Math.cos(a) * .6, 1.3, Math.sin(a) * .6, 0, -a + Math.PI / 2)); }
+  top.add(at(cyl(.12, .12, .3, M.white, 10), .2, 1.8, .2)); top.add(at(box(.15, .1, .1, M.dark), -.3, 1.7, -.2));
+  part('instrumentos', 'Compartimento de instrumentos', top, V3(0, .5, 0), 'Arriba van los instrumentos y los paneles solares alrededor: ADRON‑LR (busca agua escondida midiendo neutrones), LAZMA‑LR (evapora granitos con un láser para saber de qué son), un espectrómetro infrarrojo con cámara y cámaras. La cámara de navegación europea PILOT‑D se retiró en 2022.');
+  const arm = new THREE.Group(); arm.add(rod(V3(.5, 1.0, -.45), V3(.9, 1.3, -.9), .03, M.alu)); arm.add(rod(V3(.9, 1.3, -.9), V3(1.0, .7, -1.3), .025, M.alu)); arm.add(at(box(.1, .08, .1, M.aluDark), 1.0, .66, -1.32));
+  part('brazo', 'Brazo LMK', arm, V3(.4, .2, -.4), 'Un brazo robótico para recoger suelo y acercarlo a los instrumentos. Iba a buscar hielo de agua cerca del polo sur.');
+  const wall = slopeWall(g, gy, 0, -2, 14, 12, 0, .55, 0x77756f);
+  const T = 26;
+  function act(time) {
+    const t = time % T; kit.reset(); let step;
+    if (t < 9) { inner.visible = true; inner.position.set(-30 + t * 1.2, 14, 6); inner.rotation.set(0, 0, -Math.PI / 2); setFlames(kit, t > 2 && t < 2 + 127 / 84 * 3.2, t, inner.position); kit.flame.rotation.set(0, 0, -Math.PI / 2); step = t < 2 ? 0 : t < 5.2 ? 1 : 2; }
+    else if (t < 14) { const u = (t - 9) / 5; inner.visible = true; inner.position.set(-19 + u * 19, 14 * (1 - u), 6 * (1 - u) - 2 * u); inner.rotation.set(0, 0, -Math.PI / 2 + u * .3); step = 2; }
+    else { inner.visible = false; kit.impact(t - 14, .9, .7); kit.crater.position.set(0, gy(0, -2) + 1.2, -2); step = t < 19 ? 3 : 4; }
+    const burn = t < 2 ? 0 : Math.min(127, Math.round((t - 2) / 3.2 * 84));
+    return { step, look: Math.max(1.5, Math.min(14, inner.position.y * .9)), lookX: t < 14 ? inner.position.x * .5 : 0, kv: [['Encendido', t < 2 ? 'preparando' : `${burn} s (debían ser 84)`], ['Acelerómetros', t < 2 ? '—' : 'apagados: la computadora recibe solo ceros'], ['Nueva órbita', t < 6 ? '—' : 'cruza el suelo lunar'], ['Choque', t < 14 ? '—' : 'pared del cráter Pontécoulant G, hasta 1,7 km/s']] };
+  }
+  function reset() { kit.reset(); inner.visible = true; inner.position.set(0, 0, 0); inner.rotation.set(0, 0, 0); kit.flame.rotation.set(0, 0, 0); kit.crater.position.set(0, gy(0, 0) + .015, 0); }
+  shadows(g); reset();
+  return { group: g, parts, act, reset };
+}
+
+// Athena (IM‑2, 2025): altímetro con ruido en las sombras del polo sur; cayó dentro de un cráter y quedó de costado
+function buildAthena(hf) {
+  const o = buildOdysseus(hf), g = o.group, inner = g.children[0], kit = { flames: [] };
+  // cráter pequeño alrededor (unos 20 m de ancho, a escala del visor)
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(5.5, .6, 8, 40), Mt(0x6e6c67, { roughness: 1 })); rim.rotation.x = Math.PI / 2; rim.scale.z = .5; rim.position.y = hf(0, 0) - hf(0, 0) + .05; g.add(rim);
+  const pay = new THREE.Group(); pay.add(at(box(.35, .2, .3, M.white), -.6, 1.2, .6)); for (const [x, z] of [[-.75, .5], [-.45, .5], [-.75, .7], [-.45, .7]]) pay.add(at(cyl(.06, .06, .04, M.dark, 10), x, 1.08, z, 0, 0, Math.PI / 2));
+  pay.add(at(cyl(.12, .12, .25, Mt(0xd8d0c0), 12), .6, 1.4, .6)); pay.add(at(box(.08, .5, .08, M.alu), .2, 1.1, -.8)); inner.add(pay);
+  o.parts.push({ id: 'carga', name: 'Taladro, saltador y rovers', obj: pay, dir: V3(0, .3, .4), info: 'Llevaba el taladro TRIDENT de la NASA con el espectrómetro MSolo, para buscar hielo; el saltador Grace, que daría saltos con motores para entrar a un cráter siempre en sombra; el rover MAPP de Lunar Outpost; el minirover japonés Yaoki; y la primera red de celulares 4G de Nokia en la Luna.', home: pay.position.clone() });
+  const baseAct = o.act, T = 30;
+  o.act = function (time, env) {
+    const r = baseAct(time, env), t = time % T;
+    if (env && env.sun) env.sun.position.set(12, 1.6, -3);                 // Sol casi en el horizonte, como en el polo sur
+    if (t >= 7) { const u = sm(7, 10, t); inner.rotation.set(0, 0, -u * (Math.PI / 2 - .05)); inner.position.set(u * 1.3, u * .6, 0); }
+    r.kv = [['Altímetro láser', t < 7 ? 'señales con ruido en las sombras' : '—'], ['Llegada', t < 7 ? 'bajando más rápido de lo previsto' : 'dentro de un cráter de ~20 m, a 250 m del objetivo'], ['Posición', t < 7 ? '—' : t < 10 ? 'volcándose…' : 'de costado: los paneles casi no reciben luz'], ['Tiempo en la Luna', t < 10 ? '—' : 'unas 13 horas']];
+    r.step = t < 3 ? 0 : t < 7 ? 1 : t < 10 ? 2 : t < 18 ? 3 : 4; return r;
+  };
+  return o;
+}
+
+// Blue Ghost 1 (Firefly, 2025): el primer alunizaje privado que salió completamente bien; taladro de 1 m, eclipse visto desde la Luna y atardecer
+function buildBlueGhost(hf) {
+  const { g, inner, parts, part, gy, kit } = crashBase(hf);
+  const body = new THREE.Group(); const hex = []; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; hex.push([Math.cos(a) * .95, Math.sin(a) * .95]); }
+  body.add(flatShape(hex, M.gold, .55, .75)); body.add(flatShape(hex.map(p => [p[0] * 1.01, p[1] * 1.01]), M.solar, 1.3, .03));
+  for (let k = 0; k < 6; k++) { const a = (k + .5) / 6 * Math.PI * 2; body.add(at(box(.9, .5, .02, M.solar), Math.cos(a) * .83, 1.05, Math.sin(a) * .83, 0, -a + Math.PI / 2, -.35)); }
+  body.add(at(cyl(.15, .3, .3, M.dark, 14), 0, .4, 0)); kit.addFlame(0, .25, 0, 1.4);
+  body.add(at(cyl(.08, .08, .25, M.white, 10), .3, 1.45, .3)); body.add(at(box(.12, .1, .12, M.dark), -.35, 1.42, -.2));
+  part('cuerpo', 'Cuerpo bajo y ancho', body, V3(0, .3, 0), 'Blue Ghost, de Firefly Aerospace (Texas), es bajo y ancho —2 m de alto y 3,5 m de ancho— para no volcarse al tocar el suelo. Un motor principal de más de 1.000 N, 8 propulsores y 12 de gas frío. La NASA pagó para llevar 10 instrumentos.');
+  const legs = new THREE.Group(); for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a), fx = c * 1.75, fz = s * 1.75; legs.add(rod(V3(c * .8, .8, s * .8), V3(fx, .06, fz), .045, M.alu)); legs.add(at(cyl(.2, .22, .05, M.alu, 16), fx, .03, fz)); }
+  legs.add(at(cyl(.08, .08, .15, M.white, 10), 1.75 * Math.cos(Math.PI / 4), .15, 1.75 * Math.sin(Math.PI / 4)));
+  part('patas', 'Patas y PlanetVac', legs, V3(0, -.3, 0), 'Cuatro patas muy abiertas. En una va PlanetVac, una «aspiradora» que levanta suelo lunar con chorros de nitrógeno y lo clasifica.');
+  const lister = new THREE.Group(); lister.position.set(-.95, .55, -.3); lister.add(at(box(.18, .5, .18, M.white), 0, 0, 0)); const lbit = at(cyl(.02, .02, .4, M.alu, 8), 0, -.35, 0); lister.add(lbit);
+  part('lister', 'Taladro LISTER', lister, V3(-.5, -.2, 0), 'Un taladro que se hunde en el suelo con aire a presión y mide la temperatura a varias profundidades, para saber cuánto calor sale del interior de la Luna. Llegó a cerca de 1 m.');
+  const lms = new THREE.Group(), darts = []; for (let k = 0; k < 5; k++) { const d = at(cyl(.03, .03, .12, M.white, 8), 0, 1.0, 0); lms.add(d); darts.push(d); } const lines = new THREE.Group(); lms.add(lines);
+  const tLines = darts.map(() => { const l = tether(0x444444); lines.add(l); return l; });
+  part('lms', 'LMS: 5 sensores lanzados', lms, V3(0, .4, 0), 'LMS disparó 5 sensores de campos eléctricos y magnéticos, unidos con cables, para estudiar el interior de la Luna hasta unos 1.100 km de profundidad.');
+  const T = 44, aim = [[2.5, -2.5], [-3, -2], [3, 2.5], [-2.5, 3], [0, -4]];
+  function act(time, env) {
+    const t = time % T; kit.reset(); let step;
+    if (t < 7) { inner.visible = true; inner.position.set(0, Math.max(0, 12 * (1 - t / 7) ** 1.5), 0); setFlames(kit, true, t, inner.position); kit.impact(t > 6 ? t - 6 : -1, .45, 0); step = 0; }
+    else { inner.position.set(0, 0, 0); step = 1; }
+    lbit.position.y = -.35 - sm(9, 15, t) * .8; lbit.rotation.y = t > 9 && t < 15 ? t * 20 : 0;
+    darts.forEach((d, i) => { const u = sm(16 + i * .6, 17 + i * .6, t), [x, z] = aim[i]; d.visible = t > 16 + i * .6; d.position.set(x * u, 1.0 * (1 - u) + gy(x, z) * u + Math.sin(u * Math.PI) * 1.2, z * u); tLines[i].visible = d.visible; tLines[i].userData.set(V3(0, 1.0, 0), d.position, .05); });
+    let sunI = 3.2, sx = 7, sy = 7.5; if (t > 24 && t < 32) sunI = 3.2 * (1 - sm(24, 26, t) * (1 - sm(30, 32, t)) * .95); if (t > 34) { const u = sm(34, 42, t); sy = 7.5 * (1 - u) + .3 * u; sx = 7 + u * 5; sunI = 3.2 * (1 - u * .8); }
+    if (env && env.sun) { env.sun.intensity = sunI; env.sun.position.set(sx, sy, 4); }
+    if (t > 9) step = 2; if (t > 16) step = 3; if (t > 24) step = 4; if (t > 33) step = 5;
+    return { step, kv: [['Alunizaje', t < 7 ? 'bajando' : 'de pie y estable, dentro de la zona de 100 m'], ['LISTER', t < 9 ? '—' : `${(sm(9, 15, t) * 1).toFixed(1).replace('.', ',')} m de profundidad`], ['Cielo', t > 24 && t < 32 ? 'eclipse: la Tierra tapa al Sol (14 mar 2025)' : t > 34 ? 'atardecer lunar (16 mar 2025)' : 'día lunar'], ['Datos enviados', `${Math.round(sm(7, 43, t) * 119)} GB`]] };
+  }
+  function reset() { kit.reset(); inner.visible = true; inner.position.set(0, 0, 0); lbit.position.y = -.35; darts.forEach((d, i) => { const [x, z] = aim[i]; d.visible = true; d.position.set(x * .2, 1.0, z * .2); tLines[i].visible = false; }); }
+  shadows(g); reset();
+  return { group: g, parts, act, reset };
+}
+
 // ---------- fichas: lanzamiento, viaje, llegada (datos NASA/JPL) ----------
 const ROVERS = {
   m2020: { name: 'Perseverance', sub: 'Mars 2020 · NASA/JPL', build: () => buildMSL('perse'), mass: '1.025 kg', size: '3,0 m de largo · 2,7 m de ancho · 2,2 m de alto', speed: 'hasta 152 m/h (0,042 m/s)',
@@ -1298,6 +1462,36 @@ const ROVERS = {
     launch: [['Despegue', '15 de febrero de 2024, 06:05 UTC'], ['Cohete', 'Falcon 9'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy (Florida)'], ['Llegada', '22 de febrero de 2024, 23:23 UTC'], ['Lugar', 'cerca del cráter Malapert A, cerca del polo sur (80,1° S, 1,4° E)'], ['Estado', 'se quedó sin energía el 29 de febrero de 2024, al llegar la noche']],
     edl: [['Órbita', 'gira alrededor de la Luna a unos 92 km'], ['El problema', 'el láser de altura estaba bloqueado por un seguro'], ['Plan B', 'reprograman la nave en órbita para usar el láser de la NASA'], ['Suelo', 'llega más rápido y de lado: rompe una pata']],
     firsts: ['Primer alunizaje de una empresa privada', 'Primer alunizaje de Estados Unidos desde el Apolo 17 (1972)', 'Primera vez que se alunizó con motor de metano y oxígeno'] },
+  beresheet: { name: 'Beresheet', sub: 'SpaceIL e Israel Aerospace Industries · Israel', build: buildBeresheet, lander: true, noSim: true, world: 'luna', crash: true, earth: [200, 55], mass: '585 kg con combustible', size: '1,5 m de alto · 2 m de ancho', speed: 'se estrelló el 11 de abril de 2019', speedLabel: 'Estado', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [12, 8, -17], back: 6, up: 2.6, max: 12 }, edlTitle: 'El descenso',
+    act: { title: 'Un reinicio a 14 km', text: 'Reconstrucción: a 14 km falla un sensor de orientación; el comando para arreglarlo reinicia la computadora y apaga el motor. La nave llega rozando el suelo a casi 1 km/s.', steps: ['Empieza el descenso con el motor encendido', 'A 14 km falla la unidad de medición inercial', 'El reinicio apaga el motor; intentan reencenderlo', 'Llega rozando el suelo: mancha oscura de 10 m', 'Fue la primera nave privada en llegar a la órbita lunar'] },
+    launch: [['Despegue', '22 de febrero de 2019, 01:45 UTC'], ['Cohete', 'Falcon 9, compartido con dos satélites'], ['Plataforma', 'SLC‑40, Cabo Cañaveral (Florida)'], ['Viaje', 'unas 6 semanas en vueltas cada vez más grandes alrededor de la Tierra'], ['Llegada a la Luna', '4 de abril de 2019: en órbita lunar'], ['Choque', '11 de abril de 2019, hacia las 19:25 UTC'], ['Lugar', 'Mar de la Serenidad (32,60° N, 19,35° E)']],
+    edl: [['Inicio', 'desde la órbita lunar, con el motor LEROS 2b'], ['El fallo', 'a unos 14 km falla una unidad de medición inercial'], ['El comando', 'reinicia la computadora y apaga el motor'], ['Final', 'última señal a 149 m, a unos 500 km/h']],
+    firsts: ['Primera nave privada en llegar a la órbita lunar', 'Se sacó una selfie con la Tierra detrás', 'Llevaba una biblioteca de 30 millones de páginas y tardígrados'] },
+  vikram2: { name: 'Vikram (Chandrayaan‑2)', sub: 'Chandrayaan‑2 · ISRO (India)', build: buildVikram2, lander: true, noSim: true, world: 'luna', crash: true, earth: [0, 18], mass: 'unos 1.470 kg (Vikram con Pragyan)', size: 'unos 2 m', speed: 'aterrizaje duro el 6 de septiembre de 2019', speedLabel: 'Estado', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [12, 8, -17], back: 6, up: 2.6, max: 12 }, edlTitle: 'Los «15 minutos de terror»',
+    act: { title: 'Faltaron 2 kilómetros', text: 'Reconstrucción del informe al Parlamento de India: el primer frenado sale bien, el segundo frena de más y la nave queda fuera de lo que su diseño podía manejar.', steps: ['Frenado fuerte: de 30 a 7,4 km, de 1.683 a 146 m/s', 'La segunda fase frena más de lo previsto', 'A 2,1 km se pierde el contacto', 'Aterrizaje duro, a menos de 500 m del objetivo', 'Un aficionado encontró los restos en fotos de la NASA'] },
+    launch: [['Despegue', '22 de julio de 2019, 09:13 UTC'], ['Cohete', 'GSLV Mk III‑M1 (hoy LVM3)'], ['Plataforma', 'Sriharikota (India)'], ['Llegada a la Luna', '20 de agosto de 2019'], ['Separación', '2 de septiembre de 2019'], ['Descenso', '6 de septiembre de 2019, desde unos 30 km'], ['Lugar', '70,88° S, 22,78° E, a unos 600 km del polo sur']],
+    edl: [['Frenado fuerte', 'de 30 km a 7,4 km de altura'], ['Segunda fase', 'frena más de lo previsto'], ['Frenado fino', 'las condiciones quedan fuera del diseño'], ['Final', 'contacto perdido a unos 2,1 km; aterrizaje duro']],
+    firsts: ['Su orbitador siguió años alrededor de la Luna', 'Los restos los encontró un aficionado: Shanmuga Subramanian', 'Lo aprendido hizo posible a Chandrayaan‑3 en 2023'] },
+  hakuto: { name: 'Hakuto‑R M1', sub: 'Hakuto‑R Misión 1 · ispace (Japón)', build: buildHakuto, lander: true, noSim: true, world: 'luna', crash: true, earth: [220, 40], mass: 'unos 340 kg vacío, cerca de 1 t con combustible', size: '2,3 m de alto · 2,6 m de ancho', speed: 'se estrelló el 25 de abril de 2023', speedLabel: 'Estado', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [12, 8, -17], back: 6, up: 2.6, max: 12 }, edlTitle: 'El descenso al cráter Atlas',
+    act: { title: 'Creyó que ya había llegado', text: 'Reconstrucción: al pasar sobre la pared del cráter, el sensor de altura marca un salto; el programa deja de creerle y calcula que ya está en el suelo, cuando está a 5 km. Baja despacio hasta quedarse sin combustible.', steps: ['Pasa sobre el borde del cráter Atlas (3 km de alto)', 'El programa deja de creerle al sensor de altura', 'Baja muy despacio gastando combustible', 'Sin combustible, cae unos 5 km', 'Aun así cumplió 8 de sus 10 objetivos'] },
+    launch: [['Despegue', '11 de diciembre de 2022, 07:38 UTC'], ['Cohete', 'Falcon 9, con el satélite Lunar Flashlight de la NASA'], ['Plataforma', 'SLC‑40, Cabo Cañaveral (Florida)'], ['Viaje', 'unos 4 meses y medio, alejándose hasta 1.376.000 km de la Tierra'], ['Llegada a la Luna', '21 de marzo de 2023'], ['Final', 'señal perdida hacia las 16:45 UTC del 25 de abril de 2023'], ['Lugar', 'cráter Atlas (47,58° N, 44,09° E)']],
+    edl: [['Inicio', 'desde una órbita de unos 100 km'], ['Vertical', 'a unos 5 km se pone con el motor hacia abajo'], ['El fallo', 'el borde del cráter confunde el cálculo de altura'], ['Final', 'combustible agotado y caída libre']],
+    firsts: ['Primer intento de una empresa japonesa', 'Llevaba el primer rover de los Emiratos Árabes Unidos', 'Su viaje de baja energía la llevó más lejos que la Luna'] },
+  luna25: { name: 'Luna 25', sub: 'Luna‑Glob · Roscosmos (Rusia) · NPO Lavochkin', build: buildLuna25, lander: true, noSim: true, world: 'luna', crash: true, earth: [330, 25], mass: 'entre 1,6 y 1,75 t con combustible', size: 'unos 2 m', speed: 'se estrelló el 19 de agosto de 2023', speedLabel: 'Estado', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [12, 8, -17], back: 6, up: 2.6, max: 12 }, edlTitle: 'La maniobra que salió mal',
+    act: { title: '43 segundos de más', text: 'Reconstrucción: el encendido para bajar la órbita debía durar 84 segundos y duró 127, porque los acelerómetros no se encendieron. La nueva órbita cruzaba el suelo.', steps: ['En órbita a 100 km, lista para bajar', 'El motor enciende… y no se apaga a tiempo', 'Sin acelerómetros, se apaga tarde por un reloj de reserva', 'La órbita cruza el suelo: choque contra la pared de un cráter', 'LRO encontró un cráter nuevo de 10 m'] },
+    launch: [['Despegue', '10 de agosto de 2023, 23:10 UTC'], ['Cohete', 'Soyuz‑2.1b con etapa Fregat'], ['Plataforma', 'Cosmódromo de Vostochni (Rusia)'], ['Llegada a la Luna', '16 de agosto de 2023'], ['Maniobra', '19 de agosto, 11:10 UTC: 127 s en vez de 84'], ['Choque', 'hacia las 11:58 UTC del 19 de agosto de 2023'], ['Lugar', 'pared del cráter Pontécoulant G (57,87° S, 61,36° E)']],
+    edl: [['Plan', 'bajar la órbita el 19 y alunizar el 21 de agosto'], ['El fallo', 'el bloque de acelerómetros no se encendió'], ['Motor', 'funcionó 127 s; se apagó por un reloj de reserva'], ['Final', 'contacto perdido a las 11:57 UTC']],
+    firsts: ['Primera nave rusa a la Luna en 47 años', 'Iba a buscar hielo cerca del polo sur', 'Su cráter nuevo lo fotografió la sonda LRO de la NASA'] },
+  im2: { name: 'Athena (IM‑2)', sub: 'Nova‑C · Intuitive Machines · NASA CLPS', build: buildAthena, lander: true, noSim: true, world: 'luna', crash: true, earth: [0, 5], mass: 'similar a Odysseus', size: 'unos 4,7 m de alto', speed: 'quedó de costado el 6 de marzo de 2025', speedLabel: 'Estado', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [12, 8, -17], back: 6, up: 2.6, max: 12 }, edlTitle: 'El alunizaje junto al polo sur',
+    act: { title: 'De costado en un cráter', text: 'Reconstrucción: con el Sol casi en el horizonte, el altímetro láser recibe señales con ruido; Athena llega rápido, cae dentro de un cráter de unos 20 m y queda acostada.', steps: ['Sombras largas: el altímetro mide mal', 'Baja más rápido de lo previsto', 'Cae dentro de un cráter y se vuelca', 'De costado, los paneles casi no reciben luz', 'Aun así: el alunizaje más cercano al polo sur hasta entonces'] },
+    launch: [['Despegue', '27 de febrero de 2025, 00:16 UTC'], ['Cohete', 'Falcon 9, con el orbitador Lunar Trailblazer'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Alunizaje', '6 de marzo de 2025, ~17:29 UTC'], ['Lugar', 'Mons Mouton (84,79° S, 29,20° E), a unos 160 km del polo sur'], ['Fin', '7 de marzo de 2025: unas 13 horas en la Luna']],
+    edl: [['Navegación', 'cámaras y altímetro láser'], ['El problema', 'señales con ruido por las sombras del polo sur'], ['Llegada', 'más rápido de lo previsto, a 250 m del objetivo'], ['Final', 'dentro de un cráter de ~20 m, de costado']],
+    firsts: ['Alunizaje más cercano al polo sur (hasta 2025)', 'Primera red de celulares 4G en la Luna (Nokia)', 'Llevaba un robot saltador, Grace'] },
+  bg1: { name: 'Blue Ghost 1', sub: 'Firefly Aerospace · NASA CLPS', build: buildBlueGhost, lander: true, noSim: true, world: 'luna', earth: [260, 40], mass: 'unos 1.500 kg con combustible · 469 kg vacía', size: '2 m de alto · 3,5 m de ancho', speed: 'no se mueve', speedLabel: 'Movimiento', view: { ty: 1.0, cam: [5.5, 3.5, -6], drv: [12, 8, -17], back: 6, up: 2.6, max: 12 }, edlTitle: 'El alunizaje',
+    act: { title: 'Todo salió bien', text: 'Se posa de pie dentro de su zona de 100 m, taladra 1 m, lanza sus sensores, ve un eclipse de Sol desde la Luna y fotografía el atardecer lunar.', steps: ['Se posa de pie y estable (2 de marzo de 2025)', 'El taladro LISTER baja hasta cerca de 1 m', 'LMS lanza 5 sensores con cables', 'Eclipse: la Tierra tapa al Sol (14 de marzo)', 'Atardecer lunar y 5 horas más de noche (16 de marzo)'] },
+    launch: [['Despegue', '15 de enero de 2025, 06:11 UTC'], ['Cohete', 'Falcon 9, compartido con Resilience de ispace'], ['Plataforma', 'LC‑39A, Centro Espacial Kennedy'], ['Viaje', 'unos 46 días'], ['Alunizaje', '2 de marzo de 2025, 08:34 UTC'], ['Lugar', 'cerca de Mons Latreille, Mar de las Crisis (18,56° N, 61,81° E)'], ['Fin', '16 de marzo de 2025, unas 5 horas después de caer la noche']],
+    edl: [['Viaje', 'semanas de vueltas a la Tierra, después a la Luna'], ['Récord', 'su receptor LuGRE captó GPS a 391.000 km de la Tierra'], ['Bajada', 'motor principal y propulsores'], ['Suelo', 'de pie, al borde de un cráter de 12 m']],
+    firsts: ['Primer alunizaje privado completamente exitoso', 'Primera posición calculada con GPS en otro mundo', 'Vio un eclipse de Sol desde la Luna'] },
 };
 export const ROVER_IDS = Object.keys(ROVERS);
 
