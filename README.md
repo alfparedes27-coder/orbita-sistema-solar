@@ -30,7 +30,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `index.html`: el simulador. Los datos pesados (efemérides JPL, catálogo de estrellas, mapa de las simulaciones) están en `datos/`
   y las texturas en `simulaciones/tex/`; se descargan aparte, se guardan en caché y los mapas de los planetas llegan en segundo plano.
 - `simulaciones/`: una carpeta por simulación. Las tres cabinas (Dragon, Soyuz, Starliner) comparten `simulaciones/cabina/comun.js`
-  y los dos recorridos por sitios de lanzamiento (Baikonur, Cabo Cañaveral) comparten el motor `simulaciones/sitio/motor.js` y `sitio.css`:
+  y los recorridos por sitios de lanzamiento (Baikonur, Cabo Cañaveral, Starbase) comparten el motor `simulaciones/sitio/motor.js` y `sitio.css`:
   cada página sólo contiene sus datos, su nave y su misión.
 - `simulaciones/cabina/mandos.js`: mandos interactivos de las cabinas (interruptores, botones iluminados, teclados, perillas,
   manijas EJECT y de aborto), pantallas con encendido y páginas extra, y todos los sonidos sintetizados con Web Audio.
@@ -51,6 +51,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/starbase/`: Starbase (Texas) en 3D: los cohetes de SpaceX en fila con su historia, la torre con los palillos,
   una galería para recorrer a pie (Dragon, motores, aletas, losetas, Starlink, trajes) y la línea del tiempo de Tesla.
   `starbase/dragon/`: el interior de la Crew Dragon, desde los asientos.
+  `starbase/ciudad/`: la ciudad de Starbase sobre el mapa satelital real, con el motor de `sitio/` y los edificios de OpenStreetMap
+  (torres de las plataformas 1 y 2, Starship V3, Starhopper, B12 y S20 son modelos propios). En el mapa de la Tierra está en la región de Texas.
 - `simulaciones/saturno/`: los anillos de Saturno con los radios de PDS Ring-Moon Systems Node (textura de 4096 px, transparencia según el ángulo,
   cara iluminada y oscura, sombra del planeta sobre los anillos y de los anillos sobre las nubes), los huecos (resonancia 2:1 de Mimas, Pan en Encke,
   Prometeo y Pandora en el anillo F), el hexágono del polo norte (~14 500 km de lado a 77° N, azul en 2013 y dorado en 2017), un recorrido dentro del anillo A

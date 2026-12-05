@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Starbase, Texas 3D</title>
+<meta name="description" content="La ciudad de Starbase (Texas) en 3D sobre el mapa satelital real: las dos plataformas de Starship con sus torres, la granja de tanques, la Starfactory, las Megabays, la Gigabay, el jardín de cohetes y el pueblo, a pie o desde el aire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../sitio/sitio.css">
+<style>
+/* colores de las zonas de Starbase (el resto viene de sitio.css) */
+:root{--sb-lanz:#ffffff;--sb-fab:#8fb6ff;--sb-ciudad:#ffb547}
+.lbl.lanz i{background:var(--sb-lanz);box-shadow:0 0 0 2px #333 inset}.lbl.fab i{background:var(--sb-fab)}.lbl.ciudad i{background:var(--sb-ciudad)}
+.chip.lanz{color:var(--sb-lanz)}.chip.lanz i{background:var(--sb-lanz)}
+.chip.fab{color:var(--sb-fab)}.chip.fab i{background:var(--sb-fab)}
+.chip.ciudad{color:var(--sb-ciudad)}.chip.ciudad i{background:var(--sb-ciudad)}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D de la ciudad de Starbase, Texas"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>Texas · EE. UU.</b><span>Starbase, la ciudad de SpaceX</span></div>
+    <a class="hudbtn" id="back" href="../../../" title="Volver al sistema solar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <a class="hudbtn" href="../" title="Galería de cohetes de SpaceX (todos en fila, con simulación del despegue y la captura)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V9l2-3 2 3v12M15 21V5l2-3 2 3v16M3 21h18"/></svg><span class="t">Galería de cohetes</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mañana · 9:30</option><option value="tarde">Atardecer · 17:20</option><option value="noche">Noche · 19:30</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Starbase…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio, distM, lerp, DEG } from '../../sitio/motor.js';
+
+// centro de la escena: entre la fábrica (oeste) y las plataformas (este), sobre la carretera 4
+const SITE = { lat: 25.9915, lon: -97.1715 };
+
+// =====================================================================
+// 1. Lugares. Coordenadas de OpenStreetMap (diciembre de 2026); datos: SpaceX, FAA, ciudad de Starbase,
+//    NASASpaceflight, Space.com y Wikipedia. Estado actualizado a diciembre de 2026.
+// =====================================================================
+// op: lanz (sitio de lanzamiento) · fab (fábrica) · ciudad · pub (se ve desde la vía pública) · hist (histórico)
+const PLACES = [
+  // ---------- sitio de lanzamiento ----------
+  { id: 'pad2', label: 'Plataforma 2', name: 'Plataforma de lanzamiento 2', short: 'La plataforma activa: Starship V3 y las capturas', ops: ['lanz'], link: { href: '../#ss', label: 'Simular el despegue y la captura →' },
+    lat: 25.99672, lon: -97.15808, lh: 155, view: { dist: 520, el: 0.2, az: 0.9 }, major: true,
+    desc: 'Desde aquí despegan los Starship de tercera generación (V3). Su primer lanzamiento fue el vuelo 12, el 22 de mayo de 2026. A diferencia de la plataforma 1, tiene una fosa para las llamas con un desviador de acero y una mesa con placa de acero enfriada con agua. Sus «palillos» son más cortos y se mueven con motores eléctricos en vez de hidráulica. El 14 de noviembre de 2026, en el vuelo 15, estos brazos atraparon por primera vez a la nave al volver de la órbita, después de unas 14 vueltas a la Tierra. El propulsor de ese vuelo no alcanzó a volver con suficiente combustible y terminó en el Golfo de México.',
+    spec: [['Torre', '≈ 145 m (144,5 m en OpenStreetMap)'], ['Primer despegue', '22 may. 2026 (vuelo 12)'], ['Despegues en 2026', '4 (vuelos 12, 13, 14 y 15)'], ['Primera órbita', '28 sept. 2026 (vuelo 14)'], ['Primera nave atrapada', '14 nov. 2026 (Ship 42)'], ['En el modelo', 'Starship V3 completo sobre la mesa (ilustrativo)']] },
+  { id: 'pad1', label: 'Plataforma 1', name: 'Plataforma de lanzamiento 1', short: 'La primera torre: en reconstrucción para el V3', ops: ['lanz', 'hist'],
+    lat: 25.99613, lon: -97.15460, lh: 155, view: { dist: 520, el: 0.2, az: 2.2 }, major: true,
+    desc: 'La primera plataforma orbital de Starbase. Desde aquí despegaron los 11 primeros vuelos de Starship, del 20 de abril de 2023 al 13 de octubre de 2025. El 13 de octubre de 2024, en el vuelo 5, su torre atrapó por primera vez a un propulsor Super Heavy al volver del espacio, algo que ningún cohete había hecho. Después del vuelo 11 se desmontó su vieja mesa de lanzamiento: la están reconstruyendo con una fosa y un desviador de llamas como los de la plataforma 2, para lanzar Starship V3. Las piezas de la mesa nueva se arman en el sitio Sanchez, junto a la fábrica.',
+    spec: [['Torre', '≈ 145 m (nueve secciones de acero)'], ['Despegues', '11 (abr. 2023 – oct. 2025)'], ['Propulsores atrapados', '3 (el primero, el 13 oct. 2024)'], ['Estado (dic. 2026)', 'en reconstrucción para el V3']] },
+  { id: 'tanques', label: 'Granja de tanques', name: 'Granja de tanques del sitio de lanzamiento', short: 'Metano, oxígeno y nitrógeno líquidos', ops: ['lanz'], minor: true,
+    lat: 25.99716, lon: -97.15520, lh: 45, view: { dist: 300, el: 0.32, az: 0.4 },
+    desc: 'Aquí se guardan los gases licuados que alimentan a las dos plataformas: metano y oxígeno líquidos (el combustible y el oxidante de los motores Raptor), nitrógeno líquido, agua para el diluvio que protege la plataforma, helio y fluido hidráulico. Los «subenfriadores» usan nitrógeno líquido para enfriar todavía más el propelente: así cabe más en cada tanque. En OpenStreetMap cada tanque tiene anotado lo que guarda.',
+    spec: [['Guarda', 'CH₄, O₂ y N₂ líquidos, agua, helio'], ['Abastece', 'plataformas 1 y 2'], ['En obra', 'planta que separa el aire (O₂ y N₂)'], ['Próximo', 'gasoducto «Starpipe» (ene. 2027)']] },
+  { id: 'asu', label: 'Planta de aire', name: 'Planta de separación de aire', short: 'Fabricará oxígeno y nitrógeno con el aire', ops: ['lanz'], minor: true,
+    lat: 25.99783, lon: -97.15262, lh: 30, view: { dist: 260, el: 0.35, az: 0.6 },
+    desc: 'Una planta en construcción que enfría el aire hasta que se vuelve líquido y lo separa en oxígeno y nitrógeno. Así SpaceX no dependerá de cientos de camiones cisterna para llenar cada Starship.',
+    spec: [['Estado (dic. 2026)', 'en construcción'], ['Produce', 'oxígeno y nitrógeno líquidos']] },
+  { id: 'hopper', label: 'Starhopper', name: 'Starhopper', short: 'El primer prototipo que voló (2019)', ops: ['lanz', 'hist'], minor: true,
+    lat: 25.99857, lon: -97.15739, lh: 28, view: { dist: 90, el: 0.25, az: 0.5 },
+    desc: 'Un tanque de acero inoxidable de 9 m de ancho con un solo motor Raptor y tres patas. El 27 de agosto de 2019 se elevó unos 150 m y aterrizó a un lado: fue la prueba de que el acero y el Raptor servían. Nunca volvió a volar y se quedó en el sitio de lanzamiento, convertido en antena y estación del tiempo.',
+    spec: [['Altura', '≈ 18 m'], ['Diámetro', '9 m'], ['Motores', '1 Raptor'], ['Salto más alto', '≈ 150 m (27 ago. 2019)']] },
+  { id: 'playa', label: 'Playa de Boca Chica', name: 'Playa de Boca Chica · fin de la carretera 4', short: 'La carretera termina en el mar', ops: ['pub'], walk: [25.99745, -97.14800, 95],
+    lat: 25.99760, lon: -97.14760, lh: 25, view: { dist: 900, el: 0.28, az: 1.45 }, minor: true,
+    desc: 'La carretera estatal 4 termina en esta playa del Golfo de México, a pocos cientos de metros de las plataformas. Es pública, pero se cierra durante las pruebas y los lanzamientos. SpaceX la adoptó y la limpia cada tres meses, igual que la carretera.',
+    spec: [['Acceso', 'público, salvo en cierres por pruebas'], ['Mar', 'Golfo de México']] },
+  { id: 'rio', label: 'Río Bravo · México', name: 'Desembocadura del río Bravo', short: 'La frontera con México, a 3 km de las torres', ops: ['pub'], minor: true,
+    lat: 25.95700, lon: -97.14700, lh: 25, view: { dist: 2400, el: 0.38, az: 0.2 },
+    desc: 'Aquí el río Bravo (en inglés, Rio Grande) llega al mar y termina la frontera entre Estados Unidos y México. Al otro lado está Tamaulipas. La zona de despegue está a unos 3,5 km al norte de la frontera, según la FAA.',
+    spec: [['Frontera', 'Estados Unidos · México'], ['Al sur', 'Tamaulipas'], ['Distancia a la zona de despegue', '≈ 3,5 km (2,2 millas)']] },
+  { id: 'camaras', label: 'Cámaras en vivo', name: 'Torres de cámaras', short: 'Las cámaras que transmiten todo por internet', ops: ['pub'], minor: true,
+    lat: 25.99441, lon: -97.17076, lh: 40, view: { dist: 300, el: 0.3, az: 0.4 },
+    desc: 'Junto a la carretera hay varias torres con cámaras de grupos de aficionados y prensa especializada que transmiten día y noche. Gracias a ellas, medio mundo ve en vivo cada movimiento de los cohetes entre la fábrica y las plataformas.',
+    spec: [['Altura de esta torre', '30 m']] },
+
+  // ---------- fábrica ----------
+  { id: 'gigabay', label: 'Gigabay', name: 'Gigabay', short: 'El edificio más grande: 24 puestos de trabajo', ops: ['fab'], major: true,
+    lat: 25.98568, lon: -97.18747, lh: 130, view: { dist: 650, el: 0.25, az: 0.3 },
+    desc: 'El nuevo edificio de armado vertical de Starbase, levantado donde estaban la vieja High Bay y el edificio Stargate. Tendrá unos 116 m de alto y 24 puestos de trabajo, contra los 6 que suman las dos Megabays. Se empezó el 1 de julio de 2025 y a mediados de 2026 ya se estaba revistiendo; su terminación estaba prevista para diciembre de 2026. Costará unos 250 millones de dólares. SpaceX construye otra Gigabay igual en Florida.',
+    spec: [['Altura', '≈ 116 m'], ['Puestos de trabajo', '24'], ['Inicio de obra', '1 jul. 2025'], ['Fin previsto', 'dic. 2026'], ['Costo', '≈ 250 millones de US$']] },
+  { id: 'mb1', label: 'Megabay 1', name: 'Megabay 1', short: 'Aquí se arman los propulsores Super Heavy', ops: ['fab'], major: true,
+    lat: 25.98636, lon: -97.18834, lh: 110, view: { dist: 420, el: 0.25, az: 5.6 },
+    desc: 'En este galpón altísimo se apilan los anillos del propulsor Super Heavy, uno sobre otro, y se le instalan sus 33 motores Raptor. Tiene plataformas giratorias y soportes de trabajo para varios propulsores a la vez. Al lado está el «Raptor Nest», donde esperan los motores.',
+    spec: [['Altura', '≈ 100 m (OpenStreetMap)'], ['Arma', 'propulsores Super Heavy'], ['Motores por propulsor', '33 Raptor']] },
+  { id: 'mb2', label: 'Megabay 2', name: 'Megabay 2', short: 'Aquí se terminan las naves Starship', ops: ['fab'], minor: true,
+    lat: 25.98723, lon: -97.18862, lh: 110, view: { dist: 420, el: 0.25, az: 5.6 },
+    desc: 'La segunda Megabay, dedicada a la nave (la parte de arriba). Aquí se juntan los tanques y la nariz, se pegan las losetas negras del escudo térmico y se instalan sus 6 motores Raptor: 3 para el aire y 3 para el vacío.',
+    spec: [['Altura', '≈ 100 m (OpenStreetMap)'], ['Arma', 'naves Starship'], ['Motores por nave', '6 Raptor']] },
+  { id: 'starfactory', label: 'Starfactory', name: 'Starfactory', short: 'La fábrica de anillos, cúpulas y oficinas', ops: ['fab'], major: true,
+    lat: 25.98753, lon: -97.18641, lh: 40, view: { dist: 520, el: 0.3, az: 5.9 },
+    desc: 'La fábrica principal. Aquí llegan las bobinas de acero inoxidable, se cortan y se doblan en anillos de 9 m de diámetro, y se sueldan las cúpulas que cierran los tanques. También tiene oficinas. Costó unos 164 millones de dólares, y la meta de SpaceX es llegar a fabricar una nave por día.',
+    spec: [['Material', 'acero inoxidable'], ['Diámetro de los anillos', '9 m'], ['Costo', '≈ 164 millones de US$']] },
+  { id: 'garden', label: 'Jardín de cohetes', name: 'Jardín de cohetes (sitio Sanchez)', short: 'B12, el primer propulsor atrapado, y la nave S20', ops: ['fab', 'pub', 'hist'], walk: [25.98545, -97.19000, 20],
+    lat: 25.98581, lon: -97.19027, lh: 80, view: { dist: 260, el: 0.22, az: 5.5 },
+    desc: 'Donde se guardan los cohetes retirados, a la vista desde el camino. De pie están el propulsor B12, el primero que una torre atrapó al volver del espacio (vuelo 5, 13 de octubre de 2024), y la nave S20, el primer prototipo de Starship orbital, que hizo pruebas de carga de combustible, encendidos y apilamiento en la torre. Muy cerca está la nariz de la nave S22, pintada de blanco como maqueta del módulo lunar de Artemis.',
+    spec: [['B12', '69 m · propulsor del vuelo 5'], ['S20', '50 m · primer prototipo orbital'], ['Nariz de S22', 'maqueta del módulo lunar (HLS)']] },
+  { id: 'sanchez', label: 'Obra de la mesa nueva', name: 'Sitio Sanchez · mesa de lanzamiento nueva', short: 'Aquí se arman las piezas de la plataforma 1', ops: ['fab'], minor: true,
+    lat: 25.98267, lon: -97.19081, lh: 30, view: { dist: 300, el: 0.35, az: 5.8 },
+    desc: 'En este patio se construyen las piezas grandes de las plataformas antes de llevarlas por la carretera. En 2026 se armaban aquí los módulos de la mesa de lanzamiento nueva de la plataforma 1.',
+    spec: [['Arma', 'mesas de lanzamiento y piezas de las torres']] },
+  { id: 'hls', label: 'Maqueta lunar', name: 'Nariz de la nave S22 · maqueta del módulo lunar', short: 'Así sería la cabina del Starship lunar', ops: ['fab', 'hist'], minor: true,
+    lat: 25.98616, lon: -97.18935, lh: 30, view: { dist: 110, el: 0.25, az: 5.6 },
+    desc: 'La nave S22 se desarmó en parte, y su nariz se convirtió en una maqueta del Starship HLS, la versión que debe bajar astronautas a la Luna en el programa Artemis de la NASA. El HLS no tiene escudo térmico ni aletas, porque no vuelve a la Tierra.',
+    spec: [['Origen', 'nave S22'], ['Para', 'módulo lunar de Artemis (HLS)']] },
+
+  // ---------- la ciudad ----------
+  { id: 'pueblo', label: 'Starbase (pueblo)', name: 'Ciudad de Starbase', short: 'La ciudad más nueva de Texas (mayo de 2025)', ops: ['ciudad'], major: true, walk: [25.99120, -97.18330, 70],
+    lat: 25.99146, lon: -97.18298, lh: 40, view: { dist: 700, el: 0.35, az: 0.5 },
+    desc: 'Antes se llamaba Boca Chica Village: unas pocas casas junto a la carretera. En 2019 SpaceX ofreció comprar casi todas por tres veces su valor y hoy viven en ellas empleados de la empresa y sus familias, en casas y en remolques plateados. El 3 de mayo de 2025 sus vecinos votaron 212 a 6 por convertirse en ciudad, y así nació Starbase, de unos 4 km². Abarca la fábrica, el pueblo y el sitio de lanzamiento.',
+    spec: [['Ciudad desde', 'mayo de 2025 (votación del 3 de mayo)'], ['Votación', '212 a favor, 6 en contra'], ['Superficie', '≈ 1,5 millas² (≈ 4 km²)'], ['Tipo', 'municipio «tipo C» de Texas'], ['Condado', 'Cameron'], ['Brownsville', '≈ 40 km al oeste']] },
+  { id: 'alcaldia', label: 'Ayuntamiento', name: 'Ayuntamiento de Starbase', short: 'Un alcalde que también es vicepresidente de SpaceX', ops: ['ciudad'], minor: true,
+    lat: 25.99284, lon: -97.18161, lh: 25, view: { dist: 200, el: 0.35, az: 0.6 },
+    desc: 'La sede del gobierno de la ciudad. El primer alcalde es Bobby Peden, vicepresidente de pruebas y lanzamientos de SpaceX en Texas, elegido en mayo de 2025 sin rivales. La comisión municipal la completan Jordan Buss y Lois Wallace. Cerca están la clínica, el restaurante Astropub y un patio techado con las aletas del Starship Mk1, un prototipo de 2019.',
+    spec: [['Alcalde', 'Bobby Peden (desde mayo de 2025)'], ['Comisionados', 'Jordan Buss · Lois Wallace'], ['Administradora', 'Cayetana Polanco']] },
+  { id: 'letrero', label: 'Letrero de Starbase', name: 'Letrero de Starbase', short: 'La foto obligada de los visitantes', ops: ['ciudad', 'pub'], minor: true, walk: [25.98290, -97.18950, 40],
+    lat: 25.98306, lon: -97.18927, lh: 18, view: { dist: 120, el: 0.18, az: 5.9 },
+    desc: 'El gran letrero de la ciudad junto a la carretera 4, con la fábrica de fondo. Es el lugar donde casi todos los visitantes se toman una foto. Cerca hay un mural que imagina una base en Marte.',
+    spec: [['Junto a', 'carretera estatal 4']] },
+  { id: 'reloj', label: 'Reloj de cuenta regresiva', name: 'Reloj de cuenta regresiva', short: 'La cuenta atrás del próximo lanzamiento', ops: ['ciudad'], minor: true,
+    lat: 25.98923, lon: -97.18360, lh: 15, view: { dist: 110, el: 0.25, az: 0.6 },
+    desc: 'Un reloj grande al lado del pueblo, como el de los centros espaciales, que marca la cuenta regresiva de los lanzamientos.',
+    spec: [] },
+  { id: 'padre', label: 'Isla del Padre Sur', name: 'Isla del Padre Sur · mirador', short: 'Desde aquí se ven los despegues sin entrar a la zona cerrada', ops: ['pub'], minor: true,
+    lat: 26.07200, lon: -97.16300, lh: 30, view: { dist: 4200, el: 0.32, az: 3.0 },
+    desc: 'Al otro lado del paso de Brazos Santiago, a unos 8 km al norte de las torres. Es una ciudad de playa, y desde su extremo sur la gente mira los lanzamientos cuando Boca Chica está cerrada.',
+    spec: [['Distancia a las torres', '≈ 8 km'], ['Acceso', 'público']] },
+  { id: 'starpipe', label: 'Starpipe', name: 'Starpipe · gasoducto de SpaceX', short: '13 km de tubo para traer gas natural', ops: ['lanz'], minor: true,
+    lat: 26.00178, lon: -97.22643, lh: 20, view: { dist: 2500, el: 0.4, az: 0.2 },
+    desc: 'Un gasoducto de unos 13 km (8 millas) desde el puerto de Brownsville. El gas natural es casi todo metano, el combustible del Starship. Debía entrar en servicio en enero de 2027.',
+    spec: [['Largo', '≈ 13 km (8 millas)'], ['Desde', 'puerto de Brownsville'], ['En servicio', 'previsto para ene. 2027']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+// =====================================================================
+// 2. Configuración del motor
+// =====================================================================
+const TANK_FARM = [25.99716, -97.15520];
+const CFG = {
+  short: 'Starbase',
+  decl: -22.4, eot: 9.6, tzMer: -90,            // 5 de diciembre; en invierno Texas usa la hora central (UTC−6, meridiano 90° O)
+  tod: { dia: { hour: 9.5 }, tarde: { hour: 17.33 }, noche: { hour: 19.5 } },
+  osmBoxes: ['25.955,-97.215,26.012,-97.14'],
+  solar: [],
+  // aquí el modelo propio reemplaza a los edificios de OpenStreetMap (torres, fosa, cohetes de pie)
+  modelClear: [['pad2', 0, 0, 52], ['pad1', 0, 0, 46], ['hopper', 0, 0, 12], ['garden', 0, 0, 22], ['hls', 0, 0, 9]],
+  home: { lat: 25.9905, lon: -97.1700, az: 0.45, el: 0.5, dist: 7200 },
+  ops: {
+    lanz: { name: 'Sitio de lanzamiento', short: 'Lanzamiento', color: '#ffffff' },
+    fab: { name: 'Fábrica', color: '#8fb6ff' },
+    ciudad: { name: 'La ciudad', short: 'Ciudad', color: '#ffb547' },
+    pub: { name: 'Se ve desde lugares públicos', short: 'Público', color: '#7ee2a8' },
+    hist: { name: 'Histórico', color: '#8d99b0' },
+  },
+  groups: [['lanz', 'Sitio de lanzamiento'], ['fab', 'Fábrica (sitio de producción)'], ['ciudad', 'La ciudad'], ['pub', 'Lugares públicos']],
+  opMain: p => p.ops.includes('ciudad') ? 'ciudad' : p.ops.includes('fab') ? 'fab' : p.ops.includes('lanz') ? 'lanz' : p.ops[0],
+  // OpenStreetMap trae la altura de casi todo; a los tanques de la granja, que no la traen, se les da la de los tanques verticales
+  heightHint(b, A) {
+    if (/vaporizer/i.test(b.name)) return { h: 7, ind: true };
+    if (A < 260 && distM(b.cla, b.clo, TANK_FARM[0], TANK_FARM[1]) < 230) return { h: A > 35 ? 24 : 9, ind: true };
+    return null;
+  },
+  cabin: { href: '../#ss', label: 'Simular el despegue →' },
+  tours: [
+    { id: 'fabrica', title: 'Así nace un Starship', steps: [
+      { p: 'starfactory', t: 'Todo empieza con bobinas de acero inoxidable. En la Starfactory se cortan las láminas, se doblan y se sueldan en anillos de 9 m de diámetro. También se fabrican las cúpulas que separan el tanque de metano del de oxígeno.' },
+      { p: 'mb1', t: 'En la Megabay 1 una grúa apila los anillos del propulsor Super Heavy, uno sobre otro, hasta superar los 70 m. Al final se le instalan sus 33 motores Raptor 3, que esperan al lado, en el «Raptor Nest».' },
+      { p: 'mb2', t: 'En la Megabay 2 se arma la nave: los tanques, la nariz, las cuatro aletas y miles de losetas hexagonales negras que la protegen del calor al volver de la órbita. Lleva 6 motores Raptor.' },
+      { p: 'garden', t: 'Antes de volar, cada pieza se prueba unos kilómetros al oeste, por la carretera, en el sitio de pruebas Massey\'s, que antes era un campo de tiro. Allí se llenan los tanques con líquidos helados para ver si aguantan, y la nave enciende sus motores atada al suelo. El 18 de junio de 2025 la nave S36 explotó allí mientras cargaba propelente, sin heridos; el sitio se reconstruyó y volvió a usarse en febrero de 2026.' },
+      { p: 'pad2', t: 'El propulsor viaja de noche por la carretera 4 hasta la plataforma 2, sobre un carro de muchas ruedas. Allí los palillos de la torre lo levantan y lo ponen sobre la mesa, enciende sus 33 motores unos segundos atado a ella y, después, la torre coloca la nave encima.', cabin: true },
+      { p: 'gigabay', t: 'Para fabricar muchos más cohetes por año, SpaceX levanta la Gigabay: unos 116 m de alto y 24 puestos de trabajo, contra los 6 de las dos Megabays juntas.' },
+    ] },
+    { id: 'despegue', title: 'Despegue y captura en la plataforma 2', steps: [
+      { p: 'tanques', t: 'Unas horas antes del despegue se cargan miles de toneladas de metano y oxígeno líquidos desde la granja de tanques. Van tan fríos que hay que enfriar el propelente con nitrógeno líquido para que no hierva.' },
+      { p: 'pad2', t: 'Ya cargado, el Starship V3 mide 124,4 m: más que la torre que lo sostiene. Al encenderse los 33 motores, cae agua sobre la placa de acero de la mesa y la fosa desvía las llamas hacia un lado.', cabin: true },
+      { p: 'rio', t: 'El cohete sube hacia el este, sobre el Golfo de México. A los dos minutos y medio la nave enciende sus motores mientras todavía está unida al propulsor («separación en caliente») y se aleja hacia el espacio.' },
+      { p: 'pad2', t: 'El propulsor da la vuelta y regresa a la torre en unos 6 minutos y medio. Los palillos se cierran y lo atrapan por dos salientes cerca de su cima. En el vuelo 15 el propulsor volvió con poco combustible, abortó la captura y terminó en el Golfo.' },
+      { p: 'pad2', t: 'El 14 de noviembre de 2026 la nave del vuelo 15 volvió de la órbita después de unas 14 vueltas a la Tierra y la torre la atrapó: la primera vez que se recupera así la etapa superior de un cohete orbital.' },
+      { p: 'pad1', t: 'Todo eso empezó aquí, en la plataforma 1: el 13 de octubre de 2024 su torre atrapó al propulsor B12 en el primer intento. Hoy ese mismo propulsor está de pie en el jardín de cohetes, junto a la fábrica.' },
+    ] },
+    { id: 'ciudad', title: 'La ciudad de Starbase', steps: [
+      { p: 'pueblo', t: 'En 2014 SpaceX eligió esta punta de Texas, junto a México y al mar, para lanzar cohetes. Aquí había un caserío de playa, Boca Chica Village. En 2019 la empresa compró casi todas las casas, y hoy viven en ellas sus empleados.' },
+      { p: 'alcaldia', t: 'El 3 de mayo de 2025 los vecinos votaron 212 a 6 para que el lugar fuera una ciudad, con alcalde y comisión propios. El alcalde, Bobby Peden, es también vicepresidente de SpaceX. Al ser ciudad, Starbase puede manejar sus propias calles y permisos.' },
+      { p: 'letrero', t: 'La carretera estatal 4 es la única vía de entrada. Pasa por el letrero de la ciudad, junto a la fábrica, y sigue unos 3 km hasta las plataformas y la playa.' },
+      { p: 'playa', t: 'La playa de Boca Chica es pública, pero se cierra durante las pruebas y los lanzamientos. Ese poder de cerrar la playa fue una de las razones de que algunos vecinos de la región se opusieran a la nueva ciudad.' },
+      { p: 'padre', t: 'Cuando todo está cerrado, la gente mira los despegues desde la isla del Padre Sur, al otro lado del agua, a unos 8 km de las torres.' },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 3. Modelos 3D propios (ejes locales: x = este, y = arriba, z = sur)
+// =====================================================================
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, M_WHITE_PLAIN, M_SOOT, M_CABLE, lattice, placeAt, redLight, flood, cables, PLACE, canvasTex, maxAniso, DEG }) {
+  // acero inoxidable con las soldaduras de cada anillo (≈ 1,83 m de alto)
+  const weld = canvasTex(64, 256, (g, w, h) => {
+    g.fillStyle = '#cfd3d8'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '90,96,104'},${Math.random() * 0.05})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 6 + Math.random() * 40); }
+    g.fillStyle = 'rgba(70,74,80,.55)'; g.fillRect(0, h - 3, w, 3);
+    g.fillStyle = 'rgba(230,234,238,.5)'; g.fillRect(0, h - 5, w, 1.5);
+  });
+  weld.wrapS = weld.wrapT = THREE.RepeatWrapping; weld.anisotropy = maxAniso;
+  const ss = (rings) => { const t = weld.clone(); t.needsUpdate = true; t.repeat.set(6, rings); return new THREE.MeshStandardMaterial({ map: t, color: 0xffffff, metalness: 0.85, roughness: 0.3 }); };
+  const M_TILE = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.75, metalness: 0.05 });
+  const M_TOWER = new THREE.MeshStandardMaterial({ color: 0x5d6168, roughness: 0.62, metalness: 0.55 });
+  const M_HLS = new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: 0.45, metalness: 0.05 });
+  const mesh = (geo, mat, g, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  const R = 4.5;                                                    // radio de Starship: 9 m de diámetro
+  // nariz ojival (perfil de revolución)
+  const ogivePts = (len, r) => { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(new THREE.Vector2(r * Math.sqrt(Math.max(0, 1 - u * u)) * (1 - 0.06 * u), u * len)); } return pts; };
+  const ogive = (len, r = R, t0 = 0, tl = Math.PI * 2) => new THREE.LatheGeometry(ogivePts(len, r), 40, t0, tl);
+
+  // ---- propulsor Super Heavy (V1 con 4 aletas de rejilla; V3 con 3) ----
+  function booster(h, fins) {
+    const g = new THREE.Group();
+    mesh(new THREE.CylinderGeometry(R, R, h - 2, 48), ss((h - 2) / 1.83), g, 0, 1 + (h - 2) / 2, 0);
+    mesh(new THREE.CylinderGeometry(R * 1.01, R * 1.03, 2, 48), M_SOOT, g, 0, 1, 0);      // falda de los motores, chamuscada
+    mesh(new THREE.CylinderGeometry(R * 1.005, R * 1.005, 1.6, 48), M_SOOT, g, 0, h - 5, 0); // franja de los motores de maniobra
+    for (let i = 0; i < fins; i++) {                               // aletas de rejilla cerca de la cima
+      const a = (i / fins) * Math.PI * 2 + 0.3, f = mesh(new THREE.BoxGeometry(5.2, 0.35, 3.2), M_DARK, g, Math.cos(a) * (R + 1.4), h - 3.2, Math.sin(a) * (R + 1.4)); f.rotation.y = -a;
+    }
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(1.2, 0.8, 1.4), M_DARK, g, s * (R + 0.4), h - 1.6, 0);  // pines de captura
+    return g;
+  }
+  // ---- nave Starship: medio cuerpo con losetas negras, aletas delanteras y traseras ----
+  function ship(h) {
+    const g = new THREE.Group(), body = h - 12, nose = 12;
+    const half = (mat, t0) => mesh(new THREE.CylinderGeometry(R + (mat === M_TILE ? 0.04 : 0), R + (mat === M_TILE ? 0.04 : 0), body, 40, 1, true, t0, Math.PI), mat, g, 0, body / 2, 0);
+    half(ss(body / 1.83), Math.PI / 2); half(M_TILE, -Math.PI / 2);
+    const nz = new THREE.Group(); nz.position.y = body; g.add(nz);
+    const steel = new THREE.Mesh(ogive(nose), ss(4)); steel.castShadow = true; nz.add(steel);
+    const tiles = new THREE.Mesh(ogive(nose, R + 0.05, -Math.PI / 2, Math.PI), M_TILE); tiles.castShadow = true; tiles.scale.set(1, 0.985, 1); nz.add(tiles);
+    for (const s of [-1, 1]) {
+      const fwd = mesh(new THREE.BoxGeometry(0.4, 6, 3.6), M_TILE, g, s * (R + 1.4), body + 2.5, -1.2); fwd.rotation.z = s * 0.18;   // aletas delanteras
+      const aft = mesh(new THREE.BoxGeometry(0.5, 9, 5.5), M_TILE, g, s * (R + 2.2), 6, -0.6);                                     // aletas traseras
+      mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), M_DARK, g, s * (R + 0.3), body - 4, 0);                                            // pines de captura
+    }
+    mesh(new THREE.CylinderGeometry(R, R, 0.8, 40), M_SOOT, g, 0, 0.4, 0);
+    return g;
+  }
+  // ---- torre de integración con «palillos» y brazo de la nave ----
+  function tower(h, armLen, armY, dir) {
+    const g = new THREE.Group(), W = 12.5;
+    const tw = new THREE.Mesh(lattice(W, h, 9.5, 1.2, 0.55), M_TOWER); tw.castShadow = true; g.add(tw);
+    for (let y = 9.5; y < h; y += 15.6) mesh(new THREE.BoxGeometry(W + 0.6, 0.9, W + 0.6), M_TOWER, g, 0, y, 0);   // uniones de las secciones
+    mesh(new THREE.BoxGeometry(W + 3, 4, W + 3), M_TOWER, g, 0, h + 2, 0);                                      // remate con poleas
+    mesh(new THREE.CylinderGeometry(0.25, 0.4, 8, 8), M_STEEL, g, 0, h + 8, 0);                                 // pararrayos
+    const arms = new THREE.Group(); arms.position.y = armY; arms.rotation.y = dir; g.add(arms);
+    mesh(new THREE.BoxGeometry(W + 3, 8, 4), M_STEEL, arms, 0, 0, W / 2 + 2);                                   // carro que sube por la torre
+    for (const s of [-1, 1]) {
+      const a = new THREE.Group(); a.position.set(s * 5.5, 0, W / 2 + 4); a.rotation.y = -s * 0.2; arms.add(a);
+      mesh(new THREE.BoxGeometry(2.6, 3.4, armLen), M_STEEL, a, 0, 0, armLen / 2);
+      mesh(new THREE.BoxGeometry(2.8, 0.5, armLen * 0.9), M_DARK, a, 0, 1.95, armLen / 2);                       // riel de apoyo
+    }
+    const qd = new THREE.Group(); qd.position.y = h - 18; qd.rotation.y = dir; g.add(qd);                        // brazo de carga de la nave
+    mesh(new THREE.BoxGeometry(3, 3, 22), M_STEEL, qd, -4, 0, W / 2 + 11);
+    redLight(g, 0, h + 12, 0);
+    return g;
+  }
+  // ---- grúa de oruga (obras) ----
+  function crane(boom, ang) {
+    const g = new THREE.Group();
+    mesh(new THREE.BoxGeometry(8, 3, 10), M_DARK, g, 0, 1.5, 0);
+    mesh(new THREE.BoxGeometry(6, 4, 7), new THREE.MeshStandardMaterial({ color: 0xd9a21b, roughness: 0.6 }), g, 0, 5, 0);
+    const b = new THREE.Mesh(lattice(1.6, boom, 2.2, 0.18, 0.08, 0.6), new THREE.MeshStandardMaterial({ color: 0xd9a21b, roughness: 0.6 }));
+    b.position.set(0, 6, 0); b.rotation.x = -(Math.PI / 2 - ang); b.castShadow = true; g.add(b);
+    return g;
+  }
+
+  // ===== Plataforma 2: torre al norte, mesa sobre la fosa al sur, Starship V3 completo =====
+  {
+    const p = PLACE.pad2, g = new THREE.Group();
+    const towerG = tower(144.5, 30, 96, 0); g.add(towerG);                                // torre en la coordenada real de OpenStreetMap
+    const mount = new THREE.Group(); mount.position.set(0, 0, 34); g.add(mount);         // mesa de lanzamiento, 34 m al sur
+    mesh(new THREE.BoxGeometry(70, 1.2, 60), M_CONC, mount, 0, 0.3, 0).receiveShadow = true;
+    mesh(new THREE.BoxGeometry(14, 0.4, 70), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 1 }), mount, 0, 0.95, 18);   // fosa de las llamas
+    const div = mesh(new THREE.BoxGeometry(12, 1.5, 22), M_STEEL, mount, 0, 3, 8); div.rotation.x = -0.35;                              // desviador de acero
+    for (const [x, z] of [[-9, -7], [9, -7], [-9, 7], [9, 7]]) mesh(new THREE.BoxGeometry(4.5, 15, 4.5), M_STEEL, mount, x, 7.5, z);   // pilares de acero
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 10.5, 4, 48, 1, true), M_STEEL); ring.position.y = 17; ring.castShadow = true; mount.add(ring);
+    const deck = new THREE.Mesh(new THREE.RingGeometry(4.6, 10.5, 48), M_STEEL); deck.rotation.x = -Math.PI / 2; deck.position.y = 19; mount.add(deck);
+    mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.6, 40), new THREE.MeshStandardMaterial({ color: 0x55595f, roughness: 0.4, metalness: 0.7 }), mount, 0, 14.5, 0); // placa enfriada con agua
+    // Starship V3: propulsor ≈ 72 m + nave ≈ 52 m = 124,4 m
+    const b = booster(72.3, 3); b.position.y = 19; mount.add(b);
+    mesh(new THREE.CylinderGeometry(R, R, 1.8, 48), M_DARK, mount, 0, 19 + 72.3 + 0.9, 0);                                              // anillo de separación en caliente
+    const s = ship(50.3); s.position.y = 19 + 74.1; s.rotation.y = Math.PI; mount.add(s);
+    for (const k of [-1, 1]) flood(g, k * 45, 30, 70, 0, 60, 34, 9000);
+    placeAt(g, 25.99705, -97.15807);
+  }
+  // ===== Plataforma 1: torre con palillos largos, fosa nueva en obra y grúas =====
+  {
+    const g = new THREE.Group();
+    const towerG = tower(143, 37, 86, Math.PI / 2); g.add(towerG);                       // brazos hacia el este, hacia la mesa
+    const site = new THREE.Group(); site.position.set(32, 0, 0); g.add(site);
+    mesh(new THREE.BoxGeometry(60, 1, 60), M_CONC, site, 0, 0.2, 0).receiveShadow = true;
+    mesh(new THREE.BoxGeometry(16, 0.4, 46), new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 1 }), site, 0, 0.75, 6);      // fosa excavada
+    for (const [x, z] of [[-9, -7], [9, -7], [-9, 7], [9, 7]]) mesh(new THREE.BoxGeometry(4.5, 6 + Math.random() * 5, 4.5), M_CONC, site, x, 4, z); // pilares a medio hacer
+    const c1 = crane(70, 1.05); c1.position.set(-22, 0, 26); c1.rotation.y = 0.8; site.add(c1);
+    const c2 = crane(55, 1.0); c2.position.set(28, 0, -18); c2.rotation.y = -2.2; site.add(c2);
+    placeAt(g, 25.99613, -97.15474);
+  }
+  // ===== Starhopper =====
+  {
+    const g = new THREE.Group();
+    mesh(new THREE.CylinderGeometry(R, R, 12, 40), ss(6.5), g, 0, 7, 0);
+    mesh(new THREE.ConeGeometry(R, 5, 40), ss(3), g, 0, 15.5, 0);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2, l = mesh(new THREE.BoxGeometry(0.8, 7, 0.8), M_STEEL, g, Math.cos(a) * (R + 1.2), 3, Math.sin(a) * (R + 1.2)); l.rotation.z = Math.cos(a) * 0.25; l.rotation.x = -Math.sin(a) * 0.25; }
+    mesh(new THREE.CylinderGeometry(0.15, 0.15, 6, 6), M_STEEL, g, 1.5, 21, 0);                     // antena
+    placeAt(g, PLACE.hopper.lat, PLACE.hopper.lon);
+  }
+  // ===== Jardín de cohetes: B12 (69 m, 4 aletas) y S20 (50 m) en sus posiciones de OpenStreetMap =====
+  {
+    const gb = new THREE.Group(); gb.add(booster(69, 4)); placeAt(gb, 25.98571, -97.19040);
+    const gs = new THREE.Group(); const sh = ship(50.3); sh.rotation.y = 2.4; gs.add(sh); placeAt(gs, 25.98591, -97.19015);
+  }
+  // ===== Nariz blanca del HLS (maqueta del módulo lunar) =====
+  {
+    const g = new THREE.Group();
+    const n = new THREE.Mesh(ogive(14), M_HLS); n.position.y = 6; n.castShadow = true; g.add(n);
+    mesh(new THREE.CylinderGeometry(R, R, 6, 40), M_HLS, g, 0, 3, 0);
+    for (let i = 0; i < 4; i++) { const w = mesh(new THREE.BoxGeometry(1.6, 1, 0.2), new THREE.MeshStandardMaterial({ color: 0x0c1220, roughness: 0.1 }), g, 0, 15, 0); const a = i * Math.PI / 2; w.position.set(Math.sin(a) * 3.55, 15, Math.cos(a) * 3.55); w.rotation.y = a; }
+    placeAt(g, PLACE.hls.lat, PLACE.hls.lon);
+  }
+  // ===== Letrero de la ciudad =====
+  {
+    const g = new THREE.Group();
+    const tex = canvasTex(1024, 160, (c, w, h) => { c.fillStyle = '#d7dade'; c.fillRect(0, 0, w, h); c.fillStyle = '#16181c'; c.font = '700 118px Jost, Futura, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; if ('letterSpacing' in c) c.letterSpacing = '22px'; c.fillText('STARBASE', w / 2 + 11, h / 2 + 6); });
+    const face = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.6, roughness: 0.35 });
+    mesh(new THREE.BoxGeometry(26, 4, 0.6), [M_STEEL, M_STEEL, M_STEEL, M_STEEL, face, face], g, 0, 3.6, 0);
+    mesh(new THREE.BoxGeometry(28, 1.6, 2.4), M_CONC, g, 0, 0.8, 0);
+    placeAt(g, PLACE.letrero.lat, PLACE.letrero.lon, 25);
+  }
+  // ===== Reloj de cuenta regresiva =====
+  {
+    const g = new THREE.Group();
+    const tex = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#05070b'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff5a3c'; c.font = '600 80px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('T−00:14:56', w / 2, h / 2 + 4); });
+    const scr = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1.2 });
+    mesh(new THREE.BoxGeometry(8, 2, 0.5), [M_DARK, M_DARK, M_DARK, M_DARK, scr, scr], g, 0, 5, 0);
+    mesh(new THREE.BoxGeometry(0.5, 4, 0.5), M_DARK, g, -2.5, 2, 0); mesh(new THREE.BoxGeometry(0.5, 4, 0.5), M_DARK, g, 2.5, 2, 0);
+    placeAt(g, PLACE.reloj.lat, PLACE.reloj.lon, 40);
+  }
+};
+
+// arranque: el motor compartido dibuja el terreno, los edificios, la luz y la interfaz con estos datos
+iniciarSitio({ SITE, PLACES, CFG });
+</script>
+</body>
+</html>

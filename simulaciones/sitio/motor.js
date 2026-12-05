@@ -195,8 +195,8 @@ const QS = new URLSearchParams(location.search);
   // Tierra de respaldo (más allá de las teselas, o si no cargan): esfera real con la textura global
   {
     // primero el mapa de 2 048 px (liviano); unos segundos después de arrancar se cambia por el de 4 096 px
-    const tex = new THREE.TextureLoader().load('../tex/tierra-dia.webp'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
-    addEventListener('load', () => setTimeout(() => new THREE.TextureLoader().load('../puerto-espacial-guayaquil/tierra.webp', hi => { tex.dispose(); tex.image = hi.image; tex.needsUpdate = true; }), 6000));
+    const tex = new THREE.TextureLoader().load(new URL('../tex/tierra-dia.webp', import.meta.url).href); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
+    addEventListener('load', () => setTimeout(() => new THREE.TextureLoader().load(new URL('../puerto-espacial-guayaquil/tierra.webp', import.meta.url).href, hi => { tex.dispose(); tex.image = hi.image; tex.needsUpdate = true; }), 6000));
     const m = new THREE.Mesh(new THREE.SphereGeometry(R_E - 90, 360, 180), new THREE.MeshLambertMaterial({ map: tex }));
     m.matrixAutoUpdate = false;
     const rot = new THREE.Matrix4().set(E3[0], E3[1], E3[2], 0, S3[0], S3[1], S3[2], 0, -N3[0], -N3[1], -N3[2], 0, 0, 0, 0, 1);

@@ -182,7 +182,7 @@ button{cursor:pointer}
 .mlbl{font:600 7px/1 var(--f-display);letter-spacing:.18em;fill:#6f7f9e;pointer-events:none;text-transform:uppercase}
 .zoomed .ecu{animation:none;fill-opacity:.95;filter:drop-shadow(0 0 3px rgba(255,181,71,.8))}
 .zoomed .ecu-ring,.zoomed .ecu-lbl.far{display:none}
-.city,.nbz{display:none}.z-ecuador .c-ecuador,.z-florida .c-florida,.z-kazajistan .c-kazajistan,.z-ecuador .nbz{display:inline}
+.city,.nbz{display:none}.z-ecuador .c-ecuador,.z-florida .c-florida,.z-texas .c-texas,.z-kazajistan .c-kazajistan,.z-ecuador .nbz{display:inline}
 .z-kazajistan .ecu{stroke-width:.25}.z-kazajistan .cland{stroke-width:.2}.z-kazajistan .city text{stroke-width:.7px}.z-kazajistan .city circle{stroke-width:.4}
 .smtabs{display:flex;gap:4px;justify-content:center}.smtabs button{border:1px solid var(--line-strong);background:none;color:var(--dim);border-radius:99px;padding:7px 14px;font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.smtabs button[aria-selected="true"]{border-color:var(--sol);color:var(--sol);background:rgba(255,181,71,.1)}
 .eqline{fill:none;stroke:#8fa6cc;stroke-width:.25;stroke-dasharray:1.2 .8;opacity:.8}
@@ -190,6 +190,7 @@ button{cursor:pointer}
 .city circle{fill:#fff;stroke:var(--sol);stroke-width:.5}
 .city text{font:600 2.6px/1 var(--f-body);fill:#fff;paint-order:stroke;stroke:#04060c;stroke-width:.6px}
 .zoomed .ecu{stroke-width:.2}
+.z-texas .ecu{stroke-width:.12}.z-texas .cland{stroke-width:.09}.z-texas .cbord{stroke-width:.09}.z-texas .city circle{stroke-width:.2}.z-texas .city text{stroke-width:.32px}
 .z-florida .ecu{stroke-width:.08}.z-florida .cland{stroke-width:.06}.z-florida .cbord{stroke-width:.06}.z-florida .city circle{stroke-width:.15}.z-florida .city text{stroke-width:.25px}
 .slist{padding:6px 16px 16px 8px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .slist h4{margin:6px 0 0;font:600 20px/1.15 var(--f-display)}
@@ -387,7 +388,7 @@ button{cursor:pointer}
         <button class="close" id="sm-close" type="button" aria-label="Cerrar simulaciones">×</button>
       </div>
       <div class="sbody">
-        <div class="smap"><svg id="sm-svg" viewBox="0 0 600 600" role="img" aria-label="Globo terrestre con los lugares que tienen simulaciones"></svg><p class="hint" id="sm-hint">Toca <b style="color:var(--sol)">Ecuador</b> o <b style="color:var(--sol)">Florida</b> en el mapa</p></div>
+        <div class="smap"><svg id="sm-svg" viewBox="0 0 600 600" role="img" aria-label="Globo terrestre con los lugares que tienen simulaciones"></svg><p class="hint" id="sm-hint">Toca <b style="color:var(--sol)">Ecuador</b>, <b style="color:var(--sol)">Florida</b> o <b style="color:var(--sol)">Texas</b> en el mapa</p></div>
         <div class="slist" id="sm-list"></div>
       </div>
     </div>
@@ -1909,6 +1910,17 @@ const SIMS = {
       kind:'Misiones reales · reloj acelerable',
       desc:'Perseverance, Curiosity, Phoenix, Opportunity, Spirit (desde Cabo Cañaveral) e InSight (desde Vandenberg): despegue, viaje a Marte con su trayectoria calculada, entrada, paracaídas y aterrizaje en su sitio real.' },
   ],
+  texas: [
+    { id:'starbase-ciudad', path:'simulaciones/starbase/ciudad/', title:'Starbase: la ciudad de SpaceX',
+      kind:'Recorrido 3D · lugares reales',
+      desc:'La ciudad entera sobre el mapa satelital real: las dos plataformas de Starship con sus torres y «palillos», la granja de tanques, la Starfactory, las Megabays, la Gigabay, el jardín de cohetes con el propulsor B12, el ayuntamiento y la playa. Se puede recorrer a pie.' },
+    { id:'starbase', path:'simulaciones/starbase/', title:'Galería de cohetes de SpaceX',
+      kind:'Galería 3D · historia',
+      desc:'De Falcon 1 a Starship V3 en fila y a escala, con la simulación del despegue y de la captura con los palillos, motores, losetas, trajes y la línea del tiempo de Tesla.' },
+    { id:'dragon-int', path:'simulaciones/starbase/dragon/', title:'Dentro de la Crew Dragon',
+      kind:'Cabina · recorrido por dentro',
+      desc:'Siéntate en cualquiera de los 4 asientos: las tres pantallas táctiles, los botones de emergencia y las ventanas con la Tierra afuera.' },
+  ],
   kazajistan: [
     { id:'baikonur', path:'simulaciones/baikonur/', title:'Cosmódromo de Baikonur',
       kind:'Recorrido 3D · lugares reales',
@@ -1922,9 +1934,10 @@ const SIMS = {
 const COUNTRY = {
   ecuador:{ name:'Ecuador', area:'América del Sur', view:'america', path:'ecu', box:'eb', blurb:'Sobre la línea ecuatorial la Tierra gira a unos 1 670 km/h: un cohete lanzado hacia el este aquí parte con esa velocidad extra de regalo.' },
   florida:{ name:'Florida', area:'Estados Unidos', view:'america', path:'fla', box:'fb', blurb:'En Cabo Cañaveral, a 28,5° de latitud norte, la Tierra gira a unos 1 470 km/h. Con el océano Atlántico al este, los cohetes pueden lanzarse hacia el este sin pasar sobre ciudades.' },
+  texas:{ name:'Texas', area:'Estados Unidos', view:'america', path:'tex', box:'tb', blurb:'En la punta sur de Texas, junto a la frontera con México y al Golfo de México, está Starbase: la ciudad que SpaceX levantó alrededor de su fábrica y sus plataformas de Starship. Se volvió ciudad en mayo de 2025.' },
   kazajistan:{ name:'Kazajistán', area:'Asia Central', view:'asia', path:'kaz', box:'kb', blurb:'El cosmódromo de Baikonur está en la estepa de Kazajistán, junto al río Syr Daria. Rusia lo alquila hasta 2050. Desde aquí despegaron el Sputnik en 1957 y Yuri Gagarin en 1961, y hoy salen las Soyuz hacia la Estación Espacial.' },
 };
-const VIEWS = { america:{ name:'América', regions:['ecuador','florida'] }, asia:{ name:'Europa y Asia', regions:['kazajistan'] } };
+const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas'] }, asia:{ name:'Europa y Asia', regions:['kazajistan'] } };
 const simCount = () => Object.values(SIMS).reduce((n,a)=>n+a.length,0);
 const simHref = x => (SIM_LOCAL ? '' : SIM_SITE) + x.path;
 let smReturn = null, smResume = false, smAnim = 0, smBuilt = false, smMap = null;
@@ -1950,7 +1963,7 @@ function drawView(view){
     return `<circle class="ecu-ring" cx="${cx}" cy="${cy}" r="${rr}"/>
     <path class="ecu" id="sm-${key}" d="${M[c.path]}" tabindex="0" role="button" aria-label="${c.name}: ver simulaciones"><title>${c.name}</title></path>
     <circle class="ecu-hit" id="sm-hit-${key}" cx="${cx}" cy="${cy}" r="${rr*1.05}"/>
-    <text class="ecu-lbl far" x="${key==='kazajistan' ? cx-40 : a1+8}" y="${key==='kazajistan' ? b0-8 : cy+4}">${c.name.toUpperCase()}</text>`;
+    <text class="ecu-lbl far" x="${key==='kazajistan' ? cx-40 : key==='texas' ? a0-8 : a1+8}" y="${key==='kazajistan' ? b0-8 : cy+4}" ${key==='texas' ? 'text-anchor="end"' : ''}>${c.name.toUpperCase()}</text>`;
   };
   const base = `<defs><radialGradient id="s-ocean" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#14305a"/><stop offset=".7" stop-color="#0a1a33"/><stop offset="1" stop-color="#050c1a"/></radialGradient>
       <clipPath id="s-disc"><circle cx="300" cy="300" r="294"/></clipPath></defs>
@@ -1962,7 +1975,11 @@ function drawView(view){
     html = base + `
     <text class="mlbl" x="150" y="400">Océano Pacífico</text><text class="mlbl" x="420" y="250">Océano Atlántico</text>
     <text class="mlbl" x="185" y="128">Estados Unidos</text><text class="mlbl" x="345" y="430">América del Sur</text>
-    ${region('ecuador')}${region('florida')}
+    ${region('ecuador')}${region('florida')}${region('texas')}
+    <g class="city c-texas" style="font-size:1.2px">
+      <circle cx="${M.labtx.starbase[0]}" cy="${M.labtx.starbase[1]}" r=".55"/><text x="${M.labtx.starbase[0]+1}" y="${M.labtx.starbase[1]+.4}" style="font-size:1.3px">Starbase</text><text x="${M.labtx.starbase[0]+1}" y="${M.labtx.starbase[1]+1.9}" style="font-size:1px;fill:var(--sol)">SpaceX · Starship</text>
+      ${[['bro','Brownsville',-1],['hou','Houston',1],['aus','Austin',-1],['dal','Dallas',1]].map(([k,n,sd])=>`<circle cx="${M.labtx[k][0]}" cy="${M.labtx[k][1]}" r=".35" style="fill:#cfd8ea;stroke:none"/><text x="${M.labtx[k][0]+sd*.8}" y="${M.labtx[k][1]+(k==='bro'?-.6:.4)}" ${sd<0?'text-anchor="end"':''} style="font-size:1.1px">${n}</text>`).join('')}
+      <text class="mlbl" x="${M.labtx.hou[0]+2}" y="${M.labtx.hou[1]+10}" style="font-size:1.1px">Golfo de México</text><text class="mlbl" x="${M.labtx.bro[0]-12}" y="${M.labtx.bro[1]+5}" style="font-size:1.1px">México</text></g>
     <g class="city c-ecuador"><path class="eqline" d="${M.eq}"/><text class="mlbl" x="${x0+2}" y="${M.ec[1]-15.2}" style="font-size:2.3px;fill:#8fa6cc">Línea ecuatorial · latitud 0°</text>
       <circle cx="${gx}" cy="${gy}" r="1"/><text x="${gx-1.8}" y="${gy+0.9}" text-anchor="end">Guayaquil</text><text x="${gx-1.8}" y="${gy+3.6}" text-anchor="end" style="font-size:1.9px;fill:var(--sol)">Puerto Santa Ana · despegue</text>
       <circle cx="${L.quito[0]}" cy="${L.quito[1]}" r=".7" style="fill:#cfd8ea;stroke:none"/><text x="${L.quito[0]+1.3}" y="${L.quito[1]+2.6}" style="font-size:2.2px">Quito</text>
@@ -2003,10 +2020,10 @@ function showSimIntro(){
   $('sm-kind').textContent = 'Tierra · simulaciones con física real';
   $('sm-hint').hidden = false; $('sm-svg').setAttribute('class', '');
   const asia = smView === 'asia';
-  $('sm-hint').innerHTML = asia ? 'Toca <b style="color:var(--sol)">Kazajistán</b> en el mapa' : 'Toca <b style="color:var(--sol)">Ecuador</b> o <b style="color:var(--sol)">Florida</b> en el mapa';
+  $('sm-hint').innerHTML = asia ? 'Toca <b style="color:var(--sol)">Kazajistán</b> en el mapa' : 'Toca <b style="color:var(--sol)">Ecuador</b>, <b style="color:var(--sol)">Florida</b> o <b style="color:var(--sol)">Texas</b> en el mapa';
   $('sm-list').innerHTML = (asia
     ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. Toca el país que parpadea.</p>`
-    : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b> y en <b style="color:var(--ink)">Florida</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. Para Baikonur, gira el globo con la pestaña «Europa y Asia».</p>`) + `
+    : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b>, en <b style="color:var(--ink)">Florida</b> y en <b style="color:var(--ink)">Texas</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. Para Baikonur, gira el globo con la pestaña «Europa y Asia».</p>`) + `
     <h4>En órbita</h4>
     <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/iss/" target="${SIM_TARGET}" rel="noopener">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/></svg></span>
@@ -2021,7 +2038,7 @@ function pickCountry(key){
   const c = COUNTRY[key], list = SIMS[key] || [];
   if (c.view !== smView) drawView(c.view);
   const [[x0,y0],[x1,y1]] = (c.view === 'asia' ? smMap.asia : smMap)[c.box];
-  const cx = (x0+x1)/2 + (key==='ecuador'?2:0), cy = (y0+y1)/2, w = Math.max(x1-x0, y1-y0)*(key==='kazajistan'?1.12:1.35);
+  const cx = (x0+x1)/2 + (key==='ecuador'?2:0), cy = (y0+y1)/2 + (key==='texas'?6:0), w = Math.max(x1-x0, y1-y0)*(key==='kazajistan'?1.12:1.35);
   animViewBox([cx-w/2, cy-w/2, w, w]);
   $('sm-svg').setAttribute('class', 'zoomed z-' + key); $('sm-hint').hidden = true;
   $('sm-kind').textContent = c.area + ' · ' + list.length + ' simulación' + (list.length===1?'':'es');
