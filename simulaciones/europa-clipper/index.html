@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Róbale velocidad a un planeta · Europa Clipper</title>
+<meta name="description" content="El 3 de diciembre de 2026 Europa Clipper pasó a 3 228 km de la Tierra. Vista desde la Tierra entra y sale con la misma rapidez; vista desde el Sol sale unos 3,6 km/s más rápido. Cambia la altura y el lado del paso y mira cuánto gana o pierde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: dos miradas del mismo paso (desde la Tierra y desde el Sol) en el centro, mandos y vectores a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#8fb8ff; --acc-ink:#071226; --earth:#6fb2ff; --sun:#ffc94a; --in:#ff9f5a; --out:#7ee2a8; --vinf:#c7a6ff; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover{border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 4px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.ctl label{display:block;font-size:12px;color:var(--dim);margin-top:8px}
+.ctl label b{color:var(--ink);font-family:var(--f-data);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--acc);margin:3px 0}
+.row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.time{font:500 13px var(--f-data);margin-top:8px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.num{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.num b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.num .n{font:500 19px var(--f-data);line-height:1.2}
+.num small{display:block;font-size:11px;color:var(--dim);line-height:1.3}
+.num.e .n{color:var(--vinf)} .num.s .n{color:var(--out)}
+#vec{width:100%;height:170px;display:block;border-radius:8px;border:1px solid var(--line);background:#07080d;margin-top:10px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--dim);margin-top:5px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:3px;margin-right:4px}
+.gain{margin-top:8px;font-size:12.5px;line-height:1.45}
+.gain b{font-family:var(--f-data);font-weight:500}
+.up{color:var(--out)} .down{color:#ff7a7a}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.f{font-family:var(--f-data);font-size:12.5px;background:#0d1220;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.6}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,.leg,.ctl .long{display:none}
+  .ctl label{margin-top:2px;font-size:11.5px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:4px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .time{margin-top:4px;font-size:11.5px}
+  .nums{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px}
+  .num{padding:3px 5px}
+  .num b{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .num .n{font-size:13px}
+  .num small{display:none}
+  #vec{display:none}
+  .gain{font-size:11.5px;margin-top:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:27vh}
+}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="El paso de Europa Clipper junto a la Tierra, visto desde la Tierra y desde el Sol"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Europa Clipper · 3 dic 2026</div><h1>Róbale velocidad a un planeta</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="both" aria-pressed="true">Las dos miradas</button>
+    <button class="chip" data-view="earth" aria-pressed="false">Desde la Tierra</button>
+    <button class="chip" data-view="sun" aria-pressed="false">Desde el Sol</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Mandos del paso">
+  <h2>Prepara el paso</h2>
+  <label for="alt">Altura sobre la Tierra: <b id="altv">3 228 km</b></label>
+  <input type="range" id="alt" min="0" max="1000" step="1" aria-label="Altura del paso">
+  <div class="row" role="group" aria-label="Lado del paso">
+    <button class="chip" data-side="1" aria-pressed="true">Por detrás de la Tierra</button>
+    <button class="chip" data-side="-1" aria-pressed="false">Por delante</button>
+    <button class="chip" id="real">Paso real</button>
+  </div>
+  <div class="row" role="group" aria-label="Reproducción">
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+    <button class="chip" id="again">Otra vez</button>
+    <button class="chip" data-spd="1" aria-pressed="false">Lento</button>
+    <button class="chip" data-spd="3" aria-pressed="true">Normal</button>
+    <button class="chip" data-spd="8" aria-pressed="false">Rápido</button>
+  </div>
+  <div class="time" id="time">—</div>
+  <div class="nums">
+    <div class="num e"><b>Rapidez · Tierra</b><div class="n" id="vE">—</div><small>respecto a la Tierra</small></div>
+    <div class="num s"><b>Rapidez · Sol</b><div class="n" id="vS">—</div><small>respecto al Sol</small></div>
+    <div class="num"><b>Distancia</b><div class="n" id="dE">—</div><small>al centro de la Tierra</small></div>
+    <div class="num"><b>Desvío</b><div class="n" id="tu">—</div><small>giro del camino</small></div>
+  </div>
+  <canvas id="vec" aria-label="Suma de velocidades: la de la Tierra más la de la nave respecto a la Tierra"></canvas>
+  <div class="leg"><span><i style="background:var(--earth)"></i>Tierra (30,2 km/s)</span><span><i style="background:var(--vinf)"></i>nave vista desde la Tierra</span><span><i style="background:var(--in)"></i>antes, vista desde el Sol</span><span><i style="background:var(--out)"></i>después</span></div>
+  <div class="gain" id="gain">—</div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="columpio" aria-pressed="true">El columpio</button>
+    <button data-tab="miradas" aria-pressed="false">Dos miradas</button>
+    <button data-tab="clipper" aria-pressed="false">Europa Clipper</button>
+    <button data-tab="otras" aria-pressed="false">Otras naves</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+
+/* ---------- Datos ----------
+   Altura del paso: 3 228 km, 3 dic 2026 a las 20:14 UTC (NASA, blog de Europa Clipper del 3 dic 2026).
+   Rapidez «en el infinito» respecto a la Tierra v∞ = 11,57 km/s y dirección de llegada: calculadas en esta página a partir de los
+   vectores de estado de JPL Horizons que ya usa el simulador (datos/efemerides.json, 2 dic 2026 00:00 TDB) y de la posición de la
+   Tierra (Astronomy Engine). Con ellos, la nave llega formando 71,6° con la velocidad de la Tierra y el Sol queda a 90° de esa dirección.
+   Desde el Sol: 35,58 km/s antes y 39,21 km/s después (los mismos vectores de JPL, 2 y 4 dic). NASA no publicó estas cifras. */
+const MU = 398600.435, RE = 6378.137, VINF = 11.57, VEARTH = 30.20, TH_IN = -71.6*D2R, ALT_REAL = 3228, AU = 149597870.7;
+const MASS = 6000, MEARTH = 5.972e24;
+
+// el deslizador: escala logarítmica de 200 a 400 000 km
+const altFromS = s => 200*Math.pow(2000, s/1000), sFromAlt = a => Math.log(a/200)/Math.log(2000)*1000;
+let alt = ALT_REAL, side = 1, t = -36*3600, playing = true, spd = 3, view = innerWidth < 980 ? 'earth' : 'both';
+
+function geom(){
+  const rp = RE + alt, e = 1 + rp*VINF*VINF/MU, a = -MU/(VINF*VINF), delta = 2*Math.asin(1/e);
+  const thOut = TH_IN + side*delta;
+  // dirección del periapsis: perpendicular a la bisectriz de las dos asíntotas
+  const bis = (TH_IN + thOut)/2, thP = bis - side*Math.PI/2;
+  const vp = Math.sqrt(VINF*VINF + 2*MU/rp);
+  const vin = [VEARTH + VINF*Math.cos(TH_IN), VINF*Math.sin(TH_IN)], vout = [VEARTH + VINF*Math.cos(thOut), VINF*Math.sin(thOut)];
+  return { rp, e, a, delta, thOut, thP, vp, vin, vout, hin:Math.hypot(...vin), hout:Math.hypot(...vout) };
+}
+// posición y velocidad respecto a la Tierra a t segundos del perigeo (hipérbola de Kepler)
+function anomaly(G, ts){ const A = -G.a, n = Math.sqrt(MU/(A*A*A)), M = n*ts;
+  let F = Math.asinh(M/G.e); for (let k=0;k<30;k++){ const f = G.e*Math.sinh(F) - F - M; F -= f/(G.e*Math.cosh(F) - 1); } return F; }
+function stateF(G, F){
+  const A = -G.a, n = Math.sqrt(MU/(A*A*A));
+  const x = A*(G.e - Math.cosh(F)), y = A*Math.sqrt(G.e*G.e - 1)*Math.sinh(F), Fd = n/(G.e*Math.cosh(F) - 1);
+  const vx = -A*Math.sinh(F)*Fd, vy = A*Math.sqrt(G.e*G.e - 1)*Math.cosh(F)*Fd;
+  // girar del marco del periapsis al de la pantalla; el sentido depende del lado
+  const c = Math.cos(G.thP), s = Math.sin(G.thP), k = side;
+  return { p:[c*x - s*k*y, s*x + c*k*y], v:[c*vx - s*k*vy, s*vx + c*k*vy] };
+}
+const relState = (G, ts) => stateF(G, anomaly(G, ts));
+// la Tierra en su órbita (círculo de 1 UA; el Sol en +y): posición respecto a su lugar en el perigeo
+function earthPos(ts){ const w = VEARTH/AU, f = w*ts; return [AU*Math.sin(f), AU*(1 - Math.cos(f))]; }
+function earthVel(ts){ const f = VEARTH/AU*ts; return [VEARTH*Math.cos(f), VEARTH*Math.sin(f)]; }
+
+/* ---------- Dibujo ---------- */
+const cv = $('cv'), g = cv.getContext('2d'), vec = $('vec'), vg = vec.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize(){ DPR = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; }
+addEventListener('resize', resize); resize();
+function area(){
+  // zona libre entre los paneles
+  const mobile = W < 980;
+  if (mobile){ const top = $('ctl') ? 0 : 0; const ctl = document.querySelector('.ctl').getBoundingClientRect(), card = document.querySelector('.card').getBoundingClientRect();
+    return { x:8, y:ctl.bottom + 6, w:W - 16, h:card.top - ctl.bottom - 12 }; }
+  const l = document.querySelector('.ctl').getBoundingClientRect().right + 14, r = document.querySelector('.card').getBoundingClientRect().left - 14;
+  return { x:l, y:80, w:r - l, h:H - 96 };
+}
+function frame(x, y, w, h, title, sub){
+  g.fillStyle = 'rgba(10,12,20,.55)'; g.strokeStyle = '#232a3d'; g.lineWidth = 1;
+  g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); g.stroke();
+  g.fillStyle = '#ecebf2'; g.font = '600 13px Jost, sans-serif'; g.textBaseline = 'top'; g.fillText(title, x + 12, y + 10);
+  g.fillStyle = '#9a9fb3'; g.font = '400 11.5px "IBM Plex Sans", sans-serif'; g.fillText(sub, x + 12, y + 28);
+}
+function arrow(ctx, x0, y0, x1, y1, col, wdt=2.5){
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0), hs = Math.min(10, L*.35);
+  ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = wdt; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(a)*hs*.6, y1 - Math.sin(a)*hs*.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - Math.cos(a - .4)*hs, y1 - Math.sin(a - .4)*hs); ctx.lineTo(x1 - Math.cos(a + .4)*hs, y1 - Math.sin(a + .4)*hs); ctx.closePath(); ctx.fill();
+}
+function earthDisc(x, y, r){
+  const gr = g.createRadialGradient(x - r*.35, y - r*.35, r*.1, x, y, r); gr.addColorStop(0, '#9fd0ff'); gr.addColorStop(.6, '#2f6fc4'); gr.addColorStop(1, '#0d2a55');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(159,208,255,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 2, 0, 7); g.stroke();
+}
+function ship(x, y, ang, col){
+  g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 1.6;
+  g.fillRect(-3, -3, 6, 6); g.beginPath(); g.moveTo(-1, -3); g.lineTo(-1, -13); g.moveTo(-1, 3); g.lineTo(-1, 13); g.stroke();   // paneles solares (no a escala)
+  g.restore();
+}
+const T0 = Date.UTC(2026, 11, 3, 20, 14);
+function drawEarthView(A, G){
+  frame(A.x, A.y, A.w, A.h, 'Desde la Tierra', 'Tierra quieta y a escala: la nave entra y sale igual de rápido.');
+  const cx = A.x + A.w/2, cy = A.y + A.h/2 + 14, span = Math.max(26000, G.rp*3.2), sc = Math.min(A.w, A.h - 50)/(2*span);
+  const P = p => [cx + p[0]*sc, cy - p[1]*sc];
+  g.save(); g.beginPath(); g.roundRect(A.x, A.y + 44, A.w, A.h - 44, 10); g.clip();
+  // flecha al Sol y hacia donde va la Tierra
+  g.fillStyle = '#ffc94a'; g.font = '600 11px Jost, sans-serif'; g.textBaseline = 'middle';
+  arrow(g, cx, A.y + 92, cx, A.y + 60, 'rgba(255,201,74,.8)', 2); g.fillText('hacia el Sol', cx + 8, A.y + 70);
+  arrow(g, A.x + A.w - 120, A.y + A.h - 22, A.x + A.w - 40, A.y + A.h - 22, 'rgba(111,178,255,.8)', 2); g.fillStyle = '#6fb2ff'; g.fillText('la Tierra avanza', A.x + A.w - 214, A.y + A.h - 22);
+  // camino completo
+  g.strokeStyle = 'rgba(199,166,255,.25)'; g.lineWidth = 1.5; g.setLineDash([4,4]); g.beginPath();
+  const Fm = anomaly(G, 72*3600); for (let k=-300;k<=300;k++){ const q = P(stateF(G, k/300*Fm).p); k===-300 ? g.moveTo(...q) : g.lineTo(...q); } g.stroke(); g.setLineDash([]);
+  // recorrido hecho
+  g.strokeStyle = '#c7a6ff'; g.lineWidth = 2.2; g.beginPath(); const F0 = -Fm, F1 = anomaly(G, t);
+  for (let k=0;k<=300;k++){ const q = P(stateF(G, F0 + (F1 - F0)*k/300).p); k ? g.lineTo(...q) : g.moveTo(...q); } g.stroke();
+  earthDisc(cx, cy, Math.max(3, RE*sc));
+  // altura del paso
+  const pp = P([G.rp*Math.cos(G.thP), G.rp*Math.sin(G.thP)]);
+  g.strokeStyle = 'rgba(255,255,255,.4)'; g.setLineDash([2,3]); g.beginPath(); g.moveTo(cx + RE*sc*Math.cos(G.thP), cy - RE*sc*Math.sin(G.thP)); g.lineTo(...pp); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#ecebf2'; g.font = '500 11px "IBM Plex Mono", monospace'; g.textBaseline = 'middle';
+  const lx = pp[0] + (Math.cos(G.thP) >= 0 ? 8 : -8), al = Math.cos(G.thP) >= 0 ? 'left' : 'right'; g.textAlign = al; g.fillText(nk(alt) + ' km', lx, pp[1] + 12); g.textAlign = 'left';
+  const S = relState(G, t), q = P(S.p); ship(q[0], q[1], -Math.atan2(S.v[1], S.v[0]), '#ffffff');
+  arrow(g, q[0], q[1], q[0] + S.v[0]*4, q[1] - S.v[1]*4, '#c7a6ff', 2);
+  g.restore();
+}
+function drawSunView(A, G){
+  frame(A.x, A.y, A.w, A.h, 'Desde el Sol', 'La Tierra corre a 30 km/s. Puntos: cada 6 horas.');
+  const span = 5.2e6, sc = Math.min(A.w*.92/(2*span), (A.h - 60)/(1.25*span));
+  const cx = A.x + A.w/2, cy = A.y + 50 + (A.h - 60)*0.42;
+  const P = p => [cx + p[0]*sc, cy - p[1]*sc];
+  g.save(); g.beginPath(); g.roundRect(A.x, A.y + 44, A.w, A.h - 44, 10); g.clip();
+  // órbita de la Tierra
+  g.strokeStyle = 'rgba(111,178,255,.35)'; g.lineWidth = 1.5; g.beginPath();
+  for (let k=-100;k<=100;k++){ const q = P(earthPos(k/100*4*86400)); k===-100 ? g.moveTo(...q) : g.lineTo(...q); } g.stroke();
+  // camino sin la Tierra: línea recta con la velocidad de antes
+  g.strokeStyle = 'rgba(255,159,90,.45)'; g.setLineDash([5,5]); g.beginPath();
+  for (let k=0;k<=1;k++){ const ts = -3*86400 + k*6*86400, s0 = relState(G, -3*86400).p, e0 = earthPos(-3*86400);
+    const p = [e0[0] + s0[0] + G.vin[0]*(ts + 3*86400), e0[1] + s0[1] + G.vin[1]*(ts + 3*86400)]; const q = P(p); k ? g.lineTo(...q) : g.moveTo(...q); } g.stroke(); g.setLineDash([]);
+  // la nave: recorrido hecho, con puntos cada 6 h
+  const pos = ts => { const e = earthPos(ts), r = relState(G, ts).p; return [e[0] + r[0], e[1] + r[1]]; };
+  g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath();
+  for (let k=0;k<=200;k++){ const ts = -3*86400 + (t + 3*86400)*k/200, q = P(pos(ts)); k ? g.lineTo(...q) : g.moveTo(...q); } g.stroke();
+  g.fillStyle = '#ffffff'; for (let ts=-3*86400; ts<=t; ts+=6*3600){ const q = P(pos(ts)); g.beginPath(); g.arc(q[0], q[1], 2, 0, 7); g.fill(); }
+  // la Tierra (agrandada) y la nave
+  const ep = P(earthPos(t)); earthDisc(ep[0], ep[1], 7);
+  g.fillStyle = '#6fb2ff'; g.font = '600 11px Jost, sans-serif'; g.textBaseline = 'middle'; g.fillText('Tierra (agrandada)', ep[0] + 12, ep[1] + 16);
+  const S = relState(G, t), ev = earthVel(t), hv = [ev[0] + S.v[0], ev[1] + S.v[1]], q = P(pos(t));
+  ship(q[0], q[1], -Math.atan2(hv[1], hv[0]), '#ffffff');
+  arrow(g, q[0], q[1], q[0] + hv[0]*2.6, q[1] - hv[1]*2.6, t < 0 ? '#ff9f5a' : '#7ee2a8', 2.2);
+  g.fillStyle = '#ffc94a'; g.font = '600 11px Jost, sans-serif'; arrow(g, A.x + 40, A.y + 92, A.x + 40, A.y + 60, 'rgba(255,201,74,.8)', 2); g.fillText('el Sol está a 150 millones de km', A.x + 50, A.y + 70);
+  g.fillStyle = 'rgba(255,159,90,.8)'; g.font = '400 11px "IBM Plex Sans", sans-serif'; g.fillText('- - camino si la Tierra no estuviera', A.x + 12, A.y + A.h - 16);
+  // escala
+  const L = 1e6*sc; g.strokeStyle = '#9a9fb3'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(A.x + A.w - 20 - L, A.y + A.h - 16); g.lineTo(A.x + A.w - 20, A.y + A.h - 16); g.stroke();
+  g.fillStyle = '#9a9fb3'; g.textAlign = 'right'; g.fillText('1 millón de km', A.x + A.w - 20, A.y + A.h - 28); g.textAlign = 'left';
+  g.restore();
+}
+function drawVec(G){
+  const w = vec.clientWidth, h = vec.clientHeight; if (!w) return;
+  if (vec.width !== w*DPR){ vec.width = w*DPR; vec.height = h*DPR; }
+  vg.setTransform(DPR,0,0,DPR,0,0); vg.clearRect(0,0,w,h);
+  const sc = (w - 30)/45, ox = 12, oy = h*.56, P = v => [ox + v[0]*sc, oy - v[1]*sc];
+  const S = relState(G, t), ev = [VEARTH, 0];
+  arrow(vg, ox, oy, ...P(ev), '#6fb2ff', 3);
+  const vi = [VINF*Math.cos(TH_IN), VINF*Math.sin(TH_IN)], vo = [VINF*Math.cos(G.thOut), VINF*Math.sin(G.thOut)];
+  // velocidad de la nave respecto a la Tierra, puesta al final de la flecha de la Tierra
+  const E = P(ev);
+  vg.globalAlpha = .45; arrow(vg, ...E, E[0] + vi[0]*sc, E[1] - vi[1]*sc, '#c7a6ff', 2); arrow(vg, ...E, E[0] + vo[0]*sc, E[1] - vo[1]*sc, '#c7a6ff', 2); vg.globalAlpha = 1;
+  arrow(vg, ox, oy, ...P(G.vin), '#ff9f5a', 2.5);
+  arrow(vg, ox, oy, ...P(G.vout), '#7ee2a8', 2.5);
+  // círculo de v∞: la nave puede salir en cualquier dirección, siempre con la misma rapidez respecto a la Tierra
+  vg.strokeStyle = 'rgba(199,166,255,.35)'; vg.setLineDash([3,3]); vg.beginPath(); vg.arc(E[0], E[1], VINF*sc, 0, 7); vg.stroke(); vg.setLineDash([]);
+  vg.fillStyle = '#9a9fb3'; vg.font = '500 10.5px "IBM Plex Mono", monospace'; vg.textBaseline = 'top';
+  vg.fillText('km/s · la flecha morada siempre mide 11,57', 6, 6);
+}
+function draw(){
+  const G = geom(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
+  // estrellas
+  g.fillStyle = 'rgba(154,163,192,.6)'; for (let i=0;i<220;i++){ const x = (i*7919 % 1000)/1000*W, y = (i*6271 % 1000)/1000*H; g.fillRect(x, y, 1, 1); }
+  const A = area();
+  if (view === 'both'){ const h2 = (A.h - 10)/2; drawEarthView({ x:A.x, y:A.y, w:A.w, h:h2 }, G); drawSunView({ x:A.x, y:A.y + h2 + 10, w:A.w, h:h2 }, G); }
+  else if (view === 'earth') drawEarthView(A, G); else drawSunView(A, G);
+  drawVec(G);
+  // números
+  const S = relState(G, t), ev = earthVel(t), hv = Math.hypot(ev[0] + S.v[0], ev[1] + S.v[1]);
+  $('vE').textContent = nf(Math.hypot(...S.v), 2) + ' km/s'; $('vS').textContent = nf(hv, 2) + ' km/s';
+  $('dE').textContent = nk(Math.hypot(...S.p)) + ' km'; $('tu').textContent = nf(G.delta/D2R, 1) + '°';
+  const h = t/3600, sign = h < 0 ? '−' : '+', hh = Math.abs(h);
+  const d = new Date(T0 + t*1000);
+  $('time').textContent = `${sign}${Math.floor(hh)} h ${String(Math.floor(hh%1*60)).padStart(2,'0')} min · ${d.toLocaleString('es-EC', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'America/Guayaquil' })} (Guayaquil)`;
+  const dv = G.hout - G.hin;
+  $('gain').innerHTML = `Desde el Sol: de <b>${nf(G.hin,2)}</b> a <b>${nf(G.hout,2)} km/s</b> → <b class="${dv>=0?'up':'down'}">${dv>=0?'gana':'pierde'} ${nf(Math.abs(dv),2)} km/s</b> (${nk(Math.abs(dv)*3600)} km/h).`;
+}
+function loop(ts0){ let last = performance.now(); (function f(){ const now = performance.now(), dt = Math.min(.1, (now - last)/1000); last = now;
+  if (playing){ const near = Math.abs(t) < 4*3600 ? .25 : 1; t += dt*spd*3600*near*(view==='sun' ? 3 : 1); if (t > 72*3600){ t = 72*3600; playing = false; $('play').textContent = 'Seguir'; $('play').setAttribute('aria-pressed','false'); } }
+  draw(); requestAnimationFrame(f); })(); }
+
+/* ---------- Mandos ---------- */
+const altS = $('alt'); altS.value = sFromAlt(alt);
+function setAlt(a){ alt = a; $('altv').textContent = nk(a) + ' km' + (Math.abs(a - ALT_REAL) < 30 ? ' (real)' : ''); altS.value = sFromAlt(a); }
+altS.oninput = () => { let a = altFromS(+altS.value); if (Math.abs(a - ALT_REAL)/ALT_REAL < .06) a = ALT_REAL; setAlt(a); };
+document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { side = +b.dataset.side; document.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', x===b)); });
+$('real').onclick = () => { setAlt(ALT_REAL); document.querySelector('[data-side="1"]').click(); t = -36*3600; playing = true; $('play').textContent = 'Pausa'; $('play').setAttribute('aria-pressed','true'); };
+$('play').onclick = () => { playing = !playing; if (playing && t >= 72*3600) t = -72*3600; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+$('again').onclick = () => { t = -36*3600; playing = true; $('play').textContent = 'Pausa'; $('play').setAttribute('aria-pressed','true'); };
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = +b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x===b)); });
+document.querySelectorAll('[data-view]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.view===view); b.onclick = () => { view = b.dataset.view; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x===b)); }; });
+setAlt(ALT_REAL);
+
+/* ---------- Textos ---------- */
+const G0 = (() => { const s = alt; alt = ALT_REAL; const G = geom(); alt = s; return G; })();
+const dvEarth = MASS*2*VINF*1000*Math.sin(G0.delta/2)/MEARTH;   // m/s que pierde (o gana) la Tierra
+const TXT = {
+columpio: () => `<h3>El truco del columpio</h3>
+<p>Para llegar a Júpiter hace falta muchísima velocidad, y el combustible pesa. Por eso las naves «se cuelgan» de un planeta al pasar: la gravedad del planeta las dobla y, como el planeta se está moviendo, les regala parte de su velocidad.</p>
+<p>El <b>3 de diciembre de 2026 a las 15:14 de Guayaquil</b> (20:14 UTC), la nave <b>Europa Clipper</b> de la NASA pasó a <b>3 228 km</b> sobre la Tierra. Fue su segundo «columpio»: el primero fue en Marte, el 1 de marzo de 2025.</p>
+<h4>¿Quién paga la velocidad?</h4>
+<p>La Tierra. La nave gana velocidad y la Tierra pierde exactamente la misma cantidad de movimiento. Pero la Tierra pesa unas 10<sup>21</sup> veces más que la nave (unos 6 000 kg), así que su frenazo es de unos <b>${dvEarth.toExponential(1).replace('.',',').replace('e-',' × 10⁻').replace(/(\d+)$/, m => m.split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''))} m/s</b>. En mil millones de años ese frenazo la correría apenas unos ${nf(dvEarth*3.156e16*100,0)} cm.</p>
+<p class="note">Cálculo: cambio de velocidad de la nave = 2 × 11,57 km/s × sen(${nf(G0.delta/D2R/2,1)}°) ≈ ${nf(2*VINF*Math.sin(G0.delta/2),1)} km/s; multiplicado por 6 000 kg y dividido entre la masa de la Tierra (5,97 × 10²⁴ kg).</p>
+<h4>Pruébalo</h4>
+<ul><li>Baja la altura: cuanto más cerca pasa, más se dobla el camino y más gana.</li>
+<li>Pulsa <b>Por delante</b>: si la nave cruza por delante de la Tierra, la gravedad la frena. Así se hace para ir hacia Mercurio o el Sol.</li>
+<li>Súbela a 400 000 km (como la Luna): casi no pasa nada.</li></ul>`,
+miradas: () => `<h3>Dos miradas del mismo paso</h3>
+<p><b>Desde la Tierra</b> la nave llega, se acelera al caer hacia el planeta (hasta ${nf(G0.vp,1)} km/s en el punto más cercano), y al alejarse se frena. Sale con <b>la misma rapidez con que entró</b>: 11,57 km/s. Lo único que cambia es la dirección: el camino se dobla unos ${nf(G0.delta/D2R,0)}°.</p>
+<p><b>Desde el Sol</b> hay que sumarle la velocidad de la Tierra, que corre a 30,2 km/s alrededor del Sol. Antes del paso, la flecha morada apuntaba «hacia un lado»; después apunta más hacia adelante, en la misma dirección que la Tierra. Al sumarlas, la flecha verde sale más larga que la naranja.</p>
+<div class="f">antes: |30,2 + 11,57 a ${nf(-TH_IN/D2R,1)}°| = ${nf(G0.hin,2)} km/s<br>después: |30,2 + 11,57 a ${nf(Math.abs(G0.thOut)/D2R,1)}°| = ${nf(G0.hout,2)} km/s</div>
+<p>Es como una pelota de tenis que rebota contra una raqueta que avanza: para la raqueta, la pelota rebota igual de rápido; para el público, sale disparada.</p>
+<p class="note">Este dibujo es plano y la Tierra se trata como si estuviera sola. En la realidad el camino de Clipper no estaba del todo en el plano de la órbita terrestre, y con los vectores de JPL Horizons pasa de 35,58 a 39,21 km/s (+3,63 km/s).</p>`,
+clipper: () => `<h3>Europa Clipper</h3>
+<p>Es la nave más grande que la NASA ha construido para explorar otro planeta: sus paneles solares miden <b>30,5 m</b> de punta a punta. Va a Júpiter a estudiar su luna <b>Europa</b>, que esconde un océano de agua salada bajo una capa de hielo.</p>
+<div class="kv">
+<span>Lanzamiento</span><b>14 oct 2024 · Falcon Heavy, LC‑39A</b>
+<span>Columpio en Marte</span><b>1 mar 2025 · a ~884 km</b>
+<span>Columpio en la Tierra</span><b>3 dic 2026 · a 3 228 km</b>
+<span>Llegada a Júpiter</span><b>abril de 2030</b>
+<span>Sobrevuelos de Europa</span><b>49</b>
+<span>Viaje total</span><b>≈ 2 900 millones de km</b>
+<span>Masa</span><b>unos 6 000 kg con combustible</b>
+</div>
+<h4>En Marte frenó, en la Tierra aceleró</h4>
+<p>En Marte pasó de unos 24,5 a 22,5 km/s respecto al Sol (JPL): ese frenazo la puso en una órbita que la trajo de vuelta a la Tierra. En la Tierra, en cambio, pasó por detrás y ganó velocidad rumbo a Júpiter.</p>
+<h4>Aprovechó para probar sus instrumentos</h4>
+<p>Según la NASA, los nueve instrumentos estaban encendidos durante el paso. El magnetómetro se calibró con el campo magnético de la Tierra, la cámara térmica E‑THEMIS la miró cada 8 horas y el espectrógrafo ultravioleta Europa‑UVS se comparó con un instrumento parecido de la sonda LRO, que orbita la Luna. Hasta el 8 de diciembre de 2026 la NASA aún no había publicado los resultados.</p>`,
+otras: () => `<h3>Otras naves que usaron la Tierra</h3>
+<table><tr><th>Nave</th><th>Fecha</th><th>Altura</th><th>Lo que se sabe</th></tr>
+<tr><td>Galileo</td><td class="n">8 dic 1990</td><td class="n">≈ 960 km</td><td>Ganó unos 5,2 km/s rumbo a Júpiter (JPL)</td></tr>
+<tr><td>Galileo</td><td class="n">8 dic 1992</td><td class="n">—</td><td>JPL anticipaba unos 3,7 km/s</td></tr>
+<tr><td>Cassini</td><td class="n">18 ago 1999</td><td class="n">1 171 km</td><td>Ganó 5,5 km/s rumbo a Saturno (JPL)</td></tr>
+<tr><td>Rosetta</td><td class="n">4 mar 2005</td><td class="n">1 954,7 km</td><td>Pasó a 38 000 km/h respecto a la Tierra (ESA)</td></tr>
+<tr><td>Juno</td><td class="n">9 oct 2013</td><td class="n">≈ 559 km</td><td>JPL publicó dos cifras distintas de ganancia (7,3 y 3,9 km/s), medidas de forma distinta</td></tr>
+<tr><td>Europa Clipper</td><td class="n">3 dic 2026</td><td class="n">3 228 km</td><td>NASA no publicó la ganancia; con los vectores de JPL Horizons, unos 3,6 km/s</td></tr></table>
+<p>Las sondas Voyager usaron Júpiter y Saturno de la misma forma. Parker Solar Probe, en cambio, usa Venus para <b>frenar</b> y acercarse cada vez más al Sol: prueba el botón <b>Por delante</b>.</p>
+<p class="note">La altura de Galileo en 1990 es la que JPL anunció antes del paso. La de 1992 no la pudimos confirmar en una fuente de la NASA, así que no la ponemos.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Cómo se calcula</h4>
+<ul><li>La nave sigue una <b>hipérbola de Kepler</b> alrededor de la Tierra (μ = 398 600 km³/s²). La rapidez de llegada v∞ = 11,57 km/s y su dirección salen de los vectores de JPL Horizons del 2 dic 2026 que usa el simulador, restándoles la velocidad de la Tierra (Astronomy Engine).</li>
+<li>Con 3 228 km de altura: excentricidad ${nf(G0.e,2)}, desvío ${nf(G0.delta/D2R,1)}° y ${nf(G0.vp,2)} km/s en el punto más cercano.</li>
+<li>Al ajustar una hipérbola a esos vectores de JPL sale un paso a unos 3 340 km de altura, un poco más que los 3 228 km que midió la NASA: los vectores son anteriores a las últimas correcciones y el ajuste ignora al Sol y a la Luna. Por eso aquí usamos la altura de la NASA.</li>
+<li>Desde el Sol: la Tierra en un círculo de 1 UA a 30,20 km/s, más la hipérbola. El dibujo es plano.</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://science.nasa.gov/blogs/europa-clipper/2026/12/03/nasas-europa-clipper-successfully-completes-earth-gravity-assist/" target="_blank" rel="noopener">NASA · Europa Clipper completa con éxito la asistencia de la Tierra (3 dic 2026)</a></li>
+<li><a href="https://science.nasa.gov/blogs/europa-clipper/2026/11/25/nasas-europa-clipper-zooming-by-earth-on-way-to-jupiters-icy-moon/" target="_blank" rel="noopener">NASA · Europa Clipper pasa junto a la Tierra (25 nov 2026)</a> (instrumentos, al oeste de África)</li>
+<li><a href="https://www.jpl.nasa.gov/press-kits/europa-clipper/mission/" target="_blank" rel="noopener">JPL · Kit de prensa de la misión</a></li>
+<li><a href="https://www.nasa.gov/news-release/liftoff-nasas-europa-clipper-sails-toward-ocean-moon-of-jupiter/" target="_blank" rel="noopener">NASA · Lanzamiento (14 oct 2024)</a> (30,5 m, 49 sobrevuelos)</li>
+<li><a href="https://www.jpl.nasa.gov/news/nasas-europa-clipper-uses-mars-to-go-the-distance/" target="_blank" rel="noopener">JPL · El paso por Marte</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a> (Europa Clipper, objeto −159)</li>
+<li><a href="https://www.jpl.nasa.gov/news/cassini-successfully-completes-flyby-of-earth/" target="_blank" rel="noopener">JPL · Cassini pasa junto a la Tierra (1999)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/galileo-earth-flyby/" target="_blank" rel="noopener">JPL · Galileo y la Tierra (1990)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/galileo-heads-towards-second-gravity-assist/" target="_blank" rel="noopener">JPL · Segundo paso de Galileo (1992)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/nasas-jupiter-bound-juno-changes-its-orbit/" target="_blank" rel="noopener">JPL · Juno antes del paso (2013)</a> y <a href="https://www.jpl.nasa.gov/news/nasas-juno-gives-starship-like-view-of-earth-flyby/" target="_blank" rel="noopener">después</a></li>
+<li><a href="https://www.esa.int/Newsroom/Press_Releases/Rosetta_performs_ESA_s_closest-ever_Earth_fly-by" target="_blank" rel="noopener">ESA · Rosetta pasa junto a la Tierra (2005)</a></li>
+<li><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (posición de la Tierra)</li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('columpio');
+window.__ec = { set t(v){ t = v; }, get t(){ return t; }, geom, pause(){ playing = false; }, setAlt, relState };
+loop();
+})();
+</script>
+</body>
+</html>

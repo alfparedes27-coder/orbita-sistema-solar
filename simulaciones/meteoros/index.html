@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Estrellas fugaces · Las Gemínidas</title>
+<meta name="description" content="Una estrella fugaz es un grano de polvo que se quema a unos 100 km de altura. Mira las corrientes de polvo de Swift‑Tuttle, Halley, Encke y Faetón, cómo la Tierra las cruza cada año, y el cielo de Guayaquil la noche de las Gemínidas del 13 al 14 de diciembre de 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: las corrientes de polvo en 3D (o el cielo de Guayaquil) a pantalla completa, calendario a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.88); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#9fd7ff; --acc-ink:#061522; --sun:#ffc94a; --earth:#6fb2ff; --ok:#7ee2a8; --eq:#7fd8ff;
+  --gem:#ffd36b; --per:#9fd7ff; --tau:#ff9f7a; --hal:#c7a6ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl,#sky{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none}
+#gl{cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--gem)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover{border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.date{font:500 13px var(--f-data);margin:2px 0 4px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.count{margin-top:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:rgba(255,211,107,.06);font-size:12.5px;line-height:1.4}
+.count b{font:500 18px var(--f-data);color:var(--gem)}
+.showers{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.sh{display:grid;grid-template-columns:10px 1fr auto;gap:2px 8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02);text-align:left}
+.sh:hover{border-color:var(--line2)}
+.sh.on{border-color:var(--c);background:color-mix(in srgb, var(--c) 12%, transparent)}
+.sh i{width:10px;height:10px;border-radius:50%;background:var(--c);grid-row:span 2}
+.sh b{font:600 13px var(--f-display)}
+.sh small{grid-column:2/4;font-size:11.5px;color:var(--dim)}
+.sh em{font-style:normal;font:500 11px var(--f-data);color:var(--dim)}
+.sh.on em{color:var(--c)}
+.skyc{display:none}
+.sky-mode .skyc{display:block}
+.sky-mode .solc{display:none}
+.skyc label{font-size:12px;color:var(--dim)}
+.rate{margin-top:8px;font-size:12.5px;line-height:1.45}
+.rate b{font-family:var(--f-data);font-weight:500;color:var(--gem)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--gem)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2{display:none}
+  .date{font-size:11.5px;margin:0}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .count{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .count b{font-size:14px}
+  .showers{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin-top:5px;gap:4px}
+  .sh{flex:none;padding:3px 7px;grid-template-columns:8px auto auto}
+  .sh i{width:8px;height:8px;grid-row:auto}
+  .sh b{font-size:11.5px}
+  .sh small{display:none}
+  .rate{font-size:11.5px;margin-top:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:27vh}
+  .toast{bottom:calc(27vh + 26px + var(--bot))}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Las órbitas de los cometas con sus corrientes de polvo y la Tierra cruzándolas"></canvas>
+<canvas id="sky" hidden aria-label="El cielo de Guayaquil con las estrellas fugaces saliendo del radiante"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Lluvias de meteoros · datos reales</div><h1>¿De dónde salen las estrellas fugaces?</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="space" aria-pressed="true">Corrientes de polvo</button>
+    <button class="chip" data-view="sky" aria-pressed="false">El cielo de Guayaquil</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Calendario" id="ctl">
+  <div class="solc">
+    <h2>Calendario</h2>
+    <div class="date" id="date">—</div>
+    <input type="range" id="day" min="0" max="730" step="0.05" aria-label="Fecha">
+    <div class="row" role="group" aria-label="Velocidad">
+      <button class="chip" data-spd="0" aria-pressed="false">Pausa</button>
+      <button class="chip" data-spd="1" aria-pressed="false">1 día/s</button>
+      <button class="chip" data-spd="6" aria-pressed="true">6 días/s</button>
+      <button class="chip" data-spd="20" aria-pressed="false">20 días/s</button>
+      <button class="chip" id="today">Hoy</button>
+    </div>
+  </div>
+  <div class="skyc">
+    <h2>La noche del 13 al 14 de diciembre de 2026</h2>
+    <div class="date" id="sdate">—</div>
+    <label for="hour">Hora en Guayaquil</label>
+    <input type="range" id="hour" min="18" max="30" step="0.01" value="22.5" aria-label="Hora de la noche">
+    <div class="row" role="group" aria-label="Reloj">
+      <button class="chip" id="splay" aria-pressed="true">Pausa</button>
+      <button class="chip" data-h="20.4">Sale el radiante</button>
+      <button class="chip" data-h="22.2">Se pone la Luna</button>
+      <button class="chip" data-h="26.28">Radiante más alto</button>
+      <button class="chip" id="look" aria-pressed="false">Mirar al norte</button>
+    </div>
+    <div class="rate" id="rate">—</div>
+  </div>
+  <div class="count" id="count">—</div>
+  <div class="showers" id="showers"></div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="que" aria-pressed="true">¿Qué es?</button>
+    <button data-tab="corr" aria-pressed="false">Corrientes</button>
+    <button data-tab="gem" aria-pressed="false">Gemínidas 2026</button>
+    <button data-tab="rad" aria-pressed="false">El radiante</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div id="labels"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, J2000 = 2451545.0, AUKM = 149597870.7;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ',');
+const jdOf = (y,m,d,h=0) => Date.UTC(y,m-1,d,h)/86400000 + 2440587.5;
+const dateOf = jd => new Date((jd - 2440587.5)*86400000);
+const fmt = jd => dateOf(jd).toLocaleDateString('es-EC', { day:'numeric', month:'long', year:'numeric', timeZone:'America/Guayaquil' });
+
+/* ---------- Datos reales ----------
+   Órbitas de los cometas: elementos de JPL Small-Body Database que usa el simulador principal (a, e, i, Ω, ω, paso por el perihelio).
+   3200 Faetón: a = 1,2714 UA, e = 0,8899, i = 22,260°, Ω = 265,22°, ω = 322,19° (JPL SBDB, copiados de su ficha: aproximados).
+   Lluvias: calendario 2026 de la International Meteor Organization (IMO): fechas de actividad, máximo, ZHR, velocidad y radiante. */
+const BODIES = {
+  swift:  { name:'109P/Swift‑Tuttle', a:26.0920694978266, e:0.963225755046038, i:113.453816997171, om:139.3811920815948, w:152.9821676305871, tp:2448968.499784556, col:0x9fd7ff },
+  halley: { name:'1P/Halley', a:17.92863504856923, e:0.9679359956953211, i:162.1905300439129, om:59.09894720612437, w:112.2414314637764, tp:2446469.973616147, col:0xc7a6ff },
+  encke:  { name:'2P/Encke', a:2.218384373014493, e:0.846979230409067, i:11.33886832759377, om:334.01423065, w:187.2845404331129, tp:2460240.032679871, col:0xff9f7a },
+  faeton: { name:'3200 Faetón', a:1.2714, e:0.8899, i:22.260, om:265.22, w:322.19, tp:null, col:0xffd36b },
+};
+// [nombre, padre, inicio, máximo, fin (mes, día), ZHR, km/s, α, δ, color css]
+const SHOWERS = [
+  { id:'eta', name:'Eta Acuáridas', parent:'halley', start:[4,19], peak:[5,6], end:[5,28], zhr:50, v:66, ra:338, dec:-1, c:'#c7a6ff' },
+  { id:'per', name:'Perseidas', parent:'swift', start:[7,17], peak:[8,13], end:[8,24], zhr:100, v:59, ra:48, dec:58, c:'#9fd7ff' },
+  { id:'ori', name:'Oriónidas', parent:'halley', start:[10,2], peak:[10,21], end:[11,7], zhr:20, v:66, ra:95, dec:16, c:'#c7a6ff' },
+  { id:'sta', name:'Táuridas del sur', parent:'encke', start:[9,20], peak:[11,5], end:[11,20], zhr:7, v:27, ra:52, dec:15, c:'#ff9f7a' },
+  { id:'nta', name:'Táuridas del norte', parent:'encke', start:[10,20], peak:[11,12], end:[12,10], zhr:5, v:29, ra:58, dec:22, c:'#ff9f7a' },
+  { id:'gem', name:'Gemínidas', parent:'faeton', start:[12,4], peak:[12,14], end:[12,20], zhr:150, v:35, ra:112, dec:33, c:'#ffd36b' },
+];
+const GEM_PEAK = Date.UTC(2026,11,14,14)/86400000 + 2440587.5;   // IMO: 14 dic 2026, hacia las 14 h UT
+const EARTH = { el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] };
+
+function kepler(M, e){ let E = e < .8 ? M : Math.PI*Math.sign(M||1); for (let k=0;k<40;k++){ const d = (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); E -= d; if (Math.abs(d) < 1e-10) break; } return E; }
+function posEl(a, e, I, O, w, M){
+  const E = kepler(M, e), xp = a*(Math.cos(E) - e), yp = a*Math.sqrt(1 - e*e)*Math.sin(E);
+  const om = w*D2R, Om = O*D2R, i = I*D2R, co = Math.cos(om), so = Math.sin(om), cO = Math.cos(Om), sO = Math.sin(Om), ci = Math.cos(i), si = Math.sin(i);
+  return [ (co*cO - so*sO*ci)*xp + (-so*cO - co*sO*ci)*yp, (co*sO + so*cO*ci)*xp + (-so*sO + co*cO*ci)*yp, (so*si)*xp + (co*si)*yp ];
+}
+function earthPos(jd){ const T = (jd - J2000)/36525, [a,e,I,L,wb,O] = EARTH.el.map((x,k) => x + EARTH.rate[k]*T);
+  const M = (((L - wb) % 360 + 540) % 360 - 180)*D2R; return posEl(a, e, I, O, wb - O, M); }
+const meanAnom = (b, jd) => { const n = 0.01720209895/Math.pow(b.a, 1.5); let M = n*(jd - b.tp); M = ((M + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI; return M; };
+
+/* ---------- Escena 3D ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 5000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = .4; controls.maxDistance = 140;
+camera.position.set(1.1, 2.4, 2.6);
+const toV = p => new THREE.Vector3(p[0], p[2], -p[1]);
+// estrellas
+{ const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3); let s = 3; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*Math.PI*2, r = 2000; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x8f98b8, size:1.2, sizeAttenuation:false }))); }
+const sun = new THREE.Mesh(new THREE.SphereGeometry(.04,32,16), new THREE.MeshBasicMaterial({ color:0xffd27a })); scene.add(sun);
+{ const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,220,140,.9)'); gr.addColorStop(.3,'rgba(255,190,90,.3)'); gr.addColorStop(1,'rgba(255,170,60,0)'); g.fillStyle = gr; g.fillRect(0,0,128,128);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(c), depthWrite:false, blending:THREE.AdditiveBlending })); sp.scale.set(.5,.5,1); scene.add(sp); }
+// órbita de la Tierra
+{ const pts = []; for (let k=0;k<=360;k++) pts.push(toV(earthPos(J2000 + k*365.256/360)));
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0x6fb2ff, transparent:true, opacity:.6 }))); }
+const earth = new THREE.Mesh(new THREE.SphereGeometry(.03,24,16), new THREE.MeshBasicMaterial({ color:0x6fb2ff })); scene.add(earth);
+const earthHalo = new THREE.Mesh(new THREE.RingGeometry(.05,.058,48), new THREE.MeshBasicMaterial({ color:0x6fb2ff, transparent:true, opacity:.7, side:THREE.DoubleSide })); scene.add(earthHalo);
+// órbitas y corrientes de polvo
+const STREAM = {};
+let seed = 21; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647, gauss = () => Math.sqrt(-2*Math.log(rnd() + 1e-12))*Math.cos(2*Math.PI*rnd());
+for (const [k, b] of Object.entries(BODIES)){
+  const pts = []; for (let j=0;j<=1440;j++){ const E = -Math.PI + 2*Math.PI*j/1440, M = E - b.e*Math.sin(E); pts.push(toV(posEl(b.a, b.e, b.i, b.om, b.w, M))); }
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:b.col, transparent:true, opacity:.75 })); scene.add(line);
+  // granos: la misma órbita con pequeñas diferencias, repartidos por toda la vuelta (el polvo se esparce a lo largo de siglos)
+  const N = k === 'faeton' || k === 'encke' ? 2600 : 3600, spread = k === 'encke' ? .05 : k === 'faeton' ? .012 : .02;
+  const el = [];
+  for (let j=0;j<N;j++) el.push({ a:b.a*(1 + gauss()*spread*.5), e:Math.min(.995, b.e + gauss()*spread*.05), i:b.i + gauss()*spread*20, om:b.om + gauss()*spread*20, w:b.w + gauss()*spread*20, M0:rnd()*2*Math.PI });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N*3), 3));
+  const mat = new THREE.PointsMaterial({ color:b.col, size:2, sizeAttenuation:false, transparent:true, opacity:.55, depthWrite:false, blending:THREE.AdditiveBlending });
+  const pts3 = new THREE.Points(geo, mat); scene.add(pts3);
+  STREAM[k] = { b, line, pts:pts3, el, geo };
+}
+// cometas con fecha de perihelio: un punto que dice dónde está el cometa
+for (const k of ['swift','halley','encke']){ const m = new THREE.Mesh(new THREE.SphereGeometry(.025,16,8), new THREE.MeshBasicMaterial({ color:BODIES[k].col })); scene.add(m); STREAM[k].mark = m; }
+function updateStreams(jd){
+  for (const k in STREAM){ const S = STREAM[k], arr = S.geo.attributes.position.array;
+    // los granos avanzan por la órbita (muy lento, para que se vea el «tubo»)
+    for (let j=0;j<S.el.length;j++){ const q = S.el[j], n = 0.01720209895/Math.pow(q.a, 1.5), M = q.M0 + n*(jd - J2000)*.02;
+      const p = posEl(q.a, q.e, q.i, q.om, q.w, ((M + Math.PI) % (2*Math.PI)) - Math.PI); arr[j*3] = p[0]; arr[j*3+1] = p[2]; arr[j*3+2] = -p[1]; }
+    S.geo.attributes.position.needsUpdate = true;
+    if (S.mark){ const b = S.b; S.mark.position.copy(toV(posEl(b.a, b.e, b.i, b.om, b.w, meanAnom(b, jd)))); }
+  }
+}
+
+/* ---------- Tiempo y calendario ---------- */
+const JD0 = jdOf(2026,1,1), NOW = Date.now()/86400000 + 2440587.5;
+let jd = Math.min(Math.max(NOW, JD0), JD0 + 730), spd = 6, view = 'space', lastActive = '';
+const daySl = $('day'); daySl.value = jd - JD0;
+daySl.oninput = () => { jd = JD0 + +daySl.value; };
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = +b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x===b)); });
+$('today').onclick = () => { jd = NOW; };
+function showerDates(s, year){ const j = (md, y) => jdOf(y, md[0], md[1]); let a = j(s.start, year), b = j(s.end, year); return { a, b, p:j(s.peak, year) }; }
+function activeShowers(jd){ const y = dateOf(jd).getUTCFullYear(); return SHOWERS.filter(s => { const d = showerDates(s, y); return jd >= d.a && jd <= d.b + 1; }); }
+function nextPeak(s, jd){ const y = dateOf(jd).getUTCFullYear(); let d = showerDates(s, y); if (d.b + 1 < jd) d = showerDates(s, y + 1); return d; }
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function buildList(){
+  const el = $('showers'); el.innerHTML = '';
+  for (const s of SHOWERS){ const b = document.createElement('button'); b.className = 'sh'; b.style.setProperty('--c', s.c); b.dataset.id = s.id;
+    b.innerHTML = `<i></i><b>${s.name}</b><em>${s.peak[1]} ${MES[s.peak[0]-1]}</em><small>De ${BODIES[s.parent].name} · hasta ${s.zhr}/h · ${s.v} km/s</small>`;
+    b.onclick = () => { const d = nextPeak(s, jd); jd = d.p; spd = 0; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x.dataset.spd==='0')); focusShower(s); };
+    el.appendChild(b); }
+}
+buildList();
+let hi = null;
+function focusShower(s){ hi = s.parent; for (const k in STREAM){ const on = k === s.parent; STREAM[k].pts.material.opacity = on ? .85 : .18; STREAM[k].line.material.opacity = on ? .9 : .25; }
+  toast(`<b>${s.name}</b>: la Tierra cruza el polvo de ${BODIES[s.parent].name} cerca del ${s.peak[1]} de ${MES[s.peak[0]-1]}.`); }
+function updateUI(){
+  $('date').textContent = fmt(jd);
+  const act = activeShowers(jd), ids = act.map(s => s.id).join();
+  document.querySelectorAll('.sh').forEach(b => b.classList.toggle('on', act.some(s => s.id === b.dataset.id)));
+  if (ids !== lastActive){ lastActive = ids; if (act.length && view === 'space') toast(`La Tierra está dentro del polvo: <b>${act.map(s => s.name).join(' y ')}</b>.`); }
+  const dd = GEM_PEAK - NOW;
+  $('count').innerHTML = dd > 0 ? `Faltan <b>${nf(dd,1)}</b> días para el máximo de las <b>Gemínidas</b> (14 dic 2026). La mejor noche desde Ecuador: del 13 al 14.` :
+    dd > -6 ? `Las <b>Gemínidas</b> tuvieron su máximo el 14 dic 2026. Siguen activas hasta el 20 de diciembre.` : `Próximas Gemínidas: 4 al 20 de diciembre de cada año.`;
+}
+
+/* ---------- El cielo de Guayaquil ---------- */
+const OBS = { lat:-2.19, lon:-79.89 };
+let skyData = null; fetch('../../datos/cielo.json').then(r => r.json()).then(d => skyData = d).catch(() => {});
+const sky = $('sky'), sg = sky.getContext('2d');
+let hour = 22.5, splay = true, lookNorth = false;
+const hourSl = $('hour'); hourSl.oninput = () => { hour = +hourSl.value; };
+$('splay').onclick = () => { splay = !splay; $('splay').textContent = splay ? 'Pausa' : 'Seguir'; $('splay').setAttribute('aria-pressed', splay); };
+document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { hour = +b.dataset.h; });
+$('look').onclick = () => { lookNorth = !lookNorth; $('look').setAttribute('aria-pressed', lookNorth); };
+const skyJD = () => jdOf(2026,12,13) + (hour + 5)/24;          // hora de Guayaquil = UTC − 5
+function lst(jdv){ const T = (jdv - J2000)/36525; let g = 280.46061837 + 360.98564736629*(jdv - J2000) + 0.000387933*T*T; return ((g + OBS.lon) % 360 + 360) % 360; }
+function altaz(ra, dec, L){ const H = (L - ra)*D2R, d = dec*D2R, p = OBS.lat*D2R;
+  const alt = Math.asin(Math.sin(d)*Math.sin(p) + Math.cos(d)*Math.cos(p)*Math.cos(H));
+  const az = Math.atan2(-Math.cos(d)*Math.sin(H), Math.sin(d)*Math.cos(p) - Math.cos(d)*Math.sin(p)*Math.cos(H));
+  return [alt/D2R, (az/D2R + 360) % 360]; }
+const altazVec = (alt, az) => [Math.cos(alt*D2R)*Math.sin(az*D2R), Math.cos(alt*D2R)*Math.cos(az*D2R), Math.sin(alt*D2R)];   // x = este, y = norte, z = cénit
+const vecAltaz = v => [Math.asin(Math.max(-1, Math.min(1, v[2])))/D2R, (Math.atan2(v[0], v[1])/D2R + 360) % 360];
+function moonAltaz(jdv){ try { const A = window.Astronomy; if (!A) return null; const d = dateOf(jdv), ob = new A.Observer(OBS.lat, OBS.lon, 4);
+  const eq = A.Equator(A.Body.Moon, d, ob, true, true), hz = A.Horizon(d, ob, eq.ra, eq.dec, 'normal'); const ill = A.Illumination(A.Body.Moon, d); return { alt:hz.altitude, az:hz.azimuth, k:ill.phase_fraction }; } catch(e){ return null; } }
+let meteors = [], spawnAcc = 0, lastSky = performance.now(), seen = 0;
+function project(alt, az, cx, cy, R){
+  if (!lookNorth){ const r = (90 - alt)/90*R, a = az*D2R; return [cx - r*Math.sin(a), cy - r*Math.cos(a)]; }   // cénit al centro, norte arriba, este a la izquierda (mirando hacia arriba)
+  // mirando al norte: horizonte abajo, de oeste (izq.) a este (der.) pasando por el norte
+  let d = ((az + 540) % 360) - 180; return [cx + d/100*R*1.25, cy + R*.62 - alt/90*R*1.35];
+}
+function drawSky(){
+  const now = performance.now(), dt = Math.min(.1, (now - lastSky)/1000); lastSky = now;
+  if (splay){ hour += dt/60*4; if (hour > 30) hour = 18; hourSl.value = hour; }   // 4 minutos de reloj por segundo
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio, 2); if (sky.width !== W*dpr){ sky.width = W*dpr; sky.height = H*dpr; }
+  sg.setTransform(dpr,0,0,dpr,0,0);
+  const mob = W < 980, ctlB = $('ctl').getBoundingClientRect(), cardB = document.querySelector('.card').getBoundingClientRect();
+  const x0 = mob ? 0 : ctlB.right, x1 = mob ? W : cardB.left, y0 = mob ? ctlB.bottom : 60, y1 = mob ? cardB.top : H;
+  const cx = (x0 + x1)/2, cy = (y0 + y1)/2 + (mob ? 0 : 10), R = Math.max(60, Math.min((x1 - x0)*.46, (y1 - y0)*.46));
+  const jdv = skyJD(), L = lst(jdv), moon = moonAltaz(jdv);
+  // el Sol: para saber si ya es de noche
+  const sunAlt = (() => { try { const A = window.Astronomy, d = dateOf(jdv), ob = new A.Observer(OBS.lat, OBS.lon, 4), eq = A.Equator(A.Body.Sun, d, ob, true, true); return A.Horizon(d, ob, eq.ra, eq.dec, 'normal').altitude; } catch(e){ return -30; } })();
+  sg.fillStyle = '#020309'; sg.fillRect(0,0,W,H);
+  const tw = Math.max(0, Math.min(1, (sunAlt + 18)/18));
+  sg.save(); sg.beginPath();
+  if (!lookNorth) sg.arc(cx, cy, R, 0, 7); else sg.rect(x0 + 8, cy - R*.75, x1 - x0 - 16, R*1.37);
+  const grd = sg.createRadialGradient(cx, cy, 0, cx, cy, R); grd.addColorStop(0, `rgb(${8+30*tw|0},${10+50*tw|0},${24+90*tw|0})`); grd.addColorStop(1, `rgb(${14+60*tw|0},${18+80*tw|0},${36+110*tw|0})`);
+  sg.fillStyle = grd; sg.fill(); sg.clip();
+  if (skyData){
+    // líneas de constelaciones
+    sg.strokeStyle = 'rgba(120,140,190,.28)'; sg.lineWidth = 1;
+    for (const ln of skyData.lines){ sg.beginPath(); let pen = false; for (let k=0;k<ln.length;k+=2){ const [al, az] = altaz(ln[k], ln[k+1], L); if (al < -2){ pen = false; continue; } const p = project(al, az, cx, cy, R); pen ? sg.lineTo(...p) : sg.moveTo(...p); pen = true; } sg.stroke(); }
+    const st = skyData.stars;
+    for (let k=0;k<st.length;k+=4){ const m = st[k+2]; if (m > 5.2) continue; const [al, az] = altaz(st[k], st[k+1], L); if (al < 0) continue;
+      const p = project(al, az, cx, cy, R), r = Math.max(.5, 2.6 - m*.42); sg.fillStyle = `rgba(235,238,255,${Math.max(.25, 1 - m/6.5)*(1 - tw*.9)})`; sg.beginPath(); sg.arc(p[0], p[1], r, 0, 7); sg.fill(); }
+    sg.font = '600 11px Jost, sans-serif'; sg.fillStyle = 'rgba(200,210,240,.75)';
+    for (const n of skyData.names){ if (!['Cástor','Pólux','Sirio','Canopus','Betelgeuse','Rigel','Aldebarán','Capella','Proción'].includes(n[0])) continue; const [al, az] = altaz(n[1], n[2], L); if (al < 2) continue; const p = project(al, az, cx, cy, R); sg.fillText(n[0], p[0] + 5, p[1] - 4); }
+  }
+  // la Luna
+  if (moon && moon.alt > -1){ const p = project(moon.alt, moon.az, cx, cy, R); sg.fillStyle = '#f4efe0'; sg.beginPath(); sg.arc(p[0], p[1], 8, 0, 7); sg.fill(); sg.fillStyle = '#0a0d18'; sg.beginPath(); sg.arc(p[0] - 16*(1 - moon.k), p[1], 8, 0, 7); sg.fill();
+    sg.fillStyle = '#f4efe0'; sg.font = '600 11px Jost, sans-serif'; sg.fillText(`Luna (${Math.round(moon.k*100)} %)`, p[0] + 11, p[1] + 4); }
+  // el radiante y las estrellas fugaces
+  const G = SHOWERS[SHOWERS.length - 1], [ral, raz] = altaz(G.ra, G.dec, L), Rv = altazVec(ral, raz);
+  const dark = sunAlt < -12;
+  const rateH = dark && ral > 0 ? G.zhr*Math.sin(ral*D2R) : 0;     // aproximación de la IMO: tasa ≈ ZHR × sen(altura del radiante), cielo perfecto
+  spawnAcc += dt*(rateH/60*4)*(splay ? 1 : .3);                     // 4 minutos de noche por segundo
+  while (spawnAcc > 1){ spawnAcc -= 1; seen++;
+    let q = [Math.random()-.5, Math.random()-.5, Math.random()-.5]; const dq = q[0]*Rv[0] + q[1]*Rv[1] + q[2]*Rv[2]; q = q.map((x,i) => x - dq*Rv[i]); const lq = Math.hypot(...q); q = q.map(x => x/lq);
+    meteors.push({ Q:q, th:(8 + Math.random()*55)*D2R, len:(4 + Math.random()*14)*D2R, life:0, dur:.7 + Math.random()*.7, b:.5 + Math.random()*.5 }); }
+  if (ral > -5){ const p = project(Math.max(0, ral), raz, cx, cy, R); sg.strokeStyle = 'rgba(255,211,107,.9)'; sg.lineWidth = 1.5; sg.beginPath(); sg.arc(p[0], p[1], 10, 0, 7); sg.stroke();
+    sg.beginPath(); sg.moveTo(p[0] - 15, p[1]); sg.lineTo(p[0] - 6, p[1]); sg.moveTo(p[0] + 6, p[1]); sg.lineTo(p[0] + 15, p[1]); sg.moveTo(p[0], p[1] - 15); sg.lineTo(p[0], p[1] - 6); sg.moveTo(p[0], p[1] + 6); sg.lineTo(p[0], p[1] + 15); sg.stroke();
+    sg.fillStyle = '#ffd36b'; sg.font = '600 12px Jost, sans-serif'; sg.textAlign = 'right'; sg.fillText('radiante', p[0] - 16, p[1] + 4); sg.textAlign = 'left'; }
+  meteors = meteors.filter(m => (m.life += dt) < m.dur);
+  for (const m of meteors){ const f = m.life/m.dur, a0 = m.th + m.len*Math.max(0, f - .35), a1 = m.th + m.len*Math.min(1, f*1.2);
+    const P0 = Rv.map((r,i) => r*Math.cos(a0) + m.Q[i]*Math.sin(a0)), P1 = Rv.map((r,i) => r*Math.cos(a1) + m.Q[i]*Math.sin(a1));
+    const A0 = vecAltaz(P0), A1 = vecAltaz(P1); if (A1[0] < 0) continue; const p0 = project(...A0, cx, cy, R), p1 = project(...A1, cx, cy, R);
+    const gr = sg.createLinearGradient(...p0, ...p1); gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(1, `rgba(255,250,230,${m.b*(1 - f*.7)})`);
+    sg.strokeStyle = gr; sg.lineWidth = 2.4; sg.beginPath(); sg.moveTo(...p0); sg.lineTo(...p1); sg.stroke(); }
+  sg.restore();
+  // horizonte y puntos cardinales
+  sg.strokeStyle = 'rgba(160,170,200,.6)'; sg.lineWidth = 1.2; sg.fillStyle = '#c9cfe0'; sg.font = '600 13px Jost, sans-serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
+  if (!lookNorth){ sg.beginPath(); sg.arc(cx, cy, R, 0, 7); sg.stroke(); sg.fillText('N', cx, cy - R - 12); sg.fillText('S', cx, cy + R + 12); sg.fillText('E', cx - R - 12, cy); sg.fillText('O', cx + R + 12, cy);
+    sg.fillStyle = 'rgba(201,207,224,.55)'; sg.font = '500 10.5px "IBM Plex Sans", sans-serif'; sg.fillText('cénit', cx, cy + 12); }
+  else { const hy = cy + R*.62; sg.beginPath(); sg.moveTo(x0 + 8, hy); sg.lineTo(x1 - 8, hy); sg.stroke(); sg.fillStyle = '#1a1208'; sg.fillRect(x0 + 8, hy, x1 - x0 - 16, R*.2); sg.fillStyle = '#c9cfe0';
+    for (const [lab, az] of [['O',270],['NO',315],['N',0],['NE',45],['E',90]]){ const p = project(0, az, cx, cy, R); sg.fillText(lab, p[0], hy + 14); } }
+  sg.textAlign = 'left';
+  // textos
+  const hh = ((hour % 24) + 24) % 24, hs = `${Math.floor(hh)}:${String(Math.floor(hh%1*60)).padStart(2,'0')}`;
+  $('sdate').textContent = `${hour < 24 ? '13' : '14'} dic 2026 · ${hs} en Guayaquil`;
+  $('rate').innerHTML = !dark ? `Todavía hay luz del Sol (está a ${nf(sunAlt,0)}°). Espera a que oscurezca.` :
+    ral <= 0 ? `El radiante está bajo el horizonte (${nf(ral,0)}°): todavía no se ven Gemínidas.` :
+    `Radiante a <b>${nf(ral,0)}°</b> de altura. Con un cielo perfecto verías unas <b>${Math.round(rateH)}</b> por hora${moon && moon.alt > 0 ? ', pero la Luna aclara el cielo' : ''}. En una ciudad, muchas menos.`;
+  if (view === 'sky') requestAnimationFrame(drawSky);
+}
+
+/* ---------- Bucle 3D ---------- */
+const labels = $('labels'), LBL = {};
+for (const [k, t] of [['sun','Sol'],['earth','Tierra'],['swift','Swift‑Tuttle'],['halley','Halley'],['encke','Encke']]){ const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; labels.appendChild(d); LBL[k] = d; }
+function place(el, v){ const p = v.clone().project(camera); const on = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05; el.style.display = on ? '' : 'none'; if (on) el.style.transform = `translate(${(p.x*.5+.5)*innerWidth+8}px,${(-p.y*.5+.5)*innerHeight-8}px)`; }
+function fitTop(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = ''; }
+function resize(){ fitTop(); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let lastT = performance.now();
+function step(){
+  if (view !== 'space') return;
+  const t = performance.now(), dt = Math.min(.1, (t - lastT)/1000); lastT = t;
+  jd += dt*spd; if (jd > JD0 + 730) jd = JD0; daySl.value = jd - JD0;
+  const ep = toV(earthPos(jd)); earth.position.copy(ep); earthHalo.position.copy(ep); earthHalo.lookAt(camera.position);
+  updateStreams(jd); updateUI();
+  place(LBL.sun, new THREE.Vector3(0,.05,0)); place(LBL.earth, ep);
+  for (const k of ['swift','halley','encke']) place(LBL[k], STREAM[k].mark.position);
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(step);
+}
+function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view===v));
+  document.body.classList.toggle('sky-mode', v==='sky'); $('sky').hidden = v!=='sky'; $('gl').hidden = v==='sky'; labels.hidden = v==='sky';
+  if (v==='sky'){ lastSky = performance.now(); requestAnimationFrame(drawSky); if (tab==='que') showTab('rad'); } else { lastT = performance.now(); requestAnimationFrame(step); } }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+/* ---------- Textos ---------- */
+const TXT = {
+que: () => `<h3>Una estrella fugaz no es una estrella</h3>
+<p>Es un <b>grano de polvo</b>, casi siempre entre el tamaño de un grano de arena y el de un guisante, que choca contra el aire de la Tierra a muchísima velocidad: entre 11 y 72 km por segundo. El roce lo calienta tanto que <b>se desintegra</b> y deja una raya de luz, casi siempre a entre 80 y 120 km de altura.</p>
+<p>Casi ninguno llega al suelo. Los pocos pedazos grandes que sí llegan se llaman <b>meteoritos</b>.</p>
+<h4>¿De dónde sale el polvo?</h4>
+<p>De los <b>cometas</b>. Cada vez que un cometa pasa cerca del Sol, el hielo se evapora y suelta granos de polvo que siguen casi la misma órbita del cometa. Con los siglos, el polvo se reparte por toda la órbita como un <b>tubo</b>. Cuando la Tierra atraviesa uno de esos tubos, hay una <b>lluvia de meteoros</b>, y pasa en las mismas fechas cada año.</p>
+<h4>Pruébalo</h4>
+<p>Toca una lluvia de la lista para ir a la fecha de su máximo y ver qué tubo de polvo está cruzando la Tierra (el círculo azul).</p>
+<p class="note">El tubo de polvo está dibujado: no es un mapa de cada grano real, pero sigue la órbita real del cometa. El ancho está exagerado para que se vea.</p>`,
+corr: () => `<h3>Las corrientes de polvo</h3>
+<table><tr><th>Lluvia</th><th>Máximo 2026</th><th>Hasta</th><th>Padre</th></tr>
+${SHOWERS.map(s => `<tr><td><span style="color:${s.c}">●</span> ${s.name}</td><td class="n">${s.peak[1]} ${MES[s.peak[0]-1]}</td><td class="n">${s.zhr}/h</td><td>${BODIES[s.parent].name}</td></tr>`).join('')}</table>
+<p>El número «hasta» es el <b>ZHR</b>: cuántas veríamos en una hora con el radiante justo encima y un cielo perfectamente oscuro. En la realidad casi siempre se ven menos.</p>
+<h4>Halley regala dos lluvias</h4>
+<p>La Tierra cruza el tubo del cometa Halley <b>dos veces al año</b>: en mayo (Eta Acuáridas) y en octubre (Oriónidas). El cometa vuelve cerca del Sol en 2061, pero su polvo lo vemos todos los años.</p>
+<h4>Las Perseidas</h4>
+<p>Vienen del cometa Swift‑Tuttle, que tiene un núcleo de unos 26 km y da una vuelta al Sol cada 133 años. Sus granos llegan a 59 km/s. Volverá a pasar cerca del Sol en 2126.</p>
+<h4>Las Táuridas</h4>
+<p>Vienen del cometa Encke, que da la vuelta más corta de los cometas brillantes: 3,3 años. Sus granos son lentos (unos 27–29 km/s) y la corriente es tan ancha que dura dos meses.</p>`,
+gem: () => `<h3>Las Gemínidas de 2026</h3>
+<div class="kv"><span>Activas</span><b>4 al 20 de diciembre</b><span>Máximo</span><b>14 dic, hacia las 14 h UT</b><span>Hasta</span><b>150 por hora (ZHR)</b><span>Velocidad</span><b>35 km/s</b><span>Radiante</span><b>en Géminis, junto a Cástor</b><span>Luna</span><b>creciente, poco iluminada</b></div>
+<p>El máximo cae a las 9 de la mañana en Ecuador, así que la mejor noche es la del <b>13 al 14 de diciembre</b>. La Luna se pone hacia las 22 h y deja el cielo oscuro. El radiante sale por el noreste hacia las 20:25 y llega a lo más alto, a unos 55° sobre el norte, hacia las 2:15. Lo mejor es mirar entre la medianoche y las 4 de la mañana.</p>
+<h4>Un misterio: su padre es una roca</h4>
+<p>Casi todas las lluvias vienen de cometas. Las Gemínidas no: vienen de <b>3200 Faetón</b>, un objeto de unos 5 km que parece un asteroide. Se acerca tanto al Sol (a 0,14 UA, más que Mercurio) que su superficie se calienta muchísimo y podría agrietarse y soltar polvo. Lo descubrió el satélite IRAS el 11 de octubre de 1983.</p>
+<p>La nave japonesa <b>DESTINY+</b> irá a visitarlo: su lanzamiento se movió a 2028 y JAXA mantiene el sobrevuelo de Faetón para el año fiscal 2030.</p>
+<p>Pulsa la vista <b>El cielo de Guayaquil</b> para ver la noche del 13 al 14 hora por hora.</p>`,
+rad: () => `<h3>El radiante</h3>
+<p>Todas las Gemínidas parecen salir de un mismo punto del cielo, cerca de la estrella Cástor, en la constelación de Géminis. Ese punto se llama <b>radiante</b>.</p>
+<p>Es un efecto de <b>perspectiva</b>: los granos viajan en líneas paralelas, como los copos de nieve que vemos venir «desde un punto» cuando vamos en carro bajo una nevada, o como los rieles del tren que parecen juntarse a lo lejos.</p>
+<h4>¿Cuántas se ven?</h4>
+<p>Depende de lo alto que esté el radiante. Si está justo encima de tu cabeza ves todas; si está bajo, muchas entran «de canto» por debajo del horizonte. La IMO usa una cuenta sencilla: <b>tasa ≈ ZHR × sen(altura del radiante)</b>. Desde Guayaquil el radiante de las Gemínidas sube hasta unos 55°, así que con cielo perfecto se verían como mucho unas 120 por hora.</p>
+<p class="note">Desde una ciudad, con luces, se ven muchas menos. Lo mejor es ir al campo, dejar que los ojos se acostumbren a la oscuridad unos 20 minutos y mirar a todo el cielo, no solo al radiante: las rayas más largas aparecen lejos de él.</p>
+<h4>Cómo leer el mapa</h4>
+<p>Es todo el cielo visto acostado de espaldas, con la cabeza hacia el norte: el centro es el cénit (justo encima), el borde es el horizonte, y por eso el este queda a la izquierda. Con <b>Mirar al norte</b> ves el cielo como si estuvieras parado mirando hacia el norte.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<ul><li>Fechas, máximos, ZHR, velocidades y radiantes: calendario 2026 de la International Meteor Organization (IMO). La American Meteor Society da fechas parecidas (Gemínidas del 4 al 17 dic).</li>
+<li>Órbitas de Swift‑Tuttle, Halley y Encke: elementos de JPL SBDB que usa el simulador principal. Faetón: a = 1,2714 UA, e = 0,8899, i = 22,26°, Ω = 265,22°, ω = 322,19° (JPL SBDB vía su ficha; sin la posición del objeto).</li>
+<li>La Tierra: elementos orbitales de JPL (Standish). El cielo: catálogo de estrellas del simulador (Hipparcos) y hora sidérea calculada; la Luna y el Sol, con Astronomy Engine.</li>
+<li>Hora de salida y culminación del radiante en Guayaquil (2,19° S, 79,89° O) y puesta de la Luna: calculadas. Las rayas de las estrellas fugaces se dibujan al azar, saliendo del radiante, al ritmo ZHR × sen(altura).</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://www.imo.net/files/meteor-shower/cal2026.pdf" target="_blank" rel="noopener">IMO · Calendario de lluvias de meteoros 2026</a></li>
+<li><a href="https://amsmeteors.org/meteor-shower-calendar/" target="_blank" rel="noopener">American Meteor Society · Calendario</a> y <a href="https://www.amsmeteors.org/faq/" target="_blank" rel="noopener">preguntas frecuentes</a> (tamaños, 80–120 km, 11–72 km/s)</li>
+<li><a href="https://science.nasa.gov/solar-system/meteors-meteorites/geminids" target="_blank" rel="noopener">NASA · Gemínidas</a> y <a href="https://science.nasa.gov/solar-system/meteors-meteorites/facts/" target="_blank" rel="noopener">datos de meteoros</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=3200" target="_blank" rel="noopener">JPL SBDB · 3200 Faetón</a></li>
+<li><a href="https://science.nasa.gov/solar-system/comets/1p-halley" target="_blank" rel="noopener">NASA · Cometa Halley</a></li>
+<li><a href="https://destiny.isas.jaxa.jp/2024-10-15-15-26" target="_blank" rel="noopener">JAXA · DESTINY+ (lanzamiento en 2028)</a></li>
+<li><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (Don Cross, MIT)</li>
+</ul>`
+};
+let tab = 'que';
+function showTab(t){ tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===t)); $('body').innerHTML = TXT[t](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('que');
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 3800); }
+
+window.__mt = { setJD: j => { jd = j; }, setView, setHour: h => { hour = h; }, pause: () => { spd = 0; splay = false; }, altaz, lst, skyJD, moonAltaz, earthPos };
+updateUI();
+if (location.hash === '#cielo') setView('sky'); else requestAnimationFrame(step);
+</script>
+</body>
+</html>

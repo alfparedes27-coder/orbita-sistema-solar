@@ -75,6 +75,15 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   ajustadas a 1781–1821 sin Neptuno, juego del «planeta X» y el cielo de Berlín del 23 sep 1846 con las estrellas de `datos/cielo.json`.
 - `simulaciones/asteroides/`: DART y Hera: pilota el choque contra Dimorphos (26 sep 2022) con la cámara DRACO, cronómetro del periodo
   (−33,0 ± 1,0 min), laboratorio de transferencia de momento (Δv = β·m·v/M) y la llegada de Hera (nov 2026). Desde Apophis en el simulador.
+- `simulaciones/titan/`: aterrizaje de Huygens en Titán (14 ene 2005): entrada, paracaídas (principal de 8,30 m y estabilizador de 3,03 m) y suelo de guijarros;
+  atmósfera real (radio-ocultación de Cassini y HASI), bajada integrada con gravedad y resistencia del aire, con dos coeficientes calibrados a los tiempos reales
+  (la velocidad al tocar suelo sale 4,65 m/s; medida: 4,63 m/s), y el juego de cuándo soltar el paracaídas principal antes de que Cassini se esconda.
+- `simulaciones/venus/dia/`: el día más largo que el año: rotación retrógrada con el modelo de la IAU (W = 160,20° − 1,4813688°·d), órbita de JPL;
+  la página cuenta los amaneceres del muñequito (cada ~116,75 días, por el oeste) y las nubes dan la vuelta en ~4 días.
+- `simulaciones/meteoros/`: lluvias de meteoros: corrientes de polvo de Swift‑Tuttle, Halley, Encke y Faetón con fechas del calendario IMO 2026,
+  y `#cielo`, el cielo de Guayaquil la noche de las Gemínidas (13–14 dic 2026) con el radiante, la Luna (Astronomy Engine) y las estrellas de `datos/cielo.json`.
+- `simulaciones/europa-clipper/`: asistencia gravitatoria de Europa Clipper en la Tierra (3 dic 2026, 3 228 km): hipérbola de Kepler vista desde la Tierra y
+  desde el Sol, con v∞ = 11,57 km/s calculada de los vectores de JPL Horizons de `datos/efemerides.json`; altura y lado del paso ajustables.
 - `modelos/naves.js`: modelos 3D de las 15 naves y satélites del mapa principal (James Webb, Hubble, ISS, Tiangong, GPS, GOES-19,
   Voyager, Pioneer, New Horizons, Cassini con Huygens, Juno, Parker y Europa Clipper). Al enfocar uno, el punto se convierte en el modelo
   con un acercamiento continuo; se orienta como vuela de verdad y lo ilumina el Sol real. Enlace directo: `#ver=jwst`.
