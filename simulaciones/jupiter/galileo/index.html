@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Caída en Júpiter · sonda Galileo</title>
+<meta name="description" content="El 7 de diciembre de 1995 la sonda de Galileo entró en Júpiter a 47,4 km/s, frenó con 230 g, abrió su paracaídas y bajó 61 minutos entre nubes hasta 22 bar y 153 °C. Atmósfera medida por la sonda y física de la caída.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la sonda y Titán a pantalla completa, telemetría a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(12,10,8,.86); --line:#2f2a22; --line2:#4a3f30;
+  --ink:#f1ece4; --dim:#a89f92; --faint:#6f675c;
+  --acc:#f0a64a; --acc-ink:#1c1004; --hot:#ff7a3d; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#ffcf8a; --bad:#ff7a7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 18px var(--f-data);line-height:1.2}
+.t.h .n{color:var(--acc)} .t.T .n{color:var(--cold)} .t.g .n{color:var(--hot)}
+#prof{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#0a0806;margin-top:8px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.res{margin-top:6px;font-size:12.5px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,#prof,.game .long{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12.5px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+
+.t.d .n{color:var(--eq)}
+.lay{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.4}
+.lay i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media (max-width:980px){ #lay{display:none} }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="La sonda de Galileo cayendo dentro de Júpiter"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Júpiter · 7 dic 1995</div><h1>Caída en Júpiter con la sonda Galileo</h1></div>
+  <div class="views panel" role="group" aria-label="Cámara">
+    <button class="chip" data-cam="auto" aria-pressed="true">Automática</button>
+    <button class="chip" data-cam="near" aria-pressed="false">Sonda de cerca</button>
+    <button class="chip" data-cam="far" aria-pressed="false">Desde lejos</button>
+    <button class="chip" data-cam="up" aria-pressed="false">Mirar arriba</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Telemetría" id="ctl">
+  <h2>Telemetría</h2>
+  <div class="clock" id="clock">—</div>
+  <div class="phase" id="phase">—</div>
+  <input type="range" id="tl" min="0" max="1000" step="0.1" aria-label="Momento de la caída">
+  <div class="row" role="group" aria-label="Reproducción">
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+    <button class="chip" data-spd="1" aria-pressed="false">×1</button>
+    <button class="chip" data-spd="10" aria-pressed="true">×10</button>
+    <button class="chip" data-spd="60" aria-pressed="false">×60</button>
+    <button class="chip" data-spd="240" aria-pressed="false">×240</button>
+  </div>
+  <div class="row" role="group" aria-label="Ir a">
+    <button class="chip" data-go="entry">Entrada</button>
+    <button class="chip" data-go="peak">Frenazo</button>
+    <button class="chip" data-go="chute">Paracaídas</button>
+    <button class="chip" data-go="bar1">1 bar</button>
+    <button class="chip" data-go="los">Última señal</button>
+  </div>
+  <div class="tm">
+    <div class="t h"><b>Altura sobre 1 bar</b><div class="n" id="mh">—</div></div>
+    <div class="t"><b>Velocidad</b><div class="n" id="mv">—</div></div>
+    <div class="t T"><b>Temperatura</b><div class="n" id="mT">—</div></div>
+    <div class="t"><b>Presión</b><div class="n" id="mP">—</div></div>
+    <div class="t g"><b>Frenazo</b><div class="n" id="mg">—</div></div>
+    <div class="t d"><b>Como bajo el mar a</b><div class="n" id="md">—</div></div>
+  </div>
+  <canvas id="prof" aria-label="Temperatura de la atmósfera de Júpiter según la presión, con la sonda marcada"></canvas>
+  <div class="lay long" id="lay"></div>
+  <div class="game">
+    <span class="long"><b>¿Y si aguanta más?</b> Júpiter no tiene suelo. La señal se cortó a 22 bar, cuando el calor venció al transmisor. Mira qué le habría pasado si siguiera bajando.</span>
+    <div class="row"><button class="chip" id="more" aria-pressed="false">Seguir bajando (imaginario)</button></div>
+    <div class="res" id="res"></div>
+  </div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="viaje" aria-pressed="true">El viaje</button>
+    <button data-tab="caida" aria-pressed="false">La caída</button>
+    <button data-tab="dentro" aria-pressed="false">Lo que encontró</button>
+    <button data-tab="sonda" aria-pressed="false">La sonda</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div class="lbl" id="lp">Sonda</div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+
+/* ---------- Datos reales ----------
+   Entrada (E): 7 dic 1995, 22:04:44 UTC, al cruzar 450 km sobre el nivel de 1 bar, a 47,4 km/s respecto a la atmósfera,
+   unos 8,4° bajo la horizontal (NASA; Milos y colegas 1997). Paracaídas piloto: E + 172 s (53 s más tarde de lo previsto),
+   principal en E + 173 s; escudo delantero suelto unos 9 s después (NASA SP‑4231). Última señal: E + 61,4 min, a unos 22 bar
+   y 429 K (Seiff y colegas 1998), 133 km bajo el nivel de 1 bar.
+   Atmósfera (presión → temperatura): por encima de 1 bar, puntos medidos por el instrumento ASI (borrador de Young y colegas;
+   tropopausa de 112 K a 0,27 bar; 166,1 K a 1 bar). Por debajo de 1 bar: adiabática ajustada a los extremos medidos,
+   T = 166,1·p^0,307 (aproximación que da 429 K a 22 bar). Las alturas salen de equilibrio hidrostático con g = 23,2 m/s²
+   y masa molar 2,30 g/mol, y coinciden con las medidas (28 km en la tropopausa, −133 km a 22 bar). */
+const MU = 2.30e-3, RG = 8.314, GJ = 23.2, RJ = 71492;          // RJ en km (radio ecuatorial a 1 bar, NSSDC)
+const PT = [[9.4e-7,196],[1.6e-5,161],[1.2e-4,158],[8.7e-4,168],[7.3e-3,159],[0.020,133],[0.10,112],[0.27,112]];
+for (const p of [0.4,0.5,0.7,1,2,4,6.7,10,15,18,22,30,50,100,300,1000,3000,6000]) PT.push([p, Math.max(112, 166.1*Math.pow(p, 0.307))]);
+PT.sort((a,b) => a[0] - b[0]);
+function Tp(p){ const l = Math.log(p); if (p <= PT[0][0]) return PT[0][1];
+  for (let k=0;k<PT.length-1;k++){ const a = PT[k], b = PT[k+1]; if (p <= b[0]){ const f = (l - Math.log(a[0]))/(Math.log(b[0]) - Math.log(a[0])); return a[1] + (b[1] - a[1])*f; } }
+  return PT[PT.length-1][1]; }
+// tabla z(p) por integración hidrostática desde 1 bar, hacia arriba y hacia abajo
+const ZT = []; { const d = .002; const up = []; let z = 0;
+  for (let lp = 0; lp >= Math.log(1e-9); lp -= d){ up.push([z, lp]); z += RG*Tp(Math.exp(lp))/(MU*GJ)*d/1000; }
+  z = 0; const dn = []; for (let lp = 0; lp <= Math.log(6000); lp += d){ dn.push([z, lp]); z -= RG*Tp(Math.exp(lp))/(MU*GJ)*d/1000; }
+  ZT.push(...up.reverse(), ...dn.slice(1)); }       // z decreciente
+const Z_TOP = ZT[0][0], LP_TOP = ZT[0][1];
+function pz(z){            // presión (bar) a la altura z (km)
+  if (z >= Z_TOP) return Math.exp(LP_TOP - (z - Z_TOP)*1000*MU*GJ/(RG*196));
+  let lo = 0, hi = ZT.length - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; ZT[m][0] >= z ? lo = m : hi = m; }
+  const a = ZT[lo], b = ZT[hi], f = (a[0] - z)/(a[0] - b[0]); return Math.exp(a[1] + (b[1] - a[1])*f); }
+function zp(p){ const l = Math.log(p); if (l <= LP_TOP) return Z_TOP; let lo = 0, hi = ZT.length - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; ZT[m][1] <= l ? lo = m : hi = m; }
+  const a = ZT[lo], b = ZT[hi]; return a[0] + (b[0] - a[0])*(l - a[1])/(b[1] - a[1]); }
+const rho = z => { const p = pz(z); return p*1e5*MU/(RG*Tp(p)); };
+
+/* Física: entrada con coeficiente balístico 200 kg/m² (masa 339 kg; da un frenazo máximo de unos 238 g hacia E + 54 s;
+   medido: unos 230 g hacia E + 55–57 s). Bajo el paracaídas, un solo coeficiente ajustado para llegar a 22 bar en E + 61,4 min.
+   Con eso sale sola la hora del nivel de 1 bar (E + 6,4 min, como la de la NASA) y la velocidad final (≈ 27 m/s; NASA: ≈ 30 m/s). */
+const BETA_E = 200, BETA_C = 22.06, BETA_FREE = 245,   // BETA_FREE: módulo sin paracaídas (126 kg, 0,81 m; supuesto)
+  T_PILOT = 172, T_MAIN = 173, T_SHIELD = 182, T_LOS = 3684, GAM = 8.4*D2R, V_E = 47.4;
+const ENTRY = []; let CH0; { let h = 450e3, v = V_E*1000, g = -GAM, t = 0, dt = .01, k = 0;
+  while (t < T_MAIN){ const D = rho(h/1000)*v*v/(2*BETA_E); if (k++ % 20 === 0) ENTRY.push([t, h/1000, v, D]);
+    v += (-D - GJ*Math.sin(g))*dt; g += ((-GJ/v + v/((RJ*1000) + h))*Math.cos(g))*dt; h += v*Math.sin(g)*dt; t += dt; }
+  ENTRY.push([t, h/1000, v, 0]); CH0 = { h, v }; }
+const T_PEAK = ENTRY.reduce((m, r) => r[3] > m[3] ? r : m)[0];
+function descent(pMax){ const out = []; let h = CH0.h, v = CH0.v, t = T_MAIN, dt = .5;   // bajo el paracaídas: caída vertical (aprox.)
+  while (t < 9e4){ const p = pz(h/1000); if (p >= pMax) break; const b = t > T_LOS + 60 ? BETA_FREE : BETA_C, a = GJ - rho(h/1000)*v*v/(2*b);
+    if ((t % 5) < dt/2) out.push([t, h/1000, v, Math.abs(a)]); v += a*dt; h -= v*dt; t += dt; }
+  out.push([t, h/1000, v, 0]); return out; }
+let imaginary = false, DESC = descent(22.3);
+const tEnd = () => DESC[DESC.length - 1][0];
+function interp(arr, t){ let lo = 0, hi = arr.length - 1; if (t >= arr[hi][0]) return arr[hi]; while (hi - lo > 1){ const m = (lo + hi) >> 1; arr[m][0] <= t ? lo = m : hi = m; }
+  const A = arr[lo], B = arr[hi], f = (t - A[0])/(B[0] - A[0]); return A.map((x, i) => x + (B[i] - x)*f); }
+function stateAt(t){
+  if (t < 0){ return { h:450 - t*V_E*Math.sin(GAM), v:V_E*1000, a:0 }; }
+  const r = interp(t < T_MAIN ? ENTRY : DESC, t); return { h:r[1], v:r[2], a:r[3] };
+}
+const T_START = -90, T_END = () => tEnd() + 120;
+// temperaturas de los hitos del modo imaginario (misma adiabática; aproximado)
+const P_AL = Math.pow(933/166.1, 1/0.307);          // el aluminio se funde a 660 °C
+const P_TI = Math.pow(1973/166.1, 1/0.307);         // ~1700 °C: la NASA dice que ahí el titanio se habría evaporado
+
+/* ---------- Escena ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.0005, 5e5);   // km; la sonda en el origen
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
+const sunDir = new THREE.Vector3(.6, .55, .55).normalize();
+const sun = new THREE.DirectionalLight(0xfff2dd, 2.1); sun.position.copy(sunDir); scene.add(sun);
+const amb = new THREE.AmbientLight(0xc8a07a, .45); scene.add(amb);
+let stars;
+{ const g = new THREE.BufferGeometry(), N = 1800, p = new Float32Array(N*3); let s = 7; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*Math.PI*2, r = 3e5; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); stars = new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa3c0, size:1.2, sizeAttenuation:false, fog:false })); scene.add(stars); }
+const world = new THREE.Group(); scene.add(world);
+const jMat = new THREE.MeshStandardMaterial({ color:0xd8b48a, roughness:1 });
+new THREE.TextureLoader().load('../../tex/jupiter.webp', t => { t.colorSpace = THREE.SRGBColorSpace; jMat.map = t; jMat.color.set(0xffffff); jMat.needsUpdate = true; });
+const jup = new THREE.Mesh(new THREE.SphereGeometry(RJ, 192, 96), jMat);
+jup.scale.set(1, 66854/71492, 1);                       // achatado de verdad (radio polar 66 854 km)
+jup.rotation.z = (90 - 6.5)*D2R;                         // el punto de entrada (6,5° N) queda arriba (longitud no ajustada)
+const R_LOC = 71492*66854/Math.hypot(66854*Math.cos(6.5*D2R), 71492*Math.sin(6.5*D2R));   // radio del elipsoide a 6,5° N
+world.add(jup);
+// cáscara de neblina vista desde fuera
+const hazeMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.BackSide, uniforms:{ sd:{ value:sunDir } },
+  vertexShader:`varying vec3 n; varying vec3 vw; void main(){ n = normalize(mat3(modelMatrix)*normal); vec4 w = modelMatrix*vec4(position,1.); vw = normalize(w.xyz - cameraPosition); gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`varying vec3 n; varying vec3 vw; uniform vec3 sd; void main(){ float rim = pow(1. - abs(dot(n, vw)), 2.2); float lit = .25 + .75*max(0., dot(-n, sd) + .25); gl_FragColor = vec4(vec3(.95, .85, .7)*lit, rim*.55); }` });
+const haze = new THREE.Mesh(new THREE.SphereGeometry(RJ + 300, 128, 64), hazeMat); world.add(haze);
+scene.fog = new THREE.FogExp2(0xc9a982, 0);
+// capas de nubes tenues que vio el nefelómetro (Ragent y colegas 1998)
+function cloudTex(seed, col){ const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); let s = seed; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<260;i++){ const x = rnd()*512, y = rnd()*512, r = 20 + rnd()*90, gr = g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0, `rgba(${col},${.10 + rnd()*.18})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, 2*r, 2*r); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const LAYERS = [ { p0:.46, p1:.55, name:'Nube tenue de hielo de amoníaco', col:'240,236,226', css:'#efe9dd' },
+                 { p0:.76, p1:1.34, name:'La capa más densa, probablemente de hidrosulfuro de amonio (NH₄SH)', col:'214,170,120', css:'#d6aa78' },
+                 { p0:1.65, p1:1.70, name:'Capa muy fina, quizá de agua', col:'190,200,210', css:'#bec8d2' } ];
+const sheets = [];
+LAYERS.forEach((L, i) => { const n = i === 1 ? 4 : 2; for (let k=0;k<n;k++){ const p = Math.exp(Math.log(L.p0) + (Math.log(L.p1) - Math.log(L.p0))*k/Math.max(1, n - 1));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ map:cloudTex(11 + i*7 + k, L.col), transparent:true, opacity:.9, depthWrite:false, side:THREE.DoubleSide, fog:false }));
+  m.rotation.x = -Math.PI/2; m.userData.z = zp(p); sheets.push(m); scene.add(m); } });
+$('lay').innerHTML = 'Nubes que encontró: ' + LAYERS.map(L => `<i style="background:${L.css}"></i>${nf(L.p0,2)}${L.p1 - L.p0 > .1 ? '–' + nf(L.p1,2) : ''} bar`).join(' · ');
+
+/* ---------- La sonda (aproximada; diámetros: escudo ≈ 1,27 m, módulo ≈ 0,81 m, paracaídas 2,5 m) ---------- */
+const M_ = 0.001;
+const probe = new THREE.Group(); scene.add(probe);
+const metal = new THREE.MeshStandardMaterial({ color:0xcfd2d6, metalness:.65, roughness:.35 });
+const gold = new THREE.MeshStandardMaterial({ color:0xc9a040, metalness:.8, roughness:.35 });
+const tile = new THREE.MeshStandardMaterial({ color:0x2a2622, roughness:.85, emissive:0xff6a20, emissiveIntensity:0 });
+const back = new THREE.MeshStandardMaterial({ color:0x8a7a62, roughness:.8 });
+const shield = new THREE.Group(); probe.add(shield);
+{ const pts = [new THREE.Vector2(0, -.26), new THREE.Vector2(.18, -.23), new THREE.Vector2(.635, .2), new THREE.Vector2(.635, .24), new THREE.Vector2(0, .24)].map(v => v.multiplyScalar(M_));
+  shield.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 48), tile)); }
+const cover = new THREE.Mesh(new THREE.CylinderGeometry(.22*M_, .6*M_, .42*M_, 40, 1, true), back); cover.position.y = .45*M_; probe.add(cover);
+const dm = new THREE.Group(); probe.add(dm);
+{ const body = new THREE.Mesh(new THREE.CylinderGeometry(.405*M_, .405*M_, .42*M_, 40), gold); body.position.y = .42*M_; dm.add(body);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(.2*M_, .405*M_, .14*M_, 40), metal); top.position.y = .7*M_; dm.add(top);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.06*M_, .06*M_, .12*M_, 16), metal); ant.position.y = .83*M_; dm.add(ant);
+  const boom = new THREE.Mesh(new THREE.BoxGeometry(.5*M_, .03*M_, .03*M_), metal); boom.position.set(.5*M_, .3*M_, 0); dm.add(boom); }
+function chute(D, col){ const g = new THREE.Group(), r = D/2*M_;
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 12, 0, Math.PI*2, 0, Math.PI*.42), new THREE.MeshStandardMaterial({ color:col, roughness:.8, side:THREE.DoubleSide }));
+  canopy.position.y = D*1.7*M_; g.add(canopy);
+  const lines = []; for (let k=0;k<12;k++){ const a = k/12*Math.PI*2; lines.push(new THREE.Vector3(Math.cos(a)*r*.97, D*1.7*M_ - r*.3, Math.sin(a)*r*.97), new THREE.Vector3(0, .85*M_, 0)); }
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines), new THREE.LineBasicMaterial({ color:0xddd6c8, transparent:true, opacity:.7 })));
+  return g; }
+const mainChute = chute(2.5, 0xeeeae0); probe.add(mainChute);
+const fallingShield = shield.clone(); scene.add(fallingShield);
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.3,'rgba(255,220,170,.8)'); gr.addColorStop(1,'rgba(255,200,140,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map:dotTex, depthTest:false, transparent:true, sizeAttenuation:false })); marker.scale.set(.03,.03,1); scene.add(marker);
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:dotTex, color:0xffb070, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); glow.scale.set(.0035,.0035,1); probe.add(glow);
+// estela de plasma
+const trail = new THREE.Mesh(new THREE.ConeGeometry(.9*M_, 9*M_, 24, 1, true), new THREE.MeshBasicMaterial({ color:0xffa860, transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+trail.position.y = 4.6*M_; probe.add(trail);
+
+/* ---------- Tiempo ---------- */
+let t = T_START, spd = 10, playing = true, cam = 'auto', lastT = performance.now();
+const tl = $('tl');
+const tFromSl = () => T_START + (+tl.value)/1000*(T_END() - T_START), slFromT = x => (x - T_START)/(T_END() - T_START)*1000;
+tl.oninput = () => { t = tFromSl(); lastToastT = t; };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+function setSpd(v){ spd = v; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.spd === v)); }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+const T_BAR1 = (() => { for (const r of DESC) if (pz(r[1]) >= 1) return r[0]; return 400; })();
+const GO = { entry:[-15, 1], peak:[T_PEAK - 12, 1], chute:[T_PILOT - 8, 1], bar1:[T_BAR1 - 30, 10], los:[T_LOS - 60, 10] };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const [tt, s] = GO[b.dataset.go]; t = tt; lastToastT = t; setSpd(s); if (!playing) $('play').click(); });
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { cam = b.dataset.cam; document.querySelectorAll('[data-cam]').forEach(x => x.setAttribute('aria-pressed', x===b)); lastMode = ''; });
+$('more').onclick = () => { imaginary = !imaginary; $('more').setAttribute('aria-pressed', imaginary);
+  DESC = descent(imaginary ? 3300 : 22.3);
+  if (imaginary){ t = T_LOS - 20; lastToastT = t; setSpd(240); if (!playing) $('play').click();
+    $('res').className = 'res bad'; $('res').innerHTML = `Después de la última señal todo es <b>imaginado</b> con la misma curva de temperatura (aproximada). La NASA calcula que primero se derritió el paracaídas, luego el aluminio y que el titanio se evaporó hacia los 1 700 °C.`; }
+  else { $('res').textContent = ''; if (t > T_END()) t = T_LOS - 60; } };
+function clock(x){ const s0 = 22*3600 + 4*60 + 44, s = s0 + x, dd = s >= 86400 ? ' (8 dic)' : '', ss = ((s % 86400) + 86400) % 86400, h = Math.floor(ss/3600), m = Math.floor(ss%3600/60), sec = Math.floor(ss%60);
+  const e = x < 0 ? '−' : '+', ax = Math.abs(x), em = Math.floor(ax/60), es = Math.floor(ax%60);
+  return `E ${e}${em}:${String(es).padStart(2,'0')} · ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')} UTC${dd}`; }
+
+/* ---------- Perfil de temperatura (2D, presión en escala logarítmica) ---------- */
+const prof = $('prof'), pg = prof.getContext('2d');
+function drawProf(p){
+  const w = prof.clientWidth, h = prof.clientHeight; if (!w) return; const dpr = Math.min(devicePixelRatio,2); if (prof.width !== w*dpr){ prof.width = w*dpr; prof.height = h*dpr; }
+  pg.setTransform(dpr,0,0,dpr,0,0); pg.clearRect(0,0,w,h);
+  const pMax = imaginary ? 3000 : 30, X = T => 34 + (T - 100)/((imaginary ? 2000 : 460) - 100)*(w - 44), Y = pp => 10 + (Math.log10(pp) + 4)/(Math.log10(pMax) + 4)*(h - 28);
+  pg.strokeStyle = '#2f2a22'; pg.lineWidth = 1; pg.fillStyle = '#a89f92'; pg.font = '500 10px "IBM Plex Mono", monospace';
+  for (const pp of (imaginary ? [1e-4,.01,1,100] : [1e-4,1e-3,.01,.1,1,10])){ pg.beginPath(); pg.moveTo(30, Y(pp)); pg.lineTo(w - 6, Y(pp)); pg.stroke(); pg.fillText(pp >= 1 ? String(pp) : pp.toExponential(0).replace('e','e'), 2, Y(pp) + 3); }
+  for (const T of (imaginary ? [200,600,1000,1600] : [150,250,350,450])) pg.fillText(T + ' K', X(T) - 12, h - 4);
+  for (const L of LAYERS){ pg.fillStyle = L.css + '44'; pg.fillRect(30, Y(L.p0), w - 36, Math.max(2, Y(L.p1) - Y(L.p0))); }
+  pg.strokeStyle = '#8fc8ff'; pg.lineWidth = 2; pg.beginPath(); let first = true;
+  for (let l = -4; l <= Math.log10(pMax); l += .02){ const pp = Math.pow(10, l), T = Tp(pp); first ? pg.moveTo(X(T), Y(pp)) : pg.lineTo(X(T), Y(pp)); first = false; } pg.stroke();
+  pg.fillStyle = '#a89f92'; pg.fillText('bar', 2, h - 4); pg.fillText('tropopausa 112 K', X(112) + 6, Y(.27) + 3);
+  if (!imaginary){ pg.strokeStyle = '#ff7a7a'; pg.setLineDash([3,3]); pg.beginPath(); pg.moveTo(30, Y(22)); pg.lineTo(w - 6, Y(22)); pg.stroke(); pg.setLineDash([]); pg.fillStyle = '#ff7a7a'; pg.fillText('última señal', w - 76, Y(22) - 3); }
+  if (p >= 1e-4 && p <= pMax){ pg.fillStyle = '#f0a64a'; pg.beginPath(); pg.arc(X(Tp(p)), Y(p), 5, 0, 7); pg.fill(); }
+}
+
+/* ---------- Bucle ---------- */
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let lastMode = '', spin = 0;
+const lp = $('lp');
+const SUP = { '-':'⁻', 0:'⁰', 1:'¹', 2:'²', 3:'³', 4:'⁴', 5:'⁵', 6:'⁶', 7:'⁷', 8:'⁸', 9:'⁹' };
+const sci = x => { const [m, e] = x.toExponential(1).split('e'); return m.replace('.', ',') + '·10' + [...String(+e)].map(c => SUP[c]).join(''); };
+function phaseName(t, st, p){
+  if (t < 0) return 'Llegando a 47,4 km/s';
+  if (t < T_PILOT) return st.a > 50 ? 'Entrada: el escudo arde y frena' : t < T_PEAK ? 'Entrada en la atmósfera' : 'Frenando: el aire ya es más espeso';
+  if (t > T_LOS && !imaginary) return 'Sin señal: la sonda siguió hundiéndose';
+  if (t > T_LOS) return p < P_AL ? 'Imaginario: sigue bajando sin señal' : p < P_TI ? 'Imaginario: el aluminio ya se derritió' : 'Imaginario: el titanio se evapora';
+  return p < 1 ? 'Colgada del paracaídas, sobre las nubes' : p < 1.8 ? 'Atravesando las capas de nubes' : 'Bajando en la oscuridad, cada vez más caliente';
+}
+const TOASTS = [[0, 'La sonda toca el borde de la atmósfera a <b>47,4 km/s</b>: unos 170 000 km/h. ¡De Quito a Guayaquil en menos de 7 segundos!'],
+  [30, 'El aire frente al escudo se convierte en <b>plasma</b> más caliente que la superficie del Sol.'],
+  [T_PEAK, 'Frenazo máximo: unas <b>230 veces</b> su peso en la Tierra (230 g). Una persona no aguantaría ni un segundo.'],
+  [80, 'Termina el calor. El escudo perdió unos <b>80 kg</b> de su material quemándose: así se llevó el calor.'],
+  [T_PILOT, 'Un mortero dispara el <b>paracaídas piloto</b>, 53 s más tarde de lo previsto (un interruptor mal cableado).'],
+  [T_MAIN, 'Se abre el <b>paracaídas principal, de 2,5 m</b>. En el orbitador, a 214 000 km, empieza a llegar la señal.'],
+  [T_SHIELD, 'Se suelta el <b>escudo delantero</b>, ya quemado: los instrumentos quedan al aire.'],
+  [T_BAR1, 'Nivel de <b>1 bar</b>: la misma presión que al nivel del mar en la Tierra, a −107 °C.'],
+  [T_LOS, 'Última señal: <b>22 bar y 153 °C</b>, 61 minutos después de entrar. El calor venció al transmisor.']];
+for (const L of LAYERS){ const tt = DESC.find(r => pz(r[1]) >= L.p0); if (tt) TOASTS.push([tt[0], `Entra en una nube: <b>${L.name.toLowerCase()}</b>. Mucho más tenue de lo esperado.`]); }
+let lastToastT = t;
+function step(){
+  const now = performance.now(), dt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  if (playing){ t += dt*spd; if (t > T_END()) t = T_END(); }
+  tl.value = slFromT(t);
+  for (const [tt, msg] of TOASTS) if (lastToastT < tt && t >= tt && t - tt < 120) toast(msg);
+  if (imaginary){ for (const [pp, msg] of [[pz(DESC.find(r => r[0] >= T_LOS + 60)?.[1] ?? -150), 'Suponemos que aquí <b>se derrite el paracaídas</b> y la sonda cae libre.'], [P_AL, 'Unos <b>660 °C</b>: el aluminio de la sonda se derrite (estimado).'], [P_TI, 'Unos <b>1 700 °C</b>: según la NASA, el titanio se habría evaporado. No queda nada de la sonda.']]){
+    const r = DESC.find(r => pz(r[1]) >= pp); if (r && lastToastT < r[0] && t >= r[0]) toast(msg); } }
+  lastToastT = t;
+  const st = stateAt(t), hk = st.h, p = pz(hk), T = Tp(p);
+  world.position.set(0, -(R_LOC + hk), 0);
+  for (const s of sheets){ s.position.y = s.userData.z - hk; s.visible = Math.abs(s.userData.z - hk) < 120; s.material.map.offset.x = t*.0004; }
+  const inShield = t < T_SHIELD, dead = t > T_LOS + 1 && !imaginary;
+  shield.visible = inShield; cover.visible = t < T_MAIN; mainChute.visible = t >= T_MAIN && !(imaginary && t > T_LOS + 60) && !dead;
+  if (t >= T_SHIELD && t < T_SHIELD + 60){ fallingShield.visible = true; const d = t - T_SHIELD; fallingShield.position.set(.0003*d, -.0025*d - .0006*d*d, 0); fallingShield.rotation.z = d*.5; } else fallingShield.visible = false;
+  const heat = t > 5 && t < 90 ? Math.min(1, st.a/1500) : 0;
+  tile.emissiveIntensity = heat*3; glow.visible = heat > .02; glow.material.opacity = heat; trail.visible = heat > .05; trail.material.opacity = heat*.35;
+  spin += dt*(t > T_MAIN ? .5 : .15); dm.rotation.y = spin;
+  probe.rotation.z = t < T_MAIN ? -(90*D2R - GAM) * Math.min(1, Math.max(0, (T_MAIN - t)/40)) : 0;   // de lado durante la entrada
+  dm.children[0].material.color.setHSL(.12, .55, Math.max(.12, .45 - Math.max(0, T - 300)/600));       // se oscurece con el calor
+  // cielo y niebla según la presión
+  const lpp = Math.log10(Math.max(p, 1e-9));
+  let dens = 0; const sky = new THREE.Color();
+  if (lpp < -4){ sky.setRGB(.01, .012, .03); dens = 0; }
+  else if (p < 1){ const f = (lpp + 4)/4; sky.setRGB(.02 + .55*f, .02 + .45*f, .04 + .33*f); dens = .0005 + .01*f; }
+  else { const f = Math.min(1, Math.log10(p)/Math.log10(22)); sky.setRGB(.57 - .45*f, .47 - .4*f, .37 - .33*f); dens = .012 + .05*f; }
+  if (imaginary && p > 22){ const f = Math.min(1, Math.log10(p/22)/2); sky.lerp(new THREE.Color(.35, .08, .02), f); }
+  scene.background = sky; scene.fog.color.copy(sky); scene.fog.density = cam === 'far' || (cam === 'auto' && t < 40) ? 0 : dens;
+  haze.visible = hk > 200; jup.visible = true; stars.visible = p < 1e-3;
+  probe.visible = !(imaginary && p >= P_TI);
+  dm.children[0].material.emissive.setRGB(Math.min(1, Math.max(0, (T - 700)/900)), Math.min(.4, Math.max(0, (T - 900)/2000)), 0);
+  amb.intensity = p < 1 ? .45 : Math.max(.12, .45 - Math.log10(p)*.25); sun.intensity = p < 1 ? 2.1 : Math.max(.2, 2.1 - Math.log10(p)*1.4);
+  // cámara
+  const mode = cam === 'auto' ? (t < 25 ? 'far' : 'near') : cam;
+  if (mode !== lastMode){ lastMode = mode;
+    if (mode === 'far'){ const d = 9000; camera.position.set(d*.5, d*.35, d*.8); controls.target.set(0, -3000, 0); }
+    else if (mode === 'up'){ camera.position.set(.0026, -.0012, .0018); controls.target.set(0, .006, 0); }
+    else { const d = mainChute.visible ? .011 : .0042; camera.position.set(d*.62, d*.2, d*.76); controls.target.set(0, mainChute.visible ? .003 : .0004, 0); } }
+  if (mode === 'near' && mainChute.visible && camera.position.length() < .006){ camera.position.multiplyScalar(1.02); controls.target.set(0, .003, 0); }
+  controls.minDistance = .002; controls.maxDistance = 4e5;
+  marker.visible = camera.position.length() > .5;
+  // números
+  $('clock').textContent = clock(t);
+  $('phase').textContent = phaseName(t, st, p);
+  $('mh').textContent = Math.abs(hk) >= 10 ? (hk < 0 ? '−' : '') + nk(Math.abs(hk)) + ' km' : nf(hk, 1).replace('-', '−') + ' km';
+  $('mv').textContent = st.v >= 1000 ? nf(st.v/1000, 1) + ' km/s' : nf(st.v*3.6, 0) + ' km/h';
+  $('mT').textContent = lpp > -6 ? `${nf(T - 273.15, 0).replace('-', '−')} °C` : '—';
+  $('mP').textContent = p >= 10 ? nk(p) + ' bar' : p >= .01 ? nf(p, p < 1 ? 2 : 1) + ' bar' : lpp > -9 ? sci(p) + ' bar' : '—';
+  $('mg').textContent = t > 0 && t < T_PILOT ? nf(st.a/9.80665, 0) + ' g' : '—';
+  $('md').textContent = p > 1 ? nk((p - 1)*9.95) + ' m' : '—';
+  drawProf(p);
+  const q = new THREE.Vector3(0, .001, 0).project(camera); lp.style.display = q.z < 1 && !dead ? '' : 'none'; lp.style.transform = `translate(${(q.x*.5+.5)*innerWidth+12}px,${(-q.y*.5+.5)*innerHeight-10}px)`;
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(step);
+}
+
+/* ---------- Textos ---------- */
+const TXT = {
+viaje: () => `<h3>La primera visita al interior de un planeta gigante</h3>
+<p>Júpiter no tiene suelo: es una bola de gas (casi todo hidrógeno y helio) que se vuelve cada vez más espesa y caliente hacia adentro. En 1995 una pequeña sonda de la NASA se lanzó dentro de él para medir cómo es por dentro.</p>
+<div class="kv">
+<span>Lanzamiento</span><b>18 oct 1989 · transbordador Atlantis (STS‑34), Cabo Cañaveral</b>
+<span>Camino</span><b>Venus (1990), la Tierra (1990 y 1992) y luego Júpiter</b>
+<span>Se separa del orbitador</span><b>13 jul 1995, a 82 millones de km de Júpiter</b>
+<span>Entra en la atmósfera</span><b>7 dic 1995 · 22:04:44 UTC</b>
+<span>Lugar</span><b>6,5° N, cerca del ecuador</b>
+<span>Última señal</span><b>61,4 min después, a 22 bar</b>
+</div>
+<p>La sonda viajó pegada a la nave <b>Galileo</b> durante 6 años. Cinco meses antes de llegar se separó y voló sola, dormida, hasta que un reloj la despertó unas 6 horas antes de la entrada. Galileo, que pasaba a unos 214 000 km, recibía su señal y la guardaba para mandarla después a la Tierra.</p>
+<h4>Cómo usar la simulación</h4>
+<ul><li>Mueve la barra o usa los botones para ir a cada momento. La hora es la de Júpiter.</li>
+<li>La telemetría muestra lo que midió la sonda: temperatura, presión y frenazo.</li>
+<li>Prueba <b>Mirar arriba</b> bajo las nubes, y <b>Seguir bajando</b> para ver qué le pasó después.</li></ul>`,
+caida: () => `<h3>Del fuego a la oscuridad</h3>
+<ol><li><b>Entrada</b> (450 km sobre el nivel de 1 bar, 47,4 km/s). Es la entrada más rápida que ha hecho una nave. El aire frente al escudo se calentó a unos 14 000–16 000 °C (estimado), más que la superficie del Sol.</li>
+<li><b>El frenazo</b>, cerca de 1 minuto después: unos <b>230 g</b>. En menos de 2 minutos pasó de 170 000 km/h a menos de 1 600 km/h.</li>
+<li><b>Paracaídas</b> (E + 172 s, a 0,4 bar). Un mortero sacó el piloto, que tiró de la cubierta trasera y del principal, de 2,5 m. Fue 53 s tarde: dos interruptores estaban cableados al revés. Se perdieron algunas medidas de arriba, pero lo importante llegó.</li>
+<li><b>El descenso</b>: casi una hora colgando, atravesando nubes, mientras afuera la presión y el calor subían sin parar.</li>
+<li><b>Fin</b> (E + 61,4 min, 22 bar, 153 °C). El calor terminó con el transmisor.</li></ol>
+<h4>Por qué no podía sobrevivir</h4>
+<p>Cada kilómetro que baja, el gas de encima pesa más. A 22 bar la presión es como estar a <b>unos 210 m bajo el mar</b>, y la temperatura pasa la del agua hirviendo. Y Júpiter sigue: más abajo hay miles de bar y miles de grados. Ninguna nave puede llegar al fondo, porque no hay fondo: el gas se vuelve líquido poco a poco.</p>
+<p class="note">En esta simulación la sonda cae con gravedad y resistencia del aire reales. Solo se ajustaron dos números: cuánto frena el escudo y cuánto frena el paracaídas. Con eso salen solos el nivel de 1 bar a los 6,4 min (como dice la NASA) y unos 27 m/s al final (la NASA da unos 30 m/s).</p>`,
+dentro: () => `<h3>Lo que encontró: un Júpiter distinto al esperado</h3>
+<h4>Nubes muy tenues</h4>
+<p>Se esperaban tres capas gruesas: amoníaco arriba, hidrosulfuro de amonio en medio y agua abajo. El nefelómetro solo encontró nubes <b>muy delgadas</b>: hielo de amoníaco a 0,46–0,55 bar, la capa más densa a 0,76–1,34 bar (probablemente hidrosulfuro de amonio) y una capita a 1,65 bar, quizá de agua.</p>
+<h4>Muy seco</h4>
+<p>Midió mucha menos agua de lo esperado. La razón: entró justo en una <b>mancha caliente</b>, un claro seco y sin nubes que se ve brillar en luz infrarroja. Fue mala suerte… y una lección: un solo punto no cuenta todo el planeta.</p>
+<h4>Vientos que crecen hacia abajo</h4>
+<p>En las nubes, unos 300–360 km/h. Entre 1 y 4 bar se hicieron más fuertes, y siguieron en unos <b>600 km/h</b> hasta el final. Eso dice que el viento no lo mueve solo el Sol: viene del calor que sale del interior de Júpiter.</p>
+<h4>Más cosas</h4>
+<ul><li><b>Helio:</b> 13,6 de cada 100 moléculas, algo menos que en el Sol.</li>
+<li><b>Argón, criptón y xenón:</b> unas 2,5 veces más que en el Sol. Una pista de cómo se formó Júpiter.</li>
+<li><b>Rayos:</b> detectó relámpagos lejanos, más raros que en la Tierra pero mucho más potentes.</li>
+<li><b>Radiación:</b> antes de entrar descubrió un cinturón de radiación muy intenso a unos 50 000 km sobre las nubes.</li></ul>`,
+sonda: () => `<h3>La sonda atmosférica</h3>
+<p>Pesaba unos <b>339 kg</b> y medía unos 86 cm de alto. Tenía dos partes: la cápsula que la protegía al entrar y el módulo de descenso con los instrumentos.</p>
+<table><tr><th>Pieza</th><th>Para qué</th></tr>
+<tr><td>Escudo delantero (≈ 1,3 m, 143 kg)</td><td>Aguantar el calor. Era de carbono‑fenólico y se fue quemando a propósito: perdió unos 80 kg.</td></tr>
+<tr><td>Cubierta trasera</td><td>Proteger la parte de atrás; al soltarse sacó el paracaídas.</td></tr>
+<tr><td>Paracaídas (2,5 m)</td><td>Bajar despacio casi una hora.</td></tr>
+<tr><td>Módulo de descenso (≈ 81 cm, ≈ 126 kg)</td><td>Los instrumentos, la batería y la radio.</td></tr>
+<tr><td>Batería de litio (730 Wh)</td><td>Toda la energía de la misión, para poco más de una hora.</td></tr></table>
+<h4>Sus instrumentos</h4>
+<ul><li><b>ASI</b>: temperatura, presión y frenazo (las curvas de la izquierda).</li>
+<li><b>NMS</b>: de qué está hecho el aire.</li>
+<li><b>HAD</b>: cuánto helio hay.</li>
+<li><b>NEP</b>: las nubes y sus partículas.</li>
+<li><b>NFR</b>: cuánta energía sube y baja.</li>
+<li><b>LRD/EPI</b>: rayos, ondas de radio y partículas de radiación.</li>
+<li><b>DWE</b>: los vientos, midiendo cómo cambiaba su señal de radio (efecto Doppler).</li></ul>
+<p class="note">El modelo 3D es aproximado: los diámetros son los reales; las formas, simplificadas.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Cómo se calcula</h4>
+<ul><li>Temperatura sobre 1 bar: puntos medidos por el instrumento ASI (Seiff y colegas; tabla de Young y colegas). Bajo 1 bar: una curva adiabática (T = 166,1·p<sup>0,307</sup>) ajustada a los dos extremos medidos: 166 K a 1 bar y 429 K a 22 bar. Es una aproximación.</li>
+<li>Alturas: equilibrio hidrostático con g = 23,2 m/s² y masa molar 2,30 g/mol. Dan 28 km en la tropopausa y −133 km a 22 bar, como las medidas.</li>
+<li>Entrada: 47,4 km/s a 8,4° bajo la horizontal, coeficiente balístico 200 kg/m² (ajustado). Da unos 238 g a E + 54 s; medido: unos 230 g hacia E + 55–57 s (las fuentes difieren: 228, 230 y 250 g).</li>
+<li>Descenso: gravedad + resistencia, un coeficiente ajustado para llegar a 22 bar a los 61,4 min.</li>
+<li>«Seguir bajando» es imaginario: usa la misma curva adiabática más allá de lo medido.</li>
+<li>Hay cifras que no coinciden entre fuentes: la profundidad final (133, 146 o 156 km según desde dónde se mida), los vientos (530 a 720 km/h) y la temperatura del plasma.</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe/" target="_blank" rel="noopener">NASA · Galileo Jupiter Atmospheric Probe</a></li>
+<li><a href="https://www.nasa.gov/wp-content/uploads/2023/04/sp-4231.pdf" target="_blank" rel="noopener">NASA SP‑4231 · Historia de la sonda (cronología, capítulo 8)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/galileo-probe-suggests-planetary-science-reappraisal/" target="_blank" rel="noopener">JPL (1996) · Primeros resultados de la sonda</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/press_kits/gllarpk.pdf" target="_blank" rel="noopener">JPL · Dossier de prensa de la llegada</a></li>
+<li><a href="https://scispace.com/pdf/galileo-probe-heat-shield-ablation-experiment-1npcs8zxen.pdf" target="_blank" rel="noopener">Milos y colegas (1997) · Ablación del escudo</a></li>
+<li><a href="https://ntrs.nasa.gov/api/citations/20040081035/downloads/20040081035.pdf" target="_blank" rel="noopener">NASA NTRS · Escudo térmico (143 kg)</a></li>
+<li><a href="https://ntrs.nasa.gov/api/citations/19970013722/downloads/19970013722.pdf" target="_blank" rel="noopener">Dagarin (1996) · El retraso del paracaídas</a></li>
+<li><a href="https://earthref.org/ERR/61065" target="_blank" rel="noopener">Seiff y colegas (1998) · Estructura térmica (JGR)</a></li>
+<li><a href="https://www.boulder.swri.edu/~layoung/projects/jupstrat/OLD/asistrat_v9t.doc" target="_blank" rel="noopener">Young y colegas · Tabla de la estratosfera medida por ASI</a></li>
+<li><a href="https://earthref.org/ERR/61003/" target="_blank" rel="noopener">Ragent y colegas (1998) · Nubes del nefelómetro</a></li>
+<li><a href="https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract" target="_blank" rel="noopener">Atkinson y colegas (1997) · Vientos profundos (Nature)</a></li>
+<li><a href="https://earthref.org/ERR/61095/" target="_blank" rel="noopener">Orton y colegas (1998) · La mancha caliente</a></li>
+<li><a href="https://earthref.org/ERR/61014/" target="_blank" rel="noopener">von Zahn y colegas (1998) · Helio</a></li>
+<li><a href="https://earthref.org/ERR/61296/" target="_blank" rel="noopener">Mahaffy y colegas (2000) · Gases nobles</a></li>
+<li><a href="https://earthref.org/ERR/61027" target="_blank" rel="noopener">Rinnert y colegas (1998) · Rayos</a></li>
+<li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html" target="_blank" rel="noopener">NSSDC · Datos de Júpiter</a></li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('viaje');
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 4600); }
+window.__gp = { set t(v){ t = v; lastToastT = v; }, get t(){ return t; }, pause(){ playing = false; }, cam(c){ cam = c; lastMode = ''; }, stateAt, pz, zp, Tp, DESC:() => DESC, T_PEAK, T_BAR1, ENTRY };
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Los huecos de Kirkwood · cinturón de asteroides</title>
+<meta name="description" content="Cuenta casi 870 000 asteroides reales del Minor Planet Center y descubre los huecos que deja Júpiter en 2,50, 2,82, 2,96 y 3,28 UA. El cinturón en 3D con 4 000 asteroides en sus órbitas reales y los tirones de Júpiter que se repiten en las resonancias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la sonda y Titán a pantalla completa, telemetría a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(12,10,8,.86); --line:#2f2a22; --line2:#4a3f30;
+  --ink:#f1ece4; --dim:#a89f92; --faint:#6f675c;
+  --acc:#f0a64a; --acc-ink:#1c1004; --hot:#ff7a3d; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#ffcf8a; --bad:#ff7a7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 18px var(--f-data);line-height:1.2}
+.t.h .n{color:var(--acc)} .t.T .n{color:var(--cold)} .t.g .n{color:var(--hot)}
+#prof{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#0a0806;margin-top:8px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.res{margin-top:6px;font-size:12.5px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,#prof,.game .long{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12.5px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+
+:root{ --acc:#ffc35a; --acc-ink:#1c1204; --eq:#ffd890; }
+#c2{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:1;touch-action:none}
+#c2[hidden]{display:none!important}
+.res-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.res-chips .chip{padding:4px 8px;font-size:12px}
+.mini{font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.4}
+@media (max-width:980px){ .ctl .mini.long{display:none} .res-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .res-chips .chip{flex:none} }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="El cinturón de asteroides en 3D"></canvas>
+<canvas id="c2" aria-label="Gráfico del cinturón de asteroides"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Cinturón de asteroides</div><h1>Los huecos de Kirkwood</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="hist" aria-pressed="true">Contar asteroides</button>
+    <button class="chip" data-view="belt" aria-pressed="false">El cinturón en 3D</button>
+    <button class="chip" data-view="tug" aria-pressed="false">Los tirones de Júpiter</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Controles" id="ctl">
+  <div id="p-hist">
+    <h2>Contar asteroides</h2>
+    <div class="clock" id="hc">—</div>
+    <div class="phase" id="hp">Cada barra cuenta los asteroides con ese tamaño de órbita.</div>
+    <div class="row"><button class="chip" id="rebuild">Volver a contar</button><button class="chip" id="marks" aria-pressed="true">Marcar huecos</button></div>
+    <div class="mini" id="hover">Toca o pasa el ratón sobre una barra.</div>
+    <div class="mini long">Datos: <b id="nt">—</b> asteroides numerados del Minor Planet Center (diciembre de 2026).</div>
+  </div>
+  <div id="p-belt" hidden>
+    <h2>El cinturón en 3D</h2>
+    <div class="clock" id="bc">—</div>
+    <div class="phase" id="bp">4 000 asteroides reales en su lugar</div>
+    <div class="row" role="group" aria-label="Tiempo">
+      <button class="chip" id="bplay" aria-pressed="true">Pausa</button>
+      <button class="chip" data-bspd="0.05" aria-pressed="false">1 año/20 s</button>
+      <button class="chip" data-bspd="1" aria-pressed="true">1 año/s</button>
+      <button class="chip" data-bspd="10" aria-pressed="false">10 años/s</button>
+    </div>
+    <div class="row"><button class="chip" id="sort" aria-pressed="false">Ordenar por tamaño de órbita</button></div>
+    <div class="mini long">En el dibujo real los huecos casi no se ven: cada asteroide se acerca y se aleja del Sol. Pulsa <b>Ordenar</b> y cada uno se coloca a la distancia de su semieje: ahí aparecen los anillos vacíos.</div>
+  </div>
+  <div id="p-tug" hidden>
+    <h2>Los tirones de Júpiter</h2>
+    <div class="clock" id="tc">—</div>
+    <div class="phase" id="tp">—</div>
+    <div class="res-chips" role="group" aria-label="Órbita del asteroide">
+      <button class="chip" data-a="2.5013" aria-pressed="true">3:1 · 2,50 UA</button>
+      <button class="chip" data-a="2.8233">5:2 · 2,82</button>
+      <button class="chip" data-a="2.9574">7:3 · 2,96</button>
+      <button class="chip" data-a="3.2776">2:1 · 3,28</button>
+      <button class="chip" data-a="2.70">Sin resonancia · 2,70</button>
+    </div>
+    <label class="mini" for="ta">Semieje del asteroide: <b id="tav">—</b></label>
+    <input type="range" id="ta" min="2.0" max="3.6" step="0.001" value="2.502" aria-label="Semieje del asteroide">
+    <div class="row" role="group" aria-label="Tiempo">
+      <button class="chip" id="tplay" aria-pressed="true">Pausa</button>
+      <button class="chip" data-tspd="1" aria-pressed="false">1 año/s</button>
+      <button class="chip" data-tspd="4" aria-pressed="true">4 años/s</button>
+      <button class="chip" data-tspd="20" aria-pressed="false">20 años/s</button>
+    </div>
+    <div class="tm">
+      <div class="t h"><b>Vueltas del asteroide por cada vuelta de Júpiter</b><div class="n" id="tr">—</div></div>
+      <div class="t"><b>Tirones contados</b><div class="n" id="tn">0</div></div>
+    </div>
+    <div class="mini long">Cada punto rojo es un <b>tirón</b>: el momento en que Júpiter pasa más cerca. Con resonancia caen siempre en los mismos sitios; sin ella se reparten por todos lados y se anulan.</div>
+  </div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="huecos" aria-pressed="true">Los huecos</button>
+    <button data-tab="columpio" aria-pressed="false">El columpio</button>
+    <button data-tab="meteoritos" aria-pressed="false">Meteoritos</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div class="lbl" id="l1"></div><div class="lbl" id="l2"></div><div class="lbl" id="l3"></div><div class="lbl" id="l4"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+
+/* ---------- Datos ----------
+   datos.json: histograma del semieje (1,90–3,60 UA, cajas de 0,005 UA) de los asteroides numerados del MPCORB del Minor Planet Center
+   (7 dic 2026) y una muestra al azar de 4 000 con sus elementos (época JD 2461200.5).
+   Planetas: elementos aproximados de JPL (Standish, tabla 1, válidos 1800–2050).
+   Resonancias: a = aJ·(q/p)^(2/3) con aJ = 5,2029 UA (3.ª ley de Kepler). */
+const AJ = 5.20288700;
+const RES = [[3,1,'3:1'],[5,2,'5:2'],[7,3,'7:3'],[2,1,'2:1']].map(([p, q, n]) => ({ p, q, n, a:AJ*Math.pow(q/p, 2/3) }));
+const PLAN = { tierra:{ el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0,0,0,35999.37244981,0.32327364,0], col:0x6fb2ff, n:'Tierra' },
+  marte:{ el:[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891], rate:[0,0,0,19140.30268499,0.44441088,-0.29257343], col:0xef8a5f, n:'Marte' },
+  jupiter:{ el:[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909], rate:[0,0,0,3034.74612775,0.21252668,0.20469106], col:0xdcb894, n:'Júpiter' } };
+function kepE(M, e){ let E = M + e*Math.sin(M); for (let k=0;k<12;k++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); return E; }
+function posFromEl(a, e, i, node, peri, M, out){   // ángulos en radianes; peri = argumento del perihelio; plano de la eclíptica = xz (y arriba)
+  const E = kepE(M, e), xv = a*(Math.cos(E) - e), yv = a*Math.sqrt(1 - e*e)*Math.sin(E);
+  const cO = Math.cos(node), sO = Math.sin(node), cw = Math.cos(peri), sw = Math.sin(peri), ci = Math.cos(i), si = Math.sin(i);
+  const x = (cO*cw - sO*sw*ci)*xv + (-cO*sw - sO*cw*ci)*yv, y = (sO*cw + cO*sw*ci)*xv + (-sO*sw + cO*cw*ci)*yv, z = (sw*si)*xv + (cw*si)*yv;
+  out.set(x, z, -y); return out; }
+function planetPos(P, jd, out){ const T = (jd - 2451545)/36525, el = P.el.map((v, k) => v + P.rate[k]*T);
+  const [a, e, I, L, wbar, O] = el; return posFromEl(a, e, I*D2R, O*D2R, (wbar - O)*D2R, ((L - wbar) % 360)*D2R, out); }
+const JD_NOW = 2461383.5;     // 9 dic 2026
+let DATA = null;
+
+/* ---------- 3D ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060a);
+const camera = new THREE.PerspectiveCamera(45, 1, .01, 1000);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 2; controls.maxDistance = 60;
+camera.position.set(0, 12.5, 7.5); if (innerWidth < 980) camera.position.set(0, 15, 9);
+const sunS = new THREE.Mesh(new THREE.SphereGeometry(.08, 24, 12), new THREE.MeshBasicMaterial({ color:0xffd46b })); scene.add(sunS);
+function orbitLine(P, col){ const pts = [], v = new THREE.Vector3(); for (let k=0;k<=256;k++){ const [a, e, I, L, wbar, O] = P.el; pts.push(posFromEl(a, e, I*D2R, O*D2R, (wbar - O)*D2R, k/256*Math.PI*2, v).clone()); }
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:.6 })); }
+const planets = {}; for (const [k, P] of Object.entries(PLAN)){ scene.add(orbitLine(P, P.col)); const m = new THREE.Mesh(new THREE.SphereGeometry(k === 'jupiter' ? .09 : .045, 16, 8), new THREE.MeshBasicMaterial({ color:P.col })); scene.add(m); planets[k] = m; }
+const resRings = RES.map(R => { const pts = []; for (let k=0;k<=200;k++){ const t = k/200*Math.PI*2; pts.push(new THREE.Vector3(R.a*Math.cos(t), 0, R.a*Math.sin(t))); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color:0xff7a6b, dashSize:.06, gapSize:.06, transparent:true, opacity:.8 })); l.computeLineDistances(); l.visible = false; scene.add(l); return l; });
+let astPts = null, AST = null, sortK = 0, sortTarget = 0, beltT = JD_NOW, beltSpd = 1, beltPlay = true;
+function buildBelt(){ const N = DATA.muestra.length; AST = DATA.muestra.map(r => ({ a:r[0], e:r[1], i:r[2]*D2R, node:r[3]*D2R, peri:r[4]*D2R, M0:r[5]*D2R, n:2*Math.PI/(365.25*Math.pow(r[0], 1.5)) }));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N*3), 3));
+  const col = new Float32Array(N*3); AST.forEach((A, k) => { const near = RES.some(R => Math.abs(A.a - R.a) < .02); const c = near ? [1, .45, .35] : [.86, .8, .66]; col.set(c, k*3); });
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  astPts = new THREE.Points(g, new THREE.PointsMaterial({ size:.028, vertexColors:true, transparent:true, opacity:.9, depthWrite:false })); scene.add(astPts); }
+const tmpV = new THREE.Vector3();
+function updateBelt(){ const pos = astPts.geometry.attributes.position, dt = beltT - DATA.epoch_jd;
+  AST.forEach((A, k) => { posFromEl(A.a, A.e, A.i, A.node, A.peri, A.M0 + A.n*dt, tmpV);
+    if (sortK > 0){ const r = Math.hypot(tmpV.x, tmpV.z), s = (1 - sortK) + sortK*A.a/Math.max(r, 1e-6); tmpV.x *= s; tmpV.z *= s; tmpV.y *= 1 - sortK; }
+    pos.setXYZ(k, tmpV.x, tmpV.y, tmpV.z); }); pos.needsUpdate = true;
+  for (const [k, m] of Object.entries(planets)) planetPos(PLAN[k], beltT, m.position); }
+
+/* ---------- 2D (histograma y tirones) ---------- */
+const c2 = $('c2'), g2 = c2.getContext('2d');
+function freeRect(){ const w = innerWidth, h = innerHeight; if (w < 980){ const top = $('ctl').getBoundingClientRect().bottom + 8, bot = document.querySelector('.card').getBoundingClientRect().top - 8; return { x:12, y:top, w:w - 24, h:Math.max(120, bot - top) }; }
+  const L = $('ctl').getBoundingClientRect().right + 16, R = document.querySelector('.card').getBoundingClientRect().left - 16, top = document.querySelector('.top').getBoundingClientRect().bottom + 16; return { x:L, y:top, w:R - L, h:h - top - 24 }; }
+let histStart = performance.now(), showMarks = true, hoverBin = -1, histGeom = null;
+function drawHist(now){
+  const dpr = Math.min(devicePixelRatio, 2), W = innerWidth, H = innerHeight; if (c2.width !== W*dpr || c2.height !== H*dpr){ c2.width = W*dpr; c2.height = H*dpr; }
+  g2.setTransform(dpr,0,0,dpr,0,0); g2.clearRect(0,0,W,H); g2.fillStyle = '#05060a'; g2.fillRect(0,0,W,H);
+  if (!DATA) return; const F = freeRect(), C = DATA.counts, n = C.length, max = Math.max(...C);
+  const k = Math.min(1, (now - histStart)/4500), ease = 1 - Math.pow(1 - k, 3);
+  const x0 = F.x + 40, x1 = F.x + F.w - 8, y0 = F.y + 8, y1 = F.y + F.h - 30, bw = (x1 - x0)/n;
+  histGeom = { x0, x1, y0, y1, bw, n };
+  g2.font = '500 11px "IBM Plex Mono", monospace'; g2.fillStyle = '#6f675c'; g2.strokeStyle = '#2f2a22'; g2.lineWidth = 1;
+  for (let v = 0; v <= max; v += 1000){ const y = y1 - v/max*(y1 - y0); g2.beginPath(); g2.moveTo(x0, y); g2.lineTo(x1, y); g2.stroke(); if (v % 2000 === 0) g2.fillText(nk(v), F.x, y + 4); }
+  for (let a = 2.0; a <= 3.6001; a += .2){ const x = x0 + (a - 1.9)/(n*.005)*(x1 - x0); g2.fillText(nf(a, 1), x - 9, y1 + 14); }
+  g2.fillText('semieje (UA): tamaño de la órbita', x0 + (x1 - x0)/2 - 110, y1 + 27);
+  // las barras crecen de izquierda a derecha, como si fuéramos contando
+  let total = 0;
+  for (let b = 0; b < n; b++){ const f = Math.max(0, Math.min(1, ease*1.25 - b/n*.25)); const c = C[b]*f; total += c;
+    const h = c/max*(y1 - y0); g2.fillStyle = b === hoverBin ? '#fff2cf' : '#e8c27a'; g2.fillRect(x0 + b*bw, y1 - h, Math.max(1, bw - .3), h); }
+  $('hc').textContent = `${nk(total)} asteroides contados`;
+  if (showMarks && k > .6){ g2.globalAlpha = Math.min(1, (k - .6)/.3);
+    for (const R of RES){ const x = x0 + (R.a - 1.9)/.005*bw; g2.strokeStyle = '#ff7a6b'; g2.setLineDash([4,4]); g2.beginPath(); g2.moveTo(x, y0 + 14); g2.lineTo(x, y1); g2.stroke(); g2.setLineDash([]);
+      g2.fillStyle = '#ff9a8a'; g2.font = '600 12px Jost, sans-serif'; g2.fillText(R.n, x - 10, y0 + 10); }
+    const xc = x0 + (2.7656 - 1.9)/.005*bw; g2.fillStyle = '#8fc8ff'; g2.font = '600 11px Jost, sans-serif'; g2.fillText('Ceres', xc - 14, y0 + 30); g2.fillRect(xc - .5, y0 + 34, 1, 10);
+    g2.globalAlpha = 1; }
+}
+c2.addEventListener('pointermove', e => { if (view !== 'hist' || !histGeom) return; const G = histGeom; const b = Math.floor((e.clientX - G.x0)/G.bw);
+  if (b >= 0 && b < G.n && e.clientY > G.y0 && e.clientY < G.y1 + 20){ hoverBin = b; const a = 1.9 + b*.005, P = Math.pow(a + .0025, 1.5), r = 11.862/P;
+    $('hover').innerHTML = `De <b>${nf(a, 3)}</b> a ${nf(a + .005, 3)} UA: <b>${nk(DATA.counts[b])}</b> asteroides. Dan una vuelta al Sol en ${nf(P, 2)} años: <b>${nf(r, 2)}</b> vueltas por cada vuelta de Júpiter.`; }
+  else hoverBin = -1; });
+
+// tirones: el asteroide (e = 0,1, perihelio fijo) y Júpiter en órbitas de Kepler; se marca cada conjunción (alineación en el mismo lado)
+let tugA = 2.502, tugT = 0, tugSpd = 4, tugPlay = true, conj = [], lastRel = null;
+const TUG_E = .1, PJ = Math.pow(AJ, 1.5);
+function tugState(t){ const P = Math.pow(tugA, 1.5), M = 2*Math.PI*t/P, E = kepE(M, TUG_E), nu = 2*Math.atan2(Math.sqrt(1 + TUG_E)*Math.sin(E/2), Math.sqrt(1 - TUG_E)*Math.cos(E/2)), r = tugA*(1 - TUG_E*Math.cos(E));
+  const lj = 2*Math.PI*t/PJ + Math.PI*.6; return { r, lam:nu, lj, P }; }
+function resetTug(){ tugT = 0; conj = []; lastRel = null; $('tn').textContent = '0'; }
+function drawTug(dtYears){
+  const dpr = Math.min(devicePixelRatio, 2), W = innerWidth, H = innerHeight; if (c2.width !== W*dpr || c2.height !== H*dpr){ c2.width = W*dpr; c2.height = H*dpr; }
+  g2.setTransform(dpr,0,0,dpr,0,0); g2.fillStyle = '#05060a'; g2.fillRect(0,0,W,H);
+  const F = freeRect(), cx = F.x + F.w/2, cy = F.y + F.h/2, S = Math.min(F.w, F.h)/2/(AJ*1.08);
+  // integrar en pasos pequeños para no saltarse conjunciones
+  const steps = Math.max(1, Math.ceil(dtYears/.01)); for (let k=0;k<steps;k++){ tugT += dtYears/steps; const s = tugState(tugT);
+    let rel = ((s.lam - s.lj) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI;
+    if (lastRel !== null && Math.sign(rel) !== Math.sign(lastRel) && Math.abs(rel - lastRel) < Math.PI){ conj.push({ x:s.r*Math.cos(s.lam), y:s.r*Math.sin(s.lam), jx:AJ*Math.cos(s.lj), jy:AJ*Math.sin(s.lj), t:tugT }); if (conj.length > 400) conj.shift(); $('tn').textContent = nk(conj.length); }
+    lastRel = rel; }
+  const s = tugState(tugT), X = x => cx + x*S, Y = y => cy - y*S;
+  g2.strokeStyle = 'rgba(220,184,148,.5)'; g2.lineWidth = 1; g2.beginPath(); g2.arc(cx, cy, AJ*S, 0, 7); g2.stroke();
+  g2.strokeStyle = 'rgba(232,194,122,.6)'; g2.beginPath(); for (let k=0;k<=200;k++){ const E = k/200*Math.PI*2, x = tugA*(Math.cos(E) - TUG_E), y = tugA*Math.sqrt(1 - TUG_E*TUG_E)*Math.sin(E); k ? g2.lineTo(X(x), Y(y)) : g2.moveTo(X(x), Y(y)); } g2.stroke();
+  for (const R of RES){ g2.strokeStyle = 'rgba(255,122,107,.18)'; g2.setLineDash([3,5]); g2.beginPath(); g2.arc(cx, cy, R.a*S, 0, 7); g2.stroke(); } g2.setLineDash([]);
+  // tirones
+  const now = tugT; for (const c of conj){ const age = now - c.t, al = Math.max(.25, 1 - age/60); g2.fillStyle = `rgba(255,90,70,${al})`; g2.beginPath(); g2.arc(X(c.x), Y(c.y), 4, 0, 7); g2.fill(); }
+  const last = conj[conj.length - 1]; if (last && now - last.t < .6){ g2.strokeStyle = `rgba(255,120,90,${1 - (now - last.t)/.6})`; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(X(last.x), Y(last.y)); g2.lineTo(X(last.jx), Y(last.jy)); g2.stroke(); g2.lineWidth = 1; }
+  g2.fillStyle = '#ffd46b'; g2.beginPath(); g2.arc(cx, cy, 6, 0, 7); g2.fill();
+  const jx = X(AJ*Math.cos(s.lj)), jy = Y(AJ*Math.sin(s.lj)); g2.fillStyle = '#dcb894'; g2.beginPath(); g2.arc(jx, jy, 9, 0, 7); g2.fill();
+  const ax = X(s.r*Math.cos(s.lam)), ay = Y(s.r*Math.sin(s.lam)); g2.fillStyle = '#fff2cf'; g2.beginPath(); g2.arc(ax, ay, 4, 0, 7); g2.fill();
+  g2.font = '600 12px Jost, sans-serif'; g2.fillStyle = '#dcb894'; g2.fillText('Júpiter', jx + 11, jy + 4); g2.fillStyle = '#fff2cf'; g2.fillText('asteroide', ax + 7, ay - 6); g2.fillStyle = '#ffd46b'; g2.fillText('Sol', cx + 8, cy - 8);
+  const ratio = PJ/s.P; $('tr').textContent = nf(ratio, 3); $('tc').textContent = `Año ${nf(tugT, 0)} · Júpiter dio ${nf(tugT/PJ, 1)} vueltas`;
+  const R = RES.find(R => Math.abs(R.a - tugA) < .004);
+  $('tp').textContent = R ? `Resonancia ${R.n}: los tirones se repiten en ${R.p - R.q} ${R.p - R.q === 1 ? 'sitio' : 'sitios'}` : 'Sin resonancia: los tirones caen por todos lados';
+}
+
+/* ---------- Vistas ---------- */
+let view = 'hist', lastT = performance.now();
+function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v));
+  $('p-hist').hidden = v !== 'hist'; $('p-belt').hidden = v !== 'belt'; $('p-tug').hidden = v !== 'tug'; $('c2').hidden = v === 'belt';
+  if (v === 'hist') histStart = performance.now(); if (v === 'tug') resetTug(); resize(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('rebuild').onclick = () => { histStart = performance.now(); };
+$('marks').onclick = () => { showMarks = !showMarks; $('marks').setAttribute('aria-pressed', showMarks); };
+$('bplay').onclick = () => { beltPlay = !beltPlay; $('bplay').textContent = beltPlay ? 'Pausa' : 'Seguir'; $('bplay').setAttribute('aria-pressed', beltPlay); };
+document.querySelectorAll('[data-bspd]').forEach(b => b.onclick = () => { beltSpd = +b.dataset.bspd; document.querySelectorAll('[data-bspd]').forEach(x => x.setAttribute('aria-pressed', x===b)); });
+$('sort').onclick = () => { sortTarget = sortTarget ? 0 : 1; $('sort').setAttribute('aria-pressed', !!sortTarget); resRings.forEach(r => r.visible = !!sortTarget);
+  if (sortTarget) toast('Ahora cada asteroide está a la distancia de su <b>semieje</b>. ¿Ves los anillos vacíos? Son los huecos de Kirkwood.'); };
+$('tplay').onclick = () => { tugPlay = !tugPlay; $('tplay').textContent = tugPlay ? 'Pausa' : 'Seguir'; $('tplay').setAttribute('aria-pressed', tugPlay); };
+document.querySelectorAll('[data-tspd]').forEach(b => b.onclick = () => { tugSpd = +b.dataset.tspd; document.querySelectorAll('[data-tspd]').forEach(x => x.setAttribute('aria-pressed', x===b)); });
+function setA(a, btn){ tugA = a; $('ta').value = a; $('tav').textContent = nf(a, 3) + ' UA'; document.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === btn)); resetTug(); }
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => setA(+b.dataset.a, b));
+$('ta').oninput = () => setA(+$('ta').value, null);
+setA(2.5013, document.querySelector('[data-a="2.5013"]'));
+
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const LB = [$('l1'), $('l2'), $('l3'), $('l4')];
+function label(el, p, txt){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1){ el.style.display = 'none'; return; }
+  el.style.display = ''; el.textContent = txt; el.style.transform = `translate(${(q.x*.5+.5)*innerWidth+8}px,${(-q.y*.5+.5)*innerHeight-8}px)`; }
+function step(now){
+  const dt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  if (view === 'hist') { drawHist(now); LB.forEach(l => label(l, null)); }
+  else if (view === 'tug') { drawTug(tugPlay ? dt*tugSpd : 0); LB.forEach(l => label(l, null)); }
+  else if (astPts){ if (beltPlay) beltT += dt*beltSpd*365.25; sortK += (sortTarget - sortK)*Math.min(1, dt*2.5); updateBelt();
+    const d = new Date((beltT - 2440587.5)*864e5); $('bc').textContent = d.toLocaleDateString('es-EC', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+    $('bp').textContent = sortK > .5 ? 'Ordenados por semieje: aparecen los huecos' : '4 000 asteroides reales en su lugar';
+    label(LB[0], planets.tierra.position, 'Tierra'); label(LB[1], planets.marte.position, 'Marte'); label(LB[2], planets.jupiter.position, 'Júpiter'); label(LB[3], null);
+    controls.update(); renderer.render(scene, camera); }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Textos ---------- */
+const TXT = {
+huecos: () => `<h3>Los vacíos del cinturón</h3>
+<p>Entre Marte y Júpiter giran cientos de miles de asteroides. Hoy se conocen <b>unos 1,6 millones</b> con órbita calculada, y casi 900 000 tienen número.</p>
+<p>Si los ordenas por el tamaño de su órbita (su <b>semieje</b>), aparece algo raro: hay franjas casi vacías. En 1866 el astrónomo estadounidense <b>Daniel Kirkwood</b> se dio cuenta de que esos huecos están justo donde un asteroide daría un número exacto de vueltas por cada vuelta de Júpiter.</p>
+<table><tr><th>Hueco</th><th>Dónde</th><th>Vueltas por cada vuelta de Júpiter</th></tr>
+${RES.map(R => `<tr><td><b>${R.n}</b></td><td class="n">${nf(R.a, 2)} UA</td><td>${R.p} vueltas cada ${R.q === 1 ? 'vuelta' : R.q + ' vueltas'}</td></tr>`).join('')}</table>
+<p>La posición sale de la 3.ª ley de Kepler: el cuadrado del periodo es proporcional al cubo del semieje. Por ejemplo, para la 3:1: a = 5,20 × (1/3)<sup>2/3</sup> ≈ 2,50 UA.</p>
+<p>En el gráfico, cuenta cuántos hay justo en 2,50 UA: casi ninguno, mientras que un poco más allá hay miles.</p>
+<h4>¿Y por qué los troyanos sí se juntan?</h4>
+<p>No todas las resonancias vacían. Más allá del cinturón, en la 3:2 (3,97 UA) se agrupan los <b>Hilda</b>, y en la 1:1 (la misma órbita de Júpiter) más de 10 000 <b>troyanos</b> viajan 60° por delante y por detrás del planeta. Ahí la resonancia los protege: los mantiene siempre lejos de Júpiter.</p>`,
+columpio: () => `<h3>Empujar un columpio</h3>
+<p>Si empujas un columpio <b>siempre en el mismo momento</b>, cada empujón suma y sube cada vez más. Si empujas a ratos al azar, unos empujones ayudan y otros frenan: se anulan.</p>
+<p>Con los asteroides pasa lo mismo. Cada vez que Júpiter pasa cerca le da un pequeño tirón. Un asteroide en <b>resonancia</b> recibe los tirones siempre en los mismos puntos de su órbita, y su órbita se va estirando. Uno fuera de resonancia los recibe en sitios distintos cada vez.</p>
+<p>Pruébalo en <b>Los tirones de Júpiter</b>: en la 2:1 todos los tirones caen en un solo sitio; en la 3:1, en dos; en la 5:2, en tres; en la 7:3, en cuatro. Con 2,70 UA se reparten por toda la órbita.</p>
+<p class="note">En esa vista, el asteroide y Júpiter siguen órbitas de Kepler con sus periodos reales: los puntos rojos son exactos. Lo que no se dibuja es el efecto de cada tirón, que es pequeñísimo: Júpiter tiene una milésima de la masa del Sol, y vaciar un hueco toma de cientos de miles a millones de años.</p>`,
+meteoritos: () => `<h3>De los huecos a la Tierra</h3>
+<p>¿Adónde se fueron los asteroides de los huecos? En los años 80 el físico <b>Jack Wisdom</b> lo calculó para la resonancia 3:1:</p>
+<ul><li>Cerca de la 3:1, la órbita de un asteroide puede quedarse casi redonda mucho tiempo y, de pronto, estirarse hasta cruzar la órbita de <b>Marte</b> (1982).</li>
+<li>Ese movimiento es <b>caótico</b>, y el borde de la zona caótica coincide con el borde del hueco (1983).</li>
+<li>Con todos los planetas en el cálculo, algunos llegan a cruzar la órbita de la <b>Tierra</b> (1985).</li></ul>
+<p>Por eso los huecos de Kirkwood son una de las <b>fuentes de meteoritos</b>. Un efecto del calor del Sol (el efecto Yarkovsky) empuja poco a poco a los fragmentos pequeños hacia los huecos, y de ahí salen hacia los planetas.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Cómo se calcula</h4>
+<ul><li>Histograma: ${DATA ? nk(DATA.n_total) : '—'} asteroides numerados con semieje entre 1,90 y 3,60 UA, en cajas de 0,005 UA. Datos: Minor Planet Center (archivo MPCORB del 7 dic 2026, elementos osculantes del 9 jun 2026). Se usó una copia del archivo publicada en GitHub.</li>
+<li>3D: 4 000 de esos asteroides elegidos al azar, en órbitas de Kepler desde la época de los datos. Planetas: elementos aproximados de JPL. Al «ordenar», cada asteroide se mueve a la distancia de su semieje.</li>
+<li>Resonancias: 3.ª ley de Kepler con a(Júpiter) = 5,2029 UA.</li>
+<li>Tirones: órbitas de Kepler sin perturbaciones (excentricidad del asteroide 0,1, ilustrativa).</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://minorplanetcenter.net/iau/MPCORB/MPCORB.DAT.gz" target="_blank" rel="noopener">Minor Planet Center · MPCORB</a> (copia: <a href="https://github.com/sn3p/orrery-data" target="_blank" rel="noopener">sn3p/orrery-data</a>)</li>
+<li><a href="https://sbnmpc.astro.umd.edu/MPC_database/statusDB.shtml" target="_blank" rel="noopener">MPC · Cuántos asteroides hay numerados</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/diagrams/mb_hist.html" target="_blank" rel="noopener">JPL · Histograma del cinturón (2007, 156 929 asteroides)</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL · Elementos aproximados de los planetas</a></li>
+<li><a href="https://www.lindahall.org/daniel-kirkwood" target="_blank" rel="noopener">Linda Hall Library · Daniel Kirkwood</a></li>
+<li><a href="https://gutenberg.org/files/41570/41570-h/41570-h.htm" target="_blank" rel="noopener">Kirkwood (1888) · The Asteroids, or Minor Planets between Mars and Jupiter</a></li>
+<li><a href="https://web.mit.edu/wisdom/www/meteorite-transport-revisited.pdf" target="_blank" rel="noopener">Wisdom · Transporte de meteoritos (resumen de 1982, 1983 y 1985)</a></li>
+<li><a href="https://www.britannica.com/topic/Kirkwood-gaps" target="_blank" rel="noopener">Britannica · Huecos de Kirkwood</a></li>
+<li><a href="https://arxiv.org/pdf/2312.02864" target="_blank" rel="noopener">Troyanos de Júpiter (revisión, 2023)</a></li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5200); }
+showTab('huecos');
+fetch('datos.json').then(r => r.json()).then(d => { DATA = d; $('nt').textContent = nk(d.n_total); buildBelt(); histStart = performance.now(); showTab(document.querySelector('[data-tab][aria-pressed=true]').dataset.tab); })
+  .catch(() => { $('hp').textContent = 'No se pudieron cargar los datos.'; });
+window.__kw = { setView, setA, get DATA(){ return DATA; }, sort(){ $('sort').click(); }, set sortK(v){ sortK = v; sortTarget = v; resRings.forEach(r => r.visible = !!v); }, set tugT(v){ tugT = v; }, RES };
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

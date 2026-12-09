@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Los géiseres de Encélado</title>
+<meta name="description" content="Encélado lanza unos 200 kg de vapor de agua por segundo desde cuatro grietas del polo sur. Los chorros se mueven con la gravedad real de la luna, cambian con las mareas de Saturno y alimentan el anillo E. Incluye el paso de Cassini a 49 km (28 oct 2015).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la sonda y Titán a pantalla completa, telemetría a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(12,10,8,.86); --line:#2f2a22; --line2:#4a3f30;
+  --ink:#f1ece4; --dim:#a89f92; --faint:#6f675c;
+  --acc:#f0a64a; --acc-ink:#1c1004; --hot:#ff7a3d; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#ffcf8a; --bad:#ff7a7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 18px var(--f-data);line-height:1.2}
+.t.h .n{color:var(--acc)} .t.T .n{color:var(--cold)} .t.g .n{color:var(--hot)}
+#prof{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#0a0806;margin-top:8px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.res{margin-top:6px;font-size:12.5px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,#prof,.game .long{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12.5px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+
+:root{ --acc:#7fd0ff; --acc-ink:#04121c; --eq:#9fdcff; --line:#22303c; --line2:#35506a; --panel:rgba(8,12,18,.86); --ink:#e8f1f8; --dim:#97a8b8; --faint:#5f7385; }
+#prof{display:none}
+.bar{height:8px;border-radius:4px;background:#14202b;border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4aa8e0,#bfe8ff);width:30%}
+.mini{font-size:11.5px;color:var(--dim);margin-top:3px}
+@media (max-width:980px){ .mini.long,.bar{display:none} }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Encélado con sus géiseres en el polo sur"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Saturno · Encélado</div><h1>Los géiseres de Encélado</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="polo" aria-pressed="true">Polo sur</button>
+    <button class="chip" data-view="luna" aria-pressed="false">Encélado entero</button>
+    <button class="chip" data-view="orbita" aria-pressed="false">Órbita y anillo E</button>
+    <button class="chip" data-view="e21" aria-pressed="false">Cassini · 28 oct 2015</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Controles" id="ctl">
+  <h2>Mareas y chorros</h2>
+  <div class="clock" id="clock">—</div>
+  <div class="phase" id="phase">—</div>
+  <label class="mini" for="orb">Posición en la órbita (arrastra)</label>
+  <input type="range" id="orb" min="0" max="360" step="0.5" aria-label="Posición de Encélado en su órbita">
+  <div class="row" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+    <button class="chip" data-spd="1" aria-pressed="false">×1</button>
+    <button class="chip" data-spd="200" aria-pressed="true">×200</button>
+    <button class="chip" data-spd="2000" aria-pressed="false">×2000</button>
+    <button class="chip" data-spd="20000" aria-pressed="false">×20 000</button>
+  </div>
+  <div class="row" role="group" aria-label="Ir a">
+    <button class="chip" data-go="0">Más cerca de Saturno</button>
+    <button class="chip" data-go="180">Más lejos</button>
+  </div>
+  <div class="tm">
+    <div class="t h"><b>Distancia a Saturno</b><div class="n" id="md">—</div></div>
+    <div class="t"><b>Fuerza de los chorros</b><div class="n" id="mj">—</div></div>
+    <div class="t T"><b>Granos en el aire</b><div class="n" id="mn">—</div></div>
+    <div class="t"><b>Escaparon</b><div class="n" id="me">—</div></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="jb"></i></div>
+  <div class="mini long" id="mini">Lejos de Saturno las grietas se abren y los chorros brillan unas 3 a 4 veces más que en su punto más débil.</div>
+  <div class="game" id="e21box" hidden>
+    <b>Cassini E21</b> · <span id="e21t">—</span>
+    <div class="tm" style="grid-template-columns:1fr 1fr"><div class="t h"><b>Altura</b><div class="n" id="ca">—</div></div><div class="t"><b>Velocidad</b><div class="n">8,5 km/s</div></div></div>
+    <button class="chip go" id="e21go">Repetir el paso</button>
+  </div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="geiseres" aria-pressed="true">Los géiseres</button>
+    <button data-tab="mareas" aria-pressed="false">Las mareas</button>
+    <button data-tab="oceano" aria-pressed="false">El océano</button>
+    <button data-tab="cassini" aria-pressed="false">Cassini</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div class="lbl" id="l1"></div><div class="lbl" id="l2"></div><div class="lbl" id="l3"></div><div class="lbl" id="l4"></div><div class="lbl" id="l5"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+
+/* ---------- Datos ----------
+   Encélado (JPL SSD): GM = 7,21037 km³/s², radio medio 252,10 km. Órbita (NSSDC): a = 238 020 km, e = 0,0045, P = 1,370218 d.
+   Saturno (NSSDC): radio ecuatorial 60 268 km. Anillo E (JPL): de unos 180 000 a 480 000 km.
+   Variación con la marea (Hedman y colegas 2013): el penacho brilla unas 3–4 veces más cerca del punto más lejano de la órbita
+   que en su mínimo. Aquí se usa una ley simple: fuerza = 1 + 2,5·(1 − cos M)/2 (1 en el punto más cercano, 3,5 en el más lejano).
+   Las rayas de tigre se dibujan con posiciones aproximadas: 4 surcos paralelos separados ~35 km y de ~130 km (Baghdad, 175 km).
+   Los chorros: 101 fuentes (Porco y colegas 2014). Las velocidades de los granos son ilustrativas: la mayoría vuelve a caer (MPG). */
+const GM = 7.21037, RE = 252.10, AE = 238020, EE = 0.0045, PE = 1.370218*86400, RS = 60268, VESC = Math.sqrt(2*GM/RE);
+const jetForce = M => 1 + 2.5*(1 - Math.cos(M))/2;
+
+/* ---------- Escena ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020308);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.001, 5e6);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08;
+const sunDir = new THREE.Vector3(-.75, -.12, .65).normalize();      // el Sol ilumina el polo sur de lado (aprox.)
+const sun = new THREE.DirectionalLight(0xffffff, 2.3); sun.position.copy(sunDir); scene.add(sun);
+scene.add(new THREE.AmbientLight(0x6080a0, .22));
+{ const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3); let s = 3; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*Math.PI*2, r = 4e6; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa3c0, size:1.1, sizeAttenuation:false }))); }
+// Encélado en el origen; el polo sur es −y; Saturno en −r̂ (siempre le muestra la misma cara)
+const encMat = new THREE.MeshStandardMaterial({ color:0xeef4f8, roughness:.9 });
+new THREE.TextureLoader().load('../../tex/encelado.webp', t => { t.colorSpace = THREE.SRGBColorSpace; encMat.map = t; encMat.needsUpdate = true; });
+const enc = new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 64), encMat); scene.add(enc);
+// rayas de tigre (aprox.)
+const STRIPES = [['Alexandria', -52.5, 130], ['Cairo', -17.5, 130], ['Baghdad', 17.5, 175], ['Damascus', 52.5, 130]];
+function onSouth(x, z, h=0){ const r = RE + h, y = -Math.sqrt(Math.max(0, r*r - x*x - z*z)); return new THREE.Vector3(x, y, z); }
+const stripeCurve = (z0, L, s) => { const x = (s - .5)*L; return [x, z0 + .0012*x*x - 8*Math.sin(x/40)]; };
+const stripeGroup = new THREE.Group(); enc.add(stripeGroup);
+const SOURCES = [];
+STRIPES.forEach(([name, z0, L], k) => {
+  const pts = []; for (let i=0;i<=40;i++){ const [x, z] = stripeCurve(z0, L, i/40); pts.push(onSouth(x, z, .4)); }
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 1.0, 6), new THREE.MeshStandardMaterial({ color:0x3d7fb0, emissive:0x1a6aa8, emissiveIntensity:.6, roughness:.6 }));
+  stripeGroup.add(tube);
+  const n = Math.round(101*L/565); for (let i=0;i<n;i++){ const [x, z] = stripeCurve(z0, L, .03 + .94*Math.random()); SOURCES.push(onSouth(x, z, 0)); } });
+const stripeMid = STRIPES.map(([n, z0, L]) => { const [x, z] = stripeCurve(z0, L, .15); return onSouth(x, z, 4); });
+// partículas: granos de hielo (simulación propia, ilustrativa)
+const NP = 14000, PP = new Float32Array(NP*3), PV = new Float32Array(NP*3), PA = new Float32Array(NP);   // PA: 0 = libre
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(PP, 3)); pGeo.setDrawRange(0, NP);
+const pMat = new THREE.PointsMaterial({ color:0xcfeaff, size:1.6, sizeAttenuation:true, transparent:true, opacity:.55, depthWrite:false, blending:THREE.AdditiveBlending });
+const plume = new THREE.Points(pGeo, pMat); plume.frustumCulled = false; enc.add(plume);
+for (let i=0;i<NP;i++){ PP[i*3+1] = 1e7; }
+let head = 0, emitAcc = 0, escaped = 0, fell = 0;
+const tmpN = new THREE.Vector3(), tmpT = new THREE.Vector3();
+function emit(n){ for (let k=0;k<n;k++){ const s = SOURCES[(Math.random()*SOURCES.length) | 0], i = head; head = (head + 1) % NP;
+  tmpN.copy(s).normalize(); tmpT.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).cross(tmpN).normalize();
+  const ang = Math.random()*14*D2R, v = VESC*(.35 + .75*Math.pow(Math.random(), 1.5));
+  const d = tmpN.clone().multiplyScalar(Math.cos(ang)).addScaledVector(tmpT, Math.sin(ang));
+  PP[i*3] = s.x; PP[i*3+1] = s.y; PP[i*3+2] = s.z; PV[i*3] = d.x*v; PV[i*3+1] = d.y*v; PV[i*3+2] = d.z*v; PA[i] = 1; } }
+function stepParticles(dt){ let alive = 0; const sub = Math.max(1, Math.ceil(dt/40)), h = dt/sub;
+  for (let i=0;i<NP;i++){ if (!PA[i]) continue; let x = PP[i*3], y = PP[i*3+1], z = PP[i*3+2], vx = PV[i*3], vy = PV[i*3+1], vz = PV[i*3+2];
+    for (let k=0;k<sub;k++){ const r2 = x*x + y*y + z*z, r = Math.sqrt(r2), a = -GM/(r2*r); vx += a*x*h; vy += a*y*h; vz += a*z*h; x += vx*h; y += vy*h; z += vz*h; }
+    const r = Math.hypot(x, y, z);
+    if (r < RE){ PA[i] = 0; y = 1e7; fell++; } else if (r > 1500 && (vx*vx + vy*vy + vz*vz)/2 > GM/r){ PA[i] = 0; y = 1e7; escaped++; } else alive++;
+    PP[i*3] = x; PP[i*3+1] = y; PP[i*3+2] = z; PV[i*3] = vx; PV[i*3+1] = vy; PV[i*3+2] = vz; }
+  pGeo.attributes.position.needsUpdate = true; return alive; }
+// Saturno, anillos y anillo E (en un grupo que se mueve: Saturno está en −r)
+const sys = new THREE.Group(); scene.add(sys);
+const satMat = new THREE.MeshStandardMaterial({ color:0xe0c890, roughness:1 });
+new THREE.TextureLoader().load('../../tex/saturno.webp', t => { t.colorSpace = THREE.SRGBColorSpace; satMat.map = t; satMat.needsUpdate = true; });
+const sat = new THREE.Mesh(new THREE.SphereGeometry(RS, 96, 48), satMat); sat.scale.y = 54364/60268; sys.add(sat);
+{ const g = new THREE.RingGeometry(1.236*RS, 2.327*RS, 256, 1), pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i=0;i<pos.count;i++){ const r = Math.hypot(pos.getX(i), pos.getY(i)); uv.setXY(i, (r/RS - 1.236)/(2.327 - 1.236), .5); }
+  const m = new THREE.MeshBasicMaterial({ color:0xd8cdb8, transparent:true, side:THREE.DoubleSide, depthWrite:false, opacity:.95 });
+  new THREE.TextureLoader().load('../../tex/anillos-saturno.png', t => { t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; });
+  const ring = new THREE.Mesh(g, m); ring.rotation.x = -Math.PI/2; sys.add(ring); }
+const eRing = (() => { const N = 26000, p = new Float32Array(N*3); for (let i=0;i<N;i++){
+    let r; do { r = 180000 + Math.random()*300000; } while (Math.random() > Math.exp(-Math.pow((r - AE)/(r < AE ? 40000 : 90000), 2)));
+    const a = Math.random()*Math.PI*2, hz = (Math.random() + Math.random() + Math.random() - 1.5)*(2000 + (r - 180000)*.025);
+    p.set([r*Math.cos(a), hz, r*Math.sin(a)], i*3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color:0x6fb6ff, size:1.4, sizeAttenuation:false, transparent:true, opacity:.35, depthWrite:false, blending:THREE.AdditiveBlending })); })();
+sys.add(eRing);
+const orbitLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length:256 }, (_, i) => { const M = i/256*Math.PI*2, r = AE*(1 - EE*Math.cos(M)); return new THREE.Vector3(r*Math.cos(M), 0, r*Math.sin(M)); })),
+  new THREE.LineBasicMaterial({ color:0x7fd0ff, transparent:true, opacity:.5 })); sys.add(orbitLine);
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,'rgba(190,230,255,.8)'); gr.addColorStop(1,'rgba(160,210,255,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+const encDot = new THREE.Sprite(new THREE.SpriteMaterial({ map:dotTex, depthTest:false, transparent:true, sizeAttenuation:false })); encDot.scale.set(.025, .025, 1); scene.add(encDot);
+// Cassini (modelo muy simplificado: antena de 4 m)
+const cas = new THREE.Group(); scene.add(cas);
+{ const M_ = .001, grey = new THREE.MeshStandardMaterial({ color:0xd0d0d0, metalness:.5, roughness:.4 }), gold = new THREE.MeshStandardMaterial({ color:0xc8a040, metalness:.8, roughness:.35 });
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(2*M_, 32, 8, 0, Math.PI*2, 0, .5), grey); dish.rotation.x = Math.PI; dish.position.y = 1.2*M_; cas.add(dish);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.9*M_, .9*M_, 3.5*M_, 16), gold); body.position.y = -.8*M_; cas.add(body);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(.03*M_, .03*M_, 11*M_, 6), grey); boom.rotation.z = Math.PI/2; boom.position.y = -.5*M_; cas.add(boom);
+  const rtg = new THREE.Mesh(new THREE.CylinderGeometry(.25*M_, .25*M_, 1.1*M_, 10), grey); rtg.position.set(1.1*M_, -2.2*M_, 0); cas.add(rtg); }
+const casDot = new THREE.Sprite(new THREE.SpriteMaterial({ map:dotTex, color:0xffd080, depthTest:false, transparent:true, sizeAttenuation:false })); casDot.scale.set(.02,.02,1); scene.add(casDot);
+// E21: pasa a 49 km sobre la región del polo sur (lugar exacto aproximado), a 8,5 km/s
+const CA = onSouth(-30, 10, 49), VDIR = new THREE.Vector3(.2, .05, -1).projectOnPlane(CA.clone().normalize()).normalize(), VC = 8.5;
+const casPos = s => CA.clone().addScaledVector(VDIR, VC*s);
+const altAt = s => casPos(s).length() - RE;
+
+/* ---------- Tiempo y vistas ---------- */
+let T = PE/2 - 3000, spd = 200, playing = true, view = 'polo', e21s = null, lastT = performance.now(), lastView = '';
+$('orb').oninput = () => { T = (+$('orb').value)/360*PE; };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+function setSpd(v){ spd = v; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.spd === v)); }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { T = (+b.dataset.go)/360*PE; });
+function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v)); lastView = '';
+  $('e21box').hidden = v !== 'e21';
+  if (v === 'e21'){ e21s = -55; setSpd(1); toast('28 oct 2015: Cassini cruza el penacho a <b>49 km</b> de la superficie, a 8,5 km/s. Es su paso más hondo por los chorros.'); }
+  else if (spd === 1) setSpd(200);
+  if (v === 'orbita') setSpd(20000); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('e21go').onclick = () => { e21s = -55; };
+// llenar el penacho antes de empezar (estado estable)
+for (let k=0;k<120;k++){ emit(60*jetForce(Math.PI)); stepParticles(60); }
+
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const LB = [$('l1'), $('l2'), $('l3'), $('l4'), $('l5')];
+function label(el, p, txt){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1 || Math.abs(q.x) > 1.1 || Math.abs(q.y) > 1.1){ el.style.display = 'none'; return; }
+  el.style.display = ''; el.textContent = txt; el.style.transform = `translate(${(q.x*.5+.5)*innerWidth+8}px,${(-q.y*.5+.5)*innerHeight-8}px)`; }
+let lastAlive = 0, toastedCA = false;
+function step(){
+  const now = performance.now(), rdt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  let sdt = playing ? rdt*spd : 0;
+  if (view === 'e21' && playing && e21s !== null){ e21s += rdt; if (e21s > 60) e21s = 60; sdt = rdt; }
+  T += sdt;
+  const M = ((T % PE) + PE) % PE/PE*Math.PI*2, f = jetForce(M), r = AE*(1 - EE*Math.cos(M));
+  $('orb').value = M/D2R;
+  // partículas: emisión proporcional a la fuerza de los chorros
+  const pdt = Math.min(sdt, 400);
+  emitAcc += pdt*.9*f; const ne = Math.floor(emitAcc); emitAcc -= ne; if (ne) emit(Math.min(ne, 600));
+  if (pdt > 0) lastAlive = stepParticles(pdt);
+  pMat.size = view === 'orbita' ? 900 : view === 'luna' ? 2.2 : 1.6;
+  // Saturno en −r (plano de la órbita = xz); Encélado gira para mostrarle siempre la misma cara
+  const rv = new THREE.Vector3(r*Math.cos(M), 0, r*Math.sin(M));
+  sys.position.copy(rv).multiplyScalar(-1); sys.rotation.y = 0; enc.rotation.y = -M;
+  // Cassini
+  const s = view === 'e21' ? e21s : null; cas.visible = s !== null; casDot.visible = cas.visible;
+  if (cas.visible){ const cp = casPos(s).applyAxisAngle(new THREE.Vector3(0,1,0), -M); cas.position.copy(cp); casDot.position.copy(cp); cas.lookAt(cp.clone().add(VDIR.clone().applyAxisAngle(new THREE.Vector3(0,1,0), -M)));
+    const al = altAt(s); $('ca').textContent = nk(al) + ' km'; $('e21t').textContent = s < 0 ? `faltan ${nf(-s, 0)} s` : `pasaron ${nf(s, 0)} s`;
+    if (s >= 0 && !toastedCA){ toastedCA = true; toast('¡Dentro del penacho! El instrumento INMS «huele» el gas: <b>96–99 % agua</b>, y algo de hidrógeno, CO₂, metano y amoníaco.'); }
+    if (s < -1) toastedCA = false; }
+  // cámara
+  if (view !== lastView){ lastView = view; controls.enabled = true;
+    const k = innerWidth < 980 ? 1.6 : 1;
+    if (view === 'polo'){ camera.position.set(520*k, -700*k, 980*k); controls.target.set(0, -380, 0); }
+    if (view === 'luna'){ camera.position.set(900*k, -500*k, 1300*k); controls.target.set(0, -100, 0); }
+    if (view === 'orbita'){ const sp = sys.position.clone().multiplyScalar(.7); camera.position.set(sp.x + 300000*k, 420000*k, sp.z + 650000*k); controls.target.copy(sp); }
+    if (view === 'e21'){ camera.position.set(-260*k, -520*k, 260*k); controls.target.set(0, -260, 0); } }
+  if (view === 'orbita'){ const d = camera.position.clone().sub(controls.target), sp = sys.position.clone().multiplyScalar(.7); controls.target.copy(sp); camera.position.copy(sp).add(d); }
+  if (view === 'e21' && cas.visible){ const d = camera.position.clone().sub(controls.target); controls.target.lerp(cas.position, .2); camera.position.copy(controls.target).add(d); }
+  controls.minDistance = view === 'orbita' ? 3000 : view === 'e21' ? .01 : 300; controls.maxDistance = 4e6;
+  encDot.visible = view === 'orbita' && camera.position.distanceTo(controls.target) > 50000;
+  orbitLine.visible = view === 'orbita'; plume.visible = true; eRing.visible = view === 'orbita' || camera.position.length() > 50000;
+  // números
+  $('clock').textContent = `Vuelta: ${nf(M/D2R, 0)}° de 360° · una vuelta = 32,9 h`;
+  $('phase').textContent = M < .5 || M > 5.78 ? 'Cerca del punto más cercano: grietas apretadas' : Math.abs(M - Math.PI) < .6 ? 'Cerca del punto más lejano: grietas abiertas' : M < Math.PI ? 'Alejándose de Saturno' : 'Acercándose a Saturno';
+  $('md').textContent = nk(r) + ' km';
+  $('mj').textContent = '×' + nf(f, 1);
+  $('mn').textContent = nk(lastAlive);
+  $('me').textContent = nk(escaped);
+  $('jb').style.width = (f/3.5*100) + '%';
+  // etiquetas
+  if (view === 'polo' || view === 'luna') STRIPES.forEach(([n], k) => label(LB[k], stripeMid[k].clone().applyAxisAngle(new THREE.Vector3(0,1,0), -M), n)); else LB.slice(0,4).forEach(el => label(el, null));
+  label(LB[4], view === 'orbita' ? new THREE.Vector3(0, 0, 0) : view === 'e21' ? cas.position : null, view === 'orbita' ? 'Encélado' : 'Cassini');
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(step);
+}
+
+/* ---------- Textos ---------- */
+const TXT = {
+geiseres: () => `<h3>Una luna que lanza agua al espacio</h3>
+<p><b>Encélado</b> es una luna pequeña de Saturno: mide unos 504 km de ancho (la Luna de la Tierra es casi 7 veces más ancha). La descubrió William Herschel el 28 de agosto de 1789. Su hielo refleja casi toda la luz: es de los objetos más blancos del sistema solar.</p>
+<p>En 2005 la nave <b>Cassini</b> descubrió algo increíble: del polo sur salen <b>chorros de vapor de agua y granos de hielo</b>. Primero lo notó su magnetómetro (febrero y marzo de 2005) y en noviembre de 2005 los fotografió.</p>
+<div class="kv">
+<span>Chorros</span><b>101 géiseres (Porco y colegas, 2014)</b>
+<span>Vapor que sale</span><b>≈ 200 kg por segundo (estimaciones de 180 a ~1 000)</b>
+<span>Hielo que sale</span><b>≈ 50 kg por segundo (aprox.)</b>
+<span>Gravedad</span><b>0,113 m/s² (1,2 % de la Tierra)</b>
+<span>Velocidad de escape</span><b>≈ 239 m/s</b>
+</div>
+<h4>Las rayas de tigre</h4>
+<p>Los chorros salen de cuatro grietas paralelas llamadas <b>Alexandria, Cairo, Baghdad y Damascus</b>, de más de 100 km de largo cada una (Baghdad, unos 175 km), separadas unos 35 km. Cada surco tiene unos 500 m de hondo y 2 km de ancho. Están mucho más calientes que el resto: Cassini midió unos <b>190–197 K</b> (−80 °C) en las grietas, cuando el hielo de alrededor está cerca de 70 K (−200 °C).</p>
+<p>Como la gravedad es tan débil, un grano lanzado a más de 239 m/s ya no vuelve. Pero <b>la mayoría vuelve a caer</b> como nieve cerca de las grietas. Los que escapan forman el <b>anillo E</b> de Saturno.</p>
+<p class="note">Los granos de esta simulación se mueven con la gravedad real de Encélado. Sus velocidades son ilustrativas: no hay una medida única de qué fracción escapa. Las rayas están dibujadas en posiciones aproximadas.</p>`,
+mareas: () => `<h3>¿Por qué no se congela?</h3>
+<p>Encélado está tan lejos del Sol que debería ser hielo sólido. El calor viene de las <b>mareas</b>: Saturno lo estira y lo aprieta en cada vuelta.</p>
+<p>Su órbita no es un círculo perfecto (excentricidad 0,0045): a veces está unos 2 000 km más cerca de Saturno y otras más lejos. La luna <b>Dione</b> da 1 vuelta por cada 2 de Encélado, y sus tirones, siempre en el mismo lugar, no dejan que la órbita se vuelva redonda. Por eso las mareas nunca paran.</p>
+<h4>Las grietas respiran</h4>
+<p>Cassini tomó más de 200 imágenes entre 2005 y 2012. Cuando Encélado está <b>cerca del punto más lejano</b> de Saturno, el penacho brilla unas <b>3 a 4 veces más</b> que en su momento más débil. La explicación: cerca de Saturno la marea aprieta las grietas; lejos, las abre y sale más material (Hedman y colegas, Nature, 2013).</p>
+<p>Arrastra la barra <b>Posición en la órbita</b> y mira cómo cambian los chorros.</p>
+<p class="note">La simulación usa una ley sencilla (1 vez cerca, 3,5 veces lejos) que resume esa medida. El momento exacto del máximo y su forma son más complicados.</p>`,
+oceano: () => `<h3>Un océano escondido bajo el hielo</h3>
+<p>Encélado se bambolea un poquito en su órbita (0,12°). Ese bamboleo solo se explica si la corteza de hielo flota sobre un <b>océano de agua líquida que cubre toda la luna</b> (NASA, 2015). En el polo sur el hielo mide apenas <b>1 a 5 km</b>; en promedio, unos 20–25 km.</p>
+<h4>Lo que hay en los chorros</h4>
+<table><tr><th>Qué</th><th>Cuánto o qué significa</th></tr>
+<tr><td>Agua</td><td class="n">96–99 %</td></tr>
+<tr><td>Hidrógeno (H₂)</td><td class="n">0,4–1,4 %</td></tr>
+<tr><td>Dióxido de carbono</td><td class="n">0,3–0,8 %</td></tr>
+<tr><td>Metano</td><td class="n">0,1–0,3 %</td></tr>
+<tr><td>Amoníaco</td><td class="n">0,4–1,3 %</td></tr>
+<tr><td>Sal (cloruro de sodio)</td><td>El océano es salado y toca roca</td></tr>
+<tr><td>Sílice de 6–9 nm</td><td>Agua a 90 °C o más en el fondo: fuentes hidrotermales</td></tr>
+<tr><td>Moléculas orgánicas grandes</td><td>Química del carbono compleja</td></tr>
+<tr><td>Fosfatos</td><td>Al menos 100 veces más que en los océanos de la Tierra</td></tr></table>
+<p>El hidrógeno es una pista importante: en la Tierra, algunos microbios viven de juntar hidrógeno con dióxido de carbono. Eso <b>no prueba que haya vida</b>, pero hace de Encélado uno de los mejores lugares para buscarla.</p>`,
+cassini: () => `<h3>Volar a través de los chorros</h3>
+<p>Cassini atravesó el penacho varias veces, «oliendo» el gas con su espectrómetro <b>INMS</b> y atrapando granos con su analizador de polvo <b>CDA</b>.</p>
+<table><tr><th>Paso</th><th>Fecha</th><th>Altura mínima</th></tr>
+<tr><td>E2</td><td>14 jul 2005</td><td class="n">≈ 170 km</td></tr>
+<tr><td>E3</td><td>12 mar 2008</td><td class="n">≈ 50 km</td></tr>
+<tr><td>E4</td><td>11 ago 2008</td><td class="n">≈ 50 km</td></tr>
+<tr><td>E5</td><td>9 oct 2008</td><td class="n">≈ 25 km (el más bajo)</td></tr>
+<tr><td>E7</td><td>2 nov 2009</td><td class="n">≈ 100 km</td></tr>
+<tr><td>E14</td><td>1 oct 2011</td><td class="n">99 km</td></tr>
+<tr><td><b>E21</b></td><td><b>28 oct 2015</b></td><td class="n"><b>49 km</b></td></tr>
+<tr><td>E22</td><td>19 dic 2015</td><td class="n">4 999 km (el último)</td></tr></table>
+<p><b>E21</b> fue la zambullida más honda en el penacho, a 8,5 km/s. Gracias a ella se encontró el hidrógeno. Pruébalo con el botón <b>Cassini · 28 oct 2015</b>.</p>
+<h4>El futuro</h4>
+<p>La Agencia Espacial Europea estudia una gran misión a Encélado, con un orbitador y quizá un aterrizador en el polo sur. Está <b>en estudio</b>, con lanzamiento previsto hacia 2042 y llegada unos diez años después.</p>
+<p class="note">El paso E21 se dibuja con su altura y velocidad reales; la dirección exacta y el punto sobre el polo son aproximados.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Cómo se calcula</h4>
+<ul><li>Encélado: GM y radio de JPL; gravedad (0,113 m/s²) y velocidad de escape (≈ 239 m/s) calculadas con ellos. Otras páginas de la NASA y del Instituto Max Planck citan 207 m/s.</li>
+<li>Órbita: a = 238 020 km, e = 0,0045, 1,370218 días (NSSDC). La distancia a Saturno de la izquierda sale de esa elipse.</li>
+<li>Granos: se mueven con la gravedad de Encélado (no se incluye la de Saturno). Las velocidades de salida son ilustrativas.</li>
+<li>Fuerza de los chorros: ley simple que resume la medida de 3–4 veces de Hedman y colegas (2013).</li>
+<li>Anillo E: de unos 180 000 a 480 000 km según JPL (la ESA lo extiende hasta ~2 millones de km). Su espesor es ilustrativo.</li>
+<li>Hay cifras que no coinciden: el caudal (180 a ~1 000 kg/s según el método), la altura de E2 (168 o 175 km), de E21 (48 o 49 km) y el amoníaco (≤ 0,5 % en 2006; 0,4–1,3 % en 2017).</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://ssd.jpl.nasa.gov/sats/phys_par/sep.html" target="_blank" rel="noopener">JPL SSD · Parámetros físicos de las lunas de Saturno</a></li>
+<li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html" target="_blank" rel="noopener">NSSDC · Lunas de Saturno</a></li>
+<li><a href="https://science.nasa.gov/saturn/moons/enceladus/" target="_blank" rel="noopener">NASA · Encélado</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/cassini-finds-an-atmosphere-on-saturns-moon-enceladus/" target="_blank" rel="noopener">JPL (2005) · El magnetómetro descubre una atmósfera</a></li>
+<li><a href="https://www.jpl.nasa.gov/images/pia07758-fountains-of-enceladus" target="_blank" rel="noopener">JPL · Las fuentes de Encélado (nov 2005)</a></li>
+<li><a href="https://www.jpl.nasa.gov/images/pia08835-arabian-sulci/" target="_blank" rel="noopener">JPL · Los nombres de las rayas de tigre</a></li>
+<li><a href="https://www.jpl.nasa.gov/images/pia11687-baghdad-sulcus-in-3-d/" target="_blank" rel="noopener">JPL · Baghdad Sulcus en 3D</a></li>
+<li><a href="https://www.jpl.nasa.gov/images/pia13620-hot-and-narrow-tiger-stripe/" target="_blank" rel="noopener">JPL · Una raya caliente y angosta (190 K)</a></li>
+<li><a href="https://experts.arizona.edu/en/publications/the-temperature-and-width-of-an-active-fissure-on-enceladus-measu/" target="_blank" rel="noopener">Goguen y colegas (2013) · 197 K en una fisura</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/cassini-spacecraft-reveals-101-geysers-and-more-on-icy-saturn-moon" target="_blank" rel="noopener">JPL (2014) · 101 géiseres</a></li>
+<li><a href="https://arxiv.org/pdf/1801.01567.pdf" target="_blank" rel="noopener">Hedman y colegas (2018) · Caudal del penacho</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/nasas-cassini-sees-forces-controlling-enceladus-jets/" target="_blank" rel="noopener">JPL (2013) · Las mareas controlan los chorros</a></li>
+<li><a href="https://www.mpg.de/620623/pressRelease20100323" target="_blank" rel="noopener">Max Planck · La mayoría de los granos vuelve a caer</a></li>
+<li><a href="https://www.jpl.nasa.gov/images/pia08163-the-enceladus-ring/" target="_blank" rel="noopener">JPL · El anillo E</a></li>
+<li><a href="https://sseh.uchicago.edu/doc/Waite_et_al_2017.pdf" target="_blank" rel="noopener">Waite y colegas (2017) · Hidrógeno en el penacho (Science)</a></li>
+<li><a href="https://sci.esa.int/web/cassini-huygens/-/43954-sodium-salts-point-to-subsurface-ocean-on-enceladus" target="_blank" rel="noopener">ESA · Sales de sodio (Postberg 2009)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/spacecraft-data-suggest-saturn-moons-ocean-may-harbor-hydrothermal-activity/" target="_blank" rel="noopener">JPL (2015) · Sílice y fuentes hidrotermales</a></li>
+<li><a href="https://sci.esa.int/web/cassini-huygens/-/60460-complex-organics-bubble-from-the-depths-of-ocean-world-enceladus" target="_blank" rel="noopener">ESA · Orgánicos complejos (Postberg 2018)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/nasa-cassini-data-reveals-building-block-for-life-in-enceladus-ocean/" target="_blank" rel="noopener">JPL (2023) · Fosfatos</a></li>
+<li><a href="https://ui.adsabs.harvard.edu/abs/2016Icar..264...37T" target="_blank" rel="noopener">Thomas y colegas (2016) · La libración y el océano global</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/deepest-ever-dive-through-enceladus-plume-completed/" target="_blank" rel="noopener">JPL (2015) · La zambullida más honda (E21)</a></li>
+<li><a href="https://sci.esa.int/web/cassini-huygens/-/43525-enceladus-fly-by-09-10-08" target="_blank" rel="noopener">ESA · Paso E5 (25 km)</a></li>
+<li><a href="https://science.nasa.gov/toolkit/enceladus-final-flybys/" target="_blank" rel="noopener">NASA · Los últimos pasos (E20–E22)</a></li>
+<li><a href="https://www.esa.int/Science_Exploration/Space_Science/Saturn_s_moon_Enceladus_top_target_for_ESA" target="_blank" rel="noopener">ESA (2024) · Encélado, objetivo principal</a></li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('geiseres');
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5200); }
+window.__en = { setView, set T(v){ T = v; }, get T(){ return T; }, pause(){ playing = false; }, play(){ playing = true; }, set e21(v){ e21s = v; }, stepParticles, emit };
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El enjambre de lunas de Saturno</title>
+<meta name="description" content="Las 293 lunas de Saturno con sus órbitas reales: las regulares junto a los anillos y el enjambre de lunitas irregulares, muchas girando al revés. Mira crecer la cuenta desde Titán en 1655 hasta 2026 y toca cada luna para ver sus datos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la sonda y Titán a pantalla completa, telemetría a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(12,10,8,.86); --line:#2f2a22; --line2:#4a3f30;
+  --ink:#f1ece4; --dim:#a89f92; --faint:#6f675c;
+  --acc:#f0a64a; --acc-ink:#1c1004; --hot:#ff7a3d; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#ffcf8a; --bad:#ff7a7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 18px var(--f-data);line-height:1.2}
+.t.h .n{color:var(--acc)} .t.T .n{color:var(--cold)} .t.g .n{color:var(--hot)}
+#prof{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#0a0806;margin-top:8px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.res{margin-top:6px;font-size:12.5px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,#prof,.game .long{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12.5px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+
+:root{ --acc:#ffd27a; --acc-ink:#1c1406; }
+.sel{margin-top:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.sel h3{margin:0 0 2px;font:600 15px var(--f-display);color:var(--acc)}
+.sel .kv{margin:4px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.big{font:600 26px var(--f-data);color:var(--acc);line-height:1}
+@media (max-width:980px){ .sel{padding:5px 8px;font-size:11.5px} .sel .kv{display:none} .legend{margin-top:3px} .big{font-size:18px} }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Saturno y sus 293 lunas"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Saturno · 293 lunas</div><h1>El enjambre de lunas de Saturno</h1></div>
+  <div class="views panel" role="group" aria-label="Cámara">
+    <button class="chip" data-cam="cerca" aria-pressed="true">Lunas grandes</button>
+    <button class="chip" data-cam="lejos" aria-pressed="false">El enjambre</button>
+    <button class="chip" data-cam="lado" aria-pressed="false">De lado</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Controles" id="ctl">
+  <h2>Lunas conocidas</h2>
+  <div><span class="big" id="cnt">—</span> <span class="mini" id="cntt">lunas vistas hasta</span> <b id="yr">—</b></div>
+  <input type="range" id="year" min="1655" max="2026" step="1" value="2026" aria-label="Año">
+  <div class="row" role="group" aria-label="Años">
+    <button class="chip" data-y="1700">1700</button><button class="chip" data-y="1900">1900</button><button class="chip" data-y="1999">1999</button>
+    <button class="chip" data-y="2018">2018</button><button class="chip" data-y="2026">Hoy</button><button class="chip" id="grow">▶ Ver crecer</button>
+  </div>
+  <div class="row" role="group" aria-label="Color">
+    <button class="chip" data-col="giro" aria-pressed="true">Color: sentido de giro</button>
+    <button class="chip" data-col="fam" aria-pressed="false">Color: familias</button>
+  </div>
+  <div class="legend" id="leg"></div>
+  <div class="row" role="group" aria-label="Tiempo">
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+    <button class="chip" data-spd="1" aria-pressed="false">1 día/s</button>
+    <button class="chip" data-spd="30" aria-pressed="true">1 mes/s</button>
+    <button class="chip" data-spd="365" aria-pressed="false">1 año/s</button>
+  </div>
+  <div class="sel" id="sel"><b>Toca una luna</b> para ver su órbita y sus datos.</div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="enjambre" aria-pressed="true">El enjambre</button>
+    <button data-tab="familias" aria-pressed="false">Familias</button>
+    <button data-tab="buscar" aria-pressed="false">Cómo se encuentran</button>
+    <button data-tab="cuenta" aria-pressed="false">La cuenta</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div id="labels"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+
+/* ---------- Datos ----------
+   Las 293 lunas reconocidas en 2026 (lista de descubrimientos de JPL; NASA, agosto de 2026).
+   Por luna: [nombre, semieje (km), excentricidad, inclinación (°), periodo (días), radio (km) o null, año de la primera observación, familia, subgrupo].
+   a, e, i y periodo: elementos medios de JPL recopilados en la tabla «Moons of Saturn» de Wikipedia (no se pudo leer la tabla de JPL directamente).
+   Radios: JPL para las 16 mayores; el resto, aproximados (las lunas irregulares miden unos pocos km).
+   Familias (Ashton y colegas 2025): 0 regular, 1 inuit, 2 gala, 3 nórdica. Inclinación: regulares respecto al ecuador de Saturno (aprox.),
+   irregulares respecto a la eclíptica.
+   IMPORTANTE: la posición de cada luna en su órbita y la orientación de la órbita (nodo, perihelio, anomalía) son ilustrativas. */
+const MOONS = [["S/2009 S 1",116914,0.0,0.0,0.472,0.15,2009,0,""],["S/2009 S 2",117059,0.0,0.0,0.473,null,2009,0,""],["Pan",133600,0.0,0.0,0.575,14.0,1990,0,""],["Dafnis",136500,0.0,0.0,0.594,3.8,2005,0,""],["Atlas",137700,0.001,0.0,0.605,15.1,1980,0,""],["Prometeo",139400,0.002,0.0,0.616,43.1,1980,0,""],["Pandora",141700,0.004,0.0,0.631,40.6,1980,0,""],["Epimeteo",151400,0.02,0.3,0.697,58.2,1966,0,""],["Jano",151500,0.007,0.2,0.697,89.2,1966,0,""],["Egeón",167500,0.0,0.0,0.808,0.33,2008,0,""],["Mimas",186000,0.02,1.6,0.942,198.2,1789,0,""],["Metone",194700,0.002,0.0,1.01,1.45,2004,0,""],["Anthe",198100,0.002,0.0,1.039,0.9,2007,0,""],["Palene",212300,0.004,0.2,1.156,2.22,2004,0,""],["Encélado",238400,0.005,0.0,1.37,252.1,1789,0,""],["Tetis",295000,0.001,1.1,1.888,531.1,1684,0,""],["Telesto",295000,0.001,1.2,1.888,12.4,1980,0,""],["Calipso",295000,0.001,1.5,1.888,10.7,1980,0,""],["Helena",377600,0.007,0.2,2.737,18.0,1980,0,""],["Pólux",377600,0.019,0.2,2.737,1.3,2004,0,""],["Dione",377700,0.002,0.0,2.737,561.4,1684,0,""],["Rea",527200,0.001,0.3,4.518,763.5,1672,0,""],["Titán",1221900,0.029,0.3,15.945,2574.76,1655,0,""],["Hiperión",1481500,0.105,0.6,21.277,135.0,1848,0,""],["Jápeto",3561700,0.028,7.6,79.331,734.3,1671,0,""],["S/2023 S 1",11205400,0.386,48.8,442.86,1.5,2023,1,"Kiviuq"],["S/2019 S 1",11245400,0.383,49.5,445.17,2.5,2019,1,"Kiviuq"],["S/2004 S 54",11277500,0.373,48.1,447.14,2.0,2004,1,"Kiviuq"],["S/2023 S 56",11287500,0.358,45.4,447.75,1.5,2023,1,"Kiviuq"],["S/2004 S 55",11294700,0.26,48.9,448.16,1.5,2004,1,"Kiviuq"],["S/2020 S 11",11295600,0.372,48.2,448.21,1.5,2020,1,"Kiviuq"],["S/2019 S 22",11305100,0.369,47.3,448.48,1.5,2019,1,"Kiviuq"],["S/2020 S 49",11305900,0.373,48.0,448.84,1.0,2020,1,"Kiviuq"],["Kiviuq",11307400,0.275,48.0,448.91,8.5,2000,1,"Kiviuq"],["S/2023 S 2",11309900,0.339,45.7,449.05,1.5,2023,1,"Kiviuq"],["S/2019 S 23",11310200,0.255,48.7,449.08,1.5,2019,1,"Kiviuq"],["S/2020 S 12",11314500,0.26,50.8,449.33,1.5,2020,1,"Kiviuq"],["S/2005 S 4",11324500,0.315,48.0,449.93,2.5,2005,1,"Kiviuq"],["S/2019 S 25",11329400,0.271,48.1,450.22,2.0,2019,1,"Kiviuq"],["S/2020 S 1",11338600,0.337,48.2,450.77,2.0,2020,1,"Kiviuq"],["Ijiraq",11344700,0.293,49.2,451.12,6.5,2000,1,"Kiviuq"],["S/2020 S 48",11355100,0.373,45.9,451.75,1.5,2020,1,"Kiviuq"],["S/2019 S 24",11360500,0.345,46.7,452.07,2.0,2019,1,"Kiviuq"],["S/2007 S 10",11364900,0.367,45.8,452.36,2.0,2007,1,"Kiviuq"],["S/2019 S 26",11390900,0.365,48.1,453.89,1.5,2019,1,"Kiviuq"],["S/2020 S 13",11415600,0.373,48.0,455.39,1.5,2020,1,"Kiviuq"],["S/2023 S 50",11656500,0.263,166.1,469.82,1.5,2023,3,"Mundilfari"],["S/2023 S 6",11953100,0.336,47.4,487.91,1.5,2023,1,"Kiviuq"],["S/2023 S 7",12133700,0.284,44.7,499.01,2.0,2023,1,"Kiviuq"],["S/2023 S 38",12823500,0.909,149.2,546.31,1.5,2023,3,"low-inclination"],["Febe",12929400,0.164,175.2,550.3,106.5,1898,3,"Phoebe"],["S/2023 S 9",13167500,0.141,172.2,564.11,1.5,2023,3,"Phoebe"],["S/2006 S 20",13193700,0.206,173.1,565.79,2.5,2006,3,"Phoebe"],["S/2004 S 56",13670200,0.339,161.6,596.69,2.5,2004,3,"Mundilfari"],["S/2023 S 8",14018800,0.122,166.9,619.69,1.5,2023,3,"Mundilfari"],["S/2023 S 62",14025900,0.467,155.6,620.15,1.0,2023,3,"Kari"],["S/2023 S 11",14046100,0.3,170.9,621.49,1.5,2023,3,"Mundilfari"],["S/2006 S 9",14406700,0.249,173.0,645.58,1.5,2006,3,"Phoebe"],["S/2006 S 21",14976500,0.204,169.8,684.28,1.5,2006,3,"Mundilfari"],["Paaliaq",14997700,0.378,48.5,685.72,12.5,2000,1,""],["S/2006 S 22",15109500,0.246,172.0,693.41,1.5,2006,3,"Phoebe"],["S/2023 S 13",15193000,0.179,168.5,699.18,1.5,2023,3,"Mundilfari"],["S/2023 S 10",15500200,0.302,163.0,720.49,1.5,2023,3,"Mundilfari"],["Skathi",15575400,0.281,151.6,725.73,4.0,2000,3,"low-inclination"],["S/2023 S 12",15805900,0.601,168.8,741.92,1.5,2023,3,"Mundilfari"],["S/2007 S 5",15835600,0.104,158.4,744.01,2.0,2007,3,"Mundilfari"],["S/2007 S 7",15931600,0.217,169.3,750.8,2.0,2007,3,"Mundilfari"],["S/2007 S 2",15939100,0.232,174.0,751.33,2.5,2007,3,"Phoebe"],["S/2004 S 37",15956300,0.448,158.2,752.55,2.0,2004,3,"Mundilfari"],["S/2004 S 47",16050700,0.291,160.9,759.22,2.0,2004,3,"Mundilfari"],["S/2004 S 40",16075600,0.297,169.2,761.0,2.0,2004,3,"Mundilfari"],["S/2020 S 14",16186200,0.313,161.7,768.86,1.5,2020,3,"Mundilfari"],["S/2019 S 27",16267000,0.42,162.1,774.63,1.5,2019,3,"Mundilfari"],["Albiorix",16329200,0.482,36.8,779.07,14.3,2000,2,""],["S/2019 S 2",16560300,0.279,173.3,795.67,1.5,2019,3,"Phoebe"],["S/2020 S 15",16729200,0.462,37.1,807.82,1.5,2020,2,""],["S/2023 S 14",16853000,0.497,171.6,816.86,1.5,2023,3,"Mundilfari"],["S/2023 S 55",16875100,0.491,35.9,818.51,1.5,2023,2,""],["S/2020 S 16",16963400,0.405,167.3,824.92,1.5,2020,3,"Mundilfari"],["S/2023 S 16",17005300,0.27,162.6,827.81,1.5,2023,3,"Mundilfari"],["Bebhionn",17027300,0.459,38.6,829.64,3.0,2004,2,""],["S/2007 S 8",17048900,0.49,36.2,831.21,2.0,2007,2,""],["S/2004 S 29",17063900,0.485,38.6,832.27,2.5,2004,2,""],["S/2019 S 3",17077400,0.248,166.9,833.19,2.0,2019,3,"Mundilfari"],["S/2020 S 17",17094200,0.378,148.9,834.45,2.0,2020,3,"low-inclination"],["S/2023 S 53",17181100,0.103,171.2,840.82,1.5,2023,3,"Mundilfari"],["S/2023 S 58",17206000,0.093,169.6,842.68,1.0,2023,3,"Mundilfari"],["S/2023 S 20",17261000,0.442,136.5,846.77,1.5,2023,3,"low-inclination"],["S/2019 S 29",17353900,0.441,37.7,853.62,1.5,2019,2,""],["S/2023 S 18",17381700,0.448,36.7,855.65,1.5,2023,2,""],["S/2023 S 17",17385300,0.498,35.9,855.94,1.5,2023,2,""],["S/2020 S 7",17394000,0.5,161.4,856.53,1.5,2020,3,"Mundilfari"],["S/2007 S 11",17434400,0.499,35.5,859.53,2.0,2007,2,""],["S/2023 S 54",17485100,0.48,37.8,863.35,1.5,2023,2,""],["S/2023 S 60",17493700,0.206,170.7,863.96,1.0,2023,3,"Mundilfari"],["S/2019 S 28",17496000,0.199,158.4,864.09,2.0,2019,3,"Mundilfari"],["S/2004 S 31",17497100,0.159,48.0,863.92,2.5,2004,1,"Siarnaq"],["Erriapus",17506900,0.475,37.1,864.92,5.0,2000,2,""],["S/2023 S 19",17590300,0.092,48.2,870.92,1.5,2023,1,"Siarnaq"],["Skoll",17623400,0.463,159.4,873.57,2.5,2006,3,"Mundilfari"],["S/2023 S 3",17646400,0.178,46.9,875.0,1.5,2023,1,"Siarnaq"],["S/2019 S 30",17709900,0.107,168.3,879.97,1.5,2019,3,"Mundilfari"],["S/2020 S 19",17726700,0.159,48.1,881.04,1.5,2020,1,"Siarnaq"],["S/2019 S 31",17739100,0.488,39.8,882.24,1.5,2019,2,""],["Tarqeq",17751000,0.144,48.7,882.85,3.5,2007,1,"Siarnaq"],["S/2023 S 21",17755400,0.077,157.3,883.31,1.5,2023,3,"Mundilfari"],["S/2023 S 4",17764600,0.276,170.0,884.11,1.5,2023,3,"Mundilfari"],["S/2020 S 18",17777900,0.18,168.9,885.12,1.5,2020,3,"Mundilfari"],["S/2019 S 14",17852800,0.172,46.2,890.59,2.0,2019,1,"Siarnaq"],["S/2020 S 2",17869000,0.152,170.7,891.86,1.5,2020,3,"Mundilfari"],["Siarnaq",17881100,0.308,47.8,892.68,19.65,2000,1,"Siarnaq"],["S/2019 S 4",17951900,0.408,170.1,898.09,1.5,2019,3,"Mundilfari"],["S/2019 S 32",17960500,0.276,46.2,898.71,2.5,2019,1,"Siarnaq"],["S/2020 S 20",17997300,0.133,169.8,901.53,1.5,2020,3,"Mundilfari"],["S/2020 S 3",18056800,0.142,46.0,905.84,1.5,2020,1,"Siarnaq"],["S/2023 S 61",18067700,0.557,158.0,906.85,1.5,2023,3,"Mundilfari"],["S/2004 S 41",18095400,0.301,165.7,908.89,2.0,2004,3,"Mundilfari"],["S/2005 S 6",18107300,0.084,47.7,909.58,2.0,2005,1,"Siarnaq"],["S/2004 S 57",18150500,0.263,167.9,913.07,2.0,2004,3,"Mundilfari"],["S/2019 S 6",18205600,0.12,46.4,917.11,2.5,2019,1,"Siarnaq"],["S/2006 S 24",18210700,0.352,165.9,917.56,1.5,2006,3,"Mundilfari"],["Tarvos",18216600,0.522,37.8,917.98,7.5,2000,2,""],["S/2020 S 4",18236400,0.496,40.1,919.52,1.5,2020,2,""],["S/2023 S 30",18238300,0.493,142.4,919.71,1.5,2023,3,"low-inclination"],["S/2004 S 42",18240700,0.158,165.7,919.88,2.0,2004,3,"Mundilfari"],["S/2023 S 15",18241300,0.549,161.9,919.93,1.5,2023,3,"Mundilfari"],["S/2004 S 58",18254500,0.249,45.7,920.8,2.5,2004,1,"Siarnaq"],["S/2006 S 23",18269700,0.19,43.8,921.86,1.5,2006,1,"Siarnaq"],["Hyrrokkin",18340900,0.336,149.9,927.46,4.0,2004,3,"low-inclination"],["S/2023 S 24",18351800,0.374,169.7,928.25,1.5,2023,3,"Mundilfari"],["Greip",18380000,0.317,174.2,930.44,2.5,2006,3,"Phoebe"],["S/2020 S 5",18391000,0.22,48.2,931.19,1.5,2020,1,"Siarnaq"],["S/2019 S 34",18446800,0.536,37.6,935.45,1.5,2019,2,""],["S/2004 S 13",18453700,0.265,169.0,936.09,2.0,2004,3,"Mundilfari"],["S/2023 S 63",18482600,0.266,165.0,938.25,2.0,2023,3,"Mundilfari"],["S/2005 S 7",18502500,0.565,34.6,939.75,1.5,2005,2,""],["S/2007 S 6",18545000,0.168,166.5,942.98,1.5,2007,3,"Mundilfari"],["S/2019 S 35",18557800,0.577,157.3,944.0,1.5,2019,3,"Mundilfari"],["S/2006 S 25",18572400,0.303,158.8,945.07,1.5,2006,3,"Mundilfari"],["S/2023 S 22",18577500,0.182,47.5,945.37,2.0,2023,1,"Siarnaq"],["Mundilfari",18588200,0.211,167.1,946.29,3.5,2000,3,"Mundilfari"],["S/2006 S 26",18619300,0.248,171.9,948.67,1.5,2006,3,"Mundilfari"],["S/2019 S 33",18696100,0.289,170.4,954.53,2.0,2019,3,"Mundilfari"],["S/2006 S 1",18746300,0.105,156.1,958.32,2.5,2006,3,"Kari"],["S/2023 S 23",18783700,0.35,164.8,961.22,1.5,2023,3,"Mundilfari"],["S/2020 S 21",18862100,0.307,169.9,967.26,1.5,2020,3,"Mundilfari"],["S/2020 S 46",18892100,0.207,167.3,969.6,1.5,2020,3,"Mundilfari"],["S/2004 S 43",18935700,0.432,171.1,972.85,2.0,2004,3,"Mundilfari"],["S/2006 S 10",18979900,0.151,161.6,976.34,1.5,2006,3,"Mundilfari"],["S/2019 S 5",19090100,0.216,158.8,984.87,1.5,2019,3,"Mundilfari"],["S/2023 S 25",19136600,0.281,166.4,988.53,1.5,2023,3,"Mundilfari"],["S/2004 S 59",19170700,0.262,167.3,991.18,1.5,2004,3,"Mundilfari"],["S/2006 S 27",19205700,0.14,170.5,993.79,2.0,2006,3,"Mundilfari"],["Gridr",19250600,0.187,163.9,997.33,2.0,2004,3,"Mundilfari"],["Bergelmir",19268100,0.145,158.8,998.62,2.5,2004,3,"Mundilfari"],["Jarnsaxa",19273500,0.218,163.0,999.13,3.0,2006,3,"Mundilfari"],["Narvi",19285000,0.441,142.2,999.94,3.5,2003,3,"low-inclination"],["S/2023 S 44",19292400,0.434,167.4,1000.47,1.5,2023,3,"Mundilfari"],["Suttungr",19391900,0.116,175.7,1008.25,3.5,2000,3,"Phoebe"],["S/2020 S 22",19443000,0.059,161.3,1012.24,1.5,2020,3,"Mundilfari"],["S/2004 S 44",19515400,0.129,167.7,1017.91,2.5,2004,3,"Mundilfari"],["S/2004 S 60",19517000,0.28,173.8,1018.13,1.5,2004,3,"Phoebe"],["S/2006 S 12",19570300,0.542,38.6,1022.29,2.0,2006,2,""],["S/2007 S 3",19614400,0.15,173.8,1025.7,2.5,2007,3,"Phoebe"],["S/2004 S 45",19693700,0.551,154.0,1031.86,2.0,2004,3,"Kari"],["Hati",19695000,0.372,165.4,1032.02,2.5,2004,3,"Mundilfari"],["S/2004 S 17",19699000,0.162,167.9,1032.37,2.0,2004,3,"Mundilfari"],["S/2006 S 11",19711900,0.143,174.1,1033.35,1.5,2004,3,"Phoebe"],["S/2004 S 12",19801000,0.337,164.7,1040.39,2.0,2004,3,"Mundilfari"],["S/2020 S 23",19801500,0.089,165.0,1040.38,1.5,2020,3,"Mundilfari"],["S/2023 S 27",19820100,0.652,151.1,1041.85,1.5,2023,3,"low-inclination"],["Eggther",19844600,0.157,165.0,1043.8,3.0,2004,3,"Mundilfari"],["S/2023 S 28",19881000,0.575,168.7,1046.56,1.5,2023,3,"Mundilfari"],["S/2023 S 37",19889800,0.215,172.3,1047.39,1.5,2023,3,"Phoebe"],["S/2023 S 26",19894300,0.306,163.9,1047.76,1.5,2023,3,"Mundilfari"],["S/2019 S 36",19903200,0.161,166.9,1048.42,1.5,2019,3,"Mundilfari"],["S/2006 S 13",19953300,0.313,162.0,1052.32,2.0,2006,3,"Mundilfari"],["S/2019 S 37",19996900,0.404,149.9,1055.78,1.5,2019,3,"low-inclination"],["S/2023 S 48",20029200,0.022,169.7,1058.35,1.5,2023,3,"Mundilfari"],["S/2023 S 29",20042400,0.141,172.2,1059.42,1.5,2023,3,"Phoebe"],["S/2023 S 59",20064000,0.467,169.5,1061.04,1.0,2023,3,"Mundilfari"],["S/2007 S 9",20174600,0.36,159.3,1069.81,2.0,2007,3,"Mundilfari"],["S/2019 S 7",20185100,0.233,174.2,1070.8,2.0,2019,3,"Phoebe"],["S/2019 S 8",20287400,0.311,172.8,1078.86,2.0,2019,3,"Phoebe"],["Farbauti",20290700,0.249,156.2,1079.12,2.5,2004,3,"Kari"],["Thrymr",20330500,0.467,175.0,1082.23,4.0,2000,3,"Phoebe"],["Bestla",20337800,0.486,138.3,1082.94,3.5,2004,3,"low-inclination"],["S/2019 S 9",20359700,0.433,159.5,1084.62,2.0,2019,3,"Mundilfari"],["S/2023 S 32",20454400,0.037,169.8,1092.24,1.0,2023,3,"Mundilfari"],["S/2004 S 46",20513800,0.249,177.2,1096.99,1.5,2004,3,"Phoebe"],["S/2023 S 57",20536100,0.245,168.0,1098.83,1.0,2023,3,"Mundilfari"],["Angrboda",20591500,0.216,177.7,1103.2,2.0,2004,3,"Phoebe"],["S/2020 S 24",20618300,0.23,159.6,1105.41,1.5,2020,3,"Mundilfari"],["S/2019 S 11",20664200,0.513,144.6,1109.11,2.0,2019,3,"low-inclination"],["Aegir",20664400,0.255,166.1,1109.13,3.0,2004,3,"Mundilfari"],["S/2019 S 10",20700300,0.248,163.9,1111.99,1.5,2019,3,"Mundilfari"],["Beli",20703700,0.087,158.9,1112.27,2.0,2004,3,"Mundilfari"],["S/2023 S 31",20729200,0.182,163.0,1114.29,1.5,2023,3,"Mundilfari"],["S/2020 S 25",20763700,0.316,171.8,1117.09,1.5,2020,3,"Mundilfari"],["S/2023 S 34",20803900,0.57,168.4,1120.38,1.5,2023,3,"Mundilfari"],["S/2023 S 39",20824500,0.124,164.8,1121.99,1.5,2023,3,"Mundilfari"],["S/2019 S 12",20895000,0.476,167.1,1127.6,2.0,2019,3,"Mundilfari"],["Gerd",20947500,0.517,174.4,1131.91,2.0,2004,3,"Phoebe"],["S/2019 S 13",20964500,0.318,177.3,1133.27,1.5,2019,3,"Phoebe"],["S/2004 S 61",20986900,0.466,168.4,1135.06,2.0,2004,3,"Mundilfari"],["S/2006 S 14",21062300,0.06,166.7,1141.27,1.5,2006,3,"Mundilfari"],["S/2023 S 40",21065100,0.342,169.6,1141.48,1.5,2023,3,"Mundilfari"],["Gunnlod",21141800,0.251,160.4,1147.74,2.0,2004,3,"Mundilfari"],["S/2019 S 15",21191100,0.257,157.8,1151.66,1.5,2019,3,"Mundilfari"],["S/2020 S 6",21253300,0.48,166.9,1156.81,1.5,2020,3,"Mundilfari"],["S/2020 S 26",21264400,0.273,163.2,1157.77,1.5,2020,3,"Mundilfari"],["S/2023 S 41",21286400,0.279,172.1,1159.52,1.5,2023,3,"Phoebe"],["S/2004 S 7",21327600,0.511,164.8,1162.93,2.5,2004,3,"Mundilfari"],["S/2006 S 3",21353100,0.432,156.1,1165.02,2.5,2006,3,"Kari"],["S/2005 S 5",21364900,0.588,169.5,1165.96,1.5,2005,3,"Mundilfari"],["S/2020 S 47",21397400,0.564,146.1,1168.58,1.5,2020,3,"low-inclination"],["Skrymir",21447400,0.437,175.6,1172.72,2.0,2004,3,"Phoebe"],["S/2023 S 33",21621900,0.665,155.8,1187.07,1.5,2023,3,"Kari"],["S/2006 S 16",21721200,0.204,164.1,1195.13,1.5,2006,3,"Mundilfari"],["S/2023 S 49",21766500,0.026,171.7,1198.99,1.5,2023,3,"Mundilfari"],["S/2020 S 30",21790700,0.601,154.2,1201.02,1.5,2020,3,"Kari"],["S/2006 S 15",21799600,0.117,161.1,1201.69,2.0,2006,3,"Mundilfari"],["S/2020 S 27",21802300,0.255,145.3,1202.02,1.5,2020,3,"low-inclination"],["S/2023 S 42",21837000,0.059,166.7,1204.81,1.5,2023,3,"Mundilfari"],["S/2004 S 28",21865900,0.159,167.9,1207.18,2.5,2004,3,"Mundilfari"],["S/2020 S 32",21884100,0.502,169.1,1208.85,1.5,2020,3,"Mundilfari"],["S/2006 S 28",21955100,0.21,172.9,1214.53,2.0,2006,3,"Phoebe"],["S/2020 S 8",21967200,0.252,161.8,1215.61,1.5,2020,3,"Mundilfari"],["S/2020 S 28",21993700,0.474,160.1,1217.81,1.5,2020,3,"Mundilfari"],["Alvaldi",21993800,0.238,177.4,1217.8,3.0,2004,3,"Phoebe"],["S/2019 S 38",21998400,0.399,163.0,1218.27,1.5,2019,3,"Mundilfari"],["Kari",22032100,0.469,153.0,1220.98,3.0,2006,3,"Kari"],["S/2004 S 48",22137400,0.374,161.9,1229.86,2.0,2004,3,"Mundilfari"],["S/2023 S 36",22230600,0.359,166.3,1237.61,1.5,2023,3,"Mundilfari"],["Geirrod",22259400,0.539,154.4,1240.05,2.0,2004,3,"Kari"],["S/2023 S 35",22269700,0.151,168.5,1240.76,1.5,2023,3,"Mundilfari"],["S/2020 S 29",22301400,0.047,169.1,1243.45,1.5,2020,3,"Mundilfari"],["Fenrir",22330800,0.137,164.5,1245.92,2.0,2004,3,"Mundilfari"],["S/2004 S 50",22345000,0.45,164.0,1247.19,1.5,2004,3,"Mundilfari"],["S/2006 S 17",22384200,0.425,168.7,1250.46,2.0,2006,3,"Mundilfari"],["S/2004 S 49",22399400,0.453,159.8,1251.68,2.0,2004,3,"Mundilfari"],["S/2020 S 34",22435600,0.154,160.6,1254.61,1.5,2020,3,"Mundilfari"],["S/2020 S 31",22457300,0.238,163.8,1256.5,1.5,2020,3,"Mundilfari"],["S/2023 S 52",22528000,0.124,146.2,1262.34,1.5,2023,3,"low-inclination"],["S/2023 S 43",22563900,0.264,170.3,1265.57,1.5,2023,3,"Mundilfari"],["S/2019 S 17",22722700,0.546,155.5,1278.96,2.0,2019,3,"Kari"],["Surtur",22748000,0.448,168.4,1281.14,3.0,2006,3,"Mundilfari"],["S/2006 S 18",22760600,0.131,169.5,1282.09,2.0,2006,3,"Mundilfari"],["S/2020 S 36",22806200,0.336,168.8,1286.03,1.5,2020,3,"Mundilfari"],["Loge",22919200,0.191,168.1,1295.52,2.5,2006,3,"Mundilfari"],["S/2020 S 33",22922500,0.555,162.8,1295.85,1.5,2020,3,"Mundilfari"],["Ymir",22955600,0.338,172.3,1298.68,9.5,2000,3,"Phoebe"],["S/2020 S 35",23030300,0.225,174.9,1304.97,1.5,2020,3,"Phoebe"],["S/2019 S 19",23044400,0.458,151.8,1306.16,1.5,2019,3,"Kari"],["S/2019 S 18",23139500,0.509,154.6,1314.27,1.5,2019,3,"Kari"],["S/2004 S 21",23160900,0.394,153.2,1316.12,2.0,2004,3,"Kari"],["S/2004 S 39",23192400,0.1,165.9,1318.74,2.0,2004,3,"Mundilfari"],["S/2019 S 16",23265200,0.25,162.0,1324.95,1.5,2019,3,"Mundilfari"],["S/2004 S 53",23279800,0.24,162.6,1326.18,2.0,2004,3,"Mundilfari"],["S/2004 S 24",23338200,0.071,37.4,1331.32,2.0,2004,2,""],["S/2004 S 36",23390800,0.625,153.3,1335.8,2.0,2004,3,"Kari"],["S/2023 S 51",23431500,0.191,163.3,1339.21,1.5,2023,3,"Mundilfari"],["S/2023 S 45",23438400,0.633,157.4,1339.85,1.5,2023,3,"Mundilfari"],["S/2020 S 45",23507700,0.199,172.8,1345.79,1.5,2020,3,"Phoebe"],["Thiazzi",23577500,0.511,158.8,1351.83,2.0,2004,3,"Mundilfari"],["S/2020 S 38",23583900,0.513,159.7,1352.43,2.0,2020,3,"Mundilfari"],["S/2019 S 20",23677900,0.354,156.0,1360.47,1.5,2019,3,"Kari"],["S/2020 S 37",23751800,0.344,174.8,1366.82,1.5,2020,3,"Phoebe"],["S/2019 S 39",23784500,0.098,174.5,1369.64,1.5,2019,3,"Phoebe"],["S/2020 S 40",23785900,0.412,167.3,1369.76,1.5,2020,3,"Mundilfari"],["S/2006 S 19",23800500,0.467,175.5,1371.02,2.0,2006,3,"Phoebe"],["S/2019 S 40",24087800,0.088,161.8,1395.88,1.5,2019,3,"Mundilfari"],["S/2019 S 42",24111600,0.121,163.2,1397.98,2.0,2019,3,"Mundilfari"],["S/2004 S 34",24145800,0.279,168.3,1400.93,2.0,2004,3,"Mundilfari"],["S/2020 S 39",24262400,0.305,160.1,1411.15,1.5,2020,3,"Mundilfari"],["S/2019 S 41",24493600,0.257,157.1,1431.3,1.5,2019,3,"Mundilfari"],["S/2023 S 46",24708900,0.336,143.2,1450.27,1.5,2023,3,"low-inclination"],["Fornjot",24936800,0.213,170.0,1470.36,3.0,2004,3,"Mundilfari"],["S/2023 S 47",25102300,0.101,162.5,1485.04,1.5,2023,3,"Mundilfari"],["S/2004 S 51",25207100,0.201,171.2,1494.41,2.0,2004,3,"Mundilfari"],["S/2006 S 29",25212100,0.239,156.2,1494.78,1.5,2006,3,"Kari"],["S/2020 S 10",25315300,0.296,165.6,1503.97,1.5,2020,3,"Mundilfari"],["S/2020 S 42",25329400,0.506,157.5,1505.31,1.5,2020,3,"Mundilfari"],["S/2020 S 9",25408700,0.531,161.4,1512.38,2.0,2020,3,"Mundilfari"],["S/2023 S 5",25583500,0.599,168.8,1528.04,1.5,2023,3,"Mundilfari"],["S/2020 S 41",25876400,0.402,160.2,1554.4,1.5,2020,3,"Mundilfari"],["S/2004 S 26",26097500,0.147,172.9,1574.25,2.5,2004,3,"Phoebe"],["S/2019 S 21",26439500,0.155,171.9,1605.28,2.0,2019,3,"Mundilfari"],["S/2004 S 52",26446400,0.291,165.4,1605.89,1.5,2004,3,"Mundilfari"],["S/2020 S 43",26657400,0.203,164.6,1625.29,1.5,2020,3,"Mundilfari"],["S/2019 S 43",26664100,0.277,165.3,1625.9,1.5,2019,3,"Mundilfari"],["S/2019 S 44",26796900,0.512,172.6,1638.11,1.5,2019,3,"Phoebe"],["S/2020 S 44",27259400,0.199,168.5,1680.64,1.5,2020,3,"Mundilfari"]];
+const RS = 60268, FAM = [['Regulares', 0xe8eef5, '#e8eef5'], ['Inuit', 0x7fe0a0, '#7fe0a0'], ['Galas', 0xffb060, '#ffb060'], ['Nórdicas', 0xff7a9a, '#ff7a9a']];
+const PRO = [0x8fc8ff, '#8fc8ff'], RET = [0xff7a6b, '#ff7a6b'];
+let seed = 1655; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647;
+const L = MOONS.map(([name, a, e, i, P, R, year, fam, sub]) => ({ name, a, e, i, P, R, year, fam, sub, retro:i > 90, node:rnd()*2*Math.PI, peri:rnd()*2*Math.PI, M0:rnd()*2*Math.PI }));
+const N = L.length;
+const famStats = FAM.map((f, k) => { const s = L.filter(m => m.fam === k); return { n:s.length, iMin:Math.min(...s.map(m => m.i)), iMax:Math.max(...s.map(m => m.i)), aMin:Math.min(...s.map(m => m.a)), aMax:Math.max(...s.map(m => m.a)) }; });
+
+/* ---------- Escena (unidades: radios de Saturno) ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x04050a);
+const camera = new THREE.PerspectiveCamera(45, 1, .05, 1e5);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 3; controls.maxDistance = 4000;
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(1, .25, .4); scene.add(sun); scene.add(new THREE.AmbientLight(0x8090a0, .25));
+{ const g = new THREE.BufferGeometry(), n = 2500, p = new Float32Array(n*3); let s = 9; const r2 = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<n;i++){ const u = r2()*2-1, t = r2()*Math.PI*2, r = 5e4; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa3c0, size:1.1, sizeAttenuation:false }))); }
+const satMat = new THREE.MeshStandardMaterial({ color:0xe0c890, roughness:1 });
+new THREE.TextureLoader().load('../../tex/saturno.webp', t => { t.colorSpace = THREE.SRGBColorSpace; satMat.map = t; satMat.color.set(0xffffff); satMat.needsUpdate = true; });
+const sat = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), satMat); sat.scale.y = 54364/60268; scene.add(sat);
+{ const g = new THREE.RingGeometry(1.236, 2.327, 256, 1), pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i=0;i<pos.count;i++){ const r = Math.hypot(pos.getX(i), pos.getY(i)); uv.setXY(i, (r - 1.236)/(2.327 - 1.236), .5); }
+  const m = new THREE.MeshBasicMaterial({ color:0xd8cdb8, transparent:true, side:THREE.DoubleSide, depthWrite:false });
+  new THREE.TextureLoader().load('../../tex/anillos-saturno.png', t => { t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; });
+  const ring = new THREE.Mesh(g, m); ring.rotation.x = -Math.PI/2; scene.add(ring); }
+// la eclíptica, inclinada unos 26,7° respecto al ecuador de Saturno (aprox.)
+const ECL = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 26.73*D2R);
+function kepE(M, e){ let E = M + e*Math.sin(M); for (let k=0;k<10;k++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); return E; }
+function pos(m, M, out){ const a = m.a/RS, E = kepE(M, m.e), xv = a*(Math.cos(E) - m.e), yv = a*Math.sqrt(1 - m.e*m.e)*Math.sin(E);
+  const cO = Math.cos(m.node), sO = Math.sin(m.node), cw = Math.cos(m.peri), sw = Math.sin(m.peri), ci = Math.cos(m.i*D2R), si = Math.sin(m.i*D2R);
+  const x = (cO*cw - sO*sw*ci)*xv + (-cO*sw - sO*cw*ci)*yv, y = (sO*cw + cO*sw*ci)*xv + (-sO*sw + cO*cw*ci)*yv, z = (sw*si)*xv + (cw*si)*yv;
+  out.set(x, z, -y); if (m.fam) out.applyQuaternion(ECL); return out; }
+// órbitas
+const orbits = L.map(m => { const pts = [], v = new THREE.Vector3(); for (let k=0;k<=128;k++){ const E = k/128*2*Math.PI, M = E - m.e*Math.sin(E); pts.push(pos(m, M, v).clone()); }
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:.16, depthWrite:false })); scene.add(line); return line; });
+// lunas: puntos con tamaño y color propios
+const pGeo = new THREE.BufferGeometry(), PPOS = new Float32Array(N*3), PCOL = new Float32Array(N*3), PSIZE = new Float32Array(N);
+pGeo.setAttribute('position', new THREE.BufferAttribute(PPOS, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(PCOL, 3)); pGeo.setAttribute('size', new THREE.BufferAttribute(PSIZE, 1));
+const pMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ dpr:{ value:Math.min(devicePixelRatio, 2) } },
+  vertexShader:`attribute float size; attribute vec3 color; varying vec3 vC; varying float vS; uniform float dpr; void main(){ vC = color; vS = size; vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = size*dpr; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader:`varying vec3 vC; varying float vS; void main(){ vec2 d = gl_PointCoord - .5; float r = length(d); if (r > .5 || vS < .1) discard; gl_FragColor = vec4(vC, smoothstep(.5, .3, r)); }` });
+const moonsPts = new THREE.Points(pGeo, pMat); moonsPts.frustumCulled = false; scene.add(moonsPts);
+const baseSize = m => !m.R ? 3 : m.R > 500 ? 11 : m.R > 100 ? 8 : m.R > 10 ? 5.5 : 3.5;
+// esfera de Hill de Saturno (≈ 65 millones de km): más allá, el Sol se lleva las lunas
+const HILL = 65.4e6/RS;
+const hill = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length:256 }, (_, k) => new THREE.Vector3(HILL*Math.cos(k/256*2*Math.PI), 0, HILL*Math.sin(k/256*2*Math.PI)).applyQuaternion(ECL))),
+  new THREE.LineDashedMaterial({ color:0xffd27a, dashSize:20, gapSize:20, transparent:true, opacity:.45 })); hill.computeLineDistances(); scene.add(hill);
+
+/* ---------- Estado ---------- */
+let year = 2026, colMode = 'giro', sel = -1, tDays = 0, spd = 30, playing = true, growing = false, lastT = performance.now(), camMode = 'cerca', camGoal = null;
+function colorOf(m){ return colMode === 'giro' ? (m.retro ? RET[0] : PRO[0]) : FAM[m.fam][1]; }
+function paint(){ const c = new THREE.Color(); let n = 0;
+  L.forEach((m, k) => { const vis = m.year <= year; if (vis) n++; c.setHex(colorOf(m)); PCOL.set([c.r, c.g, c.b], k*3); PSIZE[k] = vis ? baseSize(m)*(k === sel ? 1.6 : 1) : 0;
+    orbits[k].visible = vis; orbits[k].material.color.setHex(k === sel ? 0xffffff : colorOf(m)); orbits[k].material.opacity = k === sel ? .95 : m.fam ? .13 : .3; });
+  pGeo.attributes.color.needsUpdate = true; pGeo.attributes.size.needsUpdate = true;
+  $('cnt').textContent = n; $('yr').textContent = year;
+  $('leg').innerHTML = colMode === 'giro' ? `<span><i style="background:${PRO[1]}"></i>Giran como Saturno (${L.filter(m => !m.retro && m.year <= year).length})</span><span><i style="background:${RET[1]}"></i>Al revés (${L.filter(m => m.retro && m.year <= year).length})</span>`
+    : FAM.map((f, k) => `<span><i style="background:${f[2]}"></i>${f[0]} (${L.filter(m => m.fam === k && m.year <= year).length})</span>`).join(''); }
+$('year').oninput = () => { year = +$('year').value; growing = false; paint(); };
+document.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { year = +b.dataset.y; $('year').value = year; growing = false; paint(); });
+$('grow').onclick = () => { growing = true; year = 1655; growT = 0; };
+let growT = 0;
+document.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { colMode = b.dataset.col; document.querySelectorAll('[data-col]').forEach(x => x.setAttribute('aria-pressed', x===b)); paint(); });
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = +b.dataset.spd; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x===b)); });
+const CAMS = { cerca:[new THREE.Vector3(20, 22, 48)], lejos:[new THREE.Vector3(160, 520, 980)], lado:[new THREE.Vector3(0, 6, 140)] };
+function setCam(k){ camMode = k; document.querySelectorAll('[data-cam]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cam === k)); const f = innerWidth < 980 ? 1.5 : 1; camGoal = CAMS[k][0].clone().multiplyScalar(f); }
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => setCam(b.dataset.cam));
+camera.position.copy(CAMS.cerca[0]).multiplyScalar(innerWidth < 980 ? 1.5 : 1);
+
+// selección
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downXY = null; canvas.addEventListener('pointerdown', e => downXY = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => { if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
+  // la luna visible más cercana en pantalla (en píxeles)
+  let best = -1, bd = 22; const v = new THREE.Vector3();
+  L.forEach((m, k) => { if (m.year > year) return; v.set(PPOS[k*3], PPOS[k*3+1], PPOS[k*3+2]).project(camera); if (v.z > 1) return;
+    const x = (v.x*.5 + .5)*innerWidth, y = (-v.y*.5 + .5)*innerHeight, d = Math.hypot(x - e.clientX, y - e.clientY); if (d < bd){ bd = d; best = k; } });
+  select(best); });
+function select(k){ sel = k; paint(); const el = $('sel'); if (k < 0){ el.innerHTML = '<b>Toca una luna</b> para ver su órbita y sus datos.'; return; }
+  const m = L[k], fam = FAM[m.fam][0].replace(/s$/, '').replace(/e$/, 'e').toLowerCase();
+  el.innerHTML = `<h3>${m.name}</h3><div>${m.fam ? 'Luna irregular, familia ' + FAM[m.fam][0].toLowerCase().replace(/s$/, '') + (m.sub ? ' (grupo ' + (m.sub === 'low-inclination' ? 'de baja inclinación' : 'de ' + m.sub.replace('Phoebe', 'Febe')) + ')' : '') : 'Luna regular'} · ${m.retro ? '<b style="color:#ff7a6b">gira al revés</b>' : 'gira como Saturno'}</div>
+  <div class="kv"><span>Distancia media</span><b>${nk(m.a)} km (${nf(m.a/RS, 1)} radios de Saturno)</b>
+  <span>Una vuelta</span><b>${m.P < 3 ? nf(m.P*24, 1) + ' horas' : m.P < 730 ? nf(m.P, 1) + ' días' : nf(m.P/365.25, 2) + ' años'}</b>
+  <span>Excentricidad</span><b>${nf(m.e, 3)}</b><span>Inclinación</span><b>${nf(m.i, 1)}°</b>
+  <span>Tamaño</span><b>${m.R ? (m.R >= 10 ? nk(2*m.R) : nf(2*m.R, 1)) + ' km de ancho' + (m.fam && m.name !== 'Febe' ? ' (aprox.)' : '') : 'sin dato'}</b>
+  <span>Vista por primera vez</span><b>${m.year}</b></div>`; }
+
+/* ---------- Bucle ---------- */
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const BIG = ['Mimas','Encélado','Tetis','Dione','Rea','Titán','Hiperión','Jápeto','Febe'];
+const labels = BIG.map(n => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = n; $('labels').appendChild(d); return [L.findIndex(m => m.name === n), d]; });
+const selLbl = document.createElement('div'); selLbl.className = 'lbl'; selLbl.style.color = '#ffd27a'; $('labels').appendChild(selLbl);
+const tmp = new THREE.Vector3();
+function place(el, k){ tmp.set(PPOS[k*3], PPOS[k*3+1], PPOS[k*3+2]); const dist = tmp.distanceTo(camera.position); tmp.project(camera);
+  if (tmp.z > 1 || L[k].year > year){ el.style.display = 'none'; return; } el.style.display = ''; el.style.transform = `translate(${(tmp.x*.5+.5)*innerWidth+7}px,${(-tmp.y*.5+.5)*innerHeight-7}px)`; return dist; }
+function step(now){
+  const dt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  if (playing) tDays += dt*spd;
+  if (growing){ growT += dt; year = Math.min(2026, Math.round(1655 + Math.pow(growT/12, 3)*(2026 - 1655))); $('year').value = year; paint(); if (year >= 2026) growing = false; }
+  L.forEach((m, k) => { pos(m, m.M0 + 2*Math.PI*tDays/m.P*(m.retro ? 1 : 1), tmp); PPOS.set([tmp.x, tmp.y, tmp.z], k*3); });
+  pGeo.attributes.position.needsUpdate = true;
+  if (camGoal){ camera.position.lerp(camGoal, Math.min(1, dt*3)); if (camera.position.distanceTo(camGoal) < camGoal.length()*.01) camGoal = null; }
+  const camD = camera.position.length();
+  labels.forEach(([k, el]) => { const d = place(el, k); if (d !== undefined){ const m = L[k]; el.style.display = (m.a/RS)*900 > camD || m.name === 'Titán' || m.name === 'Jápeto' || m.name === 'Febe' ? (camD > 600 && m.a/RS < 100 ? 'none' : '') : 'none'; } });
+  if (sel >= 0){ selLbl.textContent = L[sel].name; place(selLbl, sel); } else selLbl.style.display = 'none';
+  $('cntt').textContent = growing ? 'lunas vistas hasta' : 'lunas vistas hasta';
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(step);
+}
+
+/* ---------- Textos ---------- */
+const TXT = {
+enjambre: () => `<h3>El planeta con más lunas</h3>
+<p>Saturno tiene <b>293 lunas</b> reconocidas (2026): más que todos los demás planetas juntos. Júpiter, el segundo, tiene 101.</p>
+<p>Cerca del planeta giran las lunas <b>regulares</b>: grandes y pequeñas, en órbitas casi redondas, sobre el plano de los anillos. Titán, la más grande, está a unos 20 radios de Saturno.</p>
+<p>Si alejas la cámara (<b>El enjambre</b>) aparece lo sorprendente: cientos de lunitas de <b>pocos kilómetros</b>, en órbitas inclinadas y estiradas, a millones de km. La más lejana conocida está a unos 27 millones de km. La línea amarilla punteada marca hasta dónde llega el «poder» de Saturno (su esfera de Hill, unos 65 millones de km): más allá, el Sol se las llevaría.</p>
+<h4>Al revés</h4>
+<p>De las 293, <b>${L.filter(m => m.retro).length}</b> giran <b>al revés</b> que Saturno (en rojo). Una luna que se formó junto al planeta giraría como él; estas debieron ser <b>capturadas</b>: pedazos que pasaban cerca y quedaron atrapados.</p>
+<h4>Un rompecabezas</h4>
+<p>Los descubridores de las 128 lunas anunciadas en 2025 creen que muchas son <b>fragmentos de unas pocas lunas capturadas que se rompieron en choques</b>. Uno de esos choques habría ocurrido en los últimos 100 millones de años, cerca del grupo de Mundilfari.</p>
+<p class="note">Las distancias, la forma y la inclinación de cada órbita son reales. Dónde está cada luna dentro de su órbita y hacia dónde apunta la órbita son ilustrativos.</p>`,
+familias: () => `<h3>Las familias</h3>
+<p>Los astrónomos agrupan las lunas irregulares por su inclinación y sus nombres vienen de mitologías distintas:</p>
+<table><tr><th>Familia</th><th>Cuántas</th><th>Inclinación</th><th>Distancia</th></tr>
+${FAM.map((f, k) => `<tr><td><b style="color:${f[2]}">${f[0]}</b></td><td class="n">${famStats[k].n}</td><td class="n">${nf(famStats[k].iMin, 0)}–${nf(famStats[k].iMax, 0)}°</td><td class="n">${nf(famStats[k].aMin/1e6, 2)}–${nf(famStats[k].aMax/1e6, 1)} M km</td></tr>`).join('')}</table>
+<ul><li><b>Regulares</b>: nombres de la mitología griega, sobre todo titanes y gigantes (Titán, Rea, Jápeto, Mimas…). Giran sobre el plano de los anillos.</li>
+<li><b>Inuit</b>: nombres de la mitología inuit (Kiviuq, Siarnaq…). Giran como Saturno.</li>
+<li><b>Galas</b>: nombres de la mitología gala (Albiorix, Tarvos…). También giran como Saturno.</li>
+<li><b>Nórdicas</b>: nombres nórdicos (Ymir, Mundilfari…). Giran al revés. Febe, de 213 km, es la más grande de este grupo.</li></ul>
+<p>Prueba <b>Color: familias</b> y mira cómo cada familia ocupa su propia zona.</p>
+<p class="note">Los números de la tabla se calculan con los datos de esta página. La inclinación de las regulares se mide respecto al ecuador de Saturno y la de las irregulares respecto a la eclíptica.</p>`,
+buscar: () => `<h3>¿Cómo se encuentra una luna de 3 km?</h3>
+<p>Desde la Tierra, una lunita de pocos km junto a Saturno es tan débil que no aparece en una sola foto. El equipo de <b>Edward Ashton</b>, con Brett Gladman, Mike Alexandersen y Jean‑Marc Petit, usó el telescopio <b>Canadá‑Francia‑Hawái</b> (CFHT) y una técnica llamada <b>«desplazar y sumar»</b>:</p>
+<ol><li>Toman muchas fotos seguidas de la misma zona.</li>
+<li>Mueven cada foto un poquito, a la velocidad con que se movería una luna, y las suman.</li>
+<li>Las estrellas se borronean, pero si había una luna moviéndose así, su luz se suma en un mismo punto y aparece.</li></ol>
+<p>Buscaron entre 2019 y 2021 y volvieron a observar durante tres meses seguidos en 2023, para seguir cada luna y confirmar que gira alrededor de Saturno. El 11 de marzo de 2025 se reconocieron <b>128 lunas nuevas</b> de golpe.</p>
+<p>Por eso el «año de primera observación» de la barra no es el del anuncio: muchas se vieron en 2004, 2019, 2020 o 2023, pero se confirmaron años después.</p>`,
+cuenta: () => `<h3>La cuenta oficial</h3>
+<table><tr><th>Cuándo</th><th>Qué pasó</th><th>Total</th></tr>
+<tr><td>1655</td><td>Christiaan Huygens descubre Titán</td><td class="n">1</td></tr>
+<tr><td>1671–1684</td><td>Giovanni Cassini: Jápeto, Rea, Tetis y Dione</td><td class="n">5</td></tr>
+<tr><td>1789</td><td>William Herschel: Mimas y Encélado</td><td class="n">7</td></tr>
+<tr><td>1848</td><td>Hiperión</td><td class="n">8</td></tr>
+<tr><td>1898–1899</td><td>Febe, en fotografías de William Pickering</td><td class="n">9</td></tr>
+<tr><td>1966–1981</td><td>Jano, Epimeteo y las de las Voyager</td><td class="n">17</td></tr>
+<tr><td>1990</td><td>Pan, en fotos de la Voyager 2</td><td class="n">18</td></tr>
+<tr><td>2000</td><td>12 irregulares (Gladman y colegas)</td><td class="n">30</td></tr>
+<tr><td>oct 2019</td><td>20 nuevas (Sheppard y colegas): supera a Júpiter</td><td class="n">82</td></tr>
+<tr><td>may 2023</td><td>62 nuevas (Ashton y colegas)</td><td class="n">145</td></tr>
+<tr><td>11 mar 2025</td><td>128 nuevas de golpe</td><td class="n">274</td></tr>
+<tr><td>16 mar 2026</td><td>11 nuevas</td><td class="n">285</td></tr>
+<tr><td>abr 2026</td><td>7 nuevas</td><td class="n">292</td></tr>
+<tr><td>jun 2026</td><td>S/2009 S 2, una lunita del anillo B que fotografió Cassini en 2009</td><td class="n">293</td></tr></table>
+<p>Pulsa <b>▶ Ver crecer</b> y mira cómo se llena el cielo de Saturno con los años en que cada luna se vio por primera vez.</p>
+<p class="note">Algunas fechas cambian según la fuente (por ejemplo, Epimeteo: 1966 o 1977). Los totales de 2000 y de mayo de 2023 pueden variar en una luna según cómo se cuente.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Cómo se dibuja</h4>
+<ul><li>Semieje, excentricidad, inclinación y periodo de cada luna: elementos medios de JPL, tomados de la tabla «Moons of Saturn» (que los cita). La tabla de JPL no se pudo leer directamente al preparar esta página.</li>
+<li>La orientación de cada órbita y la posición de cada luna en ella son <b>ilustrativas</b> (sorteadas), porque solo se usaron los elementos de forma.</li>
+<li>Las lunas irregulares se dibujan respecto a la eclíptica, inclinada 26,7° respecto al ecuador de Saturno (aprox.).</li>
+<li>Radios: JPL para las 16 lunas mayores; los demás son aproximados.</li>
+<li>Esfera de Hill: a·(m/3M<sub>Sol</sub>)<sup>1/3</sup> ≈ 65 millones de km con datos de NSSDC (Jewitt y Haghighipour dan ≈ 64 millones).</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://ssd.jpl.nasa.gov/sats/discovery.html" target="_blank" rel="noopener">JPL SSD · Descubrimiento de los satélites</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/sats/elem/" target="_blank" rel="noopener">JPL SSD · Elementos medios de los satélites</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/sats/phys_par/sep.html" target="_blank" rel="noopener">JPL SSD · Parámetros físicos</a></li>
+<li><a href="https://science.nasa.gov/saturn/moons/" target="_blank" rel="noopener">NASA · Las lunas de Saturno (293, agosto de 2026)</a></li>
+<li><a href="https://news.ubc.ca/2025/03/saturn-128-new-moons/" target="_blank" rel="noopener">UBC (2025) · 128 lunas nuevas</a></li>
+<li><a href="https://science.ubc.ca/news/saturn-now-leads-moon-race-62-newly-discovered-satellites" target="_blank" rel="noopener">UBC (2023) · 62 lunas nuevas y «shift and stack»</a></li>
+<li><a href="https://www.iau.org/IAU/IAU/News/Ann2026/MPC-New-Moons-Saturn-Jupiter.aspx" target="_blank" rel="noopener">IAU (2026) · Nuevas lunas de Saturno y Júpiter</a></li>
+<li><a href="https://www.eurekalert.org/news-releases/835853" target="_blank" rel="noopener">Carnegie (2019) · 20 lunas nuevas</a></li>
+<li><a href="https://ideas.repec.org/a/nat/nature/v412y2001i6843d10.1038_35084032.html" target="_blank" rel="noopener">Gladman y colegas (2001) · Nature</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Moons_of_Saturn" target="_blank" rel="noopener">Tabla «Moons of Saturn» (elementos y familias)</a></li>
+<li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html" target="_blank" rel="noopener">NSSDC · Datos de Saturno</a></li>
+<li><a href="https://arxiv.org/pdf/astro-ph/0703059" target="_blank" rel="noopener">Jewitt y Haghighipour (2007) · Lunas irregulares</a></li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('enjambre');
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5200); }
+paint();
+window.__sl = { setCam, select, L, set year(v){ year = v; $('year').value = v; paint(); }, setCol(c){ document.querySelector(`[data-col="${c}"]`).click(); } };
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

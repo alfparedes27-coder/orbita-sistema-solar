@@ -84,6 +84,17 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   y `#cielo`, el cielo de Guayaquil la noche de las Gemínidas (13–14 dic 2026) con el radiante, la Luna (Astronomy Engine) y las estrellas de `datos/cielo.json`.
 - `simulaciones/europa-clipper/`: asistencia gravitatoria de Europa Clipper en la Tierra (3 dic 2026, 3 228 km): hipérbola de Kepler vista desde la Tierra y
   desde el Sol, con v∞ = 11,57 km/s calculada de los vectores de JPL Horizons de `datos/efemerides.json`; altura y lado del paso ajustables.
+- `simulaciones/saturno/lunas/`: el enjambre de las 293 lunas de Saturno (2026): semieje, excentricidad, inclinación y periodo de cada una
+  (elementos medios de JPL), regulares sobre el ecuador e irregulares respecto a la eclíptica (orientación y fase ilustrativas); color por sentido de giro
+  o por familia (inuit, gala, nórdica), deslizador del año de primera observación (1655–2026), esfera de Hill y ficha al tocar cada luna.
+- `simulaciones/cinturon/`: los huecos de Kirkwood. `datos.json` trae el histograma del semieje de 869 927 asteroides numerados del MPCORB del
+  Minor Planet Center (7 dic 2026) y 4 000 con sus elementos para el 3D (órbitas de Kepler; «ordenar por semieje» hace visibles los huecos);
+  los tirones de Júpiter: conjunciones exactas que en las resonancias 3:1, 5:2, 7:3 y 2:1 caen siempre en los mismos puntos.
+- `simulaciones/jupiter/galileo/`: caída de la sonda de Galileo en Júpiter (7 dic 1995): entrada a 47,4 km/s (≈ 238 g, calibrado), paracaídas
+  en E + 172 s y descenso hasta 22 bar en E + 61,4 min; temperatura medida por ASI sobre 1 bar y adiabática ajustada debajo, alturas hidrostáticas
+  (salen 28 km en la tropopausa y −133 km a 22 bar, como las medidas), nubes del nefelómetro y un modo imaginario que sigue bajando.
+- `simulaciones/saturno/encelado/`: los géiseres de Encélado: granos de hielo que salen de las cuatro rayas de tigre con la gravedad real
+  (GM de JPL; velocidades ilustrativas), chorros más fuertes lejos de Saturno (Hedman 2013), anillo E y el paso E21 de Cassini a 49 km.
 - `modelos/naves.js`: modelos 3D de las 15 naves y satélites del mapa principal (James Webb, Hubble, ISS, Tiangong, GPS, GOES-19,
   Voyager, Pioneer, New Horizons, Cassini con Huygens, Juno, Parker y Europa Clipper). Al enfocar uno, el punto se convierte en el modelo
   con un acercamiento continuo; se orienta como vuela de verdad y lo ilumina el Sol real. Enlace directo: `#ver=jwst`.
