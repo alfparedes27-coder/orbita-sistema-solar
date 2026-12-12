@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Voyager 2 en Neptuno y los géiseres de Tritón</title>
+<meta name="description" content="El 25 de agosto de 1989 la Voyager 2 pasó a 4 950 km de las nubes de Neptuno y cinco horas después a unos 40 000 km de Tritón, donde descubrió géiseres de nitrógeno que suben 8 km. Trayectoria calculada con los datos de JPL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la escena a pantalla completa, telemetría a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(12,10,8,.86); --line:#2f2a22; --line2:#4a3f30;
+  --ink:#f1ece4; --dim:#a89f92; --faint:#6f675c;
+  --acc:#f0a64a; --acc-ink:#1c1004; --hot:#ff7a3d; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#ffcf8a; --bad:#ff7a7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 18px var(--f-data);line-height:1.2}
+.t.h .n{color:var(--acc)} .t.T .n{color:var(--cold)} .t.g .n{color:var(--hot)}
+#prof{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#0a0806;margin-top:8px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.res{margin-top:6px;font-size:12.5px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,#prof,.game .long{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12.5px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+
+:root{ --acc:#7fb4ff; --acc-ink:#04101f; --eq:#a9c8ff; --line:#1f2a3d; --line2:#33476a; --panel:rgba(7,10,20,.86); --ink:#e6eefb; --dim:#95a3bd; --faint:#5d6b85; }
+.mini{font-size:11.5px;color:var(--dim);margin-top:3px}
+.sig{margin-top:6px;font-size:12px;color:var(--dim)} .sig b{color:var(--ok)} .sig b.off{color:var(--bad)}
+@media (max-width:980px){ .mini.long,.sig{display:none} }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Neptuno, Tritón y la trayectoria de la Voyager 2"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Neptuno · Tritón · 1989</div><h1>Voyager 2 y los géiseres de Tritón</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="vuelo" aria-pressed="true">Sobrevuelo</button>
+    <button class="chip" data-view="polo" aria-pressed="false">Polo norte · 03:56</button>
+    <button class="chip" data-view="triton" aria-pressed="false">Tritón · 09:10</button>
+    <button class="chip" data-view="geiser" aria-pressed="false">Géiseres</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Controles" id="ctl">
+  <h2>Reloj del encuentro</h2>
+  <div class="clock" id="clock">—</div>
+  <div class="phase" id="phase">—</div>
+  <label class="mini" for="tl">Horas desde el paso más cercano (arrastra)</label>
+  <input type="range" id="tl" min="-24" max="24" step="0.01" aria-label="Horas desde el paso más cercano a Neptuno">
+  <div class="row" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+    <button class="chip" data-spd="1" aria-pressed="false">×1</button>
+    <button class="chip" data-spd="60" aria-pressed="false">×60</button>
+    <button class="chip" data-spd="600" aria-pressed="false">×600</button>
+    <button class="chip" data-spd="3600" aria-pressed="true">×3600</button>
+  </div>
+  <div class="tm">
+    <div class="t h"><b>Sobre las nubes</b><div class="n" id="alt">—</div></div>
+    <div class="t"><b>Velocidad</b><div class="n" id="vel">—</div></div>
+    <div class="t T"><b>A Tritón</b><div class="n" id="dtr">—</div></div>
+    <div class="t"><b>Al centro</b><div class="n" id="dne">—</div></div>
+  </div>
+  <div class="sig" id="sig">—</div>
+  <div class="mini long">Cada dato tardaba <b>4 h 06 min</b> en llegar a la Tierra, a 4 425 millones de km.</div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="vuelo" aria-pressed="true">El sobrevuelo</button>
+    <button data-tab="triton" aria-pressed="false">Tritón</button>
+    <button data-tab="geiser" aria-pressed="false">Los géiseres</button>
+    <button data-tab="neptuno" aria-pressed="false">Neptuno</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div class="lbl" id="l1"></div><div class="lbl" id="l2"></div><div class="lbl" id="l3"></div><div class="lbl" id="l4"></div><div class="lbl" id="l5"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+
+/* ---------- Datos ----------
+   Neptuno (NSSDC): radio ecuatorial 24 764 km, polar 24 341 km (nivel de 1 bar), rotación 16,11 h. GM = 6 836 527 km³/s² (JPL).
+   Voyager 2: las direcciones de llegada y salida y la velocidad lejos de Neptuno (16,744 km/s) salen de los vectores de JPL Horizons
+   que ya usa el simulador principal (datos/efemerides.json), tomados lejos de Neptuno. El paso más cercano: 4 950 km sobre las nubes
+   cerca del polo norte, 25 ago 1989 a las 03:56 UTC (JPL). Con eso se calcula una hipérbola de dos cuerpos: desvío de 54,0°
+   (el de los datos de JPL es 54,0°). Todo en km, con el polo de Neptuno hacia arriba.
+   Tritón (JPL SSD): radio 1 353,4 km, a = 354 759 km, período 5,876854 d, órbita retrógrada inclinada ~157°. Su posición en 1989
+   es aproximada: se eligió para que la nave pase a unos 39 800 km unas 5 h 14 min después (JPL: ~40 000 km, ~5 h después). */
+const MU = 6836527.1, REQ = 24764, RPO = 24341, VINF = 16.744, RT = 1353.4, AT = 354759, PT = 5.876854*86400, TREF = 18566.35;
+const V = a => new THREE.Vector3(a[0], a[1], a[2]);
+const VIN = V([0.4458132390026577,-0.8938836237967343,0.047144703180502304]), VOUT = V([-0.03922945545523822,-0.7139803034957471,-0.6990659311143735]);
+const POLE = V([0.35588325685864897,-0.3068103048119674,0.8827312979320878]), SUNE = V([-0.198602167222833,0.9799558907442429,-0.015608695334688099]);
+const EARTHE = V([-0.1726455296474701,0.9848550031637358,-0.01594188935172208]);
+const PT0 = V([0.021442588001350564,-0.7103244860959699,-0.703547681306889]), NT0 = V([-0.3967044053971345,0.6398947790900884,-0.6581491369224401]);
+// base: y = polo de Neptuno, x hacia el Sol
+const BY = POLE.clone().normalize(), BX = SUNE.clone().addScaledVector(BY, -SUNE.dot(BY)).normalize(), BZ = BX.clone().cross(BY);
+const W = v => new THREE.Vector3(v.dot(BX), v.dot(BY), v.dot(BZ));
+const vin = W(VIN), vout = W(VOUT), sunW = W(SUNE).normalize(), earthW = W(EARTHE).normalize(), ptri = W(PT0), ntri = W(NT0);
+const Pd = vin.clone().sub(vout).normalize(), Qd = vin.clone().add(vout).normalize();
+const Rsurf = lat => REQ*RPO/Math.hypot(RPO*Math.cos(lat), REQ*Math.sin(lat));
+const latP = Math.asin(Pd.y), RP = Rsurf(latP) + 4950;
+const AA = MU/(VINF*VINF), EC = 1 + RP/AA, NN = Math.sqrt(MU/(AA*AA*AA)), SQ = Math.sqrt(EC*EC - 1);
+function hyp(t){ const M = NN*t; let H = Math.asinh(M/EC); for (let k=0;k<30;k++){ const d = (EC*Math.sinh(H) - H - M)/(EC*Math.cosh(H) - 1); H -= d; if (Math.abs(d) < 1e-13) break; } return H; }
+function vgr(t){ const H = hyp(t); return Pd.clone().multiplyScalar(AA*(EC - Math.cosh(H))).addScaledVector(Qd, AA*SQ*Math.sinh(H)); }
+const vspeed = r => Math.sqrt(VINF*VINF + 2*MU/r);
+const WT = -2*Math.PI/PT;          // con la normal elegida, el giro sale retrógrado
+const tri = t => { const a = -WT*(t - TREF); return ptri.clone().multiplyScalar(AT*Math.cos(a)).addScaledVector(ntri.clone().cross(ptri), AT*Math.sin(a)); };
+const altOf = p => { const r = p.length(), lat = Math.asin(p.y/r); return r - Rsurf(lat); };
+function hidden(p, d){ // ¿Neptuno (elipsoide) tapa la línea desde p en la dirección d?
+  const s = REQ/RPO, P = new THREE.Vector3(p.x, p.y*s, p.z), D = new THREE.Vector3(d.x, d.y*s, d.z).normalize(), b = P.dot(D), c = P.lengthSq() - REQ*REQ;
+  return b*b - c > 0 && -b > 0; }
+
+/* ---------- Escena ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020308);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.001, 2e7);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08;
+const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.copy(sunW); scene.add(sun);
+scene.add(new THREE.AmbientLight(0x5070a0, .16));
+{ const g = new THREE.BufferGeometry(), N = 2500, p = new Float32Array(N*3); let s = 7; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*Math.PI*2, r = 1.5e7; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa3c0, size:1.1, sizeAttenuation:false }))); }
+const loadTex = (url, mat) => new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; });
+// Neptuno, achatado por los polos
+const nepMat = new THREE.MeshStandardMaterial({ color:0x4f7fe0, roughness:1 }); loadTex('../../tex/neptuno.webp', nepMat);
+const nep = new THREE.Mesh(new THREE.SphereGeometry(REQ, 128, 64), nepMat); nep.scale.y = RPO/REQ; scene.add(nep);
+// anillos (PDS Rings Node): Galle 42 000 (2 000 de ancho), Le Verrier 53 200, Lassell 55 200 (4 000), Arago 57 200, Adams 62 933 con arcos
+const rings = new THREE.Group(); scene.add(rings);
+function ring(r0, r1, op, col=0x9fb4d8){ const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 256, 1), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false }));
+  m.rotation.x = -Math.PI/2; rings.add(m); return m; }
+ring(41000, 43000, .10); ring(53150, 53250, .35); ring(53200, 57200, .06); ring(57150, 57250, .22); ring(62900, 62966, .35);
+// arcos del anillo Adams: separaciones de PDS; largos y posición absoluta aproximados
+[[0, 9.6, 'Fraternité'], [10.7, 4, 'Égalité'], [17, 4, 'Liberté'], [24.5, 1.2, 'Courage']].forEach(([a0, L]) => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(62880, 63000, 64, 1, (40 + a0)*D2R, L*D2R), new THREE.MeshBasicMaterial({ color:0xd8e4ff, transparent:true, opacity:.9, side:THREE.DoubleSide, depthWrite:false }));
+  m.rotation.x = -Math.PI/2; rings.add(m); });
+// Tritón
+const triMat = new THREE.MeshStandardMaterial({ color:0xd8c8c0, roughness:.95 }); loadTex('../../tex/triton.webp', triMat);
+const triG = new THREE.Group(); scene.add(triG);
+const triM = new THREE.Mesh(new THREE.SphereGeometry(RT, 128, 64), triMat); triG.add(triM);
+const southW = ntri.clone().multiplyScalar(Math.sign(sunW.dot(ntri)));      // el polo de Tritón que miraba al Sol en 1989
+const subsolarLat = Math.asin(Math.abs(sunW.dot(ntri)))/D2R;
+// géiseres (en el marco de Tritón: y = norte, x hacia Neptuno). Latitudes ~50° S y ~57° S (Soderblom y colegas 1990); longitudes aproximadas.
+const GEY = [[-50, 2], [-57, 1]];
+const loc = (lat, lon) => new THREE.Vector3(Math.cos(lat*D2R)*Math.cos(lon*D2R), Math.sin(lat*D2R), -Math.cos(lat*D2R)*Math.sin(lon*D2R));
+const GB = GEY.map(([la, lo]) => { const n = loc(la, lo), north = new THREE.Vector3(0, 1, 0).addScaledVector(n, -n.y).normalize(), east = new THREE.Vector3(0, 1, 0).cross(n).normalize();
+  return { n, north, west:east.clone().negate() }; });
+const NPG = 4200, NP = NPG*GEY.length, GP = new Float32Array(NP*3), GR = new Float32Array(NP*5);
+for (let i=0;i<NP;i++) for (let k=0;k<5;k++) GR[i*5+k] = Math.random();
+const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.BufferAttribute(GP, 3));
+const gMat = new THREE.PointsMaterial({ color:0x2a2622, size:.55, sizeAttenuation:true, transparent:true, opacity:.75, depthWrite:false });
+const gey = new THREE.Points(gGeo, gMat); gey.frustumCulled = false; triG.add(gey);
+const LIFE = 36, RISE = .14, TOP = 8, DRIFT = 150;   // columna de 8 km; la nube viaja 150 km al oeste (JPL); tiempos ilustrativos
+function stepGeysers(tau){ const tmp = new THREE.Vector3();
+  for (let i=0;i<NP;i++){ const b = GB[(i/NPG) | 0], r = GR.subarray(i*5, i*5+5), age = (tau/LIFE + r[0]) % 1;
+    let h, d, c;
+    if (age < RISE){ const s = age/RISE; h = TOP*Math.pow(s, .6); d = (r[1] - .5)*.5; c = (r[2] - .5)*.5; }
+    else { const s = (age - RISE)/(1 - RISE); h = TOP - 1.2*s + (r[3] - .5)*(.6 + 2.2*s); d = DRIFT*s*(.75 + .25*r[4]) + (r[1] - .5); c = (r[2] - .5)*(1 + 14*s); }
+    tmp.copy(b.n).addScaledVector(b.west, d/RT).addScaledVector(b.north, c/RT).normalize().multiplyScalar(RT + h);
+    GP[i*3] = tmp.x; GP[i*3+1] = tmp.y; GP[i*3+2] = tmp.z; }
+  gGeo.attributes.position.needsUpdate = true; }
+// marcas oscuras en el casquete polar (ilustrativas): manchas alargadas que el viento arrastra
+{ const m = new THREE.MeshBasicMaterial({ color:0x2a2420, transparent:true, opacity:.35, depthWrite:false, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2 });
+  let s = 11; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let k=0;k<40;k++){ const la = -15 - rnd()*45, lo = -60 + rnd()*120, n = loc(la, lo), east = new THREE.Vector3(0,1,0).cross(n).normalize(), north = n.clone().cross(east);
+    const g = new THREE.PlaneGeometry(20 + rnd()*90, 5 + rnd()*7), q = new THREE.Mesh(g, m);
+    q.position.copy(n).multiplyScalar(RT + .3); q.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east.clone().applyAxisAngle(n, .5 + rnd()*.4), north.clone().applyAxisAngle(n, .5 + rnd()*.4), n)); triM.add(q); } }
+// líneas: trayectoria y órbita de Tritón
+const trajPts = []; for (let t = -48*3600; t <= 48*3600; t += 300) trajPts.push(vgr(t));
+const traj = new THREE.Line(new THREE.BufferGeometry().setFromPoints(trajPts), new THREE.LineBasicMaterial({ color:0xffd27a, transparent:true, opacity:.75 })); scene.add(traj);
+const triOrb = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length:360 }, (_, i) => tri(TREF + i/360*PT))), new THREE.LineBasicMaterial({ color:0x9fb4d8, transparent:true, opacity:.4 })); scene.add(triOrb);
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,'rgba(255,230,180,.8)'); gr.addColorStop(1,'rgba(255,220,160,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+const dot = (col, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:dotTex, color:col, depthTest:false, transparent:true, sizeAttenuation:false })); sp.scale.set(s, s, 1); scene.add(sp); return sp; };
+const vgDot = dot(0xffd27a, .022), triDot = dot(0xffe8e0, .016);
+// Voyager 2 (modelo simple, en km): antena de 3,66 m, cuerpo de 10 lados, brazo de los RTG y brazo del magnetómetro de 13 m
+const vg = new THREE.Group(); scene.add(vg);
+{ const M_ = .001, white = new THREE.MeshStandardMaterial({ color:0xe8e8e8, metalness:.3, roughness:.5 }), gold = new THREE.MeshStandardMaterial({ color:0xc8a040, metalness:.8, roughness:.35 }), dark = new THREE.MeshStandardMaterial({ color:0x404448, roughness:.6 });
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(1.83*M_/Math.sin(.6), 32, 8, 0, Math.PI*2, 0, .6), white); dish.rotation.x = Math.PI; dish.position.y = 1.6*M_; vg.add(dish);
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(.9*M_, .9*M_, .45*M_, 10), gold); bus.position.y = -.1*M_; vg.add(bus);
+  const b1 = new THREE.Mesh(new THREE.CylinderGeometry(.03*M_, .03*M_, 3*M_, 6), dark); b1.rotation.z = Math.PI/2; b1.position.set(-2*M_, -.2*M_, 0); vg.add(b1);
+  const rtg = new THREE.Mesh(new THREE.CylinderGeometry(.2*M_, .2*M_, 1.6*M_, 10), dark); rtg.rotation.z = Math.PI/2; rtg.position.set(-3*M_, -.2*M_, 0); vg.add(rtg);
+  const mag = new THREE.Mesh(new THREE.CylinderGeometry(.015*M_, .015*M_, 13*M_, 5), white); mag.rotation.x = Math.PI/2; mag.position.set(0, -.2*M_, 6.5*M_); vg.add(mag);
+  const sci = new THREE.Mesh(new THREE.CylinderGeometry(.03*M_, .03*M_, 2.5*M_, 6), dark); sci.rotation.z = Math.PI/2; sci.position.set(2*M_, -.2*M_, 0); vg.add(sci);
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(.5*M_, .5*M_, .4*M_), white); plat.position.set(3.2*M_, -.2*M_, 0); vg.add(plat); }
+
+/* ---------- Tiempo y vistas ---------- */
+const T0 = Date.UTC(1989, 7, 25, 3, 56, 0);
+let T = -6*3600, spd = 3600, playing = true, view = 'vuelo', lastT = performance.now(), lastView = '', follow = null, tau = 0;
+$('tl').oninput = () => { T = (+$('tl').value)*3600; };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+function setSpd(v){ spd = v; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.spd === v)); }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v)); lastView = '';
+  if (v === 'vuelo'){ setSpd(3600); }
+  if (v === 'polo'){ T = -50*60; setSpd(60); toast('La nave baja hacia el <b>polo norte</b>: pasa a 4 950 km de las nubes, el punto más cerca de un planeta en todo su viaje.'); }
+  if (v === 'triton'){ T = 18826 - 40*60; setSpd(60); toast('Unas 5 horas después del paso por Neptuno, la Voyager 2 cruza cerca de <b>Tritón</b>, a unos 40 000 km.'); }
+  if (v === 'geiser'){ setSpd(1); toast('Columnas oscuras de unos <b>8 km</b> de alto. Arriba, el viento estira la nube unos <b>150 km</b> hacia el oeste.'); } }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { setView(b.dataset.view); if (b.dataset.view === 'geiser') showTab('geiser'); else if (b.dataset.view === 'triton') showTab('triton'); });
+
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const LB = [$('l1'), $('l2'), $('l3'), $('l4'), $('l5')];
+function label(el, p, txt){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1 || Math.abs(q.x) > 1.1 || Math.abs(q.y) > 1.1){ el.style.display = 'none'; return; }
+  el.style.display = ''; el.textContent = txt; el.style.transform = `translate(${(q.x*.5+.5)*innerWidth+8}px,${(-q.y*.5+.5)*innerHeight-8}px)`; }
+const fmt = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'), M = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${d.getUTCDate()} ${M[d.getUTCMonth()]} 1989 · ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UTC`; };
+const EVENTS = [[-73080, 'Choque de proa: la nave entra en la burbuja magnética de Neptuno (7:38 del 24 de agosto). Se queda adentro unas <b>38 horas</b>.'],
+  [0, '<b>03:56 UTC.</b> Paso más cercano: 4 950 km sobre las nubes, cerca del polo norte. La gravedad de Neptuno dobla la ruta 54° hacia el sur.'],
+  [18826, '<b>09:10 UTC.</b> Paso más cercano a Tritón, a unos 40 000 km.']];
+const triQ = new THREE.Quaternion(), mtx = new THREE.Matrix4();
+function triPose(t){ const p = tri(t), y = southW.clone().negate(), x = p.clone().negate().addScaledVector(y, -p.clone().negate().dot(y)).normalize(), z = x.clone().cross(y);
+  mtx.makeBasis(x, y, z); triQ.setFromRotationMatrix(mtx); return p; }
+
+function step(){
+  const now = performance.now(), rdt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  const prev = T; if (playing){ T += rdt*spd; tau += rdt; }
+  if (T > 24*3600){ T = 24*3600; } if (T < -24*3600) T = -24*3600;
+  EVENTS.forEach(([te, msg]) => { if (prev < te && T >= te) toast(msg); });
+  $('tl').value = T/3600;
+  const p = vgr(T), r = p.length(), v = vspeed(r), tp = triPose(T);
+  triG.position.copy(tp); triG.quaternion.copy(triQ);
+  nep.rotation.y = T/(16.11*3600)*2*Math.PI;
+  vg.position.copy(p); const vdir = vgr(T + 1).sub(p); vg.lookAt(p.clone().sub(earthW)); vgDot.position.copy(p); triDot.position.copy(tp);
+  if (view === 'geiser') stepGeysers(tau);
+  gey.visible = view === 'geiser' || view === 'triton';
+  // cámara
+  if (view !== lastView){ lastView = view; const k = innerWidth < 980 ? 1.7 : 1;
+    if (view === 'vuelo'){ follow = null; controls.target.set(0, 0, 0); camera.position.set(-420000*k, 520000*k, 760000*k); }
+    if (view === 'polo'){ follow = 'vg'; const q = vgr(T); controls.target.copy(q); camera.position.copy(q).add(new THREE.Vector3(-30000, 26000, 52000).multiplyScalar(k)); }
+    if (view === 'triton'){ follow = 'vg'; const q = vgr(T); controls.target.copy(q); camera.position.copy(q).add(tp.clone().sub(q).normalize().multiplyScalar(-26000*k)).add(new THREE.Vector3(0, 9000*k, 0)); }
+    if (view === 'geiser'){ follow = 'gey'; const b = GB[0], base = b.n.clone().multiplyScalar(RT).add(b.west.clone().multiplyScalar(40)).applyQuaternion(triQ).add(tp);
+      const up = b.n.clone().applyQuaternion(triQ), side = b.north.clone().applyQuaternion(triQ), back = b.west.clone().applyQuaternion(triQ);
+      controls.target.copy(base); camera.position.copy(base).addScaledVector(up, 55*k).addScaledVector(side, -150*k).addScaledVector(back, -70*k); } }
+  if (follow){ const goal = follow === 'vg' ? p : GB[0].n.clone().multiplyScalar(RT).add(GB[0].west.clone().multiplyScalar(40)).applyQuaternion(triQ).add(tp);
+    const d = camera.position.clone().sub(controls.target); controls.target.copy(goal); camera.position.copy(goal).add(d); }
+  controls.minDistance = view === 'geiser' ? 3 : view === 'vuelo' ? 30000 : .005; controls.maxDistance = 6e6;
+  const camD = camera.position.distanceTo(controls.target);
+  vgDot.visible = camD > 2; triDot.visible = view !== 'geiser' && camera.position.distanceTo(tp) > 60000;
+  // números
+  const dT = p.distanceTo(tp), alt = altOf(p);
+  $('clock').textContent = fmt(T0 + T*1000);
+  const h = T/3600; $('phase').textContent = Math.abs(T) < 900 ? 'Paso más cercano a Neptuno' : Math.abs(T - 18826) < 1800 ? 'Pasando junto a Tritón' : T < -73080 ? 'Llegando desde el viento solar' : T < 0 ? `Faltan ${nf(-h, 1)} h para Neptuno` : `Pasaron ${nf(h, 1)} h del paso por Neptuno`;
+  $('alt').textContent = nk(alt) + ' km'; $('vel').textContent = nf(v, 1) + ' km/s'; $('dtr').textContent = nk(dT) + ' km'; $('dne').textContent = nk(r) + ' km';
+  const hidE = hidden(p, earthW), hidS = hidden(p, sunW);
+  $('sig').innerHTML = `Señal a la Tierra: ${hidE ? '<b class="off">tapada por Neptuno</b>' : '<b>directa</b>'} · Sol: ${hidS ? '<b class="off">en la sombra</b>' : '<b>a la vista</b>'}`;
+  // etiquetas
+  label(LB[0], view === 'geiser' ? null : vg.position, 'Voyager 2');
+  label(LB[1], view === 'geiser' ? null : tp, 'Tritón');
+  label(LB[2], view === 'vuelo' ? new THREE.Vector3(0, RPO*1.05, 0) : null, 'Neptuno · polo norte');
+  label(LB[3], view === 'geiser' ? GB[0].n.clone().multiplyScalar(RT + 8).applyQuaternion(triQ).add(tp) : null, 'Géiser · 8 km');
+  label(LB[4], view === 'geiser' ? GB[0].n.clone().multiplyScalar(RT + 7).add(GB[0].west.clone().multiplyScalar(140)).applyQuaternion(triQ).add(tp) : null, '← viento al oeste · 150 km');
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(step);
+}
+
+/* ---------- Textos ---------- */
+const TXT = {
+vuelo: () => `<h3>El último planeta de la Voyager 2</h3>
+<p>La <b>Voyager 2</b> salió de la Tierra en 1977 y visitó Júpiter, Saturno y Urano. Su cuarta y última parada fue <b>Neptuno</b>, doce años después. Sigue siendo la única nave que ha visitado Neptuno.</p>
+<div class="kv">
+<span>Paso más cercano</span><b>25 ago 1989 · ~03:56 UTC</b>
+<span>Sobre las nubes</span><b>≈ 4 950 km, cerca del polo norte</b>
+<span>Junto a Tritón</span><b>≈ 40 000 km, unas 5 h después</b>
+<span>Distancia a la Tierra</span><b>4 425 millones de km</b>
+<span>La luz tardaba</span><b>4 h 06 min</b>
+</div>
+<h4>Una curva hacia el sur</h4>
+<p>El equipo eligió pasar casi rozando el polo norte para que la gravedad de Neptuno doblara la ruta <b>hacia el sur</b>, justo hacia donde estaba Tritón. Aquí la curva se calcula con la gravedad real de Neptuno: el desvío sale de 54°, igual que en los datos de JPL. Después, la nave siguió hacia el sur, fuera del plano de los planetas, y nunca volvió a acercarse a otro.</p>
+<h4>Detrás de Neptuno</h4>
+<p>Poco después del paso, Neptuno quedó entre la nave y la Tierra. La señal de radio rozó la atmósfera antes de taparse: así se midió su temperatura y presión. Mira la línea <b>Señal a la Tierra</b> a la izquierda: con esta trayectoria queda tapada unos 49 minutos.</p>
+<p class="note">La hora de cada evento sale de este cálculo de dos cuerpos (solo la gravedad de Neptuno), así que puede diferir algunos minutos del real.</p>`,
+triton: () => `<h3>Tritón, la luna que va al revés</h3>
+<p>Tritón es la luna grande de Neptuno: mide unos 2 707 km de ancho, un poco menos que nuestra Luna. Es la única luna grande del sistema solar que da la vuelta <b>al revés</b> de como gira su planeta. Por eso se cree que antes era un objeto del cinturón de Kuiper, como Plutón, que Neptuno atrapó.</p>
+<div class="kv">
+<span>Radio</span><b>1 353,4 km</b>
+<span>Distancia a Neptuno</span><b>354 759 km</b>
+<span>Una vuelta</span><b>5 días y 21 horas</b>
+<span>Superficie</span><b>≈ 38 K (−235 °C)</b>
+<span>Atmósfera</span><b>nitrógeno, unas 70 000 veces más fina que la nuestra</b>
+<span>Gravedad</span><b>0,78 m/s² (8 % de la Tierra)</b>
+</div>
+<p>Es de los lugares más fríos que una nave ha medido. Su superficie es hielo de nitrógeno, con algo de metano y monóxido de carbono, y tiene pocos cráteres: es <b>joven</b>, porque algo la renueva.</p>
+<h4>El verano del polo sur</h4>
+<p>En 1989 el Sol estaba casi encima de las latitudes del sur (aquí sale cerca de ${nf(subsolarLat, 0)}° S). El casquete polar del sur, rosado y brillante, llevaba décadas al sol. Allí aparecieron los géiseres.</p>
+<p class="note">La posición de Tritón en su órbita se eligió para reproducir el paso a unos 40 000 km unas 5 horas después. Su textura y la orientación de su mapa son aproximadas.</p>`,
+geiser: () => `<h3>Géiseres de nitrógeno</h3>
+<p>En las fotos de la Voyager 2 aparecieron columnas oscuras que subían desde el casquete del sur. Al menos <b>cuatro</b> estaban activas, y dos se estudiaron bien.</p>
+<div class="kv">
+<span>Altura de la columna</span><b>≈ 8 km</b>
+<span>Nube arrastrada</span><b>≈ 150 km hacia el oeste</b>
+<span>Ancho de la columna</span><b>decenas de metros a ~1 km</b>
+<span>Polvo oscuro</span><b>hasta ~10 kg por segundo</b>
+<span>Gas de nitrógeno</span><b>cientos de kg por segundo</b>
+<span>Duración</span><b>quizá más de un año cada uno</b>
+</div>
+<h4>¿Qué los empuja?</h4>
+<p>La idea más aceptada es un <b>invernadero en el hielo</b>: la luz del Sol atraviesa el hielo de nitrógeno transparente y calienta una capa oscura de abajo. Basta subir la temperatura <b>menos de 4 grados</b> para que el nitrógeno se vuelva gas, junte presión y salga por una grieta, llevándose polvo oscuro. A 8 km de altura la atmósfera deja de subir y el viento arrastra la nube.</p>
+<p>Las manchas oscuras alargadas del casquete serían el polvo que cayó de erupciones antiguas.</p>
+<p class="note">La altura (8 km) y el largo de la nube (150 km) son los medidos. La velocidad de los granos, las longitudes exactas de las dos fuentes y las manchas del casquete son ilustrativas.</p>`,
+neptuno: () => `<h3>Lo que la Voyager 2 encontró en Neptuno</h3>
+<ul>
+<li><b>6 lunas nuevas</b>: Neptuno pasó de 2 lunas conocidas a 8.</li>
+<li><b>Anillos completos</b>: desde la Tierra solo se veían pedazos. Son anillos enteros, muy oscuros, y el más lejano (Adams) tiene arcos brillantes: Fraternité, Égalité, Liberté y Courage.</li>
+<li>La <b>Gran Mancha Oscura</b>, una tormenta del tamaño de la Tierra a 22° de latitud sur.</li>
+<li>Los <b>vientos más rápidos</b> medidos en un planeta: unos 2 400 km/h.</li>
+<li>Un día de <b>16 h 7 min</b>, medido por las ondas de radio del planeta.</li>
+<li>Un campo magnético <b>inclinado 47°</b> y corrido del centro más de medio radio.</li>
+</ul>
+<p>La nave estuvo unas 38 horas dentro de la burbuja magnética de Neptuno.</p>
+<p class="note">Los anillos se dibujan con sus distancias reales. Dónde estaban los arcos ese día, y sus largos, son aproximados. El mapa de Neptuno y su giro son ilustrativos.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Cómo se calcula</h4>
+<ul><li>Trayectoria: hipérbola de dos cuerpos alrededor de Neptuno. Las direcciones de llegada y salida y la velocidad lejos del planeta (16,744 km/s) salen de los vectores de JPL Horizons que el simulador principal ya usa. El punto más cercano es 4 950 km sobre las nubes (JPL). El desvío calculado (54,04°) coincide con el de los datos (54,00°).</li>
+<li>Por qué no se usan los vectores cerca del paso: muestran a la nave respecto del centro de masa de todo el sistema y no siguen una órbita limpia de dos cuerpos.</li>
+<li>Señal y sombra: se calcula si Neptuno (achatado) tapa la línea hacia la Tierra o hacia el Sol.</li>
+<li>Tritón: tamaño, distancia y período de JPL; inclinación ~157° (sale 156,7°). Su punto de la órbita se ajustó para el paso a ~40 000 km.</li>
+<li>Hay cifras que no coinciden: el paso a 4 950 km (JPL, resumen) o 4 850 km (comunicado anterior al encuentro), y Tritón a 40 000 o 39 000 km. La columna sube 8 km (JPL 1989) o «de 2 a 8 km» (resumen de JPL). El corrimiento del campo magnético: 0,55 radios (JPL) o 0,485 (NSSDC).</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://webarchive.library.unt.edu/eot2008/20080916144828/http://www.jpl.nasa.gov/voyager/science/neptune.html" target="_blank" rel="noopener">JPL · Resumen científico de la Voyager en Neptuno (copia de archivo)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/30-years-ago-voyager-2s-historic-neptune-flyby/" target="_blank" rel="noopener">JPL (2019) · 30 años del paso por Neptuno</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/voyager-2-discovers-eruption-on-triton/" target="_blank" rel="noopener">JPL (1989) · La Voyager 2 descubre una erupción en Tritón</a></li>
+<li><a href="https://www.jpl.nasa.gov/images/pia14448-tritons-dark-plume/" target="_blank" rel="noopener">JPL · PIA14448, la columna oscura de Tritón</a></li>
+<li><a href="https://pubs.usgs.gov/publication/70015940" target="_blank" rel="noopener">Soderblom y colegas (1990) · Los géiseres de Tritón (USGS, Science)</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons · Vectores de la Voyager 2</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/sats/phys_par/" target="_blank" rel="noopener">JPL SSD · Parámetros físicos de las lunas</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/sats/elem/" target="_blank" rel="noopener">JPL SSD · Órbitas de las lunas</a></li>
+<li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html" target="_blank" rel="noopener">NSSDC · Ficha de Neptuno</a></li>
+<li><a href="https://pds-rings.seti.org/neptune/neptune_rings_table.html" target="_blank" rel="noopener">PDS Rings Node · Los anillos de Neptuno</a></li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('vuelo');
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5200); }
+stepGeysers(0);
+window.__tr = { setView, set T(v){ T = v; }, get T(){ return T; }, pause(){ playing = false; }, play(){ playing = true; }, vgr, tri, hidden, RP, EC, turn: 2*Math.asin(1/EC)/D2R, subsolarLat };
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

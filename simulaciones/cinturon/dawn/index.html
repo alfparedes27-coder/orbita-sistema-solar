@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Dawn en Vesta y Ceres</title>
+<meta name="description" content="La nave Dawn usó un motor iónico suave para viajar once años y quedarse en órbita de dos mundos del cinturón de asteroides: Vesta (2011–2012) y Ceres (2015–2018). Órbitas con la gravedad real de cada uno.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la escena a pantalla completa, telemetría a la izquierda, explicación a la derecha. */
+:root{
+  --void:#04060c; --panel:rgba(12,10,8,.86); --line:#2f2a22; --line2:#4a3f30;
+  --ink:#f1ece4; --dim:#a89f92; --faint:#6f675c;
+  --acc:#f0a64a; --acc-ink:#1c1004; --hot:#ff7a3d; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#ffcf8a; --bad:#ff7a7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 18px var(--f-data);line-height:1.2}
+.t.h .n{color:var(--acc)} .t.T .n{color:var(--cold)} .t.g .n{color:var(--hot)}
+#prof{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#0a0806;margin-top:8px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.res{margin-top:6px;font-size:12.5px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,#prof,.game .long{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12.5px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+
+:root{ --acc:#9fd0ff; --acc-ink:#04111d; --eq:#bfe0ff; --line:#1f2a36; --line2:#34485c; --panel:rgba(8,11,16,.86); --ink:#e9eef4; --dim:#9aa6b4; --faint:#5f6c7b; }
+.mini{font-size:11.5px;color:var(--dim);margin-top:3px}
+.game .go{border-color:var(--acc);color:var(--acc)}
+#orbs .chip{font-size:11.5px}
+@media (max-width:980px){ .mini.long,.game{display:none} }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="El viaje de Dawn a Vesta y Ceres"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Cinturón de asteroides · 2007–2018</div><h1>Dawn en Vesta y Ceres</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="viaje" aria-pressed="true">El viaje</button>
+    <button class="chip" data-view="vesta" aria-pressed="false">En Vesta</button>
+    <button class="chip" data-view="ceres" aria-pressed="false">En Ceres</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Controles" id="ctl">
+  <h2 id="ctlh">El viaje</h2>
+  <div class="clock" id="clock">—</div>
+  <div class="phase" id="phase">—</div>
+  <input type="range" id="tl" min="0" max="1" step="0.0001" aria-label="Fecha">
+  <div class="row" role="group" aria-label="Velocidad del tiempo" id="spds"></div>
+  <div class="row" role="group" aria-label="Órbita" id="orbs" hidden></div>
+  <div class="tm">
+    <div class="t h"><b id="k1">—</b><div class="n" id="n1">—</div></div>
+    <div class="t"><b id="k2">—</b><div class="n" id="n2">—</div></div>
+    <div class="t T"><b id="k3">—</b><div class="n" id="n3">—</div></div>
+    <div class="t"><b id="k4">—</b><div class="n" id="n4">—</div></div>
+  </div>
+  <div class="game">
+    <b>El motor iónico</b> · empuje <span id="thv">91</span> mN
+    <input type="range" id="thr" min="19" max="91" step="1" value="91" aria-label="Empuje del motor iónico">
+    <div class="mini">Con la nave llena (1 217,7 kg), ir de 0 a 100 km/h tarda <b id="th100">—</b>. Pero el motor puede estar encendido <b>años</b>.</div>
+  </div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="viaje" aria-pressed="true">El viaje</button>
+    <button data-tab="motor" aria-pressed="false">El motor</button>
+    <button data-tab="vesta" aria-pressed="false">Vesta</button>
+    <button data-tab="ceres" aria-pressed="false">Ceres</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div class="lbl" id="l1"></div><div class="lbl" id="l2"></div><div class="lbl" id="l3"></div><div class="lbl" id="l4"></div><div class="lbl" id="l5"></div><div class="lbl" id="l6"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, DAY = 86400000;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+
+/* =====================================================================
+   DATOS
+   Fechas (NASA): lanzamiento 27 sep 2007; Marte 17 feb 2009; llega a Vesta 16 jul 2011; sale 5 sep 2012; llega a Ceres 6 mar 2015;
+   fin 1 nov 2018. Tierra y Marte: elementos aproximados de JPL (1800–2050). Vesta y Ceres: elementos de JPL SBDB.
+   Trayectoria aproximada: espirales suaves entre las posiciones reales en esas fechas, con el ángulo avanzando al ritmo de Kepler.
+   La nave real subía en espiral con el motor iónico encendido casi todo el tiempo; las vueltas exactas no se reproducen.
+   Vesta (JPL SBDB): 569,24 × 554,48 × 452,66 km, GM = 17,288 km³/s², gira en 5,3421 h. Ceres: ~940 km, GM = 62,63 km³/s², gira en 9,074 h.
+   Órbitas de Dawn (NASA/JPL): Vesta 2 750, 680 y 210 km; Ceres 13 500, 4 400, 1 470 y 385 km; al final bajó hasta ~35 km.
+   ===================================================================== */
+const MU = 2.9591220828559115e-4, AU = 149597870.7, KMS = AU/86400;
+const PL = {
+  ear:{ el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] },
+  mar:{ el:[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891], rate:[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343] },
+};
+const SB = { // a, e, i, Ω, ω, tp (JD)
+  ves:[2.361365965127599, 0.09020374382834395, 7.143925545058711, 103.701293265032, 151.4686478221564, 2460901.587379842988],
+  cer:[2.765552595034094, 0.07969229514816586, 10.58802780183462, 80.24862682043221, 73.29421453021587, 2461599.841466614] };
+const jdOf = ms => ms/DAY + 2440587.5;
+function kep(a, e, I, O, w, M){
+  let E = M + e*Math.sin(M); for (let i=0;i<30;i++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+  const xp = a*(Math.cos(E) - e), yp = a*Math.sqrt(1 - e*e)*Math.sin(E), om = w*D2R, co = Math.cos(om), so = Math.sin(om), cO = Math.cos(O*D2R), sO = Math.sin(O*D2R), cI = Math.cos(I*D2R), sI = Math.sin(I*D2R);
+  return [ (co*cO-so*sO*cI)*xp + (-so*cO-co*sO*cI)*yp, (co*sO+so*cO*cI)*xp + (-so*sO+co*cO*cI)*yp, (so*sI)*xp + (co*sI)*yp ]; }
+function ppos(id, ms){
+  if (SB[id]){ const [a, e, I, O, w, tp] = SB[id], n = Math.sqrt(MU/(a*a*a)); return kep(a, e, I, O, w, n*(jdOf(ms) - tp)); }
+  const Tc = (jdOf(ms) - 2451545)/36525, p = PL[id], [a, e, I, L, wb, O] = p.el.map((v, i) => v + p.rate[i]*Tc);
+  let M = ((((L - wb) % 360) + 540) % 360 - 180)*D2R; return kep(a, e, I, O, wb - O, M); }
+function pstate(id, ms){ const h = 0.01*DAY, a = ppos(id, ms-h), b = ppos(id, ms+h); return { r:ppos(id, ms), v:b.map((x,i) => (x-a[i])/0.02) }; }
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>Math.sqrt(dot(a,a)), sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const D = s => Date.parse(s + 'T12:00:00Z');
+const T_LAUNCH = Date.parse('2007-09-27T11:34:00Z'), T_MARS = D('2009-02-17'), T_VA = D('2011-07-16'), T_VD = D('2012-09-05'), T_CA = D('2015-03-06'), T_END = D('2018-11-01');
+// Cada tramo es una espiral suave (como la de un motor que empuja poco y siempre): la distancia al Sol cambia de a poco y el
+// ángulo avanza al ritmo de Kepler para cada distancia, ajustado para llegar justo al planeta o asteroide en la fecha real.
+const polar = r => [Math.hypot(r[0], r[1], r[2]), Math.atan2(r[1], r[0]), Math.asin(r[2]/Math.hypot(r[0], r[1], r[2]))];
+const LEGS = [['ear', T_LAUNCH, 'mar', T_MARS], ['mar', T_MARS, 'ves', T_VA], ['ves', T_VD, 'cer', T_CA]].map(([a, ta, b, tb]) => {
+  const [r0, l0, b0] = polar(ppos(a, ta)), [r1, l1, b1] = polar(ppos(b, tb)), N = 600, dt = (tb - ta)/DAY/N, rr = [], lam = [0];
+  for (let i=0;i<=N;i++){ const s = i/N; rr.push(r0 + (r1 - r0)*s*s*(3 - 2*s)); }
+  for (let i=1;i<=N;i++){ const rm = (rr[i] + rr[i-1])/2; lam.push(lam[i-1] + Math.sqrt(MU/(rm*rm*rm))*dt); }
+  const nat = lam[N]; let dl = ((l1 - l0) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI); const k = Math.round((nat - dl)/(2*Math.PI)); dl += 2*Math.PI*k;
+  return { t0:ta, t1:tb, N, at(ms){ const x = Math.max(0, Math.min(1, (ms - ta)/(tb - ta)))*N, i = Math.min(N - 1, Math.floor(x)), f = x - i;
+    const r = rr[i] + (rr[i+1] - rr[i])*f, L = l0 + (lam[i] + (lam[i+1] - lam[i])*f)*dl/nat, B = b0 + (b1 - b0)*x/N;
+    return [r*Math.cos(B)*Math.cos(L), r*Math.cos(B)*Math.sin(L), r*Math.sin(B)]; }, stretch:dl/nat }; });
+function dawnHelio(ms){ const c = Math.max(T_LAUNCH, Math.min(T_END, ms));
+  if (c >= T_VA && c <= T_VD) return pstate('ves', c); if (c >= T_CA) return pstate('cer', c);
+  const L = LEGS.find(l => c <= l.t1) || LEGS[2], h = .01*DAY, a = L.at(c - h), b = L.at(c + h);
+  return { r:L.at(c), v:b.map((x, i) => (x - a[i])/.02) }; }
+// cuerpos para las vistas de cerca
+const BODY = {
+  ves:{ name:'Vesta', R:[284.62, 277.24, 226.33], GM:17.2882844, rot:5.3421276322,
+    orbs:[['Exploración', 2750], ['Mapas altos', 680], ['Mapas bajos', 210]] },
+  cer:{ name:'Ceres', R:[482, 482, 446], GM:62.63, rot:9.074,
+    orbs:[['RC3', 13500], ['Exploración', 4400], ['Mapas altos', 1470], ['Mapas bajos', 385], ['La última (35 km)', -1]] } };
+
+/* =====================================================================
+   ESCENAS
+   ===================================================================== */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const camera = new THREE.PerspectiveCamera(45, 1, 0.001, 1e6);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08;
+const stars = r => { const g = new THREE.BufferGeometry(), N = 2200, p = new Float32Array(N*3); let s = 9; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*Math.PI*2; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); return new THREE.Points(g, new THREE.PointsMaterial({ color:0x8a94ac, size:1.1, sizeAttenuation:false })); };
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,'rgba(255,255,255,.75)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+const mkDot = (sc, col, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:dotTex, color:col, depthTest:false, transparent:true, sizeAttenuation:false })); sp.scale.set(s, s, 1); sc.add(sp); return sp; };
+// --- 1) El viaje (en UA, plano de la eclíptica = xz) ---
+const helio = new THREE.Scene(); helio.background = new THREE.Color(0x020308); helio.add(stars(400));
+const toV = r => new THREE.Vector3(r[0], r[2], -r[1]);
+const sunM = new THREE.Mesh(new THREE.SphereGeometry(.03, 32, 16), new THREE.MeshBasicMaterial({ color:0xffd27a })); helio.add(sunM); mkDot(helio, 0xffd27a, .06).position.set(0, 0, 0);
+const BCOL = { ear:0x6fa8ff, mar:0xff8a5c, ves:0xd8c8a8, cer:0xb0b8c8 }, BNAME = { ear:'Tierra', mar:'Marte', ves:'Vesta', cer:'Ceres' };
+const bodyDots = {}, orbitLines = {};
+for (const id of ['ear', 'mar', 'ves', 'cer']){
+  const per = id === 'ear' ? 365.256 : id === 'mar' ? 686.98 : 2*Math.PI/Math.sqrt(MU/Math.pow(SB[id][0], 3));
+  const pts = []; for (let i=0;i<=360;i++) pts.push(toV(ppos(id, T_LAUNCH + i/360*per*DAY)));
+  orbitLines[id] = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:BCOL[id], transparent:true, opacity:.35 })); helio.add(orbitLines[id]);
+  bodyDots[id] = mkDot(helio, BCOL[id], .022); }
+// cinturón de asteroides de fondo (ilustrativo: 2,1–3,3 UA)
+{ const N = 5000, p = new Float32Array(N*3); for (let i=0;i<N;i++){ const r = 2.1 + Math.random()*1.2, a = Math.random()*Math.PI*2, z = (Math.random() - .5)*.25*r/2.7; p.set([r*Math.cos(a), z, r*Math.sin(a)], i*3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); helio.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x8c8070, size:1, sizeAttenuation:false, transparent:true, opacity:.35 }))); }
+const trajPts = []; for (let t = T_LAUNCH; t <= T_END; t += 2*DAY) trajPts.push(toV(dawnHelio(t).r));
+const traj = new THREE.Line(new THREE.BufferGeometry().setFromPoints(trajPts), new THREE.LineBasicMaterial({ color:0x8fd0ff, transparent:true, opacity:.8 })); helio.add(traj);
+const dawnDot = mkDot(helio, 0x9fe0ff, .03);
+// --- 2) Vesta y Ceres de cerca (en km) ---
+function noise3(x, y, z){ // ruido suave sencillo (suma de senos), suficiente para manchas
+  return Math.sin(x*1.7 + Math.sin(y*2.3))*Math.cos(y*1.9 + z*1.3) + .5*Math.sin(z*3.1 + x*2.7)*Math.cos(y*3.7) + .25*Math.sin(x*6.3 - z*5.1 + y*4.4); }
+const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
+const ll = (lat, lon) => new THREE.Vector3(Math.cos(lat*D2R)*Math.cos(lon*D2R), Math.sin(lat*D2R), -Math.cos(lat*D2R)*Math.sin(lon*D2R));
+function makeBody(id){
+  const B = BODY[id], g = new THREE.SphereGeometry(1, 384, 192), pos = g.attributes.position, col = new Float32Array(pos.count*3), v = new THREE.Vector3();
+  const feats = id === 'ves' ? { rhea:ll(-75, 301), vene:ll(-52, 170) } : { occ:ll(19.8, 239.3), ahu:ll(-10.5, 316) };
+  for (let i=0;i<pos.count;i++){ v.fromBufferAttribute(pos, i).normalize(); let h = 0, c = 0;
+    const n = noise3(v.x*3, v.y*3, v.z*3), n2 = noise3(v.x*11 + 3, v.y*11, v.z*11 - 2);
+    if (id === 'ves'){
+      // Rheasilvia: cuenca de ~500 km y 19 km de hondo, con un pico central de ~22 km sobre el fondo; Veneneia, ~400 km, más vieja (forma ilustrativa)
+      const a = ang(v, feats.rhea)*265, q = a/250;
+      if (q < 1.3) h += q < 1 ? -19*(1 - q*q) + 22*Math.exp(-Math.pow(a/45, 2)) : 4*Math.exp(-Math.pow((q - 1)/.08, 2));
+      const b = ang(v, feats.vene)*265/200; if (b < 1) h += -9*(1 - b*b)*(q > .9 ? 1 : .4);
+      // fosas del ecuador (Divalia Fossa), en círculos alrededor del centro de Rheasilvia
+      const d = ang(v, feats.rhea)/D2R; [88, 93, 98].forEach(c0 => { h -= 3*Math.exp(-Math.pow((d - c0)/1.1, 2))*(.6 + .4*Math.sin(Math.atan2(v.z, v.x)*2)); });
+      h += 2.5*n + 1*n2; c = .55 + .08*n + .05*n2 + (q < 1 ? .06 : 0);
+      col.set([c*1.0, c*.94, c*.86], i*3);
+    } else {
+      // Occator: 92 km, ~4 km de hondo, con depósitos brillantes en el centro; Ahuna Mons: 4 km de alto y 17 km de ancho
+      const a = ang(v, feats.occ)*470, q = a/46;
+      if (q < 1.2) h += q < 1 ? -4*(1 - q*q) : 1.2*Math.exp(-Math.pow((q - 1)/.1, 2));
+      const m = ang(v, feats.ahu)*470; h += 4*Math.exp(-Math.pow(m/7, 4));
+      h += 1.6*n + .6*n2; c = .26 + .03*n + .02*n2;
+      let br = 0; if (a < 6) br = 1; else if (a < 26 && noise3(v.x*80, v.y*80, v.z*80) > .9) br = .7;
+      col.set([c + br*.72, c + br*.72, c + br*.70], i*3);
+    }
+    v.set(v.x*B.R[0], v.y*B.R[2], v.z*B.R[1]); const r = v.length(); v.multiplyScalar((r + h)/r); pos.setXYZ(i, v.x, v.y, v.z); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1, metalness:0 })); }
+const near = new THREE.Scene(); near.background = new THREE.Color(0x020308); near.add(stars(3e5));
+const nsun = new THREE.DirectionalLight(0xffffff, 2.6); nsun.position.set(1, .25, .6); near.add(nsun); near.add(new THREE.AmbientLight(0x506080, .12));
+const meshes = { ves:makeBody('ves'), cer:makeBody('cer') }; Object.values(meshes).forEach(m => near.add(m));
+// Dawn: cuerpo de 1,64 × 1,27 × 1,77 m, antena de 1,52 m, paneles de casi 20 m de punta a punta (en km)
+const dawn = new THREE.Group(); near.add(dawn);
+{ const M_ = .001, gold = new THREE.MeshStandardMaterial({ color:0xc8a040, metalness:.7, roughness:.35 }), pan = new THREE.MeshStandardMaterial({ color:0x1c2a55, metalness:.4, roughness:.4, emissive:0x0a1430 }), white = new THREE.MeshStandardMaterial({ color:0xdddddd, roughness:.5 });
+  dawn.add(new THREE.Mesh(new THREE.BoxGeometry(1.64*M_, 1.27*M_, 1.77*M_), gold));
+  [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.BoxGeometry(8.3*M_, .05*M_, 2.3*M_), pan); p.position.x = s*5.5*M_; dawn.add(p); });
+  const hga = new THREE.Mesh(new THREE.CircleGeometry(.76*M_, 24), white); hga.position.z = .9*M_; dawn.add(hga);
+  const ion = new THREE.Mesh(new THREE.SphereGeometry(.25*M_, 12, 8), new THREE.MeshBasicMaterial({ color:0x6aa8ff })); ion.position.z = -1*M_; dawn.add(ion); }
+const dawnNear = mkDot(near, 0xbfe8ff, .022);
+const orbLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color:0x8fd0ff, transparent:true, opacity:.55 })); near.add(orbLine);
+
+/* =====================================================================
+   TIEMPO, VISTAS Y NÚMEROS
+   ===================================================================== */
+let view = 'viaje', T = T_LAUNCH, spdD = 20, playing = true, lastT = performance.now(), lastView = '', body = 'ves', orbI = 2, ts = 0, spdS = 600;
+const SPD_V = [[5, '5 días/s'], [20, '20 días/s'], [60, '2 meses/s']], SPD_N = [[60, '×60'], [600, '×600'], [3600, '×3600']];
+function buildSpeeds(){ const list = view === 'viaje' ? SPD_V : SPD_N, cur = view === 'viaje' ? spdD : spdS;
+  $('spds').innerHTML = `<button class="chip" id="play" aria-pressed="${playing}">${playing ? 'Pausa' : 'Seguir'}</button>` + list.map(([v, t]) => `<button class="chip" data-spd="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+  document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { if (view === 'viaje') spdD = +b.dataset.spd; else spdS = +b.dataset.spd; buildSpeeds(); }); }
+function buildOrbs(){ const B = BODY[body]; $('orbs').innerHTML = B.orbs.map(([n], i) => `<button class="chip" data-orb="${i}" aria-pressed="${i === orbI}">${n}</button>`).join('');
+  document.querySelectorAll('[data-orb]').forEach(b => b.onclick = () => { orbI = +b.dataset.orb; ts = 0; buildOrbs(); lastView = ''; }); }
+function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v)); lastView = '';
+  if (v !== 'viaje'){ body = v === 'vesta' ? 'ves' : 'cer'; orbI = body === 'ves' ? 2 : 3; ts = 0; buildOrbs(); showTab(v); }
+  $('orbs').hidden = v === 'viaje'; $('tl').hidden = v !== 'viaje'; $('ctlh').textContent = v === 'viaje' ? 'El viaje' : 'En órbita de ' + BODY[body].name; buildSpeeds(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('tl').oninput = () => { T = T_LAUNCH + (+$('tl').value)*(T_END - T_LAUNCH); };
+$('thr').oninput = () => { const F = +$('thr').value/1000, t = 1217.7*(100/3.6)/F; $('thv').textContent = $('thr').value; $('th100').textContent = nf(t/86400, 1) + ' días'; }; $('thr').oninput();
+
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const LB = ['l1','l2','l3','l4','l5','l6'].map($);
+function label(el, p, txt){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1 || Math.abs(q.x) > 1.1 || Math.abs(q.y) > 1.1){ el.style.display = 'none'; return; }
+  el.style.display = ''; el.textContent = txt; el.style.transform = `translate(${(q.x*.5+.5)*innerWidth+8}px,${(-q.y*.5+.5)*innerHeight-8}px)`; }
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fdate = ms => { const d = new Date(ms); return `${d.getUTCDate()} ${MES[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const EVENTS = [[T_MARS, 'Paso por <b>Marte</b> (17 feb 2009): la gravedad de Marte le da un empujón gratis.'], [T_VA, 'Llega a <b>Vesta</b> (16 jul 2011). Se queda 14 meses en órbita.'],
+  [T_VD, 'Sale de Vesta (5 sep 2012). Es la primera nave que deja la órbita de un mundo para ir a otro.'], [T_CA, 'Llega a <b>Ceres</b> (6 mar 2015): el primer planeta enano visitado por una nave.'], [T_END, 'Fin de la misión (1 nov 2018): se acabó la hidracina. Dawn sigue en órbita de Ceres.']];
+function setK(k1, n1, k2, n2, k3, n3, k4, n4){ $('k1').textContent = k1; $('n1').textContent = n1; $('k2').textContent = k2; $('n2').textContent = n2; $('k3').textContent = k3; $('n3').textContent = n3; $('k4').textContent = k4; $('n4').textContent = n4; }
+// órbita de Dawn de cerca: circular y polar con la gravedad real (la última de Ceres, elíptica de ~35 × 4 000 km, aproximada)
+function nearOrbit(){ const B = BODY[body], alt = B.orbs[orbI][1], Rm = (B.R[0] + B.R[1] + B.R[2])/3;
+  if (alt > 0){ const r = Rm + alt; return { a:r, e:0, rp:r }; }
+  const rp = Rm + 35, ra = Rm + 4000; return { a:(rp + ra)/2, e:(ra - rp)/(ra + rp), rp }; }
+function nearPos(o, t){ const B = BODY[body], n = Math.sqrt(B.GM/(o.a*o.a*o.a)); let M = n*t, E = M; for (let k=0;k<30;k++) E -= (E - o.e*Math.sin(E) - M)/(1 - o.e*Math.cos(E));
+  const x = o.a*(Math.cos(E) - o.e), y = o.a*Math.sqrt(1 - o.e*o.e)*Math.sin(E), r = Math.hypot(x, y), nu = Math.atan2(y, x);
+  // órbita polar (pasa sobre los polos: y es el eje de giro). El punto más bajo de la última órbita queda a la latitud de Occator (19,8° N)
+  const th = nu + (o.e > 0 ? 19.8*D2R : 0); return new THREE.Vector3(r*Math.cos(th), r*Math.sin(th), 0); }
+function step(){
+  const now = performance.now(), rdt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  if (view === 'viaje'){
+    const prev = T; if (playing) T += rdt*spdD*DAY; if (T > T_END){ T = T_END; }
+    EVENTS.forEach(([te, msg]) => { if (prev < te && T >= te) toast(msg); });
+    $('tl').value = (T - T_LAUNCH)/(T_END - T_LAUNCH);
+    const s = dawnHelio(T), p = toV(s.r); dawnDot.position.copy(p);
+    for (const id in bodyDots) bodyDots[id].position.copy(toV(ppos(id, T)));
+    const n = Math.max(2, Math.round((T - T_LAUNCH)/(2*DAY))); traj.geometry.setDrawRange(0, n);
+    if (view !== lastView){ lastView = view; const k = innerWidth < 980 ? 1.6 : 1; controls.target.set(0, 0, 0); camera.position.set(0, 4.2*k, 4.4*k); camera.near = .001; camera.far = 2000; camera.updateProjectionMatrix(); controls.minDistance = .3; controls.maxDistance = 50; }
+    const dE = nrm(sub(s.r, ppos('ear', T)));
+    $('clock').textContent = fdate(T);
+    $('phase').textContent = T < T_MARS ? 'Rumbo a Marte' : T < T_VA ? 'Rumbo a Vesta' : T <= T_VD ? 'En órbita de Vesta' : T < T_CA ? 'Rumbo a Ceres' : 'En órbita de Ceres';
+    setK('Distancia al Sol', nf(nrm(s.r), 2) + ' UA', 'A la Tierra', nf(dE, 2) + ' UA', 'La radio tarda', nk(dE*AU/299792.458/60) + ' min', 'Días de viaje', nk((T - T_LAUNCH)/DAY));
+    label(LB[0], dawnDot.position, 'Dawn'); ['ear', 'mar', 'ves', 'cer'].forEach((id, i) => label(LB[i + 1], bodyDots[id].position, BNAME[id])); label(LB[5], new THREE.Vector3(0, .05, 0), 'Sol');
+    controls.update(); renderer.render(helio, camera);
+  } else {
+    if (playing) ts += rdt*spdS;
+    const B = BODY[body], m = meshes[body]; meshes.ves.visible = body === 'ves'; meshes.cer.visible = body === 'cer';
+    m.rotation.y = ts/(B.rot*3600)*2*Math.PI;
+    const o = nearOrbit(), P = nearPos(o, ts); dawn.position.copy(P); dawnNear.position.copy(P); dawn.lookAt(0, 0, 0);
+    if (view !== lastView){ lastView = view; const Rm = (B.R[0] + B.R[1] + B.R[2])/3, k = innerWidth < 980 ? 1.7 : 1, far = Math.max(o.a*(1 + o.e), Rm*2.2);
+      controls.target.set(0, 0, 0); camera.position.set(far*.55*k, far*.35*k, far*1.6*k); camera.near = .01; camera.far = 1e6; camera.updateProjectionMatrix(); controls.minDistance = Rm*1.02; controls.maxDistance = 2e5;
+      const pts = []; for (let i=0;i<=256;i++) pts.push(nearPos(o, i/256*2*Math.PI/Math.sqrt(B.GM/(o.a*o.a*o.a)))); orbLine.geometry.setFromPoints(pts); }
+    const r = P.length(), Rm = (B.R[0] + B.R[1] + B.R[2])/3, v = Math.sqrt(B.GM*(2/r - 1/o.a)), per = 2*Math.PI*Math.sqrt(o.a*o.a*o.a/B.GM)/3600;
+    $('clock').textContent = `Reloj de la órbita: ${nf(ts/3600, 1)} h`;
+    $('phase').textContent = B.orbs[orbI][0] + (o.e ? ' · elíptica' : ' · circular y polar');
+    setK('Altura', nk(r - Rm) + ' km', 'Velocidad', nk(v*3600) + ' km/h', 'Una vuelta', per < 48 ? nf(per, 1) + ' h' : nf(per/24, 1) + ' días', 'Un día de ' + B.name, nf(B.rot, 2) + ' h');
+    label(LB[0], camera.position.distanceTo(P) > .5 ? P : null, 'Dawn');
+    if (body === 'ves'){ label(LB[1], ll(-75, 301).applyEuler(m.rotation).multiplyScalar(240), 'Rheasilvia'); label(LB[2], ll(-52, 170).applyEuler(m.rotation).multiplyScalar(260), 'Veneneia'); label(LB[3], null); }
+    else { label(LB[1], ll(19.8, 239.3).applyEuler(m.rotation).multiplyScalar(480), 'Occator'); label(LB[2], ll(-10.5, 316).applyEuler(m.rotation).multiplyScalar(480), 'Ahuna Mons'); label(LB[3], null); }
+    // ocultar etiquetas del lado de atrás
+    [1, 2].forEach(i => { const el = LB[i]; const w = (i === 1 ? (body === 'ves' ? ll(-75, 301) : ll(19.8, 239.3)) : (body === 'ves' ? ll(-52, 170) : ll(-10.5, 316))).applyEuler(m.rotation);
+      if (w.dot(camera.position.clone().normalize()) < .05) el.style.display = 'none'; });
+    label(LB[4], null); label(LB[5], null);
+    controls.update(); renderer.render(near, camera);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Textos ---------- */
+const TXT = {
+viaje: () => `<h3>Una nave, dos mundos</h3>
+<p><b>Dawn</b> («amanecer» en inglés) fue la primera nave en quedarse en órbita de dos mundos distintos: el asteroide gigante <b>Vesta</b> y el planeta enano <b>Ceres</b>, los dos objetos más grandes del cinturón de asteroides.</p>
+<div class="kv">
+<span>Lanzamiento</span><b>27 sep 2007 · Cabo Cañaveral</b>
+<span>Paso por Marte</span><b>17 feb 2009</b>
+<span>En Vesta</span><b>16 jul 2011 – 5 sep 2012</b>
+<span>En Ceres</span><b>6 mar 2015 – 1 nov 2018</b>
+<span>Recorrido</span><b>6 900 millones de km</b>
+<span>Motor encendido</span><b>2 141 días en total</b>
+</div>
+<p>Arrastra la barra de la fecha o deja correr el tiempo. Los números de la izquierda salen de las órbitas reales de los planetas y asteroides.</p>
+<p class="note">La línea celeste es <b>aproximada</b>: une las posiciones reales en cada fecha con espirales suaves, como las que traza un motor que empuja poco y siempre. No es la ruta exacta.</p>`,
+motor: () => `<h3>Un motor que empuja como una hoja de papel</h3>
+<p>Dawn usaba <b>motores iónicos</b>: le quitan un electrón a átomos de <b>xenón</b> y los lanzan hacia atrás con electricidad, a unos 40 km/s. Funcionan con la energía de sus paneles solares, de casi 20 m de punta a punta.</p>
+<div class="kv">
+<span>Empuje</span><b>19 a 91 milinewtons</b>
+<span>Motores</span><b>3, encendidos de a uno</b>
+<span>Xenón al despegar</span><b>425 kg (usó 411)</b>
+<span>Velocidad sumada</span><b>≈ 11,5 km/s (25 700 mph)</b>
+<span>Nave llena</span><b>1 217,7 kg</b>
+</div>
+<p>91 milinewtons es como el peso de una hoja de papel en tu mano. Por eso Dawn tardaba unos <b>4 días</b> en ir de 0 a 100 km/h. Pero un cohete normal se apaga en minutos, y este motor puede seguir <b>años</b>: al final, Dawn cambió su velocidad más que ninguna otra nave con su propio motor.</p>
+<p>Prueba la barra <b>El motor iónico</b> del panel: con menos empuje (menos luz del Sol lejos de él), tarda más.</p>`,
+vesta: () => `<h3>Vesta, el asteroide que casi fue planeta</h3>
+<p>Vesta mide unos 569 × 554 × 453 km. Lo descubrió Heinrich Olbers el 29 de marzo de 1807. Por dentro tiene capas como la Tierra: un <b>núcleo de hierro</b> (de unos 225 km), un manto y una corteza.</p>
+<h4>Un golpe enorme en el polo sur</h4>
+<p>Cerca de su polo sur está <b>Rheasilvia</b>, un cráter de unos 500 km, casi tan ancho como Vesta, con un <b>pico central de unos 22 km</b>: de las montañas más altas del sistema solar. Debajo hay otro cráter más viejo, <b>Veneneia</b>, de unos 400 km.</p>
+<p>El golpe dejó grietas alrededor del ecuador, como <b>Divalia Fossa</b>, de 465 km de largo.</p>
+<h4>Pedazos de Vesta en la Tierra</h4>
+<p>Los trozos que salieron volando siguen cayendo: cerca del <b>6 % de los meteoritos</b> que se encuentran en la Tierra vienen de Vesta.</p>
+<div class="kv"><span>Órbitas de Dawn</span><b>2 750 · 680 · 210 km de altura</b><span>Gira</span><b>cada 5 h 20 min</b></div>
+<p class="note">La forma general y los tamaños son reales; el relieve (cuencas, pico, fosas y manchas) es una ilustración, no el mapa de Dawn.</p>`,
+ceres: () => `<h3>Ceres, el planeta enano con manchas brillantes</h3>
+<p>Ceres mide unos <b>940 km</b> y tiene cerca de un tercio de toda la masa del cinturón de asteroides. Giuseppe Piazzi lo descubrió el 1 de enero de 1801. Un cuarto de Ceres podría ser <b>hielo de agua</b>.</p>
+<h4>Las manchas de Occator</h4>
+<p>Al acercarse, Dawn vio puntos muy brillantes dentro del cráter <b>Occator</b> (92 km). Son <b>sales</b>, sobre todo carbonato de sodio, que dejó agua salada al subir desde abajo y evaporarse. El cráter tiene unos 20 millones de años y las sales, menos de 2 millones: muy jóvenes. Debajo habría un depósito de agua salada a unos 40 km de profundidad.</p>
+<h4>Ahuna Mons</h4>
+<p>Una montaña solitaria de <b>4 km de alto</b> y 17 km de ancho, hecha por un volcán de hielo y barro salado.</p>
+<div class="kv"><span>Órbitas de Dawn</span><b>13 500 · 4 400 · 1 470 · 385 km</b><span>La más baja</span><b>≈ 35 km (2018)</b><span>Gira</span><b>cada 9 h 4 min</b></div>
+<p class="note">El relieve y la posición exacta de las manchas son ilustrativos. La última órbita se dibuja como una elipse de ~35 × 4 000 km (el punto alto es aproximado).</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Cómo se calcula</h4>
+<ul><li>Tierra y Marte: elementos aproximados de JPL (1800–2050). Vesta y Ceres: elementos de JPL SBDB.</li>
+<li>El viaje: espirales suaves entre las posiciones reales en las fechas de la misión (lanzamiento, Marte, Vesta, salida de Vesta, Ceres). El ángulo avanza al ritmo de Kepler para cada distancia al Sol. Es una aproximación de la ruta real.</li>
+<li>De cerca: órbitas circulares y polares a las alturas de NASA/JPL, con la gravedad real (GM) de Vesta y Ceres. Con eso salen vueltas de ~4,3 h a 210 km en Vesta y ~5,5 h a 385 km en Ceres, como cuenta JPL.</li>
+<li>Formas: elipsoides con los tamaños de JPL; el relieve es ilustrativo.</li>
+<li>Hay cifras que no coinciden: la llegada a Ceres (6 mar 2015 según una página de NASA, 5 mar según otra, por la zona horaria), la altura de los mapas bajos de Vesta (180 km en el plan, 210 km la real) y de Ceres (375 km en el plan, 385 km la real). La altura del pico de Rheasilvia varía entre fuentes (20 a 25 km).</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://science.nasa.gov/mission/dawn/toolkit/quick-facts" target="_blank" rel="noopener">NASA · Dawn en cifras</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/press_kits/dawnatVesta.pdf" target="_blank" rel="noopener">JPL · Carpeta de prensa: Dawn en Vesta (2011)</a></li>
+<li><a href="https://www.jpl.nasa.gov/news/press_kits/dawnatCeres2015.pdf" target="_blank" rel="noopener">JPL · Carpeta de prensa: Dawn en Ceres (2015)</a></li>
+<li><a href="https://www.jpl.nasa.gov/blog/2012/2/highs-and-lows-of-exploring-the-giant-asteroid" target="_blank" rel="noopener">JPL · Diario de Dawn: la órbita de 210 km en Vesta</a></li>
+<li><a href="https://www.jpl.nasa.gov/blog/2015/11/dawn-begins-descent-to-closest-and-final-orbit-at-ceres" target="_blank" rel="noopener">JPL · Diario de Dawn: la órbita de 385 km en Ceres</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=4" target="_blank" rel="noopener">JPL SBDB · 4 Vesta</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1" target="_blank" rel="noopener">JPL SBDB · 1 Ceres</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL · Posiciones aproximadas de los planetas</a></li>
+<li><a href="https://science.nasa.gov/dwarf-planets/ceres/" target="_blank" rel="noopener">NASA · Ceres</a></li>
+<li><a href="https://science.nasa.gov/solar-system/asteroids/4-vesta/" target="_blank" rel="noopener">NASA · Vesta</a></li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('viaje'); setView('viaje'); showTab('viaje');
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5200); }
+window.__dw = { setView, set T(v){ T = v; }, get T(){ return T; }, pause(){ playing = false; }, play(){ playing = true; }, LEGS, dawnHelio, nearOrbit };
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

@@ -95,6 +95,14 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   (salen 28 km en la tropopausa y −133 km a 22 bar, como las medidas), nubes del nefelómetro y un modo imaginario que sigue bajando.
 - `simulaciones/saturno/encelado/`: los géiseres de Encélado: granos de hielo que salen de las cuatro rayas de tigre con la gravedad real
   (GM de JPL; velocidades ilustrativas), chorros más fuertes lejos de Saturno (Hedman 2013), anillo E y el paso E21 de Cassini a 49 km.
+- `simulaciones/neptuno/triton/`: Voyager 2 en Neptuno (25 ago 1989): hipérbola con las asíntotas de JPL Horizons y el paso de 4 950 km del
+  resumen de JPL (giro de 54°); Tritón con elementos de JPL SSD (máximo acercamiento ≈ 40 000 km); géiseres de 8 km con deriva de 150 km.
+- `simulaciones/urano/anillos/`: el descubrimiento de los anillos de Urano por ocultación (10 mar 1977, KAO): geometría en el cielo con el polo
+  de Urano y los radios de PDS; la caída de 7 s del anillo ε sale 39 min antes del planeta. Anchos de ε y profundidades, de Elliot et al. 1977.
+- `simulaciones/cinturon/dawn/`: Dawn en Vesta y Ceres: tramos en espiral entre posiciones reales (Standish y SBDB) con las fechas de la misión,
+  y órbitas de cada fase con la GM real (LAMO de Vesta 4,3 h y de Ceres 5,5 h, como reporta la NASA). Modelos de Vesta y Ceres procedurales.
+- `simulaciones/venus/venera13/`: Venera 13 en la superficie de Venus (1 mar 1982): reloj de 127 min frente a los 32 de diseño, 457 °C y 89 atm,
+  densidad del aire como gas ideal de CO₂; nave y terreno aproximados; el orden de los trabajos en el reloj es ilustrativo.
 - `modelos/naves.js`: modelos 3D de las 15 naves y satélites del mapa principal (James Webb, Hubble, ISS, Tiangong, GPS, GOES-19,
   Voyager, Pioneer, New Horizons, Cassini con Huygens, Juno, Parker y Europa Clipper). Al enfocar uno, el punto se convierte en el modelo
   con un acercamiento continuo; se orienta como vuela de verdad y lo ilumina el Sol real. Enlace directo: `#ver=jwst`.
