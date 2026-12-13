@@ -67,7 +67,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   para llegar al Sol (vis-viva).
 - `simulaciones/mercurio/`: BepiColombo, la nave de ESA y JAXA: modelo 3D aproximado de la pila (MTM, MPO, MOSIF, Mio) con despiece, trayectoria
   aproximada de 2018 a 2026 (arcos de Lambert entre los 9 sobrevuelos en sus fechas reales), medidor de por qué hay que frenar, la entrada en órbita
-  del 21 nov 2026 y las órbitas polares previstas de MPO y Mio.
+  del 21 nov 2026, la separación de MPO y Mio del 9 dic 2026 y las órbitas polares previstas de las dos naves.
 - `simulaciones/urano/`: el planeta acostado: estaciones de Urano con el polo de la IAU y la órbita de JPL; la latitud subsolar se calcula en vivo y
   los solsticios y equinoccios los encuentra la propia página (equinoccio de dic 2007, próximo solsticio en abr 2030); muñequitos en los polos,
   anillos y lunas en el plano del ecuador y comparación con la Tierra.
