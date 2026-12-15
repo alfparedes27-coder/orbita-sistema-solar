@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Apophis · 13 de abril de 2029</title>
+<meta name="description" content="El paso del asteroide Apophis junto a la Tierra el 13 de abril de 2029, calculado con los vectores de JPL Horizons: más cerca que los satélites geoestacionarios, desde dónde se verá a simple vista y cómo la gravedad de la Tierra le cambia la órbita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--void:#04060c;--panel:rgba(10,12,20,.88);--line:#232a3d;--line2:#33405c;--ink:#ecebf2;--dim:#9a9fb3;--faint:#646b82;
+  --acc:#ffcf7a;--apo:#ffb36b;--geo:#7fd8ff;--moon:#c9cbd6;--ok:#7ee2a8;--bin:#ffd36b;--no:#ff8f8f;
+  --f-display:"Jost","Futura",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-data:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink);font:14px/1.5 var(--f-body)}
+button,a,select{font:inherit;color:inherit}
+#gl,#map,#orb{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.top{position:fixed;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;z-index:4;pointer-events:none}
+.top>*{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;padding:9px 14px;border-radius:99px;text-decoration:none;font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.pill:hover,.pill[aria-pressed=true]{border-color:var(--acc)}
+.pill[aria-pressed=true]{background:rgba(255,207,122,.14)}
+.title{padding:8px 14px}.title .k{font:600 10.5px/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}.title h1{margin:4px 0 0;font:600 18px/1.1 var(--f-display)}
+.tabs{display:flex;gap:6px}
+#card{position:fixed;right:12px;top:76px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 210px);overflow:auto;padding:14px 16px;z-index:3}
+#card.min .cb{display:none}
+#card .ch{display:flex;gap:10px;align-items:flex-start}#card .ch>div{flex:1}
+#card .k{font:600 10.5px/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+#card h2{margin:5px 0 8px;font:600 19px/1.15 var(--f-display)}
+#card p{margin:0 0 10px;color:#ccd2e0;font-size:13.5px;line-height:1.55}
+#card h4{margin:12px 0 4px;font:600 13px var(--f-display);color:var(--acc)}
+#card .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.kv span{color:var(--dim)}.kv b{font:500 12.5px var(--f-data)}
+.note{margin:8px 0;padding:8px 10px;border:1px dashed var(--line2);border-radius:10px;color:var(--dim);font-size:12px;line-height:1.5}
+.src{color:var(--faint);font-size:11.5px}.src a{color:var(--dim)}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(820px,calc(100% - 24px));padding:10px 14px 12px;z-index:3}
+#bar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bar .read{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 10px;margin:0 0 8px}
+#bar .read span{display:block;font:500 10px/1.2 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+#bar .read b{display:block;font:500 14px/1.3 var(--f-data);white-space:nowrap}
+#ev{margin:2px 0 8px;color:#dfe3ee;font-size:13.5px;line-height:1.45;min-height:2.9em}
+#bar input[type=range]{flex:1;min-width:160px;accent-color:var(--apo)}
+.btn{padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font:600 12px var(--f-display);cursor:pointer;white-space:nowrap}
+.btn.pri{border-color:var(--apo);background:rgba(255,179,107,.18)}
+.btn[aria-pressed=true]{border-color:var(--acc)}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:2}
+.tag{position:absolute;left:0;top:0;padding:3px 7px;border-radius:6px;background:rgba(6,8,14,.7);font:500 11.5px/1.1 var(--f-display);white-space:nowrap;border:1px solid rgba(255,255,255,.12)}
+.tag.apo{border-color:rgba(255,179,107,.6);color:#ffd9b3}.tag.geo{color:#bfeaff}.tag.moon{color:#e4e6ee}
+#cities{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#chart{width:100%;height:170px;display:block;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25)}
+.verd{padding:8px 10px;border-radius:10px;margin:0 0 10px;font-size:13px;line-height:1.45}
+.verd.ok{background:rgba(126,226,168,.12);border:1px solid rgba(126,226,168,.4)}.verd.bin{background:rgba(255,211,107,.1);border:1px solid rgba(255,211,107,.4)}.verd.no{background:rgba(255,143,143,.1);border:1px solid rgba(255,143,143,.35)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin:0 0 8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--void);z-index:9;font:600 14px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);transition:opacity .6s}
+@media (max-width:760px){#card{top:auto;bottom:196px;max-height:34vh}#bar .read{grid-template-columns:repeat(3,1fr)}.title h1{font-size:15px}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="La Tierra y el paso de Apophis en 3D"></canvas>
+<canvas id="map" hidden aria-label="Mapa: desde dónde se ve Apophis"></canvas>
+<canvas id="orb" hidden aria-label="Las órbitas de la Tierra y de Apophis alrededor del Sol"></canvas>
+<div id="tags"></div>
+<div id="loading">Calculando el paso de Apophis…</div>
+
+<div class="top">
+  <a class="pill" href="../../">← Sistema solar</a>
+  <a class="pill" href="../">Simulaciones</a>
+  <div class="title panel"><div class="k">Viernes 13 de abril de 2029</div><h1>Apophis pasa junto a la Tierra</h1></div>
+  <div class="tabs">
+    <button class="pill" type="button" data-tab="paso" aria-pressed="true">1 · El paso</button>
+    <button class="pill" type="button" data-tab="mapa" aria-pressed="false">2 · ¿Dónde se ve?</button>
+    <button class="pill" type="button" data-tab="orbita" aria-pressed="false">3 · Su órbita cambia</button>
+  </div>
+</div>
+
+<aside id="card" class="panel" aria-live="polite">
+  <div class="ch"><div><div class="k" id="c-k"></div><h2 id="c-t"></h2></div><button class="x" id="c-min" type="button" aria-label="Minimizar la ficha">–</button></div>
+  <div class="cb" id="c-b"></div>
+</aside>
+
+<section id="bar" class="panel">
+  <div class="read">
+    <div><span id="r-l1">Hora (UTC)</span><b id="r-utc">–</b></div>
+    <div><span>En Ecuador</span><b id="r-ec">–</b></div>
+    <div><span id="r-l3">Sobre la superficie</span><b id="r-alt">–</b></div>
+    <div><span id="r-l4">Velocidad</span><b id="r-v">–</b></div>
+    <div><span id="r-l5">Hasta la Luna</span><b id="r-moon">–</b></div>
+  </div>
+  <p id="ev"></p>
+  <div class="row">
+    <button class="btn pri" id="play" type="button">▶ Reproducir</button>
+    <input id="slider" type="range" min="-129600" max="129600" step="30" value="-21600" aria-label="Tiempo desde el máximo acercamiento">
+    <button class="btn" id="speed" type="button">×600</button>
+    <span id="views" class="row" style="gap:6px"><button class="btn" type="button" data-v="lejos">Con la Luna</button><button class="btn" type="button" data-v="cerca" aria-pressed="true">Satélites</button><button class="btn" type="button" data-v="apo">Desde Apophis</button></span>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id);
+const A = window.Astronomy;
+const DEG = Math.PI / 180, MU = 398600.4418, RE = 6371, AU = 149597870.7;
+const nf = (x, d = 0) => x.toLocaleString('es', { minimumFractionDigits:d, maximumFractionDigits:d });
+
+/* ===================================================================
+   La trayectoria: hipérbola alrededor de la Tierra (dos cuerpos) ajustada a dos vectores de estado de JPL Horizons
+   (13 abr 2029 09:00 y 14 abr 09:00 TDB, geocéntricos, marco ecuatorial J2000). Las dos dan lo mismo con diferencias
+   de unos km; la distancia mínima calculada (38 003 km) difiere en unos 10 km de la publicada (38 012 km) porque aquí
+   no se cuentan el Sol ni la Luna.
+   =================================================================== */
+const HYP = { a:-11675.08, e:4.255020, P:[-0.50262996, 0.71644336, 0.48380991], Q:[0.85337357, 0.32168004, 0.41021398] };
+const TP = Date.UTC(2029, 3, 13, 21, 44, 59);           // máximo acercamiento (UTC)
+const nH = Math.sqrt(MU / Math.pow(-HYP.a, 3));
+function apoState(dt){                                   // dt en s desde el máximo acercamiento → posición (km) y velocidad (km/s), ecuatorial J2000
+  const e = HYP.e, a = HYP.a, M = nH * dt; let F = Math.asinh(M / e);
+  for (let k = 0; k < 40; k++){ const f = e * Math.sinh(F) - F - M; F -= f / (e * Math.cosh(F) - 1); if (Math.abs(f) < 1e-12) break; }
+  const x = a * (Math.cosh(F) - e), y = -a * Math.sqrt(e * e - 1) * Math.sinh(F), dF = nH / (e * Math.cosh(F) - 1);
+  const vx = a * Math.sinh(F) * dF, vy = -a * Math.sqrt(e * e - 1) * Math.cosh(F) * dF;
+  const P = HYP.P, Q = HYP.Q;
+  return { r:[P[0] * x + Q[0] * y, P[1] * x + Q[1] * y, P[2] * x + Q[2] * y], v:[P[0] * vx + Q[0] * vy, P[1] * vx + Q[1] * vy, P[2] * vx + Q[2] * vy] };
+}
+const len = v => Math.hypot(v[0], v[1], v[2]);
+const toScene = (v, out = new THREE.Vector3()) => out.set(v[0], v[2], -v[1]);   // ecuatorial (x, y, z) → escena (x, arriba = norte, z)
+function gmst(ms){ const d = (ms - Date.UTC(2000, 0, 1, 12)) / 864e5, T = d / 36525; return ((280.46061837 + 360.98564736629 * d + 0.000387933 * T * T) % 360 + 360) % 360; }
+const sunDir = ms => { const v = A.GeoVector(A.Body.Sun, new Date(ms), true); const n = Math.hypot(v.x, v.y, v.z); return [v.x / n, v.y / n, v.z / n]; };
+const moonPos = ms => { const v = A.GeoMoon(new Date(ms)); return [v.x * AU, v.y * AU, v.z * AU]; };
+
+/* ===================================================================
+   1. Escena 3D centrada en la Tierra (km). Profundidad logarítmica: de 300 m (Apophis) a 400 000 km (la Luna).
+   =================================================================== */
+const renderer = new THREE.WebGLRenderer({ canvas:$('gl'), antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#020308');
+const camera = new THREE.PerspectiveCamera(45, 1, 0.005, 3e6);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.02; controls.maxDistance = 1.2e6;
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); drawMap(); drawOrbit(); }
+addEventListener('resize', resize);
+
+// estrellas de fondo
+{ const p = [], c = []; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 3500; i++){ const u = 2 * r() - 1, t = 2 * Math.PI * r(), k = Math.sqrt(1 - u * u), R = 2.5e6; p.push(R * k * Math.cos(t), R * u, R * k * Math.sin(t)); const w = 0.4 + 0.6 * Math.pow(r(), 3); c.push(w, w, w * 1.05); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size:1.4, sizeAttenuation:false, vertexColors:true }))); }
+
+// la Tierra: día y noche según la dirección real del Sol
+const loader = new THREE.TextureLoader();
+const dayT = loader.load('../tex/tierra-dia.webp'), nightT = loader.load('../tex/tierra-noche.webp');
+dayT.colorSpace = nightT.colorSpace = THREE.SRGBColorSpace; dayT.anisotropy = nightT.anisotropy = 8;
+const earthMat = new THREE.ShaderMaterial({
+  uniforms:{ uDay:{ value:dayT }, uNight:{ value:nightT }, uSun:{ value:new THREE.Vector3(1, 0, 0) } },
+  vertexShader:`#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader:`#include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform sampler2D uDay, uNight; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN;
+    void main(){
+    #include <logdepthbuf_fragment>
+      float d = dot(normalize(vN), normalize(uSun)), k = smoothstep(-0.12, 0.18, d);
+      vec3 day = texture2D(uDay, vUv).rgb * (0.25 + 0.85 * max(d, 0.0)), night = texture2D(uNight, vUv).rgb * 1.3;
+      gl_FragColor = vec4(mix(night, day, k), 1.0);
+      #include <colorspace_fragment>
+    }` });
+const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 64), earthMat); scene.add(earth);
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.025, 96, 48), new THREE.MeshBasicMaterial({ color:0x6fb2ff, transparent:true, opacity:0.12, side:THREE.BackSide, depthWrite:false })); scene.add(atmo);
+// la Luna en su lugar real
+const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(1737, 48, 24), new THREE.MeshStandardMaterial({ color:0xb9b6ae, roughness:1 })); scene.add(moonMesh);
+const sunLight = new THREE.DirectionalLight(0xffffff, 2.4); scene.add(sunLight); scene.add(new THREE.AmbientLight(0x404858, 0.35));
+// anillos de referencia
+function ring(r, incl, col, op, dashed){
+  const pts = []; for (let i = 0; i <= 360; i++){ const t = i * DEG; pts.push(new THREE.Vector3(r * Math.cos(t), 0, r * Math.sin(t))); }
+  const g = new THREE.BufferGeometry().setFromPoints(pts); const m = dashed ? new THREE.LineDashedMaterial({ color:col, transparent:true, opacity:op, dashSize:r / 60, gapSize:r / 90 }) : new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:op });
+  const l = new THREE.Line(g, m); if (dashed) l.computeLineDistances(); l.rotation.x = incl * DEG; scene.add(l); return l;
+}
+ring(42164, 0, 0x7fd8ff, 0.75);                      // anillo geoestacionario
+ring(26560, 55, 0x9fe0b0, 0.35, true);               // un plano de los GPS (55°)
+ring(6371 + 420, 51.6, 0xffffff, 0.35, true);        // la Estación Espacial
+// órbita de la Luna (muestras de 28 días alrededor del paso)
+{ const pts = []; for (let k = -14; k <= 14; k += 0.1){ pts.push(toScene(moonPos(TP + k * 864e5))); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0xc9cbd6, transparent:true, opacity:0.3 }))); }
+
+// la trayectoria de Apophis (±36 h) y su paso por encima de la Tierra (trazo en el suelo)
+const T0 = -129600, T1 = 129600;
+const pathPts = []; for (let t = T0; t <= T1; t += 120) pathPts.push(toScene(apoState(t).r));
+const pathGeo = new THREE.BufferGeometry().setFromPoints(pathPts);
+const pathPast = new THREE.Line(pathGeo, new THREE.LineBasicMaterial({ color:0xffb36b }));
+const pathAll = new THREE.Line(pathGeo, new THREE.LineDashedMaterial({ color:0xffb36b, transparent:true, opacity:0.45, dashSize:900, gapSize:700 })); pathAll.computeLineDistances();
+scene.add(pathAll, pathPast);
+const ground = []; for (let t = -6 * 3600; t <= 6 * 3600; t += 60){ const r = apoState(t).r, ms = TP + t * 1000, n = len(r);
+  const lat = Math.asin(r[2] / n), lon = Math.atan2(r[1], r[0]) - gmst(ms) * DEG;
+  ground.push(new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon)).multiplyScalar(RE * 1.004)); }
+const groundLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ground), new THREE.LineBasicMaterial({ color:0xffd9a0, transparent:true, opacity:0.85 })); earth.add(groundLine);
+const subDot = new THREE.Mesh(new THREE.SphereGeometry(70, 16, 12), new THREE.MeshBasicMaterial({ color:0xffd9a0 })); scene.add(subDot);
+
+// Apophis: roca alargada de ≈ 340 m (forma aproximada), con un brillo de tamaño fijo para verla de lejos
+const apo = new THREE.Group(); scene.add(apo);
+{ const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); const n = 1 + 0.12 * Math.sin(3.1 * v.x + 1.3) * Math.cos(2.7 * v.y) + 0.07 * Math.sin(7 * v.z + 2 * v.x) + 0.05 * Math.sin(11 * v.y);
+    v.multiplyScalar(n); v.x *= 0.225; v.y *= 0.15; v.z *= 0.14; p.setXYZ(i, v.x, v.y, v.z); }   // ≈ 450 × 300 × 280 m (aprox.; promedio ≈ 340 m)
+  g.computeVertexNormals();
+  const rock = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color:0x9d8f80, roughness:0.95, flatShading:true })); apo.add(rock); apo.userData.rock = rock; }
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,230,200,1)'); gr.addColorStop(0.25, 'rgba(255,180,110,.7)'); gr.addColorStop(1, 'rgba(255,150,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, sizeAttenuation:false, depthWrite:false, transparent:true, blending:THREE.AdditiveBlending })); glow.scale.set(0.03, 0.03, 1); scene.add(glow);
+
+// etiquetas
+const TAGS = [];
+function tag(text, cls, getPos, show = () => true){ const el = document.createElement('div'); el.className = 'tag ' + cls; el.textContent = text; $('tags').appendChild(el); TAGS.push({ el, getPos, show }); }
+tag('Apophis', 'apo', () => apo.position);
+tag('La Luna', 'moon', () => moonMesh.position);
+tag('Satélites geoestacionarios · 36 000 km de altura', 'geo', () => new THREE.Vector3(42164 * Math.cos(-0.6), 0, 42164 * Math.sin(-0.6)), () => view !== 'apo');
+tag('GPS · 20 200 km', 'geo', () => new THREE.Vector3(0, 26560 * Math.sin(55 * DEG), 26560 * Math.cos(55 * DEG)), () => view === 'cerca');
+const _p = new THREE.Vector3();
+function placeTags(){ for (const t of TAGS){ _p.copy(t.getPos()).project(camera); const ok = tab === 'paso' && t.show() && _p.z < 1 && Math.abs(_p.x) < 1.05 && Math.abs(_p.y) < 1.05;
+  t.el.style.display = ok ? 'block' : 'none'; if (ok) t.el.style.transform = `translate(${((_p.x + 1) / 2 * innerWidth + 10).toFixed(0)}px,${((1 - _p.y) / 2 * innerHeight - 22).toFixed(0)}px)`; } }
+
+/* ---------- tiempo y vistas ---------- */
+let T = -21600, playing = false, speed = 600, view = 'cerca', tab = 'paso';
+const fmtUTC = ms => { const d = new Date(ms); return `${d.getUTCDate()} abr · ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+const fmtEC = ms => { const d = new Date(ms - 5 * 3600e3); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} · ${d.getUTCDate()} abr`; };
+const EVENTS = [
+  [-1e9, 'Apophis se acerca a unos 5,8 km/s. Visto desde la Tierra, todavía es un punto muy débil.'],
+  [-5400, 'Alrededor de una hora antes del máximo acercamiento llega a su brillo máximo para quien lo ve de noche desde Europa, África y el oeste de Asia: magnitud ≈ 2,8, como las estrellas de la Osa Menor.'],
+  [-2730, 'Cruza por dentro del anillo de los satélites geoestacionarios: durante hora y media estará más cerca de la Tierra que ellos.'],
+  [-180, 'Máximo acercamiento (21:45 UTC): unos 38 000 km del centro de la Tierra, 31 600 km sobre el océano Atlántico, a 7,4 km/s. En Ecuador son las 16:45, de día.'],
+  [600, 'La gravedad de la Tierra le dobló el camino unos 27°. Ahora se aleja con una órbita nueva (mira la pestaña 3).'],
+  [3600, 'Una hora después pasa junto a la Tierra la sonda OSIRIS‑APEX de la NASA, que usa nuestra gravedad para ponerse en camino detrás de Apophis.'],
+  [6 * 3600, 'Se aleja. Desde Ecuador, al anochecer, queda bajo hacia el noroeste y muy débil (magnitud ≈ 9,5): solo con telescopio.'],
+  [16.75 * 3600, 'Pasa a unos 96 000 km de la Luna, ya de salida.'],
+];
+function setT(t){ T = Math.max(T0, Math.min(T1, t)); $('slider').value = Math.round(T); }
+function camFor(v){
+  const s = apoState(T); const ap = toScene(s.r);
+  if (v === 'lejos'){ const m = toScene(moonPos(TP + T * 1000)), t = m.clone().multiplyScalar(0.45), side = new THREE.Vector3().crossVectors(m, new THREE.Vector3(0, 1, 0)).normalize();
+    const p = t.clone().addScaledVector(side, -560000).add(new THREE.Vector3(0, 340000, 0)), right = new THREE.Vector3().crossVectors(t.clone().sub(p), new THREE.Vector3(0, 1, 0)).normalize();
+    return { p:p.addScaledVector(right, 110000), t:t.addScaledVector(right, 110000) }; }   // de costado, para ver la Tierra, la Luna y el camino (corrido a la izquierda de la ficha)
+  if (v === 'cerca'){ const sd = toScene(sunDir(TP)), ca = toScene(HYP.P).normalize(), d = sd.multiplyScalar(0.8).add(ca).normalize();   // del lado del Sol, mirando el punto del máximo acercamiento
+    return { p:d.multiplyScalar(125000).add(new THREE.Vector3(0, 45000, 0)), t:new THREE.Vector3(0, 0, 0) }; }
+  const back = ap.clone().normalize().multiplyScalar(2.2).add(new THREE.Vector3(0, 0.5, 0));   // a 2 km de Apophis, mirando hacia la Tierra
+  return { p:ap.clone().add(back), t:new THREE.Vector3(0, 0, 0) };
+}
+let flight = null;
+function setView(v){ view = v; document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  const c = camFor(v); flight = { t0:performance.now(), a:camera.position.clone(), b:c.p, ta:controls.target.clone(), tb:c.t };
+  controls.enabled = v !== 'apo'; }
+document.querySelectorAll('#views [data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
+$('play').onclick = () => { if (T >= T1 - 1) setT(-21600); playing = !playing; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+$('speed').onclick = () => { speed = speed === 60 ? 600 : speed === 600 ? 3600 : 60; $('speed').textContent = '×' + speed; };
+$('slider').oninput = e => { T = +e.target.value; };
+controls.addEventListener('start', () => { flight = null; });
+
+let moonMin = { d:1e12, t:0 };
+for (let t = -36 * 3600; t <= 36 * 3600; t += 300){ const m = moonPos(TP + t * 1000), r = apoState(t).r, d = Math.hypot(m[0] - r[0], m[1] - r[1], m[2] - r[2]); if (d < moonMin.d) moonMin = { d, t }; }
+
+function update3D(){
+  const ms = TP + T * 1000, s = apoState(T), r = s.r, n = len(r);
+  toScene(r, apo.position); toScene(r, glow.position);
+  apo.userData.rock.rotation.set(T * 2 * Math.PI / (30.56 * 3600), T * 2 * Math.PI / (263 * 3600), 0.3);   // gira despacio y «dando tumbos» (periodos aproximados)
+  earth.rotation.y = gmst(ms) * DEG;
+  const sd = sunDir(ms); toScene(sd, earthMat.uniforms.uSun.value); sunLight.position.copy(earthMat.uniforms.uSun.value).multiplyScalar(1e6);
+  const m = moonPos(ms); toScene(m, moonMesh.position);
+  toScene(r, subDot.position).setLength(RE * 1.006);
+  // la línea sólida es el camino ya recorrido
+  pathPast.geometry.setDrawRange(0, Math.max(0, Math.floor((T - T0) / 120) + 1));
+  // lecturas
+  $('r-utc').textContent = fmtUTC(ms); $('r-ec').textContent = fmtEC(ms);
+  $('r-alt').textContent = nf(n - RE) + ' km';
+  $('r-v').textContent = nf(Math.sqrt(MU * (2 / n - 1 / HYP.a)), 2) + ' km/s';
+  $('r-moon').textContent = nf(Math.hypot(m[0] - r[0], m[1] - r[1], m[2] - r[2])) + ' km';
+  let ev = ''; for (const [t, x] of EVENTS) if (T >= t) ev = x; $('ev').textContent = ev;
+  glow.visible = view !== 'apo';
+  if (view === 'apo' && !flight){ const c = camFor('apo'); camera.position.copy(c.p); controls.target.copy(c.t); }
+}
+
+/* ===================================================================
+   2. ¿Dónde se ve? Brillo con el sistema H‑G (H = 19,09, G = 0,24, JPL) y altura sobre el horizonte, calculados aquí
+   =================================================================== */
+const H = 19.09, G = 0.24;
+function seen(ms, latD, lonD, s, sdIn){
+  s = s || apoState((ms - TP) / 1000); const r = s.r, th = (gmst(ms) + lonD) * DEG, la = latD * DEG;
+  const up = [Math.cos(la) * Math.cos(th), Math.cos(la) * Math.sin(th), Math.sin(la)], o = up.map(x => x * RE);
+  const tp = [r[0] - o[0], r[1] - o[1], r[2] - o[2]], d = len(tp), alt = Math.asin((tp[0] * up[0] + tp[1] * up[1] + tp[2] * up[2]) / d) / DEG;
+  const sd = sdIn || sunDir(ms), salt = Math.asin(sd[0] * up[0] + sd[1] * up[1] + sd[2] * up[2]) / DEG;
+  const sunKm = sd.map(x => x * AU), ts = [sunKm[0] - r[0], sunKm[1] - r[1], sunKm[2] - r[2]], dsun = len(ts);
+  const ph = Math.acos(-(ts[0] * tp[0] + ts[1] * tp[1] + ts[2] * tp[2]) / (dsun * d)), tg = Math.tan(ph / 2);
+  const mag = H + 5 * Math.log10(d / AU * dsun / AU) - 2.5 * Math.log10((1 - G) * Math.exp(-3.33 * Math.pow(tg, 0.63)) + G * Math.exp(-1.87 * Math.pow(tg, 1.22)));
+  return { alt, salt, mag, d };
+}
+const CITIES = [['Guayaquil', -2.19, -79.89], ['Quito', -0.18, -78.47], ['Madrid', 40.42, -3.70], ['Dakar', 14.69, -17.44], ['Lagos', 6.45, 3.39], ['El Cairo', 30.04, 31.24], ['Ciudad del Cabo', -33.92, 18.42], ['Nueva York', 40.71, -74.01]];
+let city = 0;
+const mapCv = $('map'), mapCx = mapCv.getContext('2d');
+const OVL = { cv:document.createElement('canvas') }; OVL.cv.width = 180; OVL.cv.height = 90; OVL.ctx = OVL.cv.getContext('2d'); const mapImg = new Image(); mapImg.src = '../tex/tierra-dia.webp'; mapImg.onload = () => drawMap();
+function mapBox(){ const W = innerWidth, Hh = innerHeight, w = Math.min(W - 24, (Hh - 300) * 2, 1100), h = w / 2; return { x:(W - w) / 2 - (W > 900 ? 180 : 0), y:Math.max(70, (Hh - h) / 2 - 40), w, h }; }
+function drawMap(){
+  if (tab !== 'mapa') return; const dpr = Math.min(devicePixelRatio, 2); mapCv.width = innerWidth * dpr; mapCv.height = innerHeight * dpr; mapCx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const c = mapCx, b = mapBox(), ms = TP + T * 1000, s = apoState(T), sd = sunDir(ms);
+  c.fillStyle = '#04060c'; c.fillRect(0, 0, innerWidth, innerHeight);
+  if (mapImg.complete) { c.globalAlpha = 0.85; c.drawImage(mapImg, b.x, b.y, b.w, b.h); c.globalAlpha = 1; }
+  // cada celda de 3°: noche + Apophis sobre el horizonte → verde (a simple vista), amarillo (binoculares) o celeste (telescopio); de día, sombra
+  const step = 2, NX = 360 / step, NY = 180 / step, id = OVL.ctx.createImageData(NX, NY);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++){
+    const la = 90 - (j + 0.5) * step, lo = -180 + (i + 0.5) * step, v = seen(ms, la, lo, s, sd), q = (j * NX + i) * 4;
+    let col = v.salt > -6 ? [0, 0, 0, 0] : [0, 10, 30, 115];
+    if (v.alt > 5 && v.salt < -6) col = v.mag < 6 ? [126, 226, 168, 140] : v.mag < 9 ? [255, 211, 107, 128] : [127, 200, 255, 90];
+    id.data.set(col, q);
+  }
+  OVL.ctx.putImageData(id, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(OVL.cv, b.x, b.y, b.w, b.h);
+  // trazo del punto que tiene a Apophis justo encima
+  c.strokeStyle = '#ffd9a0'; c.lineWidth = 1.5; c.beginPath(); let first = true, plo = null;
+  for (let t = -6 * 3600; t <= 6 * 3600; t += 120){ const r = apoState(t).r, n = len(r), la = Math.asin(r[2] / n) / DEG; let lo = (Math.atan2(r[1], r[0]) / DEG - gmst(TP + t * 1000)) % 360; if (lo > 180) lo -= 360; if (lo < -180) lo += 360;
+    const x = b.x + (lo + 180) / 360 * b.w, y = b.y + (90 - la) / 180 * b.h; if (first || Math.abs(lo - plo) > 180) c.moveTo(x, y); else c.lineTo(x, y); first = false; plo = lo; }
+  c.stroke();
+  { const r = s.r, n = len(r), la = Math.asin(r[2] / n) / DEG; let lo = (Math.atan2(r[1], r[0]) / DEG - gmst(ms)) % 360; if (lo > 180) lo -= 360; if (lo < -180) lo += 360;
+    const x = b.x + (lo + 180) / 360 * b.w, y = b.y + (90 - la) / 180 * b.h; c.fillStyle = '#ffb36b'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '600 12px Jost, sans-serif'; c.fillText('Apophis encima', x + 9, y - 8); }
+  for (const [i, [nm, la, lo]] of CITIES.entries()){ const x = b.x + (lo + 180) / 360 * b.w, y = b.y + (90 - la) / 180 * b.h; c.fillStyle = i === city ? '#ffcf7a' : '#ffffff'; c.beginPath(); c.arc(x, y, i === city ? 4.5 : 3, 0, 7); c.fill(); if (i === city){ c.font = '600 12px Jost, sans-serif'; c.fillText(nm, x + 7, y + 4); } }
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.strokeRect(b.x, b.y, b.w, b.h);
+}
+function cityCard(){
+  const [nm, la, lo] = CITIES[city]; let best = null, firstUp = null;
+  const rows = [];
+  for (let t = -10 * 3600; t <= 10 * 3600; t += 300){ const ms = TP + t * 1000, v = seen(ms, la, lo); rows.push([t, v]); if (v.alt > 5 && v.salt < -6 && (!best || v.mag < best.v.mag)) best = { t, v }; }
+  let verd;
+  if (best && best.v.mag < 6) verd = `<div class="verd ok"><b>Se verá a simple vista.</b> El mejor momento: ${fmtUTC(TP + best.t * 1000)} UTC, a ${nf(best.v.alt)}° sobre el horizonte y con brillo de magnitud ${nf(best.v.mag, 1)} (cuanto más bajo el número, más brilla; a simple vista se ven hasta la 6 con cielo oscuro).</div>`;
+  else if (best && best.v.mag < 9) verd = `<div class="verd bin"><b>Solo con binoculares.</b> Lo mejor: ${fmtUTC(TP + best.t * 1000)} UTC, magnitud ${nf(best.v.mag, 1)} a ${nf(best.v.alt)}° de altura.</div>`;
+  else if (best) verd = `<div class="verd bin"><b>Solo con telescopio.</b> Cuando ya es de noche está lejos y débil: magnitud ${nf(best.v.mag, 1)} a ${nf(best.v.alt)}° de altura (${fmtUTC(TP + best.t * 1000)} UTC).</div>`;
+  else verd = `<div class="verd no"><b>No se verá:</b> cuando Apophis pasa cerca, aquí es de día o está bajo el horizonte.</div>`;
+  $('c-k').textContent = '¿Dónde se ve?'; $('c-t').textContent = nm;
+  $('c-b').innerHTML = `<div id="cities">${CITIES.map(([n], i) => `<button class="btn" type="button" data-c="${i}" aria-pressed="${i === city}">${n}</button>`).join('')}</div>${verd}
+    <canvas id="chart" width="700" height="340"></canvas>
+    <div class="leg"><span><i style="background:#ffb36b"></i>brillo (magnitud)</span><span><i style="background:#9fd7ff"></i>altura de Apophis</span><span><i style="background:rgba(255,255,255,.12)"></i>de día</span></div>
+    <h4>El mapa</h4><p>Verde: es de noche, Apophis está alto y se ve <b>a simple vista</b>. Amarillo: con binoculares. Celeste: con telescopio. La línea dorada es el camino del punto de la Tierra que lo tiene justo encima. Mueve el tiempo abajo.</p>
+    <h4>¿Y en Ecuador?</h4><p>Lo más cerca pasa a las 16:45 de Ecuador, con el Sol arriba. Al anochecer ya se alejó: queda bajo hacia el noroeste (se pone hacia las 19:20) y con magnitud de 9 a 10, así que hará falta un telescopio pequeño.</p>
+    <div class="note">Brillo calculado aquí con el sistema H‑G (H = 19,09 y G = 0,24 de JPL), sin contar la atmósfera ni la Luna. Se considera noche cuando el Sol está más de 6° bajo el horizonte.</div>`;
+  document.querySelectorAll('#cities [data-c]').forEach(b => b.onclick = () => { city = +b.dataset.c; cityCard(); drawMap(); });
+  CHART = rows; drawChart();
+}
+let CHART = null;
+function drawChart(){
+  const rows = CHART, cv = $('chart'); if (!rows || !cv) return;
+  const c = cv.getContext('2d'), W = cv.width, Hh = cv.height, x = t => 40 + (t + 10 * 3600) / (20 * 3600) * (W - 50);
+  c.fillStyle = 'rgba(0,0,0,0)'; c.clearRect(0, 0, W, Hh);
+  for (const [t, v] of rows) if (v.salt > -6){ c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x(t), 10, x(300) - x(0) + 1, Hh - 40); }
+  c.strokeStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(40, Hh - 30); c.lineTo(W - 10, Hh - 30); c.stroke();
+  c.fillStyle = '#9a9fb3'; c.font = '20px IBM Plex Sans, sans-serif';
+  for (let h = -8; h <= 8; h += 4){ c.fillText(fmtUTC(TP + h * 3600e3).split('· ')[1], x(h * 3600) - 24, Hh - 6); }
+  const yA = a => Hh - 30 - Math.max(0, a) / 90 * (Hh - 50), yM = m => 10 + (Math.min(14, Math.max(0, m))) / 14 * (Hh - 50);
+  c.lineWidth = 3; c.strokeStyle = '#9fd7ff'; c.beginPath(); rows.forEach(([t, v], i) => i ? c.lineTo(x(t), yA(v.alt)) : c.moveTo(x(t), yA(v.alt))); c.stroke();
+  c.strokeStyle = '#ffb36b'; c.beginPath(); let on = false; for (const [t, v] of rows){ if (v.alt > 0){ on ? c.lineTo(x(t), yM(v.mag)) : c.moveTo(x(t), yM(v.mag)); on = true; } else on = false; } c.stroke();
+  c.strokeStyle = 'rgba(126,226,168,.6)'; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(40, yM(6)); c.lineTo(W - 10, yM(6)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#7ee2a8'; c.fillText('límite a simple vista (mag. 6)', 46, yM(6) - 6);
+  c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(x(T), 10); c.lineTo(x(T), Hh - 30); c.stroke();
+}
+
+/* ===================================================================
+   3. La órbita alrededor del Sol, antes y después (cónicas empalmadas, calculadas para esta página)
+   =================================================================== */
+// Elementos eclípticos J2000. Antes: coinciden con los de JPL (a 0,922, e 0,191, i 3,34°, Ω 203,9°, ω 126,7°).
+// Después: velocidad de la Tierra + velocidad de salida de la hipérbola, en el punto del encuentro.
+const ORB = { pre:{ a:0.92170, e:0.19127, i:3.343, Om:203.806, w:126.842, nu:233.189, col:'#ffb36b' }, post:{ a:1.10514, e:0.18939, i:2.234, Om:203.790, w:70.812, nu:289.234, col:'#7fd8ff' } };
+const KGAU = 0.01720209895;                                 // constante de Gauss (rad/día con a en UA)
+for (const o of Object.values(ORB)){ o.P = 2 * Math.PI / (KGAU / Math.pow(o.a, 1.5)); const E = 2 * Math.atan(Math.sqrt((1 - o.e) / (1 + o.e)) * Math.tan(o.nu * DEG / 2)); o.M0 = E - o.e * Math.sin(E); }
+function kep(o, days){ const M = o.M0 + 2 * Math.PI * days / o.P; let E = M; for (let k = 0; k < 30; k++) E -= (E - o.e * Math.sin(E) - M) / (1 - o.e * Math.cos(E));
+  const nu = 2 * Math.atan2(Math.sqrt(1 + o.e) * Math.sin(E / 2), Math.sqrt(1 - o.e) * Math.cos(E / 2)), r = o.a * (1 - o.e * Math.cos(E));
+  return orbXYZ(o, nu, r); }
+function orbXYZ(o, nu, r){ const u = o.w * DEG + nu, Om = o.Om * DEG, i = o.i * DEG; return [r * (Math.cos(Om) * Math.cos(u) - Math.sin(Om) * Math.sin(u) * Math.cos(i)), r * (Math.sin(Om) * Math.cos(u) + Math.cos(Om) * Math.sin(u) * Math.cos(i)), r * Math.sin(u) * Math.sin(i)]; }
+const EPS = 23.4392911 * DEG;
+function earthEcl(ms){ const v = A.HelioVector(A.Body.Earth, new Date(ms)); return [v.x, Math.cos(EPS) * v.y + Math.sin(EPS) * v.z, -Math.sin(EPS) * v.y + Math.cos(EPS) * v.z]; }
+let orbDays = -200;                                           // días desde el encuentro (se mueve en la pestaña 3)
+const orbCv = $('orb'), orbCx = orbCv.getContext('2d');
+function drawOrbit(){
+  if (tab !== 'orbita') return; const dpr = Math.min(devicePixelRatio, 2); orbCv.width = innerWidth * dpr; orbCv.height = innerHeight * dpr; const c = orbCx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = innerWidth, Hh = innerHeight, cx = W > 900 ? (W - 400) / 2 : W / 2, cy = Hh / 2 - 40, k = Math.min(W > 900 ? W - 420 : W - 30, Hh - 280) / 2 / 1.35;
+  const P = v => [cx + v[0] * k, cy - v[1] * k];
+  c.fillStyle = '#04060c'; c.fillRect(0, 0, W, Hh);
+  c.fillStyle = '#ffd36b'; c.beginPath(); c.arc(cx, cy, 9, 0, 7); c.fill();
+  // órbita de la Tierra
+  c.strokeStyle = 'rgba(111,178,255,.6)'; c.lineWidth = 1.5; c.beginPath(); for (let d = 0; d <= 366; d += 2){ const q = P(earthEcl(TP + d * 864e5)); d ? c.lineTo(...q) : c.moveTo(...q); } c.stroke();
+  for (const [key, o] of Object.entries(ORB)){ c.strokeStyle = o.col; c.lineWidth = 2; c.setLineDash(key === 'pre' ? [7, 6] : []); c.globalAlpha = (key === 'pre') === (orbDays < 0) ? 1 : 0.4;
+    c.beginPath(); for (let n = 0; n <= 360; n += 2){ const nu = n * DEG, r = o.a * (1 - o.e * o.e) / (1 + o.e * Math.cos(nu)), q = P(orbXYZ(o, nu, r)); n ? c.lineTo(...q) : c.moveTo(...q); } c.stroke(); }
+  c.setLineDash([]); c.globalAlpha = 1;
+  // posiciones en la fecha elegida
+  const ms = TP + orbDays * 864e5, e = P(earthEcl(ms)), ap = P(kep(orbDays < 0 ? ORB.pre : ORB.post, orbDays)), enc = P(earthEcl(TP));
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(...enc, 7, 0, 7); c.stroke();
+  c.fillStyle = '#6fb2ff'; c.beginPath(); c.arc(...e, 6, 0, 7); c.fill();
+  c.fillStyle = '#ffb36b'; c.beginPath(); c.arc(...ap, 5, 0, 7); c.fill();
+  c.font = '600 12.5px Jost, sans-serif'; c.fillStyle = '#cfe4ff'; c.fillText('Tierra', e[0] + 9, e[1] + 4); c.fillStyle = '#ffd9b3'; c.fillText('Apophis', ap[0] + 8, ap[1] - 6);
+  c.fillStyle = '#ffffff'; c.fillText('Encuentro: 13 abr 2029', enc[0] + 10, enc[1] + 18); c.fillStyle = '#ffd36b'; c.fillText('Sol', cx + 12, cy + 4);
+  const d = new Date(ms); $('r-utc').textContent = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
+  const de = Math.hypot(...earthEcl(ms).map((x, i) => x - kep(orbDays < 0 ? ORB.pre : ORB.post, orbDays)[i]));
+  $('r-alt').textContent = orbDays > -3 && orbDays < 3 ? 'encuentro' : nf(de * AU / 1e6, 1) + ' M km';
+}
+function orbitCard(){
+  const row = (o) => `${nf(o.a, 3)} UA · su año dura ${nf(o.P)} días · e ${nf(o.e, 3)} · i ${nf(o.i, 2)}°`;
+  $('c-k').textContent = 'La gravedad de la Tierra la desvía'; $('c-t').textContent = 'Su órbita cambia';
+  $('c-b').innerHTML = `<p>Al pasar tan cerca, la Tierra le dobla el camino unos <b>27°</b>. Apophis no gana ni pierde velocidad respecto de nosotros, pero sí respecto del Sol, y su órbita alrededor del Sol se agranda.</p>
+    ${kv({'Antes (línea punteada)':row(ORB.pre), 'Después (línea llena)':row(ORB.post), 'Tipo antes':'«Atón»: su año dura menos que el nuestro', 'Tipo después':'«Apolo»: su año dura más que el nuestro'})}
+    <h4>El susto de 2004</h4><p>Cuando se descubrió, en diciembre de 2004, los primeros cálculos le daban hasta un <b>2,7 %</b> de chocar el 13 de abril de 2029, y llegó al nivel 4 de la escala de Turín, el más alto que ha tenido un asteroide. Con más observaciones se descartó el choque de 2029, y luego los de 2036 y 2068.</p>
+    <h4>El «ojo de cerradura»</h4><p>Como la Tierra le cambia tanto la órbita, un error pequeño en 2029 se convierte en uno enorme años después. Si hubiera pasado por una franja estrecha del espacio, un «ojo de cerradura» de menos de 1 km, habría vuelto a chocar en 2036. Las medidas con radar de 2021 cerraron esa puerta: no hay riesgo de choque en al menos los próximos 100 años.</p>
+    <h4>Las naves que lo esperan</h4><p><b>Ramses</b> (ESA y JAXA) debe despegar en la primavera de 2028 para llegar en febrero de 2029 y acompañarlo durante el paso. <b>OSIRIS‑APEX</b> (NASA) lo empieza a fotografiar a principios de abril, pasa junto a la Tierra una hora detrás de él y lo alcanza en junio de 2029.</p>
+    <div class="note">Órbitas de antes y después calculadas para esta página con «cónicas empalmadas»: la velocidad de la Tierra más la de salida de la hipérbola de JPL. Los elementos de antes coinciden con los de JPL; los de después son aproximados (no cuentan otros planetas).</div>
+    <p class="src">Fuentes: <a href="https://science.nasa.gov/solar-system/asteroids/apophis-facts/" target="_blank" rel="noopener">NASA · Apophis</a> · <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a> · <a href="https://www.esa.int/Space_Safety/Planetary_Defence/RAMSES_ESA_s_mission_to_asteroid_Apophis" target="_blank" rel="noopener">ESA · Ramses</a> · <a href="https://en.wikipedia.org/wiki/99942_Apophis" target="_blank" rel="noopener">99942 Apophis</a></p>`;
+}
+const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+function pasoCard(){
+  $('c-k').textContent = '99942 Apophis'; $('c-t').textContent = 'Más cerca que los satélites';
+  $('c-b').innerHTML = `<p>Un asteroide del tamaño de tres canchas de fútbol pasará a una décima parte de la distancia a la Luna. Nunca se ha visto pasar tan cerca, con aviso, uno tan grande. <b>No chocará.</b></p>
+    ${kv({'Tamaño':'≈ 340 m (JPL)', 'Máximo acercamiento':'13 abr 2029 · 21:45 UTC', 'Desde el centro de la Tierra':'≈ 38 000 km', 'Sobre la superficie':'≈ 31 600 km, sobre el Atlántico', 'Velocidad':'7,4 km/s (5,8 km/s de lejos)', 'Satélites geoestacionarios':'a 35 786 km de altura'})}
+    <h4>Qué mirar</h4><p>Pulsa «Reproducir». La línea naranja es su camino: mira cómo se dobla al pasar junto a la Tierra. La línea dorada sobre el globo marca los lugares que lo tienen justo encima. Prueba la vista «Desde Apophis»: la Tierra se ve enorme.</p>
+    <p>Apophis gira despacio y de forma desordenada, «dando tumbos» (un giro cada ≈ 30,6 h). Los científicos esperan que el tirón de la Tierra cambie ese giro y quizá mueva piedras de su superficie.</p>
+    <div class="note">Camino calculado aquí como una hipérbola alrededor de la Tierra ajustada a dos posiciones de JPL Horizons; queda a unos 10 km del valor publicado (38 012 km del centro). La Luna está en su lugar real (Astronomy Engine). La forma de la roca es aproximada y aquí se ve a su tamaño real solo en la vista «Desde Apophis».</div>
+    <p class="src">Fuentes: <a href="https://science.nasa.gov/solar-system/asteroids/apophis-facts/" target="_blank" rel="noopener">NASA · Apophis</a> · <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a> · <a href="https://www.aanda.org/articles/aa/full_html/2026/05/aa58974-26/F5.html" target="_blank" rel="noopener">A&amp;A 2026 · parámetros del encuentro</a> · <a href="https://science.nasa.gov/solar-system/asteroids/apophis-exploration/" target="_blank" rel="noopener">NASA · OSIRIS‑APEX</a></p>`;
+}
+$('c-min').onclick = () => $('card').classList.toggle('min');
+
+/* ---------- pestañas ---------- */
+function setTab(t){
+  tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  $('gl').hidden = t !== 'paso'; $('map').hidden = t !== 'mapa'; $('orb').hidden = t !== 'orbita';
+  $('views').hidden = t !== 'paso';
+  $('r-l3').textContent = t === 'orbita' ? 'Distancia Tierra–Apophis' : 'Sobre la superficie'; $('r-l1').textContent = t === 'orbita' ? 'Fecha' : 'Hora (UTC)';
+  for (const el of [$('r-ec'), $('r-v'), $('r-moon')]) el.parentElement.hidden = t === 'orbita';
+  $('ev').hidden = t === 'orbita';
+  if (t === 'orbita'){ $('slider').min = -400; $('slider').max = 800; $('slider').step = 1; $('slider').value = orbDays; orbitCard(); drawOrbit(); }
+  else { $('slider').min = T0; $('slider').max = T1; $('slider').step = 30; $('slider').value = T; if (t === 'mapa'){ cityCard(); drawMap(); } else pasoCard(); }
+  history.replaceState(null, '', '#' + t);
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('slider').addEventListener('input', e => { if (tab === 'orbita'){ orbDays = +e.target.value; drawOrbit(); } else { T = +e.target.value; } });
+
+/* ---------- bucle ---------- */
+let last = performance.now(), lastMap = 0;
+function frame(now){
+  requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (playing){
+    if (tab === 'orbita'){ orbDays += dt * 40; if (orbDays > 800) orbDays = -400; $('slider').value = orbDays; drawOrbit(); }
+    else { setT(T + dt * speed); if (T >= T1){ playing = false; $('play').textContent = '▶ Reproducir'; } }
+  }
+  if (tab === 'paso'){
+    update3D();
+    if (flight){ const u = Math.min(1, (now - flight.t0) / 2000), k = u * u * (3 - 2 * u); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.ta, flight.tb, k); if (u >= 1) flight = null; }
+    controls.update(); renderer.render(scene, camera);
+  } else if (tab === 'mapa'){
+    const ms = TP + T * 1000; $('r-utc').textContent = fmtUTC(ms); $('r-ec').textContent = fmtEC(ms);
+    const s = apoState(T), n = len(s.r); $('r-alt').textContent = nf(n - RE) + ' km'; $('r-v').textContent = nf(Math.sqrt(MU * (2 / n - 1 / HYP.a)), 2) + ' km/s';
+    const m = moonPos(ms); $('r-moon').textContent = nf(Math.hypot(m[0] - s.r[0], m[1] - s.r[1], m[2] - s.r[2])) + ' km';
+    let ev = ''; for (const [t, x] of EVENTS) if (T >= t) ev = x; $('ev').textContent = ev;
+    if (now - lastMap > 250){ drawMap(); drawChart(); lastMap = now; }
+  }
+  placeTags();
+}
+{ const c = camFor('cerca'); camera.position.copy(c.p); controls.target.copy(c.t); }
+resize();
+const h0 = location.hash.slice(1); setTab(['paso', 'mapa', 'orbita'].includes(h0) ? h0 : 'paso');
+requestAnimationFrame(frame);
+$('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
+window.apophis = { apoState, seen, setT, setTab, setView, moonMin, get T(){ return T; } };
+</script>
+</body>
+</html>
