@@ -240,12 +240,22 @@ const g2s = v => new THREE.Vector3(v[0], v[2], -v[1]);            // dirección 
 const M31 = helio(121.17, -21.57, 765), M33 = helio(133.61, -31.33, 840);
 const M31A = g2s([-0.69652, -0.09259, 0.71153]), M31U = g2s([0.58874, -0.64061, 0.49296]), M31N = g2s([-0.41017, -0.76226, -0.50071]);
 const M33A = g2s([-0.48963, 0.23865, 0.83864]), M33U = g2s([0.85129, -0.07719, 0.51898]);
+// ecuatoriales J2000 → galácticas (matriz IAU) → escena
+const EQ2GAL = [[-0.0548755604,-0.8734370902,-0.4838350155],[0.4941094279,-0.4448296300,0.7469822445],[-0.8676661490,-0.1980763734,0.4559837762]];
+const hms = t => { const [h, m, x] = t.split(':').map(Number); return (h + m/60 + x/3600)*15; };
+const dms = t => { const n = t.trim()[0] === '-' ? -1 : 1; const [d, m, x] = t.replace('-', '').split(':').map(Number); return n*(d + m/60 + x/3600); };
+function radec(ra, dec){ const a = hms(ra)*DEG, d = dms(dec)*DEG, e = [Math.cos(d)*Math.cos(a), Math.cos(d)*Math.sin(a), Math.sin(d)];
+  return g2s(EQ2GAL.map(r => r[0]*e[0] + r[1]*e[1] + r[2]*e[2])).normalize(); }
+// punto del cielo proyectado sobre el disco de una galaxia (centro c, normal n): donde la línea de vista corta el disco
+const onDisk = (dir, c, n) => SUN.clone().addScaledVector(dir, c.clone().sub(SUN).dot(n)/dir.dot(n));
 const BARY = M31.clone().multiplyScalar(1.4/2.4);                  // centro de masa aproximado del Grupo Local
 const LAYERS = [
   { id:'grupo', n:1, c:'#9fb4ff', name:'El Grupo Local', small:'Nuestra familia de galaxias', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:2900, el:24, az:120}, tgt:BARY },
   { id:'andromeda', n:2, c:'#ffcf9a', name:'Andrómeda (M31)', small:'La galaxia grande más cercana', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:95, el:18, az:150}, tgt:M31 },
   { id:'satelites', n:3, c:'#9be3c4', name:'Los satélites de Andrómeda', small:'37 galaxias enanas a su alrededor', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:900, el:20, az:150}, tgt:M31 },
-  { id:'choque', n:4, c:'#ff9a9a', name:'¿Chocaremos?', small:'El futuro de la Vía Láctea y Andrómeda', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:1500, el:35, az:120}, tgt:BARY },
+  { id:'triangulo', n:4, c:'#8fe0ff', name:'Triángulo (M33) de cerca', small:'La tercera galaxia grande, sin agujero negro gigante', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:42, el:32, az:200}, tgt:M33 },
+  { id:'solitarias', n:5, c:'#c9b2ff', name:'Las enanas solitarias', small:'Galaxias que no giran alrededor de ninguna grande', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:3400, el:30, az:60}, tgt:BARY },
+  { id:'choque', n:6, c:'#ff9a9a', name:'¿Chocaremos?', small:'El futuro de la Vía Láctea y Andrómeda', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:1500, el:35, az:120}, tgt:BARY },
 ];
 const L = Object.fromEntries(LAYERS.map(l => [l.id, l]));
 const labels = [];
@@ -288,6 +298,14 @@ function spiral(o){
   return points(pos, col, siz, {min:o.min ?? 1, max:o.max ?? 7});
 }
 
+/* galaxias del Grupo Local que no son satélites de las dos grandes (McConnachie 2012); tipo: irr = irregular con gas, tr = de transición, esf = esferoidal sin gas */
+const OTHERS = [['IC 1613',129.73,-60.58,755,'Irregular enana; tiene cefeidas que sirven para medir distancias'],['NGC 6822 (Galaxia de Barnard)',25.34,-18.40,459,'Irregular enana; Hubble midió su distancia en 1925, antes que la de Andrómeda'],
+    ['WLM',75.86,-73.62,933,'Irregular enana aislada, en el borde del Grupo Local'],['Leo A',196.90,52.42,798,'Irregular enana con estrellas muy jóvenes en su mayoría'],['Sextans A',246.15,39.88,1432,'En el borde exterior; quizá no esté atada al Grupo Local'],
+    ['Sextans B',233.20,43.78,1426,'Pareja de Sextans A, en el borde exterior'],['NGC 3109',262.10,23.07,1300,'La más grande del borde exterior, en un pequeño grupo propio'],['IC 10',118.97,-3.34,794,'Una irregular llena de estrellas nuevas, cerca de Andrómeda en el cielo'],
+    ['Enana irregular de Pegaso',94.77,-43.55,920,'Irregular enana pequeña'],['Acuario (DDO 210)',34.05,-31.34,1072,'Una de las galaxias más aisladas del grupo'],['Tucana',322.91,-47.37,887,'Esferoidal aislada: no está cerca de ninguna galaxia grande'],
+    ['Fénix',272.16,-68.95,415,'Mitad esferoidal, mitad irregular: aún tiene un poco de gas'],['Leo T',214.85,43.66,409,'Ultradébil pero con gas y estrellas jóvenes; descubierta en 2007'],['Cetus',101.44,-72.85,755,'Esferoidal aislada'],['Enana irregular de Sagitario',21.06,-16.28,1067,'Irregular aislada, al otro lado del cielo que Andrómeda']];
+const DWTYPE = {'IC 1613':'irr','NGC 6822 (Galaxia de Barnard)':'irr','WLM':'irr','Leo A':'irr','Sextans A':'irr','Sextans B':'irr','NGC 3109':'irr','IC 10':'irr','Enana irregular de Pegaso':'tr','Acuario (DDO 210)':'tr','Tucana':'esf','Fénix':'tr','Leo T':'tr','Cetus':'esf','Enana irregular de Sagitario':'irr'};
+
 /* ===== 1. El Grupo Local ===== */
 const GRP = L.grupo;
 {
@@ -316,14 +334,9 @@ const GRP = L.grupo;
   haloSprite(new THREE.Vector3(), 220, '#7d6bd8', GRP, 0.35); haloSprite(M31, 250, '#d8a86b', GRP, 0.35);
   // M33, la del Triángulo
   GRP.mats.push(spiral({center:M33, e1:M33A, e2:M33U, nDisk:3500, Rd:1.8, Rmax:9, hz:0.15, arms:{n:2, per:1500, R0:0.8, R1:8, pitch:22, t0:0.4, w:0.35}, bulge:{n:400, r:0.25}, min:1, max:6}).material);
-  label('Galaxia del Triángulo (M33)', M33, GRP, {cls:'big', color:'#9be3c4', min:15, pri:4});
+  label('Galaxia del Triángulo (M33)', M33, GRP, {cls:'big', color:'#9be3c4', min:70, pri:4});
   pick({kind:'info', name:'Galaxia del Triángulo (M33)', pos:M33, layer:GRP, ref:'m33'});
   // otras galaxias del Grupo Local que no son satélites de las dos grandes (McConnachie 2012)
-  const OTHERS = [['IC 1613',129.73,-60.58,755,'Irregular enana; tiene cefeidas que sirven para medir distancias'],['NGC 6822 (Galaxia de Barnard)',25.34,-18.40,459,'Irregular enana; Hubble midió su distancia en 1925, antes que la de Andrómeda'],
-    ['WLM',75.86,-73.62,933,'Irregular enana aislada, en el borde del Grupo Local'],['Leo A',196.90,52.42,798,'Irregular enana con estrellas muy jóvenes en su mayoría'],['Sextans A',246.15,39.88,1432,'En el borde exterior; quizá no esté atada al Grupo Local'],
-    ['Sextans B',233.20,43.78,1426,'Pareja de Sextans A, en el borde exterior'],['NGC 3109',262.10,23.07,1300,'La más grande del borde exterior, en un pequeño grupo propio'],['IC 10',118.97,-3.34,794,'Una irregular llena de estrellas nuevas, cerca de Andrómeda en el cielo'],
-    ['Enana irregular de Pegaso',94.77,-43.55,920,'Irregular enana pequeña'],['Acuario (DDO 210)',34.05,-31.34,1072,'Una de las galaxias más aisladas del grupo'],['Tucana',322.91,-47.37,887,'Esferoidal aislada: no está cerca de ninguna galaxia grande'],
-    ['Fénix',272.16,-68.95,415,'Mitad esferoidal, mitad irregular: aún tiene un poco de gas'],['Leo T',214.85,43.66,409,'Ultradébil pero con gas y estrellas jóvenes; descubierta en 2007'],['Cetus',101.44,-72.85,755,'Esferoidal aislada'],['Enana irregular de Sagitario',21.06,-16.28,1067,'Irregular aislada, al otro lado del cielo que Andrómeda']];
   const p = [], cc = [], ss = [];
   for (const [nm, l, b, d, txt] of OTHERS){ const v = helio(l, b, d); p.push(v.x, v.y, v.z); cc.push(0.6, 0.65, 0.8); ss.push(1.2);
     label(nm, v, GRP, {color:'#b9c3e6', min:200, max:9000, pri:1}); pick({kind:'other', name:nm, pos:v, layer:GRP, ref:{l, b, d, txt}}); }
@@ -389,7 +402,74 @@ const SATS = [["M32","Elíptica compacta",121.15,-21.98,760.0,1749,1],["M110 (NG
   blob(helio(121.15, -21.98, 760), 0.25, 1500, 0.8); blob(helio(120.72, -21.14, 825), 0.9, 1800, 0.55);
 }
 
-/* ===== 4. ¿Chocaremos? Modelo simplificado ===== */
+/* ===== 4. Triángulo (M33) de cerca ===== */
+const TRI = L.triangulo;
+const M33N = new THREE.Vector3().crossVectors(M33A, M33U).normalize();
+{ const d = M33N.clone().multiplyScalar(-1).addScaledVector(M33A, 0.45).normalize(); TRI.cam = {r:36, el:Math.asin(d.y)/DEG, az:Math.atan2(d.z, d.x)/DEG}; }   // casi de frente
+const triIn = (x, y) => M33.clone().addScaledVector(M33A, x).addScaledVector(M33U, y);
+const N604 = onDisk(radec('01:34:32.9', '+30:47:04'), M33, M33N), N595 = onDisk(radec('01:33:33.8', '+30:41:32'), M33, M33N), X7 = onDisk(radec('01:33:34.13', '+30:32:11.6'), M33, M33N);
+{
+  // disco de estrellas sin bulbo, brazos «algodonosos» y muchas nubes rosadas de formación estelar (reparto ilustrativo)
+  TRI.mats.push(spiral({center:M33, e1:M33A, e2:M33U, nDisk:22000, Rd:1.6, Rmax:9.5, hz:0.12, size:0.045,
+    arms:{n:2, per:5000, R0:0.5, R1:7.5, pitch:24, t0:0.4, w:0.45}, min:1, max:6}).material);
+  const kn = [], kc = [], ks = [];
+  for (let i=0;i<900;i++){ const R = 0.6 + 7*Math.sqrt(rnd()), t = 2*Math.PI*rnd(), j = (rnd() < .6 ? 0 : 1), arm = 0.4 + j*Math.PI - Math.log(R/0.5)/Math.tan(24*DEG);
+    const tt = rnd() < .7 ? arm + gauss()*0.12 : t; const v = triIn(R*Math.cos(tt), R*Math.sin(tt)); kn.push(v.x, v.y, v.z); kc.push(0.75, 0.22, 0.42); ks.push(0.05 + 0.08*rnd()*rnd()); }
+  TRI.mats.push(points(kn, kc, ks, {min:1.2, max:8}).material);
+  // disco de hidrógeno mucho más grande y torcido en el borde (Putman y colaboradores 2009); forma aproximada
+  const hp = [], hc = [], hs = [];
+  for (let i=0;i<9000;i++){ const R = 3 + 19*Math.pow(rnd(), 0.8), t = 2*Math.PI*rnd(), z = R > 9 ? (R - 9)*0.32*Math.sin(t - 0.6) : 0;
+    const v = triIn(R*Math.cos(t), R*Math.sin(t)).addScaledVector(M33N, z + gauss()*0.2); const w = 0.05 + 0.07*rnd()*(R < 9 ? 1 : 1.3); hp.push(v.x, v.y, v.z); hc.push(w*0.35, w*0.6, w*1.3); hs.push(0.25); }
+  TRI.mats.push(points(hp, hc, hs, {min:1, max:5}).material);
+  // núcleo compacto, NGC 604, NGC 595 y M33 X-7 en su lugar del cielo
+  TRI.mats.push(points([M33.x, M33.y, M33.z], [1.3, 1.15, 0.9], [0.03], {min:5, max:10}).material);
+  TRI.mats.push(points([N604.x, N604.y, N604.z, N595.x, N595.y, N595.z], [1.4, 0.4, 0.75, 1.0, 0.3, 0.55], [0.23, 0.12], {min:6, max:18}).material);
+  TRI.mats.push(points([X7.x, X7.y, X7.z], [0.6, 0.85, 1.4], [0.02], {min:5, max:8}).material);
+  label('Triángulo (M33)', triIn(0, 0).addScaledVector(M33N, 10), TRI, {cls:'big', color:'#8fe0ff', min:60, max:1500, pri:4});
+  label('Núcleo', M33, TRI, {color:'#fff1c8', min:0, max:60, pri:3});
+  label('NGC 604', N604, TRI, {color:'#ffb3d1', min:0, max:80, pri:5});
+  label('NGC 595', N595, TRI, {color:'#ffb3d1', min:0, max:60, pri:3});
+  label('Agujero negro M33 X‑7', X7, TRI, {color:'#b9dcff', min:0, max:60, pri:3});
+  const hiLab = triIn(17, -6); label('Disco de hidrógeno (torcido)', hiLab, TRI, {color:'#9cc4ff', min:15, max:200, pri:2});
+  pick({kind:'info', name:'El núcleo de Triángulo', pos:M33, layer:TRI, ref:'m33nuc'});
+  pick({kind:'info', name:'NGC 604', pos:N604, layer:TRI, ref:'n604'});
+  pick({kind:'info', name:'NGC 595', pos:N595, layer:TRI, ref:'n595'});
+  pick({kind:'info', name:'M33 X‑7', pos:X7, layer:TRI, ref:'x7'});
+  pick({kind:'info', name:'El disco de hidrógeno', pos:hiLab, layer:TRI, ref:'hi'});
+  // distancia a Andrómeda (calculada con las posiciones de McConnachie 2012)
+  const ln = polyline([M33, M31], lineMat('#5c8fa8', .5, true)); ln.material.dashSize = 6; ln.material.gapSize = 5; TRI.lines.push(ln.material);
+  label(`${kpcs(M33.distanceTo(M31))} hasta Andrómeda`, M33.clone().lerp(M31, 0.5), TRI, {cls:'ring', min:120, pri:2});
+}
+
+/* ===== 5. Las enanas solitarias ===== */
+const SOL = L.solitarias;
+const DWCOL = {irr:[0.45, 0.7, 1.4], tr:[0.85, 0.6, 1.3], esf:[1.4, 0.75, 0.35]}, DWCSS = {irr:'#8fc1ff', tr:'#d2b2ff', esf:'#ffbf7a'};
+const DWNAME = {irr:'Irregular: tiene gas y forma estrellas', tr:'De transición: le queda poco gas', esf:'Esferoidal: sin gas, solo estrellas viejas'};
+const DWX = [['Enana de Antlia', radec('10:04:04', '-27:19:52'), 1310, 'tr', 'Pequeña enana de transición que acompaña a NGC 3109, en el borde del Grupo Local'],
+             ['Leo P', radec('10:21:45', '+18:05:17'), 1620, 'irr', 'Descubierta en 2013 por su gas con el radiotelescopio de Arecibo (proyecto ALFALFA). Tiene tan pocos elementos pesados que sirve para medir el helio que dejó el Big Bang']];
+{
+  const all = OTHERS.map(([nm, l, b, d, txt]) => ({nm, v:helio(l, b, d), d, t:DWTYPE[nm] || 'irr', txt, l, b}))
+    .concat(DWX.map(([nm, dir, d, t, txt]) => ({nm, v:SUN.clone().addScaledVector(dir, d), d, t, txt})));
+  const p = [], cc = [], ss = [];
+  for (const o of all){
+    p.push(o.v.x, o.v.y, o.v.z); cc.push(...DWCOL[o.t]); ss.push(o.t === 'irr' ? 2.6 : 2.0);
+    const near = o.v.length() < o.v.distanceTo(M31) ? new THREE.Vector3() : M31;
+    const ln = polyline([near, o.v], lineMat(DWCSS[o.t], .22, true)); ln.material.dashSize = 14; ln.material.gapSize = 12; SOL.lines.push(ln.material);
+    label(o.nm, o.v, SOL, {color:DWCSS[o.t], min:150, max:12000, pri:2});
+    pick({kind:'dw', name:o.nm, pos:o.v, layer:SOL, ref:o});
+  }
+  SOL.mats.push(points(p, cc, ss, {min:4, max:10}).material);
+  label('Vía Láctea', new THREE.Vector3(), SOL, {cls:'big', color:'#a9c8ff', min:400, pri:3});
+  label('Andrómeda', M31, SOL, {cls:'big', color:'#ffcf9a', min:400, pri:3});
+  // la pequeña familia de NGC 3109, Antlia y Sextans A y B
+  const fam = all.filter(o => ['NGC 3109', 'Enana de Antlia', 'Sextans A', 'Sextans B'].includes(o.nm)).map(o => o.v);
+  const fc = fam.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1/fam.length), fr = Math.max(...fam.map(v => v.distanceTo(fc)))*1.5;
+  haloSprite(fc, fr, '#8fc1ff', SOL, 0.35);
+  label('Grupo de Antlia y Sextans', fc.clone().add(new THREE.Vector3(0, fr*0.8, 0)), SOL, {cls:'big', color:'#8fc1ff', min:600, pri:3});
+  pick({kind:'info', name:'El grupo de Antlia y Sextans', pos:fc, layer:SOL, ref:'antlia'});
+}
+
+/* ===== 6. ¿Chocaremos? Modelo simplificado ===== */
 const CH = L.choque;
 const SIM = (() => {
   const Gc = 4.498e-6, KMS = 1.0227, NP = 2600;
@@ -522,6 +602,26 @@ const CARDS = {
    <p>Toca cualquier punto verde. Los verdes brillantes tienen distancia medida; los apagados solo tienen posición en el cielo y se dibujan a la distancia de Andrómeda.</p>
    <div class="note">Posiciones y distancias: lista de satélites de Andrómeda (Wikipedia, con datos de McConnachie 2012 y estudios posteriores). Un error de distancia de 5 % mueve un satélite ±40 kpc hacia adelante o atrás.</div>
    ${src([['Ibata et al. 2013 (plano de satélites)','https://arxiv.org/abs/1301.0446'],['Lista de satélites','https://en.wikipedia.org/wiki/List_of_Andromeda%27s_satellite_galaxies']])}`,
+ triangulo:() => `<p class="lead">La tercera galaxia grande del Grupo Local. Es una espiral <b>sin bulbo</b> y <b>sin agujero negro gigante</b> en el centro, con los brazos llenos de nubes rosadas donde nacen estrellas.</p>
+   ${kv({'Distancia':'≈ 840 kpc · 2,7 millones de años luz', 'Diámetro':'≈ 18,7 kpc · unos 61 000 años luz', 'Estrellas':'unos 40 000 millones', 'Hasta Andrómeda':kpcs(M33.distanceTo(M31))+' · '+ly(M33.distanceTo(M31)), 'Velocidad':'se acerca al Sol a unos 180 km/s'})}
+   <h4>Qué mirar</h4>
+   <p>Toca los puntos: <b>NGC 604</b> (la gran nube rosada), <b>NGC 595</b>, el <b>núcleo</b> y <b>M33 X‑7</b>, un agujero negro que eclipsa a su estrella compañera. Alrededor, en azul tenue, está el gas hidrógeno, que llega mucho más lejos que las estrellas.</p>
+   <h4>¿De paso o cayendo por primera vez?</h4>
+   <p>Durante años se pensó que Triángulo había pasado muy cerca de Andrómeda hace poco y que de ahí venía la torcedura de su gas. Con las medidas de su movimiento en el cielo, Patel y colaboradores (2017) encontraron que es muy improbable que se haya acercado a menos de 100 kpc en los últimos 3 000 millones de años: o se acercó hace muchísimo, o está <b>cayendo hacia Andrómeda por primera vez</b>. La torcedura tendría entonces otro origen, como gas que sigue cayendo sobre ella.</p>
+   <h4>Desde Guayaquil</h4>
+   <p>Sube a unos 57° sobre el horizonte norte. Con un cielo muy oscuro, lejos de la ciudad, es uno de los objetos más lejanos que se pueden ver a simple vista.</p>
+   <div class="note">Posición, distancia y orientación medidas (McConnachie 2012). NGC 604, NGC 595 y M33 X‑7 están en su lugar real del cielo, proyectados sobre el disco. El reparto de estrellas, brazos y nubes rosadas es ilustrativo.</div>
+   ${src([['Gebhardt et al. 2001','https://arxiv.org/abs/astro-ph/0107135'],['Orosz et al. 2007','https://arxiv.org/abs/0710.3165'],['Putman et al. 2009','https://arxiv.org/abs/0812.3093'],['Patel et al. 2017','https://arxiv.org/abs/1609.04823'],['McConnachie 2012','https://arxiv.org/abs/1204.1562']])}`,
+ solitarias:() => `<p class="lead">No todas las galaxias del Grupo Local giran alrededor de una grande. Estas flotan <b>solas</b>, lejos de la Vía Láctea y de Andrómeda. Son las mejor conservadas: casi nada las ha tocado desde que se formaron.</p>
+   ${kv({'Aquí se muestran':(OTHERS.length + DWX.length)+' galaxias', 'Colores':'<span style="color:#8fc1ff">●</span> con gas · <span style="color:#d2b2ff">●</span> transición · <span style="color:#ffbf7a">●</span> sin gas', 'Las líneas':'unen cada una con la galaxia grande más cercana (no son órbitas)'})}
+   <h4>Con gas o sin gas</h4>
+   <p>Las <b>irregulares</b> (azules) todavía tienen gas y forman estrellas nuevas. Las <b>esferoidales</b> (naranjas) se quedaron sin gas hace mucho y solo tienen estrellas viejas. Las violetas están a mitad de camino.</p>
+   <h4>El misterio de Tucana y Cetus</h4>
+   <p>Casi todas las esferoidales viven pegadas a una galaxia grande que les arrancó el gas. Tucana y Cetus no tienen ninguna cerca. Durante años la explicación fue que pasaron cerca de una galaxia grande, perdieron el gas y salieron disparadas lejos (galaxias «de rebote»). Pero en 2025 un estudio midió su movimiento con el telescopio Hubble y encontró que ninguna de las dos se acercó tanto: se quedaron sin gas por otra causa, quizá muy temprano en la historia del universo. Es un misterio abierto.</p>
+   <h4>En el borde</h4>
+   <p>NGC 3109, Antlia y Sextans A y B forman una familia propia a 1,3 Mpc que se aleja con la expansión del universo. Un poco más allá está <b>Leo P</b>, descubierta en 2013, con tan pocos elementos pesados que sirve para medir el helio que dejó el Big Bang.</p>
+   <div class="note">Posiciones y distancias medidas (McConnachie 2012; Antlia y Leo P, de la lista de galaxias cercanas). El tipo de cada una es el de la clasificación de McConnachie.</div>
+   ${src([['McConnachie 2012','https://arxiv.org/abs/1204.1562'],['Lista de galaxias cercanas','https://en.wikipedia.org/wiki/List_of_nearest_galaxies'],['Teyssier et al. 2012','https://arxiv.org/abs/1207.2768'],['Movimientos de enanas aisladas (2025)','https://arxiv.org/abs/2509.11299']])}`,
  choque:() => `<p class="lead">Andrómeda se acerca a unos 110 km/s. Durante años se dijo que chocaría con nosotros en unos 4 500 millones de años. En 2025, un estudio con datos de Hubble y Gaia encontró que la probabilidad real es de <b>alrededor del 50 %</b> en los próximos 10 000 millones de años.</p>
    <h4>Pruébalo tú</h4>
    <p>Todo depende de qué tan rápido se mueve Andrómeda «de lado», algo muy difícil de medir. Elige una velocidad lateral y dale play:</p>
@@ -538,6 +638,12 @@ const CARDS = {
    ${src([['Sawala et al. 2025','https://arxiv.org/abs/2408.00064'],['van der Marel et al. 2012','https://arxiv.org/abs/1205.6864'],['van der Marel et al. 2019 (Gaia)','https://arxiv.org/abs/1805.04079']])}`,
 };
 const INFO = {
+ m33nuc:'En el centro de Triángulo no hay un agujero negro gigante. El telescopio Hubble midió cómo se mueven las estrellas del núcleo y, si hay uno, pesa menos de unos 1 500 soles (Gebhardt y colaboradores, 2001). El de Andrómeda pesa unos 140 millones de soles y el de la Vía Láctea, unos 4 millones.',
+ n604:'Una de las nubes donde nacen estrellas más grandes que se conocen: unos 1 500 años luz de ancho, encendida por más de 200 estrellas muy calientes, algunas de más de 100 veces la masa del Sol. El brillo rosado es hidrógeno iluminado por ellas. En 2024 el telescopio James Webb la fotografió en infrarrojo.',
+ n595:'Otra nube de formación de estrellas, más pequeña y más cerca del centro. Como NGC 604, brilla por el hidrógeno que encienden las estrellas recién nacidas.',
+ x7:'Un agujero negro de unas 15,7 veces la masa del Sol que gira cada 3,45 días alrededor de una estrella gigante de unas 70 masas solares. Desde aquí los vemos de canto: en cada vuelta la estrella tapa al agujero negro. Gracias a esos eclipses se pudo pesar con mucha precisión (Orosz y colaboradores, 2007).',
+ hi:'Alrededor de las estrellas hay un disco de gas hidrógeno mucho más grande, que se ve con radiotelescopios. Llega a unos 22 kpc del centro y en el borde está torcido, como el ala doblada de un sombrero. El dibujo de la torcedura es aproximado (Putman y colaboradores, 2009, con el radiotelescopio de Arecibo).',
+ antlia:'NGC 3109, la enana de Antlia, Sextans A y Sextans B forman una pequeña familia a unos 1,3 Mpc, en el borde del Grupo Local. Se alejan de nosotros con la expansión del universo, así que probablemente no están atadas a él: serían el grupo vecino más cercano.',
  mw:'Nuestra galaxia: una espiral barrada de 100 000 a 400 000 millones de estrellas. Desde aquí se ve como la vería un astrónomo de Andrómeda. Su recorrido completo, capa por capa, está en la página anterior.',
  m33:'La tercera galaxia más grande del Grupo Local: unos 60 000 años luz de diámetro y unos 40 000 millones de estrellas, sin bulbo central. Tiene NGC 604, una de las nubes donde nacen estrellas más grandes conocidas, de unos 1 500 años luz. Con cielo muy oscuro se puede ver a simple vista.',
  stream:'Una cinta de estrellas que sale de Andrómeda hacia el sureste y se aleja hasta unos 100 kpc detrás de ella. Son los restos de una galaxia que Andrómeda se tragó en los últimos 1 000 a 2 000 millones de años. Se descubrió en 2001 con el telescopio Isaac Newton.',
@@ -549,7 +655,7 @@ let cardState = null;
 function showLayerCard(l){
   cardState = {layer:l};
   $('card').style.setProperty('--c', l.c);
-  $('c-kick').textContent = `Capa ${l.n} de 4 · más allá de la Vía Láctea`; $('c-title').textContent = l.name;
+  $('c-kick').textContent = `Capa ${l.n} de ${LAYERS.length} · más allá de la Vía Láctea`; $('c-title').textContent = l.name;
   $('c-body').innerHTML = CARDS[l.id](); $('c-body').scrollTop = 0; $('card').classList.remove('min');
   if (l.id === 'choque') simUI();
 }
@@ -562,6 +668,9 @@ function showObjCard(o){
   if (o.kind === 'info'){ k = o.layer.name; h = `<p class="lead">${INFO[o.ref]}</p>` + kv({'Distancia al Sol':kpcs(dS)+' · '+ly(dS)}); }
   else if (o.kind === 'other'){ const s = o.ref; k = 'Galaxia del Grupo Local';
     h = `<p class="lead">${s.txt}.</p>${kv({'Distancia al Sol':kpcs(s.d)+' · '+ly(s.d), 'Distancia a Andrómeda':kpcs(dA)+' · '+ly(dA), 'Posición (l, b)':`${fmt(s.l,1)}°, ${fmt(s.b,1)}°`})}<p class="src">Datos: McConnachie (2012).</p>`; }
+  else if (o.kind === 'dw'){ const s = o.ref; k = 'Enana solitaria';
+    const dMW = s.v.length(), near = Math.min(dMW, dA);
+    h = `<p class="lead">${s.txt}.</p>${kv({'Tipo':`<span style="color:${DWCSS[s.t]}">●</span> ${DWNAME[s.t]}`, 'Distancia al Sol':kpcs(s.d)+' · '+ly(s.d), 'Galaxia grande más cercana':(dMW < dA ? 'Vía Láctea' : 'Andrómeda')+' · '+kpcs(near)})}<p class="src">Datos: McConnachie (2012) y lista de galaxias cercanas.</p>`; }
   else if (o.kind === 'sat'){ const s = o.ref; k = 'Satélite de Andrómeda';
     h = `<p class="lead">${s.tipo}, descubierta en ${s.y}.${s.medida ? '' : ' Su distancia aún no está bien medida: se dibuja a la distancia de Andrómeda.'}</p>${kv({'Distancia al Sol':s.medida ? kpcs(s.d)+' · '+ly(s.d) : 'sin medir con precisión', 'Distancia a Andrómeda':s.medida ? kpcs(dA)+' · '+ly(dA) : '—', 'Posición (l, b)':`${fmt(s.l,2)}°, ${fmt(s.b,2)}°`})}`; }
   $('c-kick').textContent = k; $('c-title').textContent = o.name; $('c-body').innerHTML = h + back; $('c-body').scrollTop = 0;
@@ -596,9 +705,11 @@ function simOut(){
 }
 
 
+$('c-min').onclick = () => $('card').classList.toggle('min');
+
 /* ---------- lista de capas ---------- */
 $('laylist').innerHTML = LAYERS.map(l => `<div class="lay" data-id="${l.id}" style="--c:${l.c}"><span class="n">${l.n}</span><span><b>${l.name}</b><small>${l.small}</small></span><input type="checkbox" aria-label="Mostrar ${l.name}"></div>`).join('')
-  + `<div class="sep">Después</div><div class="lay soon"><span class="n">→</span><span><b>Más allá del Grupo Local</b><small>Los grupos vecinos y el cúmulo de Virgo</small></span><span class="tag">pronto</span></div>`;
+  + `<div class="sep">Siguiente</div><a class="lay" href="../laniakea/" style="--c:#ffd27a;text-decoration:none;color:inherit"><span class="n">→</span><span><b>Más allá del Grupo Local</b><small>Grupos vecinos, el cúmulo de Virgo y Laniakea</small></span></a>`;
 const rowOf = id => document.querySelector(`.lay[data-id="${id}"]`);
 function setOn(l, on){ l.on = on; rowOf(l.id).querySelector('input').checked = on; }
 $('laylist').addEventListener('click', e => {

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Dentro de la Megabay 1 · Starbase</title>
+<meta name="description" content="Un recorrido 3D por dentro de la Megabay 1 de Starbase, donde SpaceX arma los propulsores Super Heavy: el apilado de los anillos sobre las mesas giratorias, la soldadura, la grúa, la instalación de los 33 motores Raptor y la salida por la puerta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--void:#05070c;--panel:rgba(10,14,24,.86);--line:#1e2940;--line2:#2d3c5a;--ink:#e8ecf4;--dim:#8d99b0;--faint:#5c6884;--sol:#ffb547;
+  --f-display:'Jost',Futura,system-ui,sans-serif;--f-body:'IBM Plex Sans',system-ui,sans-serif;--f-data:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:hidden;font:14px/1.5 var(--f-body)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button,a{font:inherit;color:inherit}
+.panel{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.top{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;z-index:3;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{display:inline-flex;align-items:center;padding:10px 14px;border-radius:99px;text-decoration:none;font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.back:hover{border-color:var(--sol)}
+.title{padding:9px 14px}
+.title .k{font:600 10.5px/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--sol)}
+.title h1{margin:4px 0 0;font:600 18px/1.1 var(--f-display)}
+#card{position:fixed;right:12px;top:76px;width:min(390px,calc(100% - 24px));max-height:calc(100% - 190px);overflow:auto;padding:14px 16px;z-index:3}
+#card.min .cb{display:none}
+#card .ch{display:flex;gap:10px;align-items:flex-start}
+#card .ch div{flex:1}
+#card .k{font:600 10.5px/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--sol)}
+#card h2{margin:5px 0 8px;font:600 19px/1.15 var(--f-display)}
+#card p{margin:0 0 10px;color:#ccd4e3;font-size:13.5px;line-height:1.55}
+#card .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.kv span{color:var(--dim)} .kv b{font:500 12.5px var(--f-data)}
+.note{margin:8px 0;padding:8px 10px;border:1px dashed var(--line2);border-radius:10px;color:var(--dim);font-size:12px;line-height:1.5}
+.src{color:var(--faint);font-size:11.5px} .src a{color:var(--dim)}
+#steps{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(760px,calc(100% - 24px));padding:10px 12px;z-index:3}
+#steps .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#steps button{padding:8px 12px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font:600 12px var(--f-display);cursor:pointer}
+#steps button[aria-pressed=true]{border-color:var(--sol);background:rgba(255,181,71,.14)}
+#steps button.pri{border-color:var(--sol);background:rgba(255,181,71,.2)}
+#steps .lbl{font:600 10.5px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:2}
+.tag{position:absolute;left:0;top:0;padding:4px 8px;border-radius:6px;background:rgba(6,8,14,.72);border:1px solid rgba(255,181,71,.45);font:500 12px/1.1 var(--f-display);white-space:nowrap;pointer-events:auto;cursor:pointer}
+.tag:hover{border-color:var(--sol);color:var(--sol)}
+#hint{position:fixed;left:12px;bottom:84px;color:var(--faint);font-size:11.5px;z-index:2}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--void);z-index:9;font:600 14px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);transition:opacity .6s}
+@media (max-width:760px){#card{top:auto;bottom:118px;max-height:38vh}.title h1{font-size:15px}#hint{display:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Interior 3D de la Megabay 1 de Starbase"></canvas>
+<div id="tags"></div>
+<div id="loading">Entrando a la Megabay…</div>
+<div class="top">
+  <a class="back panel" href="../ciudad/#mb1">← Starbase en 3D</a>
+  <a class="back panel" href="../../">Simulaciones</a>
+  <div class="title panel"><div class="k">Starbase · Texas</div><h1>Dentro de la Megabay 1</h1></div>
+</div>
+<aside id="card" class="panel" aria-live="polite">
+  <div class="ch"><div><div class="k" id="c-k"></div><h2 id="c-t"></h2></div><button class="x" id="c-min" type="button" aria-label="Minimizar la ficha">–</button></div>
+  <div class="cb" id="c-b"></div>
+</aside>
+<div id="hint">Arrastra para girar · rueda o pellizca para acercar · toca una etiqueta para ver qué es</div>
+<nav id="steps" class="panel" aria-label="Pasos del armado">
+  <div class="row"><span class="lbl">Así se arma</span>
+    <button type="button" data-s="0">1 · Anillos</button><button type="button" data-s="1">2 · Apilar</button><button type="button" data-s="2">3 · Soldar</button><button type="button" data-s="3">4 · 33 motores</button><button type="button" data-s="4">5 · A la plataforma</button>
+    <button type="button" class="pri" id="play">▶ Ver todo</button></div>
+</nav>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id);
+
+/* ---------- escena (metros; x = ancho del galpón, y = arriba, z = fondo → puerta) ---------- */
+// medidas del galpón: estimadas (≈ 100 m de alto según OpenStreetMap; ancho y fondo, estimaciones de la prensa especializada)
+const W = 50, D = 36, H = 96;
+const renderer = new THREE.WebGLRenderer({ canvas:$('gl'), antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;   // reflejos para que el acero parezca acero
+ scene.background = new THREE.Color('#0d1016'); scene.fog = new THREE.Fog('#0d1016', 120, 320);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 220; controls.minDistance = 4; controls.maxPolarAngle = Math.PI * 0.53;
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const tex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// materiales
+const concrete = tex(512, 512, (g, w, h) => { g.fillStyle = '#7d7f82'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++){ const v = 100 + rnd() * 50 | 0; g.fillStyle = `rgba(${v},${v},${v + 2},.25)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+  g.strokeStyle = 'rgba(40,40,40,.5)'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); g.fillStyle = 'rgba(230,190,40,.75)'; g.fillRect(0, h * 0.48, w, 6); }, [8, 6]);
+const cladding = tex(256, 256, (g, w, h) => { for (let x = 0; x < w; x += 16){ const gr = g.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, '#c9ccd0'); gr.addColorStop(.5, '#e4e6e9'); gr.addColorStop(1, '#a9adb2'); g.fillStyle = gr; g.fillRect(x, 0, 16, h); } }, [14, 10]);
+const weld = tex(64, 256, (g, w, h) => { g.fillStyle = '#cfd3d8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++){ g.fillStyle = `rgba(${rnd() < .5 ? '255,255,255' : '90,96,104'},${rnd() * .05})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 6 + rnd() * 40); } g.fillStyle = 'rgba(70,74,80,.6)'; g.fillRect(0, h - 3, w, 3); }, null);
+weld.wrapS = weld.wrapT = THREE.RepeatWrapping;
+const M = {
+  floor: new THREE.MeshStandardMaterial({ map:concrete, roughness:.85 }),
+  wall: new THREE.MeshStandardMaterial({ map:cladding, roughness:.55, metalness:.35, side:THREE.BackSide }),
+  frame: new THREE.MeshStandardMaterial({ color:0x39404a, roughness:.6, metalness:.6 }),
+  yellow: new THREE.MeshStandardMaterial({ color:0xe0a51c, roughness:.55, metalness:.2 }),
+  blue: new THREE.MeshStandardMaterial({ color:0x2a5fa8, roughness:.5, metalness:.25 }),
+  dark: new THREE.MeshStandardMaterial({ color:0x1c1f24, roughness:.7, metalness:.4 }),
+  soot: new THREE.MeshStandardMaterial({ color:0x2b2a28, roughness:.9 }),
+  copper: new THREE.MeshStandardMaterial({ color:0xb87745, roughness:.35, metalness:.85 }),
+  nozzle: new THREE.MeshStandardMaterial({ color:0x4a4d52, roughness:.35, metalness:.9, side:THREE.DoubleSide }),
+  light: new THREE.MeshStandardMaterial({ color:0xffffff, emissive:0xfff2dc, emissiveIntensity:2.2 }),
+  person: new THREE.MeshStandardMaterial({ color:0x2f6fd0, roughness:.7 }), vest: new THREE.MeshStandardMaterial({ color:0xff8a1c, roughness:.6 }),
+};
+const ss = rings => { const t = weld.clone(); t.needsUpdate = true; t.repeat.set(6, rings); return new THREE.MeshStandardMaterial({ map:t, metalness:.85, roughness:.3 }); };
+const mesh = (geo, mat, parent, x = 0, y = 0, z = 0, sh = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = sh; parent.add(m); return m; };
+
+/* ---------- el galpón ---------- */
+mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), M.floor, scene, 0, 0, 0).castShadow = false;
+// paredes y techo (el frente queda abierto debajo del dintel, donde está la puerta)
+M.wall.side = THREE.FrontSide;
+const wallP = (w, h, x, y, z, ry, rx = 0) => { const m = mesh(new THREE.PlaneGeometry(w, h), M.wall, scene, x, y, z, false); m.rotation.set(rx, ry, 0); m.receiveShadow = true; return m; };
+wallP(W, H, 0, H / 2, -D / 2, 0); wallP(D, H, -W / 2, H / 2, 0, Math.PI / 2); wallP(D, H, W / 2, H / 2, 0, -Math.PI / 2);
+wallP(W, D, 0, H, 0, 0, Math.PI / 2); wallP(W, 8, 0, H - 4, D / 2, Math.PI);
+// afuera: suelo de arena y cielo de la costa
+mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color:0xb9a98a, roughness:1 }), scene, 0, -0.05, 0).castShadow = false;
+scene.background = new THREE.Color('#9fb9d6'); scene.fog = new THREE.Fog('#9fb9d6', 160, 520);
+for (const x of [-W / 2 + .6, W / 2 - .6]) for (let z = -D / 2 + .6; z <= D / 2; z += 8.7) mesh(new THREE.BoxGeometry(1.1, H, 1.1), M.frame, scene, x, H / 2, z, false);           // columnas
+for (let y = 12; y < H; y += 12) for (const x of [-W / 2 + .7, W / 2 - .7]) mesh(new THREE.BoxGeometry(.5, .5, D), M.frame, scene, x, y, 0, false);                       // vigas
+for (let x = -W / 2 + 4; x < W / 2; x += 6) mesh(new THREE.BoxGeometry(.8, 1.6, D), M.frame, scene, x, H - 1, 0, false);                                                 // cerchas del techo
+for (let x = -18; x <= 18; x += 9) for (let z = -12; z <= 12; z += 8) mesh(new THREE.BoxGeometry(2.4, .3, 1.2), M.light, scene, x, H - 2.2, z, false);                   // lámparas
+// la puerta (al frente, z = D/2): dos hojas altas que se abren hacia los lados
+const doorL = mesh(new THREE.BoxGeometry(W / 2 - 2, H - 8, .6), new THREE.MeshStandardMaterial({ map:cladding, roughness:.5, metalness:.4 }), scene, -W / 4 + 1, (H - 8) / 2, D / 2 - .4, false);
+const doorR = doorL.clone(); doorR.position.x = W / 4 - 1; scene.add(doorR);
+// luces
+scene.add(new THREE.HemisphereLight(0xe8eef8, 0x3a3630, 0.9));
+const key = new THREE.DirectionalLight(0xfff4e6, 1.6); key.position.set(-20, 90, 30); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left:-40, right:40, top:60, bottom:-30, near:10, far:200 }); key.shadow.bias = -0.0004; scene.add(key);
+for (const x of [-15, 15]) { const p = new THREE.PointLight(0xffe7c8, 900, 120, 1.6); p.position.set(x, 60, 0); scene.add(p); }
+
+/* ---------- piezas del propulsor (radio 4,5 m; anillos de ≈ 1,83 m) ---------- */
+const R = 4.5, RING = 1.83;
+function section(rings, opts = {}){
+  const g = new THREE.Group(), h = rings * RING;
+  mesh(new THREE.CylinderGeometry(R, R, h, 48, 1, true), Object.assign(ss(rings), { side:THREE.DoubleSide }), g, 0, h / 2, 0);
+  if (opts.dome) mesh(new THREE.SphereGeometry(R * .98, 32, 12, 0, Math.PI * 2, 0, Math.PI * .28), M.nozzle, g, 0, h - R * .98 * Math.cos(Math.PI * .28) - .3, 0);
+  if (opts.fins) for (let i = 0; i < 3; i++){ const a = i / 3 * Math.PI * 2 + .3, f = mesh(new THREE.BoxGeometry(5.2, .35, 3.2), M.dark, g, Math.cos(a) * (R + 1.4), h - 3.2, Math.sin(a) * (R + 1.4)); f.rotation.y = -a; }
+  g.userData.h = h; return g;
+}
+// motores Raptor: 3 en el centro, 10 en el anillo de en medio y 20 afuera
+const RAPTOR_POS = [];
+for (let i = 0; i < 3; i++) RAPTOR_POS.push([0.85, i / 3 * Math.PI * 2]);
+for (let i = 0; i < 10; i++) RAPTOR_POS.push([2.45, i / 10 * Math.PI * 2 + .2]);
+for (let i = 0; i < 20; i++) RAPTOR_POS.push([3.85, i / 20 * Math.PI * 2]);
+function raptor(){
+  const g = new THREE.Group();
+  mesh(new THREE.CylinderGeometry(.55, .65, 1.1, 16), M.dark, g, 0, -.55, 0);                         // turbobombas y cabezal
+  mesh(new THREE.CylinderGeometry(.3, .3, .5, 12), M.copper, g, 0, -1.3, 0);                           // cámara de combustión
+  mesh(new THREE.CylinderGeometry(.32, .62, 1.6, 20, 1, true), M.nozzle, g, 0, -2.3, 0);               // tobera
+  return g;
+}
+
+/* ---------- celda 1 (adelante a la izquierda): mesa giratoria con un propulsor a medio apilar ---------- */
+const CELL1 = new THREE.Vector3(-13, 0, 6);
+const table1 = new THREE.Group(); table1.position.copy(CELL1); scene.add(table1);
+mesh(new THREE.CylinderGeometry(6.2, 6.4, 1.2, 48), M.blue, table1, 0, .6, 0);
+mesh(new THREE.CylinderGeometry(5.4, 5.4, .2, 48), M.dark, table1, 0, 1.25, 0);
+const stack = new THREE.Group(); stack.position.y = 1.35; table1.add(stack);
+const aft = section(4); stack.add(aft); mesh(new THREE.CylinderGeometry(R * 1.01, R * 1.03, 1.2, 48), M.soot, aft, 0, .6, 0);
+const STACKS = [aft]; let topY = aft.userData.h;
+for (const n of [4, 4, 4]){ const s = section(n); s.position.y = topY; stack.add(s); STACKS.push(s); topY += s.userData.h; }
+// sección siguiente, colgada de la grúa (se anima)
+const nextSec = section(4, { dome:true }); scene.add(nextSec);
+// robot de soldadura: un anillo amarillo que rodea la unión
+const welder = new THREE.Group(); scene.add(welder);
+mesh(new THREE.TorusGeometry(R + 1.3, .35, 10, 48).rotateX(Math.PI / 2), M.yellow, welder);
+for (let i = 0; i < 4; i++){ const a = i / 4 * Math.PI * 2; mesh(new THREE.BoxGeometry(.6, .9, .9), M.dark, welder, Math.cos(a) * (R + .9), 0, Math.sin(a) * (R + .9)); }
+const spark = new THREE.PointLight(0x8fd0ff, 0, 18, 2); welder.add(spark);
+const sparkDot = mesh(new THREE.SphereGeometry(.18, 8, 6), new THREE.MeshBasicMaterial({ color:0xdff4ff }), welder, R + .2, 0, 0, false);
+// andamio de trabajo junto al apilado
+const scaffold = new THREE.Group(); scaffold.position.set(CELL1.x + 9, 0, CELL1.z - 3); scene.add(scaffold);
+for (const [x, z] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) mesh(new THREE.BoxGeometry(.25, 32, .25), M.yellow, scaffold, x, 16, z);
+for (let y = 4; y < 32; y += 4) mesh(new THREE.BoxGeometry(3.6, .2, 3.6), M.frame, scaffold, 0, y, 0);
+
+/* ---------- celda 2 (al fondo): soporte de instalación de motores con un propulsor completo ---------- */
+const CELL2 = new THREE.Vector3(10, 0, -6);
+const stand = new THREE.Group(); stand.position.copy(CELL2); scene.add(stand);
+for (const a of [0, 1, 2, 3].map(i => i * Math.PI / 2 + Math.PI / 4)) mesh(new THREE.BoxGeometry(1.2, 7, 1.2), M.blue, stand, Math.cos(a) * 6.4, 3.5, Math.sin(a) * 6.4);
+mesh(new THREE.TorusGeometry(6.1, .45, 8, 40).rotateX(Math.PI / 2), M.blue, stand, 0, 7, 0);
+const booster = new THREE.Group(); booster.position.y = 7.2; stand.add(booster);
+{ let y = 0; for (const [n, o] of [[5, {}], [8, {}], [8, {}], [8, {}], [8, {}], [2, { fins:true }]]){ const s = section(n, o); s.position.y = y; booster.add(s); y += s.userData.h; } booster.userData.h = y;
+  mesh(new THREE.CylinderGeometry(R * 1.01, R * 1.03, 1.2, 48), M.soot, booster, 0, .6, 0);
+  mesh(new THREE.CircleGeometry(R * .98, 48).rotateX(Math.PI / 2), M.dark, booster, 0, .05, 0);                         // placa de los motores
+  for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(1.6, .9, 1.4), M.dark, booster, s * (R + .5), booster.userData.h - 1.6, 0);   // pines de captura
+}
+const engines = RAPTOR_POS.map(([r, a]) => { const e = raptor(); e.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); e.userData.home = e.position.clone(); booster.add(e); return e; });
+// carrito que sube los motores desde el piso
+const dolly = new THREE.Group(); stand.add(dolly);
+mesh(new THREE.BoxGeometry(2.4, .5, 3.2), M.yellow, dolly, 0, .25, 0); mesh(new THREE.CylinderGeometry(.2, .2, 3, 8), M.frame, dolly, 0, 1.75, 0);
+
+/* ---------- grúa puente bajo el techo ---------- */
+const crane = new THREE.Group(); crane.position.set(0, H - 6, 0); scene.add(crane);
+for (const z of [-D / 2 + 2, D / 2 - 2]) mesh(new THREE.BoxGeometry(W - 2, 1.2, 1.2), M.frame, scene, 0, H - 6.6, z, false);            // rieles
+mesh(new THREE.BoxGeometry(2.2, 2.6, D - 3), M.yellow, crane, 0, 0, 0);                                                               // puente
+const trolley = new THREE.Group(); crane.add(trolley); mesh(new THREE.BoxGeometry(4, 2.4, 4), M.yellow, trolley, 0, -2.2, 0);
+const cableGeo = new THREE.CylinderGeometry(.06, .06, 1, 6); cableGeo.translate(0, -.5, 0);
+const cables = [-1, 1].map(s => mesh(cableGeo, M.dark, trolley, s * .8, -3.4, 0, false));
+const hook = new THREE.Group(); scene.add(hook); mesh(new THREE.BoxGeometry(3, 1.4, 1.4), M.yellow, hook, 0, 0, 0);
+const spreader = mesh(new THREE.TorusGeometry(R + .6, .25, 8, 40).rotateX(Math.PI / 2), M.yellow, hook, 0, -5, 0);
+const slings = [0, 1, 2, 3].map(i => { const a = i * Math.PI / 2; const l = mesh(new THREE.CylinderGeometry(.05, .05, 1, 5), M.dark, hook, 0, 0, 0, false); l.userData.a = a; return l; });
+function setHook(x, y, z){ // y = altura del aro que sujeta la sección
+  crane.position.x = x; trolley.position.z = z; hook.position.set(x, y + 5, z);
+  const top = H - 6 - 3.4, len = Math.max(.1, top - (y + 5.7)); for (const c of cables){ c.scale.y = len; }
+  for (const l of slings){ const a = l.userData.a, p0 = new THREE.Vector3(0, -.7, 0), p1 = new THREE.Vector3(Math.cos(a) * (R + .6), -5, Math.sin(a) * (R + .6)), d = p1.clone().sub(p0);
+    l.position.copy(p0).add(p1).multiplyScalar(.5); l.scale.y = d.length(); l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
+}
+
+/* ---------- transporte (SPMT) y gente para la escala ---------- */
+const spmt = new THREE.Group(); spmt.position.set(-13, 0, 50); scene.add(spmt);
+mesh(new THREE.BoxGeometry(10, 1.4, 14), M.yellow, spmt, 0, 1.1, 0);
+for (let i = -3; i <= 3; i++) for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(.55, .55, .5, 14).rotateZ(Math.PI / 2), M.dark, spmt, s * 4.6, .55, i * 1.9);
+function person(x, z, rot = 0){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+  mesh(new THREE.CylinderGeometry(.2, .22, .9, 8), M.person, g, 0, .45, 0); mesh(new THREE.CylinderGeometry(.26, .24, .7, 8), M.vest, g, 0, 1.25, 0);
+  mesh(new THREE.SphereGeometry(.15, 10, 8), new THREE.MeshStandardMaterial({ color:0xc58a63 }), g, 0, 1.75, 0); mesh(new THREE.SphereGeometry(.17, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.yellow, g, 0, 1.8, 0); return g; }
+for (const [x, z, r] of [[-4, 9, .4], [-5.2, 10.5, 2], [3, -1, -1], [4, .5, 2.6], [12, 4, 0], [16.5, -2, 1.2], [-20, 12, 3], [0, 14, .8]]) person(x, z, r);
+// montacargas
+{ const g = new THREE.Group(); g.position.set(2, 0, 10); g.rotation.y = .6; scene.add(g);
+  mesh(new THREE.BoxGeometry(1.4, 1.2, 2.4), M.yellow, g, 0, .9, 0); mesh(new THREE.BoxGeometry(.1, 2.6, .1), M.dark, g, -.5, 1.6, -1.3); mesh(new THREE.BoxGeometry(.1, 2.6, .1), M.dark, g, .5, 1.6, -1.3);
+  for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.15, .1, 1.2), M.dark, g, s * .4, .2, -1.9); }
+
+/* ---------- etiquetas y fichas ---------- */
+const TAGS = [
+  { id:'mesa', t:'Mesa giratoria', p:() => CELL1.clone().add(new THREE.Vector3(0, 2.5, 6.8)) },
+  { id:'apilado', t:'Propulsor a medio apilar', p:() => CELL1.clone().add(new THREE.Vector3(0, topY * .55, 0)) },
+  { id:'soldar', t:'Robot de soldadura', p:() => welder.position.clone().add(new THREE.Vector3(R + 2, 1, 0)) },
+  { id:'grua', t:'Grúa puente', p:() => new THREE.Vector3(crane.position.x, H - 4, 8) },
+  { id:'motores', t:'33 motores Raptor', p:() => CELL2.clone().add(new THREE.Vector3(0, 4, 4)) },
+  { id:'soporte', t:'Soporte de motores', p:() => CELL2.clone().add(new THREE.Vector3(6.5, 7.5, 0)) },
+  { id:'pines', t:'Pines de captura', p:() => CELL2.clone().add(new THREE.Vector3(R + 1.5, 7.2 + booster.userData.h - 1.6, 0)) },
+  { id:'puerta', t:'Puerta', p:() => new THREE.Vector3(6, 12, D / 2 - 1) },
+  { id:'spmt', t:'Transportador (SPMT)', p:() => spmt.position.clone().add(new THREE.Vector3(0, 2.5, 0)) },
+  { id:'gente', t:'Una persona, para comparar', p:() => new THREE.Vector3(-4, 2.3, 9) },
+];
+const INFO = {
+  mesa:['Celda de apilado', 'Mesa giratoria', '<p>La Megabay 1 tiene dos mesas giratorias en sus esquinas de adelante. Sobre ellas se levanta el propulsor, sección por sección. La mesa hace girar todo el cilindro, así el robot de soldadura, que se queda quieto, recorre la unión entera.</p>'],
+  apilado:['Celda de apilado', 'Un propulsor a medio apilar', '<p>Abajo va la sección de los motores, con su falda ennegrecida. Encima se van poniendo las secciones de los tanques: primero el de oxígeno líquido y, más arriba, el de metano. Cada sección son varios anillos de acero inoxidable de 9 m de ancho, ya soldados en la Starfactory.</p>'],
+  soldar:['Soldadura', 'El robot de soldadura', '<p>Cuando la grúa baja una sección sobre la anterior, este anillo amarillo se coloca justo en la unión y la suelda mientras la mesa gira. Después se revisa la soldadura: los tanques van a estar llenos de líquidos a casi −200 °C y a mucha presión.</p>'],
+  grua:['Grúa', 'La grúa puente', '<p>Corre por rieles bajo el techo, a casi 90 m de altura. Levanta cada sección con un aro que la abraza y la sube por encima de las que ya están apiladas. Por eso el edificio tiene que ser más alto que el propulsor completo.</p>'],
+  motores:['Motores', 'Los 33 motores Raptor', '<p>Se instalan desde abajo, con el propulsor levantado en un soporte. Van en tres grupos: <b>3 en el centro</b>, <b>10 en un anillo intermedio</b> y <b>20 afuera</b>. Los 13 de adentro pueden moverse para dirigir el cohete; los 20 de afuera están fijos. Para volver a la torre, el propulsor usa 13 motores y, al final, solo los 3 del centro.</p>'],
+  soporte:['Motores', 'Soporte de instalación de motores', '<p>Sostiene al propulsor varios metros sobre el piso para que los técnicos trabajen debajo. Un carrito sube cada motor hasta su lugar.</p>'],
+  pines:['Arriba del propulsor', 'Los pines de captura', '<p>Estos dos salientes, cerca de la cima, son lo que se apoya sobre los palillos de la torre cuando el propulsor vuelve del espacio. Junto a ellos van las 3 aletas de rejilla que lo guían al caer.</p>'],
+  puerta:['Edificio', 'La puerta', '<p>El propulsor terminado sale de pie por la puerta del frente, sobre un transportador de muchas ruedas. Va primero a pruebas y luego, por la carretera 4, a la plataforma.</p>'],
+  spmt:['Transporte', 'El transportador (SPMT)', '<p>Un «transportador modular autopropulsado»: una plataforma baja con muchas ruedas que se manejan a control remoto. Lleva al propulsor de pie, despacio, desde la fábrica hasta la plataforma de lanzamiento.</p>'],
+  gente:['Escala', 'Una persona', '<p>Mide 1,8 m. El propulsor terminado mide unos 72 m: como 40 personas una encima de otra.</p>'],
+};
+const tagsEl = $('tags');
+for (const t of TAGS){ const el = document.createElement('div'); el.className = 'tag'; el.textContent = t.t; el.onclick = () => showInfo(t.id); tagsEl.appendChild(el); t.el = el; }
+const _v = new THREE.Vector3();
+function placeTags(){ for (const t of TAGS){ _v.copy(t.p()).project(camera); const ok = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05;
+  t.el.style.display = ok ? 'block' : 'none'; if (ok) t.el.style.transform = `translate(${((_v.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - _v.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-50%)`; } }
+const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+function intro(){ $('c-k').textContent = 'Starbase · fábrica'; $('c-t').textContent = 'La Megabay 1';
+  $('c-b').innerHTML = `<p>En este galpón altísimo SpaceX arma los propulsores <b>Super Heavy</b>, la primera etapa de Starship. Aquí llegan las secciones de acero desde la Starfactory, se apilan, se sueldan y se les ponen los 33 motores. También se revisan aquí los propulsores que la torre atrapó al volver.</p>
+  ${kv({'Altura':'≈ 100 m (OpenStreetMap)', 'Arma':'propulsores Super Heavy', 'Propulsor terminado':'≈ 72 m de alto · 9 m de ancho', 'Motores':'33 Raptor', 'Celdas de trabajo':'6 entre las dos Megabays'})}
+  <p>Usa los botones de abajo para ver el armado paso a paso, o toca las etiquetas.</p>
+  <div class="note">Recreación aproximada: el interior real no es público con detalle. Las mesas giratorias en las esquinas de adelante, el robot de soldadura y el soporte de motores siguen descripciones de quienes siguen la construcción; las medidas del interior son estimadas y la ubicación de cada cosa es ilustrativa.</div>
+  <p class="src">Fuentes: <a href="https://starship-spacex.fandom.com/wiki/Mega_Bay_1" target="_blank" rel="noopener">Starship SpaceX Wiki · Mega Bay 1</a> · <a href="https://en.wikipedia.org/wiki/SpaceX_Super_Heavy" target="_blank" rel="noopener">Super Heavy</a> · <a href="https://www.whataboutit.space/news/article/4f47c035-3be5-4c30-9546-169dfbcf53f3" target="_blank" rel="noopener">What About It · Gigabay</a></p>`; }
+function showInfo(id){ const [k, t, h] = INFO[id]; $('c-k').textContent = k; $('c-t').textContent = t; $('c-b').innerHTML = h + `<p><button type="button" id="c-back" style="padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:none;cursor:pointer">← La Megabay</button></p>`; $('card').classList.remove('min'); $('c-back').onclick = intro; }
+$('c-min').onclick = () => $('card').classList.toggle('min');
+intro();
+
+/* ---------- pasos animados ---------- */
+// línea de tiempo (segundos): 0-10 anillos llegan · 10-26 grúa sube y baja la sección · 26-36 soldadura · 36-58 motores · 58-74 puerta y salida
+const STEPS = [[0, 'mesa', { p:[14, 10, 16], t:[-13, 8, 6] }], [10, 'grua', { p:[18, 30, 16], t:[-8, 40, 4] }], [26, 'soldar', { p:[0, 40, 16], t:[-13, 37, 6] }], [36, 'motores', { p:[20, 2.5, 8], t:[10, 5.5, -6] }], [58, 'puerta', { p:[6, 22, 80], t:[0, 22, 0] }]];
+const T_END = 76;
+let T = 0, playing = false, flight = null;
+function flyTo(v){ flight = { t0:performance.now(), a:camera.position.clone(), b:new THREE.Vector3(...v.p), ta:controls.target.clone(), tb:new THREE.Vector3(...v.t) }; }
+function goStep(i, play){ T = STEPS[i][0]; playing = !!play; flyTo(STEPS[i][2]); showInfo(STEPS[i][1]); markStep(); }
+function markStep(){ let cur = 0; STEPS.forEach((s, i) => { if (T >= s[0]) cur = i; }); document.querySelectorAll('#steps [data-s]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === cur))); $('play').textContent = playing ? '❚❚ Pausa' : '▶ Ver todo'; }
+document.querySelectorAll('#steps [data-s]').forEach(b => b.onclick = () => goStep(+b.dataset.s, true));
+$('play').onclick = () => { if (playing){ playing = false; markStep(); return; } if (T >= T_END - .1) T = 0; let i = 0; STEPS.forEach((s, k) => { if (T >= s[0]) i = k; }); flyTo(STEPS[i][2]); playing = true; markStep(); };
+controls.addEventListener('start', () => { flight = null; });
+const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const lerp = (a, b, u) => a + (b - a) * u;
+function pose(t){
+  // 1-3: la sección siguiente sube desde el piso, cruza y baja sobre la pila; luego se suelda
+  const park = new THREE.Vector3(8, 0, 12), drop = CELL1.clone().setY(1.35 + topY);
+  let p = park.clone(), up = 0;
+  if (t < 10) p.y = 0;
+  else if (t < 14) { p.y = sm((t - 10) / 4) * (topY + 4); }
+  else if (t < 20) { const u = sm((t - 14) / 6); p.set(lerp(park.x, drop.x, u), topY + 4, lerp(park.z, drop.z, u)); }
+  else if (t < 25) { p.set(drop.x, lerp(topY + 4, drop.y, sm((t - 20) / 5)), drop.z); }
+  else p.copy(drop);
+  nextSec.position.copy(p);
+  setHook(p.x, p.y + nextSec.userData.h, p.z);
+  // soldadura en la unión
+  welder.position.set(CELL1.x, 1.35 + topY, CELL1.z); const wOn = t > 26 && t < 36;
+  welder.visible = t > 23; stack.rotation.y = wOn ? (t - 26) * .35 : stack.rotation.y; nextSec.rotation.y = stack.rotation.y;
+  spark.intensity = wOn ? 40 + Math.random() * 60 : 0; sparkDot.visible = wOn && Math.random() > .3;
+  // 4: los 33 motores suben uno por uno (primero los 20 de afuera, luego los 10 y los 3 del centro)
+  const order = [...engines.keys()].reverse(), k = (t - 37) / 20 * engines.length;
+  order.forEach((ei, n) => { const e = engines[ei], u = sm(k - n); e.visible = t > 36 ? u > 0 || n < k + 1 : true;
+    if (t <= 36) { e.position.copy(e.userData.home); e.position.y = -7.2; e.visible = false; } else { e.position.copy(e.userData.home); e.position.y = lerp(-7.0, 0, u); } });
+  const cur = Math.min(engines.length - 1, Math.max(0, Math.floor(k))); const ce = engines[order[cur]];
+  dolly.position.set(ce.userData.home.x, 0, ce.userData.home.z); dolly.visible = t > 36 && t < 58;
+  // 5: se abre la puerta y el transportador se acerca
+  const d = sm((t - 58) / 8); doorL.position.x = -W / 4 + 1 - d * (W / 2 - 3); doorR.position.x = W / 4 - 1 + d * (W / 2 - 3);
+  spmt.position.z = lerp(50, 25, sm((t - 64) / 10));                                         // el transportador llega hasta la puerta
+}
+pose(0);
+
+/* ---------- bucle ---------- */
+let last = performance.now();
+function frame(now){
+  requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing){ T += dt; if (T >= T_END){ T = T_END; playing = false; } let i = 0; STEPS.forEach((s, k) => { if (T >= s[0]) i = k; });
+    if (i !== frame.i){ frame.i = i; if (T > .1) { flyTo(STEPS[i][2]); showInfo(STEPS[i][1]); } } markStep(); }
+  pose(T);
+  if (flight){ const u = sm((now - flight.t0) / 2200); camera.position.lerpVectors(flight.a, flight.b, u); controls.target.lerpVectors(flight.ta, flight.tb, u); if (u >= 1) flight = null; }
+  controls.update(); placeTags(); renderer.render(scene, camera);
+}
+camera.position.set(21, 9, 15); controls.target.set(-9, 24, 0);
+requestAnimationFrame(frame);
+$('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
+if (location.hash === '#motores') goStep(3, false);
+window.megabay = { goStep, pose, camera, controls, setT: v => { T = v; } };
+</script>
+</body>
+</html>

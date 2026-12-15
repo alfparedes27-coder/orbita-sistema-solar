@@ -53,6 +53,9 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   `starbase/dragon/`: el interior de la Crew Dragon, desde los asientos.
   `starbase/ciudad/`: la ciudad de Starbase sobre el mapa satelital real, con el motor de `sitio/` y los edificios de OpenStreetMap
   (torres de las plataformas 1 y 2, Starship V3, Starhopper, B12 y S20 son modelos propios). En el mapa de la Tierra está en la región de Texas.
+  Botón «Despegue» (o `#despegue` / `#captura-nave`): el despegue y la captura del propulsor y la captura de la nave sobre el mapa real,
+  con trayectoria aproximada (tiempos del vuelo 5); usa el gancho `CFG.onFrame` de `sitio/motor.js`.
+  `starbase/megabay/`: el interior de la Megabay 1 (recreación aproximada): apilado, soldadura, grúa, los 33 Raptor y la salida.
 - `simulaciones/saturno/`: los anillos de Saturno con los radios de PDS Ring-Moon Systems Node (textura de 4096 px, transparencia según el ángulo,
   cara iluminada y oscura, sombra del planeta sobre los anillos y de los anillos sobre las nubes), los huecos (resonancia 2:1 de Mimas, Pan en Encke,
   Prometeo y Pandora en el anillo F), el hexágono del polo norte (~14 500 km de lado a 77° N, azul en 2013 y dorado en 2017), un recorrido dentro del anillo A

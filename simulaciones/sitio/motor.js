@@ -1296,11 +1296,14 @@ function resize() {
   L.cam.aspect = W / H; L.cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
+const FRAME_API = { CAM, cam: L.cam, WALK, pointers, geoToLocal, flyTo, exitWalk: () => WALK.on && exitWalk(), get dragging() { return pointers.size > 0; } };
 let last = performance.now(), frame = 0;
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; frame++;
   stepFly(now);
-  if (!WALK.on && !CAM.fly && !pointers.size && now - idleAt > 12000 && !selId && !TOUR.cur) CAM.az += dt * 0.02;
+  // gancho para animaciones propias de cada sitio (por ejemplo, el despegue y la captura en Starbase)
+  if (CFG.onFrame) CFG.onFrame(dt, now, FRAME_API);
+  if (!WALK.on && !CAM.fly && !pointers.size && now - idleAt > 12000 && !selId && !TOUR.cur && !(CFG.busy && CFG.busy())) CAM.az += dt * 0.02;
   const cam = L.cam;
   if (WALK.on) { stepWalk(dt, now); walkCamera(cam); }
   else {
