@@ -103,6 +103,11 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   (GM de JPL; velocidades ilustrativas), chorros más fuertes lejos de Saturno (Hedman 2013), anillo E y el paso E21 de Cassini a 49 km.
 - `simulaciones/neptuno/triton/`: Voyager 2 en Neptuno (25 ago 1989): hipérbola con las asíntotas de JPL Horizons y el paso de 4 950 km del
   resumen de JPL (giro de 54°); Tritón con elementos de JPL SSD (máximo acercamiento ≈ 40 000 km); géiseres de 8 km con deriva de 150 km.
+- `simulaciones/neptuno/arcos/`: los arcos del anillo Adams. En 3D, arcos y Galatea con los movimientos medios y las longitudes del VLT
+  (Souami et al. 2022: 820,11178 y 839,66134 °/d; Fraternité 217,43° y Galatea 259,58° el 23 ago 2016), polo de la IAU y Sol de JPL. «De cerca»: el
+  marco de los arcos con las longitudes de Voyager, la onda de 42 lóbulos y ±29,6 km (Lindblad 42:43) y los 86 sitios de la CIR, que se separan
+  0,0060 °/d de los arcos (~59° en 27 años). Brillos de 1989 a 2022 interpolados de lo que describen las observaciones; Sincerity (Webb, 2022;
+  anunciado el 16 oct 2026). Experimento: dispersión de Kepler (~3,4 años), trampa CIR y lunitas co-orbitales (péndulo ilustrativo).
 - `simulaciones/urano/anillos/`: el descubrimiento de los anillos de Urano por ocultación (10 mar 1977, KAO): geometría en el cielo con el polo
   de Urano y los radios de PDS; la caída de 7 s del anillo ε sale 39 min antes del planeta. Anchos de ε y profundidades, de Elliot et al. 1977.
 - `simulaciones/cinturon/dawn/`: Dawn en Vesta y Ceres: tramos en espiral entre posiciones reales (Standish y SBDB) con las fechas de la misión,

@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Los arcos del anillo Adams de Neptuno</title>
+<meta name="description" content="El anillo Adams de Neptuno no es parejo: su polvo se amontona en arcos que giran juntos. Míralos en 3D con su movimiento real, cómo cambiaron de 1989 a 2022, el arco nuevo Sincerity y el experimento de por qué no se desparraman (un misterio sin resolver).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la escena a pantalla completa, controles a la izquierda, explicación a la derecha (igual que las otras páginas). */
+:root{
+  --void:#03050c; --panel:rgba(8,11,22,.86); --line:#1f2843; --line2:#33406a;
+  --ink:#e8ecf8; --dim:#9aa4c2; --faint:#5f6886;
+  --acc:#8fb3ff; --acc-ink:#050a1c; --hot:#ff9a6b; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#b9ceff; --bad:#ff7a7a; --gal:#ffd27a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl,#c2{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none}
+#gl{cursor:grab}
+#c2{background:#03050c}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 16px var(--f-data);line-height:1.25}
+.t.h .n{color:var(--acc)} .t.g .n{color:var(--gal)}
+.yrs{display:flex;justify-content:space-between;font:500 10.5px var(--f-data);color:var(--faint);margin-top:-1px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.game .go[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:var(--dim)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a,.body a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.new{display:inline-block;font:600 10px var(--f-display);letter-spacing:.1em;text-transform:uppercase;background:var(--gal);color:#1a1100;border-radius:4px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,.game .long,.lg,#egame,body.v-tres #gameCerca{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+</style>
+</head>
+<body class="v-tres">
+<canvas id="gl" tabindex="0" aria-label="Neptuno, sus anillos y los arcos del anillo Adams"></canvas>
+<canvas id="c2" hidden aria-label="Los arcos de cerca, en el marco que gira con ellos"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">Neptuno · anillo Adams</div><h1>Anillos que no son anillos</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="tres" aria-pressed="true">Neptuno en 3D</button>
+    <button class="chip" data-view="cerca" aria-pressed="false">Los arcos de cerca</button>
+    <button class="chip" data-view="exp" aria-pressed="false">El experimento</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Controles" id="ctl">
+  <div id="ctlMain">
+    <h2>Fecha</h2>
+    <div class="clock" id="clock">—</div>
+    <div class="phase" id="phase">—</div>
+    <input type="range" id="tl" min="1984.5" max="2026.99" step="0.001" aria-label="Año">
+    <div class="yrs"><span>1984</span><span>1989</span><span>2003</span><span>2022</span><span>hoy</span></div>
+    <div class="row" role="group" aria-label="Velocidad del tiempo">
+      <button class="chip" id="play" aria-pressed="true">Pausa</button>
+      <button class="chip" data-spd="0.0417" aria-pressed="false">1 h/s</button>
+      <button class="chip" data-spd="0.25" aria-pressed="true">6 h/s</button>
+      <button class="chip" data-spd="5" aria-pressed="false">5 d/s</button>
+      <button class="chip" data-spd="365.25" aria-pressed="false">1 año/s</button>
+    </div>
+    <div class="row" role="group" aria-label="Saltar a una fecha">
+      <button class="chip" data-jump="1989.64">Voyager 1989</button>
+      <button class="chip" data-jump="2003.5">2003</button>
+      <button class="chip" data-jump="2016.64">2016</button>
+      <button class="chip" data-jump="2022.53">Webb 2022</button>
+      <button class="chip" data-jump="now">Hoy</button>
+    </div>
+    <div class="tm">
+      <div class="t h"><b>Arcos que se ven</b><div class="n" id="nArcs">—</div></div>
+      <div class="t g"><b>Galatea los alcanza en</b><div class="n" id="gal">—</div></div>
+    </div>
+    <div class="game" id="gameCerca">
+      <span id="gmsg" class="long">Los arcos giran alrededor de Neptuno en 10 h 32 min. Galatea, una luna que va <b>980 km más adentro</b>, es un poco más rápida y los pasa cada 18,4 días.</span>
+      <button class="chip go" id="ripple" aria-pressed="false">Ondas que deja Galatea</button>
+      <button class="chip go" id="sites" aria-pressed="false">Mostrar la «trampa» de Galatea</button>
+    </div>
+    <div class="lg" id="legend"></div>
+  </div>
+  <div id="ctlExp" hidden>
+    <h2>Suelta un arco</h2>
+    <div class="clock" id="eclock">—</div>
+    <div class="phase" id="ephase">—</div>
+    <div class="row" role="group" aria-label="Qué lo sostiene">
+      <button class="chip" data-mode="nada" aria-pressed="true">Nada</button>
+      <button class="chip" data-mode="cir" aria-pressed="false">Trampa de Galatea</button>
+      <button class="chip" data-mode="lunitas" aria-pressed="false">Lunitas escondidas</button>
+    </div>
+    <div class="row" role="group" aria-label="Velocidad del experimento">
+      <button class="chip" id="eplay" aria-pressed="true">Pausa</button>
+      <button class="chip" data-espd="10" aria-pressed="false">10 d/s</button>
+      <button class="chip" data-espd="60" aria-pressed="true">2 meses/s</button>
+      <button class="chip" data-espd="365.25" aria-pressed="false">1 año/s</button>
+      <button class="chip" id="ereset">Otra vez</button>
+    </div>
+    <div class="tm">
+      <div class="t h"><b>Largo del arco</b><div class="n" id="espan">—</div></div>
+      <div class="t"><b>Pedazos</b><div class="n" id="epieces">—</div></div>
+    </div>
+    <div class="game" id="egame"><span id="emsg">—</span></div>
+  </div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="arcos" aria-pressed="true">Los arcos</button>
+    <button data-tab="estrella" aria-pressed="false">1984</button>
+    <button data-tab="misterio" aria-pressed="false">El misterio</button>
+    <button data-tab="hoy" aria-pressed="false">El arco nuevo</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div class="lbl" id="l1"></div><div class="lbl" id="l2"></div><div class="lbl" id="l3"></div><div class="lbl" id="l4"></div><div class="lbl" id="l5"></div><div class="lbl" id="l6"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const D2R = Math.PI/180, DAY = 86400000;
+const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+/* ---------- Datos ----------
+   Anillos: PDS Rings Node (de Pater et al. 2018): Galle 42 000 km (2 000 km de ancho), Le Verrier 53 200, Lassell 55 200 (4 000 de ancho),
+   Arago 57 200, Adams 62 933 km (arcos de ~15 km de ancho, τ ≈ 0,1).
+   Movimientos medios (Souami et al. 2022, VLT 2016): arcos 820,11178 °/d; Galatea 839,66134 °/d; lo que pediría la resonancia
+   de corrotación 42:43 de Galatea (CIR): 820,11773 °/d. Posiciones el 23 ago 2016 04:25 UT: Fraternité 217,43°, Galatea 259,58°,
+   medidas desde el nodo ascendente del ecuador de Neptuno sobre el ecuador terrestre J2000.
+   Arcos en el marco que gira con ellos: longitudes de Voyager 2 (1989), tal como las resume la revisión de de Pater et al.
+   Galatea: a = 61 953 km. Oscilación radial de los arcos por la resonancia de Lindblad 42:43: 29,6 km (Porco 1991).
+   Polo y rotación de Neptuno: IAU (los mismos del simulador principal). */
+const RN = 24764, A_AD = 62933, A_GA = 61953;
+const N_ARC = 820.11178, N_GAL = 839.66134, N_CIR = 820.11773;
+const T16 = Date.UTC(2016, 7, 23, 4, 25, 22.5), L_FR16 = 217.43, L_GA16 = 259.58, FR_VOY = 252;
+const POLE_RA = 299.36, POLE_DEC = 43.46, W0 = 249.978, WD = 541.1397757;
+const RIPPLE = 29.6, M_LR = 42, N_SITES = 86;
+// arcos en el marco de los arcos (grados de Voyager): centro y ancho
+const ARCS = [
+  { id:'fr', n:'Fraternité', c:252,   w:9.6, col:'#ffffff' },
+  { id:'e1', n:'Égalité 1',  c:262.5, w:3,   col:'#d6e2ff' },
+  { id:'e2', n:'Égalité 2',  c:265.5, w:1,   col:'#c2d4ff' },
+  { id:'li', n:'Liberté',    c:278,   w:4,   col:'#ffd9b8' },
+  { id:'co', n:'Courage',    c:285,   w:1,   col:'#ffb3a0' },
+  { id:'si', n:'Sincerity',  c:244,   w:3,   col:'#ffd27a' } ];
+/* Brillo de cada arco relativo a Fraternité, año por año. Medido o descrito en la revisión de de Pater et al. (y LIRA 2026);
+   entre una fecha y otra se interpola. Las columnas: Fr, E1, E2, Li, Co, salto de Courage (°), Sincerity difuso, Sincerity arco, ancho de Fr (°). */
+const KF = [
+  [1984.5, 1, .8, .6, .7, .35, 0, 0, 0, 9.6],
+  [1989.6, 1, .8, .6, .7, .35, 0, 0, 0, 9.6],
+  [1998.5, 1, .8, .6, .75, .6, 0, 0, 0, 9.0],
+  [2002.5, 1, .95, .75, .45, .4, 4, 0, 0, 8.0],
+  [2003.5, 1, .75, .55, .21, .3, 8, 0, 0, 7.2],
+  [2005.5, 1, .75, .55, .12, .12, 8, 0, 0, 7.2],
+  [2007.5, 1, .7, .5, .05, .05, 8, 0, 0, 7.2],
+  [2009.5, 1, .7, .5, 0, 0, 8, 0, 0, 7.2],
+  [2016.6, 1, .7, .5, 0, 0, 8, 0, 0, 7.2],
+  [2021.8, 1, .5, .35, 0, 0, 8, .3, 0, 7.2],
+  [2022.53, 1, .5, .35, 0, 0, 8, .08, .45, 7.2],
+  [2027.0, 1, .5, .35, 0, 0, 8, .08, .45, 7.2] ];
+function state(y){ let i = 0; while (i < KF.length - 2 && KF[i + 1][0] < y) i++; const a = KF[i], b = KF[i + 1], f = Math.max(0, Math.min(1, (y - a[0])/(b[0] - a[0])));
+  const v = a.map((x, k) => x + (b[k] - x)*f);
+  return { fr:v[1], e1:v[2], e2:v[3], li:v[4], co:v[5], coShift:v[6], siD:v[7], si:v[8], frW:v[9] }; }
+
+/* ---------- Tiempo ---------- */
+const yearOf = ms => 1970 + (ms - Date.UTC(1970, 0, 1))/(365.2425*DAY);
+const msOf = y => Date.UTC(1970, 0, 1) + (y - 1970)*365.2425*DAY;
+const NOW = Date.now(), Y_MAX = Math.min(2026.99, yearOf(NOW) + .5);
+$('tl').max = Y_MAX;
+let tms = NOW;
+// longitudes (grados, desde el nodo) a la fecha tms
+const lArcFrame = ms => L_FR16 + N_ARC*(ms - T16)/DAY - FR_VOY;      // cuánto hay que girar el marco de Voyager para tener la longitud real
+const lGal = ms => L_GA16 + N_GAL*(ms - T16)/DAY;
+const wrap = x => ((x % 360) + 360) % 360, wrap180 = x => wrap(x + 180) - 180;
+
+/* ---------- Escena 3D ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x02030a);
+const camera = new THREE.PerspectiveCamera(40, 1, 200, 5e7);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 30000; controls.maxDistance = 900000;
+// del marco ecuatorial J2000 a three: x → x, z (norte celeste) → arriba
+const T3 = v => new THREE.Vector3(v[0], v[2], -v[1]);
+const cr = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]], nz = a => { const l = Math.hypot(...a); return a.map(x => x/l); };
+const P = [Math.cos(POLE_DEC*D2R)*Math.cos(POLE_RA*D2R), Math.cos(POLE_DEC*D2R)*Math.sin(POLE_RA*D2R), Math.sin(POLE_DEC*D2R)];
+const NODE = nz(cr([0, 0, 1], P)), ZL = cr(NODE, P);
+const BASIS = new THREE.Matrix4().makeBasis(T3(NODE), T3(P), T3(ZL));
+const QB = new THREE.Quaternion().setFromRotationMatrix(BASIS);
+// grupo «ecuador de Neptuno»: x local hacia el nodo, y local hacia el polo; la longitud λ va de x hacia −z (sentido del giro)
+const eq = new THREE.Group(); eq.quaternion.copy(QB); scene.add(eq);
+const onEq = (r, lam) => new THREE.Vector3(r*Math.cos(lam*D2R), 0, -r*Math.sin(lam*D2R));
+// el Sol (posición aproximada de Neptuno con los elementos de JPL 1800–2050)
+function sunDir(ms){ const T = ((ms - Date.UTC(2000, 0, 1, 12))/DAY)/36525, a = 30.06992276, e = .00859048, I = 1.77004347*D2R,
+  L = (-55.12002969 + 218.45945325*T), w = 44.96476227, O = 131.78422574*D2R, M = (L - w)*D2R, om = (w*D2R) - O;
+  let E = M; for (let k = 0; k < 6; k++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+  const xp = a*(Math.cos(E) - e), yp = a*Math.sqrt(1 - e*e)*Math.sin(E);
+  const x = (Math.cos(om)*Math.cos(O) - Math.sin(om)*Math.sin(O)*Math.cos(I))*xp + (-Math.sin(om)*Math.cos(O) - Math.cos(om)*Math.sin(O)*Math.cos(I))*yp;
+  const y = (Math.cos(om)*Math.sin(O) + Math.sin(om)*Math.cos(O)*Math.cos(I))*xp + (-Math.sin(om)*Math.sin(O) + Math.cos(om)*Math.cos(O)*Math.cos(I))*yp;
+  const z = (Math.sin(om)*Math.sin(I))*xp + (Math.cos(om)*Math.sin(I))*yp, ob = 23.43928*D2R;
+  const v = [-x, -(y*Math.cos(ob) - z*Math.sin(ob)), -(y*Math.sin(ob) + z*Math.cos(ob))];      // del planeta hacia el Sol, ecuatorial
+  return T3(nz(v)); }
+const sun = new THREE.DirectionalLight(0xffffff, 2.6); scene.add(sun); scene.add(new THREE.AmbientLight(0x5070a0, .4));
+{ const g = new THREE.BufferGeometry(), N = 2200, p = new Float32Array(N*3); let s = 7; const rnd = () => (s = (s*16807) % 2147483647)/2147483647;
+  for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*Math.PI*2, r = 2e7; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
+  g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x8090b0, size:1.2, sizeAttenuation:false }))); }
+// Neptuno (achatado 0,01708) con su rotación de la IAU
+const nMat = new THREE.MeshStandardMaterial({ color:0x4f7dff, roughness:1 });
+new THREE.TextureLoader().load('../../tex/neptuno.webp', t => { t.colorSpace = THREE.SRGBColorSpace; nMat.map = t; nMat.color.set(0xffffff); nMat.needsUpdate = true; });
+const nep = new THREE.Mesh(new THREE.SphereGeometry(RN, 96, 48), nMat); nep.scale.y = 1 - .01708; eq.add(nep);
+// textura de puntitos para las partículas
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.4,'rgba(255,255,255,.5)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,32,32); return new THREE.CanvasTexture(c); })();
+// anillos tenues (polvo): bandas semitransparentes
+const band = (r0, r1, col, op) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 360, 1), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending }));
+  m.rotation.x = -Math.PI/2; eq.add(m); return m; };
+band(41000, 43000, 0x8a9cc8, .10);       // Galle
+band(53200 - 50, 53200 + 50, 0xc8d4f0, .45);   // Le Verrier
+band(53200, 57200, 0x8a9cc8, .06);       // Lassell
+band(57200 - 50, 57200 + 50, 0xb0c0e8, .25);   // Arago
+band(A_AD - 8, A_AD + 8, 0xd8e0ff, .35); // Adams (la parte pareja)
+// los arcos: una nube de puntos por arco, en el marco que gira con ellos
+const arcG = new THREE.Group(); eq.add(arcG);
+let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647;
+const gauss = () => { let s = 0; for (let k = 0; k < 4; k++) s += rnd(); return (s - 2)*1.7; };
+function arcPoints(c, w, n, rad = 7.5){ const p = new Float32Array(n*3); for (let i = 0; i < n; i++){ const lam = c + (rnd() - .5)*w, r = A_AD + (rnd()*2 - 1)*rad; const v = onEq(r, lam); p.set([v.x, v.y + (rnd() - .5)*2, v.z], i*3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return g; }
+const ARC3 = {};
+for (const a of ARCS){ const pts = new THREE.Points(arcPoints(a.c, a.w, Math.round(900*a.w + 400)), new THREE.PointsMaterial({ color:a.col, size:2.4, sizeAttenuation:false, map:dotTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:1 }));
+  const holder = new THREE.Group(); holder.add(pts); arcG.add(holder); ARC3[a.id] = { pts, holder }; }
+{ const pts = new THREE.Points(arcPoints(232, 22, 6000), new THREE.PointsMaterial({ color:0xffd27a, size:2, sizeAttenuation:false, map:dotTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
+  const holder = new THREE.Group(); holder.add(pts); arcG.add(holder); ARC3.siD = { pts, holder }; }
+// lunas interiores (PDS: semieje, inclinación, radio). La fase de cada una es ilustrativa, salvo Galatea, que tiene su posición medida.
+const MOONS = [ ['Náyade', 48228, 4.73, 33, .29440, 10], ['Talasa', 50075, .17, 40, .31149, 60], ['Despina', 52526, .04, 74, .33466, 140],
+  ['Galatea', A_GA, .02, 79, 360/N_GAL, 0], ['Larisa', 73548, .21, 96, .55465, 300], ['Hipocampo', 105283, 0, 17, .95, 200], ['Proteo', 117647, .04, 208, 1.12232, 30] ];
+const moonMat = new THREE.MeshStandardMaterial({ color:0x8a8478, roughness:1 });
+const moonObjs = MOONS.map(([n, a, inc, R, P, ph]) => { const g = new THREE.Group(); g.rotation.x = inc*D2R; eq.add(g);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(Math.max(R, 1)*(n === 'Galatea' ? 9 : 6), 20, 12), n === 'Galatea' ? new THREE.MeshStandardMaterial({ color:0xffd27a, emissive:0x3a2a00, roughness:1 }) : moonMat); g.add(m);
+  const orb = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length:256 }, (_, i) => onEq(a, i/256*360))), new THREE.LineBasicMaterial({ color:n === 'Galatea' ? 0xffd27a : 0x5a6a90, transparent:true, opacity:n === 'Galatea' ? .55 : .22 }));
+  g.add(orb); return { n, a, P, ph, m }; });
+const GAL = moonObjs[3];
+
+/* ---------- Vistas, controles ---------- */
+let view = 'tres', playing = true, spd = .25, lastT = performance.now(), showRipple = false, showSites = false;
+function setYearUI(){ $('tl').value = yearOf(tms); }
+$('tl').oninput = () => { tms = msOf(+$('tl').value); };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
+function setSpd(v){ spd = v; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.spd === v)); if (!playing) $('play').click(); }
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
+document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { tms = b.dataset.jump === 'now' ? Date.now() : msOf(+b.dataset.jump); if (spd > 5) setSpd(.25); toastYear(); });
+$('ripple').onclick = () => { showRipple = !showRipple; $('ripple').setAttribute('aria-pressed', showRipple); };
+$('sites').onclick = () => { showSites = !showSites; $('sites').setAttribute('aria-pressed', showSites);
+  if (showSites){ if (view === 'tres') setView('cerca'); toast('Las rayitas son los <b>86 sitios</b> de la trampa de Galatea. Mueve la fecha de 1989 a 2016 y mira cómo se separan de los arcos.'); } };
+function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v));
+  document.body.className = 'v-' + v; $('gl').hidden = v !== 'tres'; $('c2').hidden = v === 'tres'; $('ctlMain').hidden = v === 'exp'; $('ctlExp').hidden = v !== 'exp';
+  if (v === 'exp'){ resetExp(); showTab('misterio'); } LB.forEach(l => l.style.display = 'none'); resize(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('legend').innerHTML = ARCS.map(a => `<span><i style="background:${a.col}"></i>${a.n}</span>`).join('') + '<span><i style="background:#ffd27a;border-radius:2px"></i>Galatea</span>';
+
+const LB = ['l1','l2','l3','l4','l5','l6'].map($);
+function label(el, p, txt){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1 || Math.abs(q.x) > 1.1 || Math.abs(q.y) > 1.1){ el.style.display = 'none'; return; }
+  el.style.display = ''; el.textContent = txt; el.style.transform = `translate(${(q.x*.5+.5)*innerWidth+8}px,${(-q.y*.5+.5)*innerHeight-8}px)`; }
+const c2 = $('c2'), g2 = c2.getContext('2d');
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  c2.width = innerWidth*devicePixelRatio; c2.height = innerHeight*devicePixelRatio; }
+addEventListener('resize', resize);
+// cámara inicial: mirando el anillo un poco desde arriba, con los arcos al frente
+{ const dir = new THREE.Vector3(0, .55, 1).normalize(), a = innerWidth/innerHeight; camera.position.copy(dir.applyQuaternion(QB).multiplyScalar(230000*Math.max(1, 1.25/a))); camera.up.copy(T3(P)); controls.target.set(0, 0, 0); }
+
+/* ---------- Área de dibujo 2D (vista de cerca y experimento) ---------- */
+// rectángulo libre entre los paneles
+function plotBox(){ const dpr = devicePixelRatio, mob = innerWidth < 980;
+  const ctlR = mob ? 0 : $('ctl').getBoundingClientRect().right;
+  const top = mob ? $('ctl').getBoundingClientRect().bottom + 10 : 90, bot = mob ? document.querySelector('.card').getBoundingClientRect().top - 10 : innerHeight - 30;
+  const L = (mob ? 16 : ctlR + 24), R = (mob ? innerWidth - 16 : document.querySelector('.card').getBoundingClientRect().left - 24);
+  return { x0:L*dpr, x1:R*dpr, y0:top*dpr, y1:bot*dpr, dpr }; }
+const W0L = 222, W1L = 302;            // ventana de longitudes (marco de Voyager) en la vista de cerca
+const YK = 70;                         // km hacia arriba y hacia abajo del centro del anillo
+function drawCerca(){ const b = plotBox(), g = g2, dpr = b.dpr, w = b.x1 - b.x0, h = b.y1 - b.y0; g.clearRect(0, 0, c2.width, c2.height);
+  if (w < 80 || h < 80) return;
+  const X = lam => b.x0 + (lam - W0L)/(W1L - W0L)*w, Y = dr => b.y0 + h/2 - dr/YK*(h/2)*.82;
+  const st = state(yearOf(tms)), dG = wrap(lGal(tms) - lArcFrame(tms));   // Galatea en el marco de los arcos (grados de Voyager)
+  // fondo: el anillo parejo
+  g.fillStyle = 'rgba(160,180,255,.05)'; g.fillRect(b.x0, Y(7.5), w, Y(-7.5) - Y(7.5));
+  g.strokeStyle = 'rgba(160,180,255,.18)'; g.lineWidth = dpr; g.beginPath(); g.moveTo(b.x0, Y(0)); g.lineTo(b.x1, Y(0)); g.stroke();
+  // eje de longitudes
+  g.fillStyle = '#5f6886'; g.font = `${10.5*dpr}px IBM Plex Mono, monospace`; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let L = 230; L <= 300; L += 10){ g.fillRect(X(L), b.y1 - 16*dpr, dpr, 5*dpr); g.fillText(L + '°', X(L), b.y1 - 10*dpr); }
+  const sm = innerWidth < 600;
+  g.textAlign = 'left'; g.fillText(sm ? 'longitud (marco de los arcos)' : 'longitud en el marco que gira con los arcos (grados de Voyager 2)', b.x0, b.y1 + 4*dpr);
+  // escala: 10° de largo son ~11 000 km; lo alto está estirado
+  const kmPx_x = (W1L - W0L)*1098.4/w, kmPx_y = 2*YK/(h*.82), ex = Math.round(kmPx_x/kmPx_y/10)*10;
+  g.textBaseline = 'bottom'; g.fillText(sm ? `alto estirado ~${nk(ex)} veces` : `↕ ${YK*2} km  ·  ↔ ${nk((W1L - W0L)*1098.4)} km  ·  lo alto está estirado ~${nk(ex)} veces`, b.x0, b.y0 - 4*dpr);
+  // los 86 sitios de la CIR: suponemos que en 1989 un sitio quedaba centrado en Fraternité; después se corren 0,0060 °/día
+  if (showSites){ const drift = (N_CIR - N_ARC)*(tms - msOf(1989.64))/DAY, sw = 360/N_SITES;
+    for (let k = -40; k < 40; k++){ const L0 = FR_VOY + drift + (k - .5)*sw; if (L0 < W0L - sw || L0 > W1L) continue;
+      g.fillStyle = k % 2 ? 'rgba(255,210,122,.05)' : 'rgba(255,210,122,.10)'; g.fillRect(X(L0), Y(YK*.95), X(L0 + sw) - X(L0), Y(-YK*.95) - Y(YK*.95));
+      g.strokeStyle = 'rgba(255,210,122,.45)'; g.setLineDash([3*dpr, 4*dpr]); g.beginPath(); g.moveTo(X(L0), Y(YK*.95)); g.lineTo(X(L0), Y(-YK*.95)); g.stroke(); g.setLineDash([]); }
+    g.fillStyle = '#ffd27a'; g.textBaseline = 'top'; g.textAlign = 'right';
+    g.fillText(sm ? `trampa: corrida ${nf(wrap180(drift), 0)}° desde 1989` : `sitios de la trampa (4,19° cada uno) · corridos ${nf(wrap180(drift), 1)}° desde 1989`, b.x1, b.y0 + 2*dpr); g.textAlign = 'left'; }
+  // partículas de cada arco: posición fija en el arco + la onda de Galatea (42 lóbulos, 29,6 km)
+  const vis = { fr:st.fr, e1:st.e1, e2:st.e2, li:st.li, co:st.co, si:st.si };
+  for (const a of ARCS){ const op = vis[a.id]; if (op < .01) continue; const pts = CLOSE[a.id], wd = a.id === 'fr' ? st.frW : a.w, c = a.c + (a.id === 'co' ? st.coShift : 0);
+    g.fillStyle = a.col; g.globalAlpha = Math.min(1, op);
+    for (const [u, r] of pts){ const lam = c + u*wd, rr = r + (showRipple ? -RIPPLE*Math.cos(M_LR*(lam - dG)*D2R) : 0); g.fillRect(X(lam) - dpr, Y(rr) - dpr, 2*dpr, 2*dpr); } }
+  if (st.siD > .01){ g.fillStyle = '#ffd27a'; g.globalAlpha = st.siD; for (const [u, r] of CLOSE.siD){ const lam = 232 + u*22, rr = r + (showRipple ? -RIPPLE*Math.cos(M_LR*(lam - dG)*D2R) : 0); g.fillRect(X(lam) - dpr, Y(rr) - dpr, 2*dpr, 2*dpr); } }
+  g.globalAlpha = 1;
+  // nombres
+  g.font = `600 ${(sm ? 9.5 : 11.5)*dpr}px Jost, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  for (const a of ARCS){ const op = vis[a.id]; if (a.id === 'si' && op <= .05) continue; const c = a.c + (a.id === 'co' ? st.coShift : 0); g.fillStyle = a.col; g.globalAlpha = op > .05 ? 1 : .35;
+    const yy = (a.id === 'e2' || a.id === 'co' || a.id === 'si') ? Y(YK*.75) : a.id === 'e1' ? Y(YK*.92) : Y(YK*.57); g.fillText(op > .05 ? a.n : a.n + ' (ya no)', X(c), yy); }
+  g.globalAlpha = 1;
+  // Galatea: pasa 980 km más adentro (no cabe en el dibujo): una flecha abajo
+  const gx = X(dG), inWin = dG > W0L && dG < W1L; g.fillStyle = '#ffd27a'; g.strokeStyle = '#ffd27a'; g.lineWidth = 1.5*dpr; g.textBaseline = 'bottom';
+  if (inWin){ g.beginPath(); g.arc(gx, b.y1 - 32*dpr, 6*dpr, 0, 2*Math.PI); g.fill(); g.beginPath(); g.moveTo(gx + 10*dpr, b.y1 - 32*dpr); g.lineTo(gx + 30*dpr, b.y1 - 32*dpr); g.lineTo(gx + 25*dpr, b.y1 - 36*dpr); g.stroke();
+    g.textAlign = 'center'; g.fillText('Galatea (980 km más adentro)', gx, b.y1 - 40*dpr); }
+  else { const toFr = wrap(W0L - dG)/(N_GAL - N_ARC); g.textAlign = 'left'; g.fillText(`◀ Galatea vuelve en ${nf(toFr, 1)} días`, b.x0 + 4*dpr, b.y1 - 26*dpr); }
+  g.textAlign = 'left';
+}
+// partículas fijas para la vista de cerca: u en [−0,5, 0,5] del ancho y r en km
+const CLOSE = {}; for (const a of ARCS){ CLOSE[a.id] = Array.from({ length:Math.round(160*a.w + 120) }, () => [rnd() - .5, gauss()*3]); }
+CLOSE.siD = Array.from({ length:1500 }, () => [rnd() - .5, gauss()*4]);
+
+/* ---------- El experimento ----------
+   Un arco como Fraternité (9,6° de largo, 15 km de ancho) se suelta en el anillo.
+   «Nada»: cada grano gira con la velocidad de Kepler de su radio: dλ/dt = −(3/2)·n·Δa/a. Con 15 km de ancho se desparrama en ~3,4 años.
+   «Trampa de Galatea»: 86 sitios de 4,19°; dentro de cada sitio el grano oscila como un péndulo (frecuencia ilustrativa, ~40 días).
+   «Lunitas escondidas»: cada arco tiene su propia trampa del tamaño del arco (dibujo ilustrativo del modelo de Renner y colegas, 2014). */
+let toldSpread = false, mode = 'nada', eplaying = true, espd = 60, et = 0, EP = [];
+const DN = 1.5*N_ARC/A_AD;       // grados por día por cada km de diferencia de radio
+const OMEGA = 2*Math.PI/40;      // rad/día del péndulo (ilustrativo)
+const HL = 9.6/2/.7;             // medio largo de la trampa de las lunitas (ilustrativo, algo mayor que el arco)
+function resetExp(){ et = 0; seed = 99; EP = Array.from({ length:2400 }, () => { const da = (rnd() - .5)*15, lam = FR_VOY + (rnd() - .5)*9.6; return { da, lam0:lam, lam, psi:0, v:0, k:0 }; });
+  for (const p of EP){ if (mode === 'cir'){ const sw = 360/N_SITES; p.k = Math.round((p.lam0 - FR_VOY)/sw); p.psi = (p.lam0 - (FR_VOY + p.k*sw))/sw*2*Math.PI; p.v = N_SITES*(-DN*p.da)*D2R; }
+    if (mode === 'lunitas'){ p.psi = (p.lam0 - FR_VOY)/HL*Math.PI; p.v = Math.PI/HL*(-DN*p.da); } }
+  toldSpread = false;
+  $('emsg').innerHTML = { nada:'Sin nada que lo sostenga, los granos de adentro van más rápido que los de afuera (ley de Kepler). Mira cuánto dura el arco.',
+    cir:'La idea de 1986: Galatea forma <b>86 «hoyos»</b> de 4,19° alrededor del anillo y los granos quedan atrapados. Pero Fraternité mide 9,6°: ¿cabe en un hoyo?',
+    lunitas:'Otra idea (2014): lunitas de pocos km, todavía sin ver, entre los arcos. Cada una sostiene su propio arco. <b>Es un dibujo de la idea</b>, no algo medido.' }[mode]; }
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); resetExp(); });
+$('eplay').onclick = () => { eplaying = !eplaying; $('eplay').textContent = eplaying ? 'Pausa' : 'Seguir'; $('eplay').setAttribute('aria-pressed', eplaying); };
+document.querySelectorAll('[data-espd]').forEach(b => b.onclick = () => { espd = +b.dataset.espd; document.querySelectorAll('[data-espd]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('ereset').onclick = resetExp;
+function stepExp(dt){ if (dt <= 0) return; const sw = 360/N_SITES; let n = Math.ceil(dt/2), h = dt/n;
+  for (const p of EP){
+    if (mode === 'nada'){ p.lam = p.lam0 - DN*p.da*(et + dt); continue; }
+    for (let s = 0; s < n; s++){ p.v += -OMEGA*OMEGA*Math.sin(p.psi)*h; p.psi += p.v*h; }       // péndulo (semi-implícito)
+    p.lam = mode === 'cir' ? FR_VOY + p.k*sw + p.psi/(2*Math.PI)*sw : FR_VOY + p.psi/Math.PI*HL; }
+  et += dt; }
+function drawExp(){ const b = plotBox(), g = g2, dpr = b.dpr, w = b.x1 - b.x0, h = b.y1 - b.y0; g.clearRect(0, 0, c2.width, c2.height); if (w < 80 || h < 80) return;
+  // el anillo completo como un círculo visto desde arriba
+  const cx = b.x0 + w/2, cy = b.y0 + h/2, R = Math.min(w, h)*.42, rk = R*.0022;     // rk: píxeles por km de diferencia de radio (estirado)
+  g.strokeStyle = 'rgba(160,180,255,.18)'; g.lineWidth = 15*rk*3; g.beginPath(); g.arc(cx, cy, R, 0, 2*Math.PI); g.stroke();
+  g.fillStyle = '#16204a'; g.beginPath(); g.arc(cx, cy, R*RN/A_AD, 0, 2*Math.PI); g.fill();
+  g.fillStyle = '#9aa4c2'; g.font = `600 ${12*dpr}px Jost, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Neptuno', cx, cy);
+  const ang = lam => (lam - FR_VOY + 90)*D2R;    // Fraternité arriba; el arco avanza en sentido antihorario
+  if (mode === 'cir'){ g.strokeStyle = 'rgba(255,210,122,.35)'; g.lineWidth = dpr; for (let k = 0; k < N_SITES; k++){ const a = ang(FR_VOY + (k + .5)*360/N_SITES); g.beginPath(); g.moveTo(cx + Math.cos(a)*(R - 18*dpr), cy - Math.sin(a)*(R - 18*dpr)); g.lineTo(cx + Math.cos(a)*(R + 18*dpr), cy - Math.sin(a)*(R + 18*dpr)); g.stroke(); } }
+  if (mode === 'lunitas'){ g.fillStyle = '#ffd27a'; for (const s of [-1, 1]){ const a = ang(FR_VOY + s*9.6/2*1.02); g.beginPath(); g.arc(cx + Math.cos(a)*R, cy - Math.sin(a)*R, 3.5*dpr, 0, 2*Math.PI); g.fill(); } }
+  g.fillStyle = '#ffffff'; g.globalAlpha = .75;
+  for (const p of EP){ const a = ang(p.lam), r = R + (-p.da)*rk*3; g.fillRect(cx + Math.cos(a)*r - dpr, cy - Math.sin(a)*r - dpr, 2*dpr, 2*dpr); }
+  g.globalAlpha = 1;
+  // Galatea en el borde interior (posición ilustrativa, da la vuelta relativa cada 18,4 días)
+  const aG = ang(FR_VOY + wrap((N_GAL - N_ARC)*et)), rG = R - 22*dpr; g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(cx + Math.cos(aG)*rG, cy - Math.sin(aG)*rG, 4*dpr, 0, 2*Math.PI); g.fill();
+  // medidas: largo del arco (el hueco más grande dice dónde está el borde) y pedazos
+  // ¿quién sigue atrapado? (energía del péndulo bajo la separatriz); sin trampa, todos cuentan
+  const held = mode === 'nada' ? EP : EP.filter(p => p.v*p.v/2 + OMEGA*OMEGA*(1 - Math.cos(p.psi)) < 2*OMEGA*OMEGA && Math.abs(p.psi) < Math.PI);
+  const lost = 1 - held.length/EP.length;
+  // largo: el tramo más corto que contiene el 95 % de los granos que quedan
+  const ls = held.map(p => wrap(p.lam - FR_VOY + 180)).sort((x, y) => x - y), n = ls.length, k95 = Math.max(1, Math.ceil(n*.95)); let span = 360;
+  for (let i = 0; i < n; i++){ const j = i + k95 - 1, e = j < n ? ls[j] : ls[j - n] + 360; span = Math.min(span, e - ls[i]); }
+  // pedazos: grupos de casillas de 0,5° con al menos 1 % de los granos
+  const NB = 720, hb = new Array(NB).fill(0); for (const x of ls) hb[Math.floor(x*2) % NB]++;
+  const occ = hb.map(c => c >= EP.length*.01); let pieces = 0;
+  for (let i = 0; i < NB; i++){ if (occ[i] && !occ[(i + NB - 1) % NB]) pieces++; }
+  if (mode === 'nada') pieces = 1;
+  const ring = span > 330;
+  $('espan').textContent = ring ? 'todo el anillo' : nf(span, 1) + '°'; $('epieces').textContent = ring ? '—' : Math.max(1, pieces);
+  const yrs = et/365.25; $('eclock').textContent = yrs < 1 ? `${nf(et, 0)} días después de soltarlo` : `${nf(yrs, 2)} años después de soltarlo`;
+  $('ephase').textContent = mode === 'nada' ? (ring ? 'Se desparramó: ya es un anillo parejo' : span > 30 ? 'Se está estirando' : 'Todavía es un arco') :
+    mode === 'cir' ? (pieces > 1 ? `Se partió en ${pieces} pedazos` : 'Atrapado') + (lost > .02 ? ` · se escapó ${nf(lost*100, 0)} % del polvo` : '') : 'Sostenido por las lunitas';
+  if (mode === 'nada' && ring && !toldSpread){ toldSpread = true; toast(`Sin nada que lo sostenga, el arco se volvió anillo en <b>${nf(yrs, 1)} años</b>. Los arcos reales llevan al menos 40 años: algo los sostiene.`); }
+}
+
+/* ---------- Bucle ---------- */
+let lastYearToast = 0;
+function toastYear(){ const y = yearOf(tms); const ev = [[1989.64, 'Voyager 2 fotografía <b>cinco arcos</b>: Fraternité, Égalité 1 y 2, Liberté y Courage.'],
+  [2003.5, 'En 2003, <b>Courage</b> había saltado ~8° hacia adelante y <b>Liberté</b> tenía ~30 % de su brillo.'],
+  [2009.5, 'Para 2009, Liberté y Courage <b>casi desaparecieron</b>.'], [2016.64, 'VLT (2016): se ven Fraternité y Égalité. Liberté y Courage, no.'],
+  [2021.77, 'Keck (oct 2021): aparece algo nuevo, una mancha de polvo de ~20° detrás de Fraternité.'],
+  [2022.53, 'Webb (12 jul 2022): la mancha se juntó en un <b>arco nuevo</b>, ~8° detrás de Fraternité. Se llama <b>Sincerity</b>.']];
+  let best = null; for (const e of ev) if (Math.abs(e[0] - y) < .3) best = e; if (best) toast(best[1]); }
+const EVY = [1989.64, 2003.5, 2009.5, 2016.64, 2021.77, 2022.53];
+function step(){ const now = performance.now(), rdt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  const prevY = yearOf(tms);
+  if (view !== 'exp' && playing){ tms += rdt*spd*DAY; if (yearOf(tms) > Y_MAX){ tms = msOf(1989.5); } }
+  const y = yearOf(tms); for (const e of EVY) if (prevY < e && y >= e && spd >= 5) toastYear();
+  setYearUI();
+  const d = new Date(tms), hh = String(d.getUTCHours()).padStart(2, '0'), mm = String(d.getUTCMinutes()).padStart(2, '0');
+  $('clock').textContent = `${d.getUTCDate()} ${MES[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${hh}:${mm} UT`;
+  const st = state(y);
+  const visN = ['fr','e1','e2','li','co','si'].filter(k => st[k] > .15).length;
+  $('nArcs').textContent = visN;
+  const dG = wrap(lGal(tms) - lArcFrame(tms)), ahead = wrap(W0L - dG), tG = ahead/(N_GAL - N_ARC);
+  $('gal').textContent = (dG > W0L && dG < W1L) ? '¡ahora!' : nf(tG, 1) + ' d';
+  $('phase').textContent = y < 1989 ? 'Solo se sabía por las estrellas que parpadeaban' : y < 1998 ? 'Los cinco arcos de Voyager 2' : y < 2009 ? 'Los arcos de adelante se apagan' : y < 2021.5 ? 'Quedan Fraternité y Égalité' : 'Nace un arco nuevo: Sincerity';
+  if (view === 'tres'){
+    sun.position.copy(sunDir(tms));
+    nep.rotation.y = wrap(W0 + WD*(tms - Date.UTC(2000, 0, 1, 12))/DAY)*D2R;
+    arcG.rotation.y = lArcFrame(tms)*D2R;
+    const ops = { fr:st.fr, e1:st.e1, e2:st.e2, li:st.li, co:st.co, si:st.si, siD:st.siD };
+    for (const k in ARC3){ ARC3[k].pts.material.opacity = Math.min(1, ops[k]); ARC3[k].pts.visible = ops[k] > .01; }
+    ARC3.co.holder.rotation.y = st.coShift*D2R;
+    ARC3.fr.holder.scale.setScalar(1);       // el ancho de Fraternité cambia poco en 3D; se nota en la vista de cerca
+    for (const m of moonObjs){ const lam = m.n === 'Galatea' ? lGal(tms) : m.ph + 360*((tms - T16)/DAY)/m.P; m.m.position.copy(onEq(m.a, wrap(lam))); }
+    controls.update(); renderer.render(scene, camera);
+    const fr = onEq(A_AD, wrap(lArcFrame(tms) + FR_VOY)).applyQuaternion(QB), si = onEq(A_AD, wrap(lArcFrame(tms) + 244)).applyQuaternion(QB), co = onEq(A_AD, wrap(lArcFrame(tms) + 285 + st.coShift)).applyQuaternion(QB);
+    label(LB[0], new THREE.Vector3(0, RN*1.05, 0).applyQuaternion(QB), 'Neptuno');
+    label(LB[1], fr, 'Fraternité');
+    label(LB[2], st.co > .15 ? co : null, 'Courage');
+    label(LB[3], st.si > .15 ? si : null, 'Sincerity');
+    label(LB[4], GAL.m.getWorldPosition(new THREE.Vector3()), 'Galatea');
+    label(LB[5], onEq(A_AD, wrap(lArcFrame(tms) + 70)).applyQuaternion(QB), 'anillo Adams');
+  } else if (view === 'cerca'){ drawCerca(); }
+  else { if (eplaying) stepExp(rdt*espd); drawExp(); }
+  requestAnimationFrame(step); }
+
+/* ---------- Textos ---------- */
+const TXT = {
+arcos: () => `<h3>Un anillo con grumos</h3>
+<p>Neptuno tiene <b>cinco anillos</b> muy oscuros y finos: Galle, Le Verrier, Lassell, Arago y Adams. Llevan los nombres de los astrónomos que ayudaron a encontrar Neptuno.</p>
+<p>El de afuera, <b>Adams</b>, es raro: casi todo es un hilo de polvo muy tenue, pero en un lado el polvo se amontona en <b>arcos</b> de unos 15 km de ancho y miles de km de largo. Los arcos dan la vuelta a Neptuno todos juntos, como vagones de un tren, en <b>10 h 32 min</b>.</p>
+<p>Sus descubridores les pusieron nombres del lema de la Revolución francesa: <b>Liberté</b> (libertad), <b>Égalité</b> (igualdad, que son dos) y <b>Fraternité</b> (fraternidad), más <b>Courage</b> (valor). Voyager 2 los fotografió de cerca en agosto de 1989.</p>
+<h4>Lo raro</h4>
+<p>Un arco de polvo no debería durar. Los granos de adentro giran un poquito más rápido que los de afuera, así que el arco se estira hasta volverse un anillo parejo en <b>unos 3,4 años</b>. Pruébalo en <b>El experimento</b>.</p>
+<p>Los arcos llevan al menos 40 años ahí. Algo los sostiene… pero <b>todavía no se sabe bien qué</b>.</p>
+<p class="note">Prueba: en <b>Neptuno en 3D</b> pon 6 h/s y mira a Galatea, la luna dorada, alcanzar a los arcos. Luego toca <b>Voyager 1989</b>, <b>2003</b> y <b>Webb 2022</b>.</p>`,
+estrella: () => `<h3>Encontrados sin verlos</h3>
+<p>Antes de Voyager 2 nadie había visto los anillos de Neptuno: son demasiado oscuros y están a 4 500 millones de km.</p>
+<p>Se buscaban como en Urano: mirando una <b>estrella</b> justo cuando Neptuno pasa por delante. Si hay un anillo, la estrella parpadea antes de esconderse detrás del planeta, y otra vez al salir.</p>
+<p>Pasaba algo raro: a veces la estrella parpadeaba de un lado de Neptuno y <b>del otro no</b>. Si fuera un anillo completo, parpadearía en los dos lados.</p>
+<p>El <b>22 de julio de 1984</b>, desde el observatorio La Silla, en Chile, se vio un parpadeo claro de un solo lado. Lo midieron Patrice Bouchet, Reinhold Häfner y Jean Manfroid, dentro de un programa de equipos de París (André Brahic, Bruno Sicardy, Françoise Roques) y de Estados Unidos (William Hubbard, en Cerro Tololo).</p>
+<p>La conclusión fue: hay material, pero <b>no da toda la vuelta</b>. Eran pedazos de anillo: «arcos». En 1989 Voyager 2 confirmó que hay un anillo completo y muy tenue, con arcos brillantes en un lado.</p>
+<p>La página <a href="../../urano/anillos/">La estrella que parpadeó</a> muestra cómo funciona este truco con los anillos de Urano.</p>`,
+misterio: () => `<h3>¿Qué sostiene a los arcos?</h3>
+<p>Desde 1986 la explicación favorita fue <b>Galatea</b>, una luna de ~160 km que gira 980 km más adentro que el anillo.</p>
+<h4>La idea de la trampa (1986)</h4>
+<p>Cada vez que Galatea pasa, da un tironcito a los granos. Con el ritmo justo (la resonancia <b>42:43</b>), los tirones forman <b>86 «hoyos»</b> alrededor del anillo, de 4,19° cada uno. Un grano dentro de un hoyo se mece de un lado a otro sin salirse.</p>
+<h4>Por qué no alcanza</h4>
+<ul><li><b>El ritmo no coincide.</b> Si la trampa sostuviera los arcos, girarían a 820,11773° por día. Las medidas dan <b>820,11178° por día</b>. La diferencia parece minúscula, pero en 27 años son ~59°: los arcos ya no estarían en los hoyos. Esto se notó con Hubble y con un telescopio de Hawái en 1998. Mira <b>Los arcos de cerca</b> con la trampa encendida y mueve la fecha.</li>
+<li><b>Fraternité no cabe.</b> Mide ~9,6°, más del doble que un hoyo. En el experimento, la trampa lo parte en pedazos.</li></ul>
+<h4>Otras ideas</h4>
+<p>Una versión distinta de la resonancia (Namouni y Porco, 2002) tampoco encaja con el ritmo medido. La idea que todavía funciona es de Renner y colegas (2014): <b>lunitas</b> de pocos km, entre los arcos, que nadie ha visto todavía.</p>
+<p>El estudio más nuevo que leímos (Souami y colegas, 2022) dice que ningún modelo de la resonancia 42:43 explica los arcos. <b>Es un problema abierto.</b></p>
+<p class="note">Galatea sí deja una marca segura: hace <b>ondular</b> los arcos ±29,6 km, con 42 ondas alrededor del anillo (la resonancia de Lindblad 42:43). Eso se midió con Voyager 2.</p>`,
+hoy: () => `<h3><span class="new">2026</span>Un arco nuevo: Sincerity</h3>
+<p>Los arcos <b>cambian</b> mientras los miramos:</p>
+<ul><li><b>1998–2003:</b> Courage saltó unos 8° hacia adelante y Liberté se fue apagando.</li>
+<li><b>2009:</b> Liberté y Courage casi desaparecieron.</li>
+<li><b>2016:</b> el VLT (Chile) solo ve Fraternité y Égalité.</li>
+<li><b>Oct 2021:</b> el telescopio Keck (Hawái) ve aparecer polvo nuevo, una mancha de ~20° detrás de Fraternité.</li>
+<li><b>12 jul 2022:</b> el telescopio espacial <b>Webb</b> ve que esa mancha se juntó en un arco nuevo, ~8° detrás de Fraternité.</li></ul>
+<p>Se anunció el <b>16 de octubre de 2026</b>. Lo encontró un equipo de París y Estados Unidos (Souami, de Pater, Renner, Hedman, Sicardy, El Moutamid y Showalter). Se llama <b>Sincerity</b> (sinceridad).</p>
+<p>Una idea es que el polvo de los arcos de adelante se está <b>mudando</b> hacia atrás, pero falta comprobarlo.</p>
+<p class="note">Para el dibujo, Sincerity se pone ~8° detrás del centro de Fraternité con 3° de largo. Su posición y largo exactos todavía no están publicados en las fuentes que leímos. Después de julio de 2022 no hay imágenes publicadas: el estado de «hoy» repite el de 2022.</p>`,
+datos: () => `<h3>Datos y fuentes</h3>
+<h4>Lo que es medido</h4>
+<div class="kv">
+<span>Radio del anillo Adams</span><b>62 933 km</b>
+<span>Ancho de los arcos</span><b>~15 km</b>
+<span>Galatea (semieje)</span><b>61 953 km</b>
+<span>Giro de los arcos</span><b>820,11178 °/día</b>
+<span>Giro de Galatea</span><b>839,66134 °/día</b>
+<span>Lo que pide la trampa 42:43</span><b>820,11773 °/día</b>
+<span>Galatea alcanza a los arcos</span><b>cada 18,42 días</b>
+<span>Onda de Galatea</span><b>±29,6 km, 42 lóbulos</b>
+<span>Sitios de la trampa</span><b>86, de 4,19°</b>
+<span>Masa de Galatea</span><b>2,12 × 10¹⁸ kg</b>
+</div>
+<ul><li>Las posiciones de los arcos y de Galatea en 3D salen de las medidas del VLT del 23 ago 2016 (Fraternité 217,43°, Galatea 259,58°) y de esos giros. Las longitudes se miden desde el nodo del ecuador de Neptuno (polo de la IAU), y el Sol, de la órbita de JPL.</li>
+<li>Los arcos en el marco que gira con ellos: longitudes de Voyager 2 (Fraternité 247–257°, Égalité 1 261–264°, Égalité 2 265–266°, Liberté 276–280°, Courage 284,5–285,5°).</li></ul>
+<h4>Lo que es aproximado o ilustrativo</h4>
+<ul><li><b>El brillo año por año.</b> Sale de lo que describen las observaciones: Liberté a ~75 % de Fraternité en 1998 y a ~30 % de su brillo en 2003; Égalité ~20 % más débil que Fraternité en 2007–2009; Liberté y Courage casi idos en 2009; Fraternité ~25 % más corto que en 1989. Entre esas fechas se interpola.</li>
+<li><b>Courage:</b> no se sabe cuándo exactamente saltó; aquí se mueve poco a poco entre 1998 y 2003.</li>
+<li><b>Sincerity:</b> se dibujó como se explica en «El arco nuevo».</li>
+<li><b>La trampa:</b> en <b>Los arcos de cerca</b> se supone que en 1989 un hoyo estaba centrado en Fraternité; en el experimento, cuánto tarda un grano en mecerse (~40 días) es ilustrativo.</li>
+<li><b>Las lunitas:</b> son un dibujo de la idea; nadie las ha visto.</li>
+<li><b>Las otras lunas:</b> su lugar en la órbita es ilustrativo (sus distancias e inclinaciones son de la tabla de PDS).</li></ul>
+<h4>Fuentes</h4>
+<ul class="src">
+<li><a href="https://www.aanda.org/articles/aa/pdf/2022/01/aa41598-21.pdf" target="_blank" rel="noopener">Souami y colegas (2022) · Los arcos de Neptuno con VLT/SPHERE (A&amp;A 657, A134)</a></li>
+<li><a href="https://arxiv.org/pdf/1906.11728" target="_blank" rel="noopener">de Pater, Renner, Showalter y Sicardy · The rings of Neptune (revisión)</a></li>
+<li><a href="https://lira.observatoiredeparis.psl.eu/Discovery-of-a-new-arc-in-one-of-Neptune-s-rings" target="_blank" rel="noopener">Observatorio de París (LIRA), 16 oct 2026 · Descubren un arco nuevo en un anillo de Neptuno</a></li>
+<li><a href="https://pds-rings.seti.org/neptune/neptune_rings_table.html" target="_blank" rel="noopener">PDS Rings Node · Los anillos de Neptuno</a></li>
+<li><a href="https://pds-rings.seti.org/neptune/neptune_satellites_table.html" target="_blank" rel="noopener">PDS Rings Node · Las lunas interiores</a></li>
+<li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html" target="_blank" rel="noopener">NASA NSSDC · Ficha de los anillos de Neptuno</a></li>
+<li><a href="https://science.nasa.gov/missions/webb/new-webb-image-captures-clearest-view-of-neptunes-rings-in-decades/" target="_blank" rel="noopener">NASA · La imagen de Webb de los anillos de Neptuno (2022)</a></li>
+<li><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL · Posiciones aproximadas de los planetas</a></li>
+</ul>`
+};
+function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab('arcos');
+let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5600); }
+window.__arcs = { setView, get tms(){ return tms; }, set tms(v){ tms = v; }, pause(){ playing = false; eplaying = false; }, state, lGal, lArcFrame, stepExp, get EP(){ return EP; }, setMode(m){ document.querySelector(`[data-mode=${m}]`).click(); } };
+resize(); requestAnimationFrame(step);
+</script>
+</body>
+</html>
