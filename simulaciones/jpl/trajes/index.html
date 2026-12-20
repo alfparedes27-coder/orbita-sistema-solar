@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Sala de trajes espaciales · JPL</title>
-<meta name="description" content="La línea del tiempo de los trajes espaciales en 3D: cada traje en su pedestal, pieza por pieza, con sus capas, sus datos reales y una simulación de cómo se presuriza.">
+<meta name="description" content="Un museo 3D de los trajes espaciales que se puede recorrer a pie o con gafas de realidad virtual: cada traje en su pedestal con su ficha (masa, presión, autonomía), regla de 2 m, pieza por pieza, capas, historia y una tabla para compararlos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -99,7 +99,20 @@ button{font-family:var(--f-body)}
 .soonbox{border:1px dashed var(--line2);border-radius:10px;padding:12px;color:var(--dim)}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--bot));z-index:7;padding:7px 12px;font-size:12.5px;color:var(--dim);margin-left:calc(var(--pw) / -2 - 6px);white-space:nowrap}
 
+/* recorrido a pie (y realidad virtual) */
+.walkbtn{background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:99px;padding:8px 13px;font:600 12.5px var(--f-display);cursor:pointer}
+.walkbtn[aria-pressed=true]{background:var(--acc);color:#1a1100}
+#vrslot button{position:static!important;left:auto!important;bottom:auto!important;width:auto!important;padding:8px 13px!important;border-radius:99px!important;font:600 12.5px var(--f-display)!important;border:1px solid #9cc6ff!important;background:rgba(10,14,22,.9)!important;color:#d8e9ff!important;opacity:1!important}
+#joy{position:fixed;left:22px;bottom:calc(96px + var(--bot));width:116px;height:116px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(10,14,22,.45);z-index:8;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,181,71,.85)}
+.cmp{width:100%;border-collapse:collapse;font-size:12px}
+.cmp th,.cmp td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{font:600 11px var(--f-display);color:var(--dim);letter-spacing:.04em;position:sticky;top:-12px;background:#0b0f18}
+.cmp td b{font:600 12.5px var(--f-display)} .cmp tr[aria-current=true] td{background:rgba(255,181,71,.08)}
+.cmp .t{font:500 10.5px var(--f-data);padding:1px 5px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}
+.cmp .t.eva{color:#7ee2a8;border-color:#2f6b4f} .cmp .t.iva{color:#9cc6ff;border-color:#2e4a6e}
 @media (max-width:860px){
+  #joy{bottom:calc(46vh + 64px)}
   :root{--pw:0px}
   .top{right:16px}
   .count{display:none}
@@ -121,9 +134,12 @@ button{font-family:var(--f-body)}
 
 <div class="top">
   <a class="back panel" href="../">← JPL · NASA</a>
-  <div class="title panel"><div class="kick">Sala 01 · Línea del tiempo</div><h1>Trajes espaciales</h1></div>
+  <div class="title panel"><div class="kick">Sala 01 · Museo en 3D</div><h1>Trajes espaciales</h1></div>
+  <button class="walkbtn" id="walkbtn" type="button" aria-pressed="false" title="Caminar por la sala en primera persona">🚶 Recorrido a pie</button>
+  <span id="vrslot"></span>
   <div class="count panel" id="count"></div>
 </div>
+<div id="joy" hidden aria-label="Palanca para caminar"><i></i></div>
 
 <div class="gauge panel" id="gauge" hidden aria-live="polite">
   <div class="k" id="gk">Presión del traje</div>
@@ -140,6 +156,7 @@ button{font-family:var(--f-body)}
     <button role="tab" data-t="capas">Capas</button>
     <button role="tab" data-t="datos">Datos</button>
     <button role="tab" data-t="historia">Historia</button>
+    <button role="tab" data-t="comparar">Comparar</button>
   </div>
   <div class="body" id="body"></div>
 </aside>
@@ -152,6 +169,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 const $=id=>document.getElementById(id);
 const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -173,7 +191,7 @@ const camera=new THREE.PerspectiveCamera(32,1,0.05,80);
 camera.position.set(0,2.2,9);
 const controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.dampingFactor=.08;
-controls.minDistance=.7; controls.maxDistance=11; controls.maxPolarAngle=Math.PI*.56;
+controls.minDistance=.7; controls.maxDistance=16; controls.maxPolarAngle=Math.PI*.56;
 controls.target.set(0,1.2,0);
 
 scene.add(new THREE.HemisphereLight(0x9fb4d8,0x0b0d12,.35));
@@ -1333,19 +1351,83 @@ const SUITS=[
 ];
 
 /* ================= LA SALA ================= */
-const STEP=2.3, N=SUITS.length;
-const posOf=i=>{ const x=(i-(N-1)/2)*STEP; return V3(x,0,-.03*x*x); };
-const floor=new THREE.Mesh(new THREE.CircleGeometry(30,80),new THREE.MeshPhysicalMaterial({color:0x0a0d14,roughness:.32,metalness:.25,clearcoat:.4,clearcoatRoughness:.4}));
-floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const STEP=3.4, N=SUITS.length;
+const posOf=i=>{ const x=(i-(N-1)/2)*STEP; return V3(x,0,-.012*x*x); };
+// la sala: 32 × 17 m, techo a 6,5 m; piso de baldosas grandes pulidas
+const ROOM={x0:-21,x1:21,z0:-6.6,z1:10.4,h:6.5};
+const tileTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=512; const g=c.getContext('2d'), r=rng(9);
+  g.fillStyle='#10141c'; g.fillRect(0,0,512,512);
+  for(let i=0;i<5000;i++){ const v=14+r()*10|0; g.fillStyle=`rgba(${v+6},${v+9},${v+14},.35)`; g.fillRect(r()*512,r()*512,2,2); }
+  g.strokeStyle='rgba(0,0,0,.65)'; g.lineWidth=3; g.strokeRect(0,0,512,512);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(21,8.5); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; })();
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(ROOM.x1-ROOM.x0,ROOM.z1-ROOM.z0),new THREE.MeshPhysicalMaterial({map:tileTex,color:0xb9c0cc,roughness:.28,metalness:.2,clearcoat:.55,clearcoatRoughness:.25}));
+floor.rotation.x=-Math.PI/2; floor.position.set(0,0,(ROOM.z0+ROOM.z1)/2); floor.receiveShadow=true; scene.add(floor);
+{ const wallTex=(()=>{ const c=document.createElement('canvas'); c.width=512; c.height=512; const g=c.getContext('2d');
+    g.fillStyle='#0d121b'; g.fillRect(0,0,512,512); g.strokeStyle='#1b2333'; g.lineWidth=4; for(let x=0;x<=512;x+=128) { g.beginPath(); g.moveTo(x,0); g.lineTo(x,512); g.stroke(); }
+    g.fillStyle='#141b28'; g.fillRect(0,440,512,72);
+    const t=new THREE.CanvasTexture(c); t.wrapS=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; return t; })();
+  const wm=(rx)=>{ const t=wallTex.clone(); t.needsUpdate=true; t.repeat.set(rx,1); return new THREE.MeshStandardMaterial({map:t,roughness:.82,metalness:.05}); };
+  const W=ROOM.x1-ROOM.x0, D=ROOM.z1-ROOM.z0, H=ROOM.h, cz=(ROOM.z0+ROOM.z1)/2;
+  const wall=(w,x,z,ry)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,H),wm(w/4)); m.position.set(x,H/2,z); m.rotation.y=ry; m.receiveShadow=true; scene.add(m); };
+  wall(W,0,ROOM.z0,0); wall(W,0,ROOM.z1,Math.PI); wall(D,ROOM.x0,cz,Math.PI/2); wall(D,ROOM.x1,cz,-Math.PI/2);
+  const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({color:0x07090d,roughness:.9})); ceil.rotation.x=Math.PI/2; ceil.position.set(0,H,cz); scene.add(ceil);
+  // líneas de luz en el techo
+  const strip=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xe8f0ff,emissiveIntensity:1.6});
+  for(const z of [-3,1.5,6]) { const m=new THREE.Mesh(new THREE.BoxGeometry(W-4,.05,.14),strip); m.position.set(0,H-.03,z); scene.add(m); }
+  // título en la pared de atrás
+  const c=document.createElement('canvas'); c.width=2048; c.height=256; const g=c.getContext('2d');
+  g.fillStyle='#ffb547'; g.font='600 64px Jost, sans-serif'; g.fillText('SALA 01 · LÍNEA DEL TIEMPO',40,90);
+  g.fillStyle='#eceef4'; g.font='700 120px Jost, sans-serif'; g.fillText('Trajes espaciales 1961 → hoy',40,215);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  const title=new THREE.Mesh(new THREE.PlaneGeometry(12,1.5),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false})); title.scale.setScalar(.7); title.position.set(0,5.75,ROOM.z0+.02); scene.add(title);
+  scene.fog.near=18; scene.fog.far=60;
+}
 const plateTex=(s)=>{ const c=document.createElement('canvas'); c.width=512; c.height=160; const g=c.getContext('2d');
   g.fillStyle='#0c111c'; g.fillRect(0,0,512,160); g.fillStyle=s.soon?'#5f6983':'#ffb547'; g.font='600 58px Jost, sans-serif'; g.fillText(String(s.year),26,66);
   g.fillStyle=s.soon?'#7a849c':'#eceef4'; g.font='600 44px Jost, sans-serif'; g.fillText(s.name,26,124);
   if(s.soon){ g.fillStyle='#5f6983'; g.font='500 26px "IBM Plex Mono", monospace'; g.fillText('PRÓXIMAMENTE',300,62); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; };
 const pedMat=new THREE.MeshPhysicalMaterial({color:0x151a26,roughness:.35,metalness:.4,clearcoat:.6});
+/* Ficha comparable de cada traje. Solo cifras publicadas (las mismas de la pestaña «Datos», con sus fuentes); «no publicada» si no hay. */
+const COMP={
+ mercury:{pais:'EE. UU.',fl:'us',tipo:'iva',uso:'Dentro de la cápsula: protege si la cabina pierde presión',masa:'~9–10 kg',pres:'~3,7 psi, solo si la cabina se despresuriza',aut:'—'},
+ gemini:{pais:'EE. UU.',fl:'us',tipo:'eva',uso:'Primeras caminatas de EE. UU., atado a la nave',masa:'~16 kg',pres:'~3,7 psi',aut:'oxígeno por un umbilical de ~7,6 m'},
+ a7l:{pais:'EE. UU.',fl:'us',tipo:'eva',uso:'Caminar sobre la Luna',masa:'34,5 kg (~91 kg con la mochila)',pres:'3,7–3,8 psi (≈ 26 kPa)',aut:'4 h (Apollo 11–14) · 8 h (15–17)'},
+ sokol:{pais:'URSS / Rusia',fl:'ru',tipo:'iva',uso:'Despegue y regreso en la Soyuz; rescate si hay fuga',masa:'~10 kg',pres:'~0,4 atm sobre la cabina (no oficial)',aut:'~2 h en vacío'},
+ orlan:{pais:'URSS / Rusia',fl:'ru',tipo:'eva',uso:'Caminatas desde las estaciones; se entra por la espalda',masa:'~110 kg',pres:'~0,4 atm (≈ 40 kPa · 5,8 psi)',aut:'~7 h'},
+ emu:{pais:'EE. UU.',fl:'us',tipo:'eva',uso:'Caminatas desde el transbordador y la Estación',masa:'~145 kg con mochila y SAFER',pres:'4,3 psi (29,6 kPa)',aut:'hasta 7 h + 30 min de reserva'},
+ aces:{pais:'EE. UU.',fl:'us',tipo:'iva',uso:'Despegue y regreso del transbordador; escape en paracaídas',masa:'~14 kg (~41 kg con paracaídas)',pres:'~3,5 psi',aut:'~10 min de oxígeno propio'},
+ feitian:{pais:'China',fl:'cn',tipo:'eva',uso:'Caminatas desde Tiangong; se entra por la espalda',masa:'~120 kg (2008) · ~130 kg (actual)',pres:'no publicada',aut:'4 h (2008) · 8 h (actual)'},
+ spacex:{pais:'EE. UU. (privado)',fl:'us',tipo:'iva',uso:'Despegue y regreso en la Dragon',masa:'no publicada',pres:'no publicada',aut:'—'},
+ boeing:{pais:'EE. UU. (privado)',fl:'us',tipo:'iva',uso:'Despegue y regreso en la Starliner',masa:'~9 kg con accesorios (NASA)',pres:'no publicada',aut:'—'},
+ axemu:{pais:'EE. UU. (privado)',fl:'us',tipo:'eva',uso:'Caminar en el polo sur de la Luna (Artemis)',masa:'no publicada',pres:'no publicada',aut:'al menos 8 h'},
+};
+const TIPO={eva:'SALE AL ESPACIO (EVA)',iva:'SOLO DENTRO DE LA NAVE (IVA)'};
+function wrapText(g,txt,x,y,w,lh,max=99){ const words=txt.split(' '); let line='', n=0; for(const wd of words){ const t=line?line+' '+wd:wd; if(g.measureText(t).width>w&&line){ g.fillText(line,x,y); y+=lh; line=wd; if(++n>=max) return y; } else line=t; } if(line) g.fillText(line,x,y); return y+lh; }
+function totemTex(s){
+  const c=document.createElement('canvas'); c.width=1000; c.height=1600; const g=c.getContext('2d'), d=COMP[s.id];
+  const gr=g.createLinearGradient(0,0,0,1600); gr.addColorStop(0,'#141b29'); gr.addColorStop(1,'#0b0f17'); g.fillStyle=gr; g.fillRect(0,0,1000,1600);
+  g.fillStyle='#ffb547'; g.fillRect(0,0,1000,10);
+  g.fillStyle='#ffb547'; g.font='600 92px Jost, sans-serif'; g.fillText(String(s.year),60,140);
+  g.fillStyle='#eceef4'; g.font='700 84px Jost, sans-serif'; wrapText(g,s.name,60,250,880,90,2);
+  // bandera y país
+  const fc=flagTex(d.fl).image; g.drawImage(fc,60,320,114,60); g.fillStyle='#c9cfdc'; g.font='500 44px "IBM Plex Sans", sans-serif'; g.fillText(d.pais,196,366);
+  // tipo
+  g.fillStyle=d.tipo==='eva'?'#1f4a37':'#1d3452'; g.fillRect(60,420,880,74); g.fillStyle=d.tipo==='eva'?'#8ff0bd':'#a9d1ff'; g.font='600 40px Jost, sans-serif'; g.fillText(TIPO[d.tipo],84,472);
+  g.fillStyle='#dfe3ec'; g.font='400 42px "IBM Plex Sans", sans-serif'; let y=wrapText(g,d.uso,60,570,880,56,3)+20;
+  const row=(k,v)=>{ g.fillStyle='#8d96ab'; g.font='500 34px "IBM Plex Mono", monospace'; g.fillText(k.toUpperCase(),60,y); y+=56; g.fillStyle='#ffffff'; g.font='600 46px "IBM Plex Sans", sans-serif'; y=wrapText(g,v,60,y,880,56,2)+26; };
+  row('Masa',d.masa); row('Presión dentro',d.pres); row('Autonomía',d.aut);
+  g.fillStyle='#6b7590'; g.font='400 32px "IBM Plex Sans", sans-serif'; wrapText(g,'Datos publicados, con fuentes en la pestaña «Datos». Toca el traje para ver cada pieza.',60,1530,880,40,2);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
+let _ruler=null;
+function rulerTex(){ if(_ruler) return _ruler; const c=document.createElement('canvas'); c.width=96; c.height=1696; const g=c.getContext('2d');
+  // 2 m desde la parte de arriba del pedestal, marcas cada 10 cm
+  for(let k=0;k<=20;k++){ const y=1696-8-k*80; /* 800 px = 1 m */ g.fillStyle='#ffffffcc'; g.fillRect(0,y-2,k%5===0?60:32,k%5===0?5:3); if(k%5===0&&k){ g.font='600 26px "IBM Plex Mono", monospace'; g.fillText((k/10).toFixed(1).replace('.',',')+' m',2,y-10); } }
+  g.fillStyle='#ffffff55'; g.fillRect(0,8,4,1680);
+  _ruler=new THREE.CanvasTexture(c); _ruler.colorSpace=THREE.SRGBColorSpace; _ruler.anisotropy=8; return _ruler; }
 const FIG=[];
 SUITS.forEach((s,i)=>{
-  const p=posOf(i), root=new THREE.Group(); root.position.copy(p); root.rotation.y=-Math.atan(.06*p.x)*.9; scene.add(root);
+  const p=posOf(i), root=new THREE.Group(); root.position.copy(p); root.rotation.y=-Math.atan(.024*p.x)*.9; scene.add(root);
   const ped=mesh(new THREE.CylinderGeometry(.56,.6,.34,64),pedMat,root,{y:.17}); ped.castShadow=false;
   mesh(new THREE.TorusGeometry(.585,.006,8,96),new THREE.MeshBasicMaterial({color:s.soon?0x2e3b5a:0xffb547}),root,{y:.335,rx:Math.PI/2,cast:false});
   const plate=mesh(new THREE.PlaneGeometry(.62,.19),new THREE.MeshStandardMaterial({map:plateTex(s),roughness:.6,metalness:.1}),root,{y:.17,z:.6,rx:-.08,cast:false});
@@ -1353,6 +1435,13 @@ SUITS.forEach((s,i)=>{
   f.g.position.y=.34; root.add(f.g);
   root.traverse(o=>{ o.userData.suit=i; });
   FIG.push({s,root,f,p:0,pT:0,v:0,vT:0,stripes:false});
+  if(!s.soon){
+    const back=mesh(new THREE.PlaneGeometry(1.5,2.4),new THREE.MeshStandardMaterial({map:totemTex(s),roughness:.75,metalness:.05}),root,{y:1.55,z:-1.25,cast:false});
+    back.userData.noPick=true;
+    const ruler=mesh(new THREE.PlaneGeometry(.12,2.12),new THREE.MeshBasicMaterial({map:rulerTex(),transparent:true,toneMapped:false}),root,{x:-.78,y:.34-.01+1.06,z:-.1,cast:false});   // el 0 de la regla queda en la cara de arriba del pedestal
+    ruler.userData.noPick=true;
+    const sp=new THREE.SpotLight(0xfff1dc,26,8,.36,.7,1.6); sp.position.copy(root.localToWorld(V3(0,5.6,1.6))); sp.target.position.copy(root.localToWorld(V3(0,1.1,0))); scene.add(sp,sp.target);
+  }
 });
 
 /* ================= INTERFAZ ================= */
@@ -1377,7 +1466,8 @@ function select(i){
   cur=i; partSel=null; const s=SUITS[i];
   [...$('line').children].forEach((c,k)=>c.setAttribute('aria-current',k===i));
   $('line').children[i].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
-  flyTo(i); lightOn(i);
+  if(WALK.on) walkTo(viewOf(i)); else flyTo(i);
+  lightOn(i);
   $('sk').textContent=s.soon?`${s.year} · próximamente`:s.kick; $('sn').textContent=s.name; $('ss').textContent=s.soon?s.desc:s.sum;
   stopSim(); renderActs(); tags.innerHTML='';
   $('tabs').hidden=!!s.soon;
@@ -1460,6 +1550,11 @@ function showTab(t){
   if(t==='capas'){ h='<p>De adentro (arriba) hacia afuera (abajo):</p><div class="layers">'+s.layers.map((l,n)=>`<div class="ly${n===s.layers.length-1?' out':''}"><i style="background:${l[0]}"></i><span>${l[1]}</span><small>${l[2]}</small></div>`).join('')+`</div><p class="warn">${s.layersNote}</p>`; }
   if(t==='datos'){ h='<dl class="kv">'+s.data.map(d=>`<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')+'</dl>'; }
   if(t==='historia'){ h=s.hist; }
+  if(t==='comparar'){ h=`<p>Todos los trajes de la sala, con las mismas medidas. <span class="t eva">EVA</span> sale al vacío; <span class="t iva">IVA</span> solo protege dentro de la nave si se pierde la presión.</p>
+    <table class="cmp"><tr><th>Traje</th><th>Masa</th><th>Presión</th><th>Autonomía</th></tr>${SUITS.map((x,i)=>{ const d=COMP[x.id]; if(!d) return ''; return `<tr aria-current="${i===cur}"><td><b>${x.name}</b><br><small style="color:var(--dim)">${x.year} · ${d.pais}</small> <span class="t ${d.tipo}">${d.tipo.toUpperCase()}</span></td><td>${d.masa}</td><td>${d.pres}</td><td>${d.aut}</td></tr>`; }).join('')}</table>
+    <h4>¿Por qué la presión es tan baja?</h4><p>Al nivel del mar el aire empuja con 14,7 psi. Un traje inflado a esa presión quedaría duro como una pelota y no se podrían doblar los brazos ni cerrar las manos. Por eso se usa oxígeno puro a una presión baja: alcanza para respirar y el traje sigue siendo flexible.</p>
+    <p>El precio: antes de salir hay que respirar oxígeno puro un buen rato para sacar el nitrógeno de la sangre; si no, se formarían burbujas, como en los buzos que suben muy rápido. El Orlan ruso usa más presión que el EMU de la NASA: es más duro de doblar, pero esa espera previa es más corta.</p>
+    <h4>¿Por qué pesan tan distinto?</h4><p>Los trajes IVA (Sokol, ACES, SpaceX, Boeing) solo tienen que aguantar unas horas conectados al asiento, así que son de tela y pesan ~10–15 kg. Los trajes EVA llevan dentro una nave entera: oxígeno, filtro de CO₂, enfriamiento con agua, radio y baterías. Por eso el EMU llega a ~145 kg en la Tierra; en órbita, flotando, ese peso no se siente, pero su masa sí: cuesta frenarlo y moverlo.</p>`; }
   h+=`<div class="src">Fuentes<ul>${s.src.map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></li>`).join('')}</ul></div>`;
   body_.innerHTML=h;
   body_.querySelectorAll('.plist button').forEach(b=>b.onclick=()=>pickPart(b.dataset.k===partSel?null:b.dataset.k));
@@ -1521,12 +1616,70 @@ function stepSim(dt){
   }
 }
 
+/* ================= RECORRIDO A PIE (primera persona) Y REALIDAD VIRTUAL ================= */
+const EYE=1.62;
+const WALK={on:false,x:0,z:7.5,yaw:0,pitch:-.05,keys:{},joy:{x:0,y:0},to:null};
+// punto de vista frente a cada traje (a 2,3 m, mirándolo)
+function viewOf(i){ const r=FIG[i].root, p=r.localToWorld(V3(.35,0,2.9)); return {x:p.x,z:p.z,look:r.position.clone().setY(1.25)}; }
+function walkTo(v){ WALK.to={x:v.x,z:v.z,look:v.look||null}; }
+function setWalk(on){
+  WALK.on=on; $('walkbtn').setAttribute('aria-pressed',on); controls.enabled=!on; fly=null; $('joy').hidden=!on; resize();
+  $('hint').textContent=on?'Arrastra para mirar · WASD o flechas para caminar · toca el piso para ir · toca un traje para ver sus piezas':'Arrastra para girar · toca un número para ver qué es cada pieza';
+  if(on){ const p=camera.position, d=controls.target.clone().sub(p); WALK.x=p.x; WALK.z=p.z; WALK.yaw=Math.atan2(-d.x,-d.z); WALK.pitch=0; camera.rotation.order='YXZ'; if(cur>=0) walkTo(viewOf(cur)); }
+  else { const fw=V3(-Math.sin(WALK.yaw),0,-Math.cos(WALK.yaw)); controls.target.copy(camera.position).addScaledVector(fw,2.5).setY(1.2); if(cur>=0) flyTo(cur); }
+}
+$('walkbtn').onclick=()=>setWalk(!WALK.on);
+// mirar arrastrando
+let look=null;
+canvas.addEventListener('pointerdown',e=>{ if(WALK.on) look={x:e.clientX,y:e.clientY}; });
+addEventListener('pointermove',e=>{ if(!look||!WALK.on) return; WALK.yaw+=(e.clientX-look.x)*.0042; WALK.pitch=Math.max(-1.1,Math.min(1.1,WALK.pitch-(e.clientY-look.y)*.0035)); look={x:e.clientX,y:e.clientY}; WALK.to&&(WALK.to.look=null); });
+addEventListener('pointerup',()=>{ look=null; });
+addEventListener('keydown',e=>{ if(WALK.on){ WALK.keys[e.key.toLowerCase()]=true; if(e.key.startsWith('Arrow')) e.preventDefault(); } });
+addEventListener('keyup',e=>{ WALK.keys[e.key.toLowerCase()]=false; });
+// palanca en pantalla (teléfono)
+{ const J=$('joy'), knob=J.firstElementChild; let id=null;
+  const upd=e=>{ const r=J.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), m=Math.min(1,Math.hypot(dx,dy)/48), a=Math.atan2(dy,dx);
+    WALK.joy={x:Math.cos(a)*m,y:Math.sin(a)*m}; knob.style.transform=`translate(${Math.cos(a)*m*36}px,${Math.sin(a)*m*36}px)`; };
+  J.addEventListener('pointerdown',e=>{ id=e.pointerId; J.setPointerCapture(id); upd(e); e.stopPropagation(); });
+  J.addEventListener('pointermove',e=>{ if(e.pointerId===id) upd(e); });
+  const end=()=>{ id=null; WALK.joy={x:0,y:0}; knob.style.transform=''; }; J.addEventListener('pointerup',end); J.addEventListener('pointercancel',end); }
+// no atravesar pedestales ni paredes
+function collide(x,z){ x=Math.max(ROOM.x0+.5,Math.min(ROOM.x1-.5,x)); z=Math.max(ROOM.z0+.5,Math.min(ROOM.z1-.5,z));
+  for(const F of FIG){ const p=F.root.position, dx=x-p.x, dz=z-p.z, d=Math.hypot(dx,dz); if(d<.95){ const k=.95/(d||1e-3); x=p.x+dx*k; z=p.z+dz*k; } } return [x,z]; }
+function stepWalk(dt){
+  const k=WALK.keys, f=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-WALK.joy.y, sd=(k.d?1:0)-(k.a?1:0)+WALK.joy.x, turn=(k.arrowright?1:0)-(k.arrowleft?1:0);
+  WALK.yaw-=turn*dt*1.6;
+  const fw=V3(-Math.sin(WALK.yaw),0,-Math.cos(WALK.yaw)), rt=V3(Math.cos(WALK.yaw),0,-Math.sin(WALK.yaw));
+  let vx=(fw.x*f+rt.x*sd)*1.6, vz=(fw.z*f+rt.z*sd)*1.6;   // 1,6 m/s: paso de museo
+  if(f||sd) WALK.to=null;
+  if(WALK.to){ const dx=WALK.to.x-WALK.x, dz=WALK.to.z-WALK.z, d=Math.hypot(dx,dz);
+    if(d>.05){ const sp=Math.min(2.2,d*2.2); vx=dx/d*sp; vz=dz/d*sp; }
+    const L=WALK.to.look||(d>.3?V3(WALK.to.x,EYE,WALK.to.z):null);
+    if(L){ const tx=L.x-WALK.x, tz=L.z-WALK.z; let dy=Math.atan2(-tx,-tz)-WALK.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); WALK.yaw+=dy*Math.min(1,dt*3.2);
+      if(WALK.to.look){ const tp=Math.atan2(L.y-EYE,Math.hypot(tx,tz)); WALK.pitch+=(tp-WALK.pitch)*Math.min(1,dt*3); } }
+    if(d<=.05&&!WALK.to.look) WALK.to=null; }
+  [WALK.x,WALK.z]=collide(WALK.x+vx*dt,WALK.z+vz*dt);
+  // pitch positivo = mirar hacia arriba; un leve vaivén al caminar
+  if(!renderer.xr.isPresenting){ camera.position.set(WALK.x,EYE+Math.sin(performance.now()/260)*.006*Math.min(1,Math.hypot(vx,vz)),WALK.z); camera.rotation.set(WALK.pitch,WALK.yaw,0,'YXZ'); }
+}
+// realidad virtual (gafas compatibles con WebXR): la persona camina con la cabeza; el gatillo lleva al traje siguiente
+const rig=new THREE.Group(); scene.add(rig);
+renderer.xr.enabled=true;
+if(navigator.xr&&navigator.xr.isSessionSupported){ navigator.xr.isSessionSupported('immersive-vr').then(ok=>{ if(!ok) return; const b=VRButton.createButton(renderer); b.textContent='🥽 Entrar en VR'; $('vrslot').appendChild(b); }).catch(()=>{}); }
+function xrGoto(i){ select(i); const v=viewOf(i); rig.position.set(v.x,0,v.z); rig.rotation.y=Math.atan2(-(v.look.x-v.x),-(v.look.z-v.z)); }
+renderer.xr.addEventListener('sessionstart',()=>{ setWalk(true); rig.add(camera); camera.position.set(0,0,0); camera.rotation.set(0,0,0); xrGoto(Math.max(0,cur)); });
+renderer.xr.addEventListener('sessionend',()=>{ scene.add(camera); setWalk(false); resize(); });
+for(const k of [0,1]){ const c=renderer.xr.getController(k); rig.add(c);
+  c.addEventListener('selectstart',()=>xrGoto((cur+1)%N)); c.addEventListener('squeezestart',()=>xrGoto((cur-1+N)%N)); }
+
 /* ================= BUCLE ================= */
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let down=null;
 canvas.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
 canvas.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6) return; down=null;
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
-  const hit=ray.intersectObjects(FIG.map(F=>F.root),true)[0]; if(!hit) return; const i=hit.object.userData.suit;
+  const hit=ray.intersectObjects(FIG.map(F=>F.root),true).find(h=>!h.object.userData.noPick);
+  if(!hit){ if(WALK.on){ const f=ray.intersectObject(floor)[0]; if(f) walkTo({x:f.point.x,z:f.point.z}); } return; }
+  const i=hit.object.userData.suit;
   if(i!==cur){ select(i); return; }
   const F=FIG[cur]; for(const k of F.f.order) if(F.f.parts[k].meshes.includes(hit.object)){ pickPart(k); return; } });
 $('sh').onclick=()=>{ if(innerWidth<=860){ $('side').classList.toggle('min'); document.documentElement.style.setProperty('--shh',$('side').offsetHeight+'px'); } };
@@ -1536,14 +1689,16 @@ function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false)
   // en el teléfono la hoja de abajo tapa la mitad: subimos el centro de la vista
   const pw=w>860?416:0, ph=w>860?0:Math.round(h*.46+56);
   camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*(h+ph)/h)*180/Math.PI;
+  if(typeof WALK!=='undefined'&&WALK.on) camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(w<700?66:58)/2)*(h+ph)/h)*180/Math.PI;   // en primera persona, campo de visión de ojo humano
   camera.aspect=(w+pw)/(h+ph); camera.setViewOffset(w+pw,h+ph,pw,ph,w,h); camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
 
 const clock=new THREE.Clock(); const tmp=V3();
 function tick(){
   const raw=clock.getDelta(), dt=Math.min(.05,raw), now=clock.elapsedTime;
-  if(fly){ fly.t=Math.min(1,fly.t+Math.min(raw,.5)/1.3); const k=smooth(fly.t); camera.position.lerpVectors(fly.p0,fly.p1,k); controls.target.lerpVectors(fly.t0,fly.t1,k); if(fly.t>=1) fly=null; }
-  controls.update();
+  if(WALK.on) stepWalk(dt);
+  else { if(fly){ fly.t=Math.min(1,fly.t+Math.min(raw,.5)/1.3); const k=smooth(fly.t); camera.position.lerpVectors(fly.p0,fly.p1,k); controls.target.lerpVectors(fly.t0,fly.t1,k); if(fly.t>=1) fly=null; }
+    controls.update(); }
   for(const F of FIG){ if(!F.s.build) continue;
     F.p+= (F.pT-F.p)*Math.min(1,dt*1.6); F.v+=(F.vT-F.v)*Math.min(1,dt*3);
     const sc=1+.045*F.p; F.f.inflate.forEach(m=>{ m.scale.x=sc*(m.userData.sx||1); m.scale.z=sc*(m.userData.sz||1); });
@@ -1574,14 +1729,14 @@ function tick(){
       tmp.project(camera); const vis=tmp.z<1;
       t.style.display=vis?'':'none'; t.style.transform=`translate(${(tmp.x*.5+.5)*w}px,${(-tmp.y*.5+.5)*h}px)`; t.classList.toggle('back',back); }
   }
-  requestAnimationFrame(tick);
 }
 FIG.forEach(F=>{ if(F.f.anim.stripes&&F.s.id!=='orlan'&&F.s.id!=='feitian') F.f.anim.stripes.forEach(m=>m.visible=false); });
 // arranque: vista de toda la sala y luego vuela al traje del enlace (o al A7L)
 camera.position.set(0,3,11); controls.target.set(0,1.3,0);
 const hi=SUITS.findIndex(s=>'#'+s.id===location.hash); select(hi>=0?hi:2);
-tick();
-addEventListener('keydown',e=>{ if(e.key==='ArrowRight') select(Math.min(N-1,cur+1)); if(e.key==='ArrowLeft') select(Math.max(0,cur-1)); });
+renderer.setAnimationLoop(tick);
+if(location.search.includes('recorrido')) setTimeout(()=>setWalk(true),900);
+addEventListener('keydown',e=>{ if(WALK.on) return; if(e.key==='ArrowRight') select(Math.min(N-1,cur+1)); if(e.key==='ArrowLeft') select(Math.max(0,cur-1)); });
 </script>
 </body>
 </html>
