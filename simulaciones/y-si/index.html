@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>¿Y si…? · Simulaciones hipotéticas · Órbita</title>
+<meta name="description" content="Simulaciones hipotéticas: cosas que no van a pasar, calculadas con física real.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--void:#05040b;--line:#2c2342;--line-strong:#43365f;--ink:#efeaf7;--dim:#a39bb6;--faint:#6d6584;--ys:#c79bff;
+  --f-display:"Jost","Futura",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif}
+html{background:var(--void)}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 600px at 70% -10%,#2a1846,transparent 70%),var(--void);color:var(--ink);font:15px/1.5 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(env(safe-area-inset-top,0px) + 28px) calc(env(safe-area-inset-bottom,0px) + 40px)}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.back{display:inline-flex;padding:9px 14px;border-radius:99px;border:1px solid var(--line-strong);color:var(--ink);text-decoration:none;font:600 12px/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.back:hover{border-color:var(--ys)}
+.kind{font:700 11px/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--ys)}
+h1{margin:6px 0 6px;font:600 44px/1.05 var(--f-display)}
+p{margin:0 0 8px;color:var(--dim);max-width:62ch}
+.rule{padding:12px 14px;border:1px dashed var(--ys);border-radius:12px;color:#e3d6fb;font-size:14px}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;padding:16px;border-radius:14px;border:1px solid var(--line-strong);background:linear-gradient(135deg,rgba(199,155,255,.16),rgba(199,155,255,.02));color:var(--ink);text-decoration:none}
+a.item:hover{border-color:var(--ys)}
+.num{grid-row:span 3;font:600 26px/1 var(--f-display);color:var(--ys);padding-top:2px}
+.st{font:600 10px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:#8fe0b4}
+.item b{font:600 18px/1.25 var(--f-display)}
+.item span.d{font-size:13.5px;color:var(--dim)}
+.item.empty{background:none;border-style:dashed}.item.empty .num,.item.empty .st{color:var(--faint)}
+</style>
+</head>
+<body>
+<main>
+  <div class="nav"><a class="back" href="../../">← Sistema solar</a><a class="back" href="../">Simulaciones</a></div>
+  <header>
+    <span class="kind">Simulaciones hipotéticas</span>
+    <h1>¿Y si…?</h1>
+    <p>Aquí van las cosas que <b>no</b> van a pasar (o que todavía no existen), pero que se pueden calcular con las mismas leyes de la física. Sirven para entender por qué el universo es como es.</p>
+  </header>
+  <div class="rule">Regla de esta sección: cada página dice al principio qué parte es inventada y qué parte es física real.</div>
+  <div class="list">
+    <a class="item" href="apophis-impacto/">
+      <span class="num">01</span>
+      <span class="st">Disponible</span>
+      <b>¿Y si Apophis chocara contra la Tierra?</b>
+      <span class="d">Apophis pasará cerca en 2029 y no chocará. Pero si lo hiciera: unos 1 000 megatones, un cráter de unos 4,6 km, quemaduras a 39 km y vidrios rotos a 120 km. Elige dónde cae y mira hasta dónde llega cada efecto.</span>
+    </a>
+    <a class="item" href="../puerto-espacial-guayaquil/">
+      <span class="num">02</span>
+      <span class="st">Disponible</span>
+      <b>¿Y si hubiera un puerto espacial en Guayaquil?</b>
+      <span class="d">Un Falcon Heavy despega desde Puerto Santa Ana rumbo a la Luna. El puerto es inventado; el cohete y la trayectoria siguen la física real.</span>
+    </a>
+    <div class="item empty">
+      <span class="num">03</span>
+      <span class="st">Próxima</span>
+      <b>Aquí irá el siguiente «¿y si…?»</b>
+      <span class="d">Las nuevas simulaciones hipotéticas se irán sumando a esta lista.</span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

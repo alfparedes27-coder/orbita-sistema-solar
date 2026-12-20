@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>¿Y si Apophis chocara? · Simulación hipotética</title>
+<meta name="description" content="Simulación hipotética: qué pasaría si el asteroide Apophis (340 m) chocara contra la Tierra en 2029. Energía, cráter, bola de fuego, quemaduras y onda expansiva calculadas con las fórmulas del Earth Impact Effects Program. Apophis NO va a chocar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--void:#05040b;--panel:rgba(14,10,24,.88);--line:#2c2342;--line2:#43365f;--ink:#efeaf7;--dim:#a39bb6;--faint:#6d6584;
+  --ys:#c79bff;--hot:#ff8a5c;--f-display:"Jost","Futura",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-data:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink);font:14px/1.5 var(--f-body)}
+button,a{font:inherit;color:inherit}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.top{position:fixed;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;z-index:4;pointer-events:none}
+.top>*{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;padding:9px 14px;border-radius:99px;text-decoration:none;font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel)}
+.pill:hover{border-color:var(--ys)}
+.title{padding:8px 14px;border-color:rgba(199,155,255,.5)}.title .k{font:700 10.5px/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--ys)}.title h1{margin:4px 0 0;font:600 18px/1.1 var(--f-display)}
+#banner{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:4;padding:7px 14px;border-radius:99px;border:1px dashed var(--ys);background:rgba(40,20,70,.85);color:#e9dbff;font:600 12.5px var(--f-display);letter-spacing:.04em;white-space:nowrap}
+#card{position:fixed;right:12px;top:112px;width:min(390px,calc(100% - 24px));max-height:calc(100% - 230px);overflow:auto;padding:14px 16px;z-index:3}
+#card.min .cb{display:none}
+#card .ch{display:flex;gap:10px;align-items:flex-start}#card .ch>div{flex:1}
+#card .k{font:700 10.5px/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ys)}
+#card h2{margin:5px 0 8px;font:600 19px/1.15 var(--f-display)}
+#card p{margin:0 0 10px;color:#d7d0e4;font-size:13.5px;line-height:1.55}
+#card h4{margin:12px 0 4px;font:600 13px var(--f-display);color:var(--ys)}
+#card .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.kv span{color:var(--dim)}.kv b{font:500 12.5px var(--f-data)}
+.zone{display:grid;grid-template-columns:14px 1fr auto;gap:2px 8px;align-items:center;font-size:12.5px;margin:0 0 4px}
+.zone i{width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+.zone b{font:500 12.5px var(--f-data)}
+.note{margin:8px 0;padding:8px 10px;border:1px dashed var(--line2);border-radius:10px;color:var(--dim);font-size:12px;line-height:1.5}
+.src{color:var(--faint);font-size:11.5px}.src a{color:var(--dim)}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(820px,calc(100% - 24px));padding:10px 14px 12px;z-index:3}
+#bar .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#bar .lbl{font:600 10.5px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:2px}
+#msg{margin:0 0 8px;color:#e6def2;font-size:13.5px;line-height:1.45;min-height:1.5em}
+.btn{padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font:600 12px var(--f-display);cursor:pointer;white-space:nowrap}
+.btn[aria-pressed=true]{border-color:var(--ys);background:rgba(199,155,255,.16)}
+.btn.go{border-color:var(--hot);background:rgba(255,138,92,.2)}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:2}
+.tag{position:absolute;left:0;top:0;padding:2px 7px;border-radius:6px;background:rgba(8,6,14,.72);font:500 11.5px/1.2 var(--f-display);white-space:nowrap;border:1px solid currentColor}
+#clock{position:fixed;left:50%;top:112px;transform:translateX(-50%);z-index:3;font:600 15px var(--f-data);color:#ffd9c7;text-shadow:0 1px 6px #000}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--void);z-index:9;font:600 14px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);transition:opacity .6s}
+@media (max-width:760px){#card{top:auto;bottom:150px;max-height:34vh}#banner{top:auto;bottom:calc(34vh + 160px);white-space:normal;text-align:center;width:calc(100% - 24px)}.title h1{font-size:15px}#clock{top:118px}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="La Tierra: toca un lugar para elegir dónde cae Apophis en esta simulación hipotética"></canvas>
+<div id="tags"></div>
+<div id="clock" hidden></div>
+<div id="loading">Preparando el «¿y si…?»</div>
+
+<div class="top">
+  <a class="pill" href="../">← ¿Y si…?</a>
+  <a class="pill" href="../../apophis/">Apophis real (2029)</a>
+  <div class="title panel"><div class="k">¿Y si…? · Simulación hipotética</div><h1>¿Y si Apophis chocara contra la Tierra?</h1></div>
+</div>
+<div id="banner">Esto NO va a pasar: Apophis no chocará en 2029 ni en al menos los próximos 100 años</div>
+
+<aside id="card" class="panel" aria-live="polite">
+  <div class="ch"><div><div class="k" id="c-k"></div><h2 id="c-t"></h2></div><button class="x" id="c-min" type="button" aria-label="Minimizar la ficha">–</button></div>
+  <div class="cb" id="c-b"></div>
+</aside>
+
+<section id="bar" class="panel">
+  <p id="msg">Toca la Tierra para elegir dónde cae, o usa un lugar de la lista. Después pulsa «Ver el choque».</p>
+  <div class="row">
+    <span class="lbl">Dónde</span>
+    <button class="btn" type="button" data-p="atl">Océano Atlántico</button>
+    <button class="btn" type="button" data-p="sah">Desierto del Sahara</button>
+    <button class="btn" type="button" data-p="gye">Cerca de Guayaquil</button>
+    <span class="lbl" style="margin-left:6px">Cae en</span>
+    <button class="btn" type="button" data-s="tierra">tierra</button><button class="btn" type="button" data-s="mar">mar</button>
+    <button class="btn go" type="button" id="go">▶ Ver el choque</button>
+    <button class="btn" type="button" id="globe">Ver toda la Tierra</button>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id);
+const DEG = Math.PI / 180, RE = 6371;   // km
+const nf = (x, d = 0) => x.toLocaleString('es', { minimumFractionDigits:d, maximumFractionDigits:d });
+
+/* ===================================================================
+   Física del choque (hipotético). Fórmulas del Earth Impact Effects Program: Collins, Melosh y Marcus (2005).
+   Apophis: 340 m (JPL). Densidad supuesta: 2 600 kg/m³ (roca). Velocidad: la de 2029 de lejos (5,84 km/s)
+   más la que da la gravedad de la Tierra al caer → √(5,84² + 11,19²) ≈ 12,6 km/s. Ángulo: 45° (el más probable).
+   =================================================================== */
+const L = 340, RHO = 2600, VINF = 5.84, VESC = 11.186, ANG = 45 * DEG, G = 9.81;
+const V = Math.sqrt(VINF * VINF + VESC * VESC) * 1000;                    // m/s
+const MASS = RHO * Math.PI / 6 * L ** 3;                                  // kg
+const E = 0.5 * MASS * V * V, EKT = E / 4.184e12, EMT = E / 4.184e15;     // J, kilotones, megatones
+function effects(sea){
+  const rt = sea ? 1000 : 2500, k = sea ? 1.365 : 1.161;
+  const Dtc = k * Math.cbrt(RHO / rt) * L ** 0.78 * (V ** 0.44) * G ** -0.22 * Math.cbrt(Math.sin(ANG)) / 1000;   // km, cráter transitorio
+  const Dfr = Dtc > 2.56 ? 1.17 * Dtc ** 1.13 / 3.2 ** 0.13 : 1.25 * Dtc;                                         // km, cráter final
+  const Rf = 0.002 * Math.cbrt(E) / 1000;                                                                         // km, bola de fuego
+  const burn = phi => Math.sqrt(3e-3 * E / (2 * Math.PI * phi * 1e6 * EMT ** (1 / 6))) / 1000;                   // km
+  const press = r => { const r1 = r / Math.cbrt(EKT); return 75000 * 290 / (4 * r1) * (1 + 3 * (290 / r1) ** 1.3); };   // Pa a r metros (explosión en superficie)
+  const at = p => { let lo = 10, hi = 1e7; for (let i = 0; i < 80; i++){ const m = Math.sqrt(lo * hi); if (press(m) > p) lo = m; else hi = m; } return lo / 1000; };
+  const M = (Math.log10(1e-4 * E) - 4.8) / 1.5;                                                                   // magnitud equivalente (energía sísmica = 10⁻⁴ E)
+  return { Dtc, Dfr, Rf, burn3:burn(0.42), burn2:burn(0.25), b426:at(426e3), b42:at(42.6e3), b27:at(26.8e3), b7:at(6.9e3), M };
+}
+
+/* ---------- escena ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas:$('gl'), antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#05040b');
+const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 2e5);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 6400; controls.maxDistance = 60000;
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+{ const p = []; let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2500; i++){ const u = 2 * r() - 1, t = 2 * Math.PI * r(), q = Math.sqrt(1 - u * u); p.push(1.5e5 * q * Math.cos(t), 1.5e5 * u, 1.5e5 * q * Math.sin(t)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size:1.3, sizeAttenuation:false, color:0xbbb4cc }))); }
+const tex = new THREE.TextureLoader().load('../../tex/tierra-dia.webp'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 160, 80), new THREE.MeshStandardMaterial({ map:tex, roughness:0.9 })); scene.add(earth);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(RE * 1.02, 96, 48), new THREE.MeshBasicMaterial({ color:0x7fb0ff, transparent:true, opacity:0.1, side:THREE.BackSide, depthWrite:false })));
+scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); scene.add(sun);
+
+const ll2v = (la, lo, r = RE) => new THREE.Vector3(Math.cos(la * DEG) * Math.cos(lo * DEG), Math.sin(la * DEG), -Math.cos(la * DEG) * Math.sin(lo * DEG)).multiplyScalar(r);
+const v2ll = v => { const n = v.clone().normalize(); return [Math.asin(n.y) / DEG, Math.atan2(-n.z, n.x) / DEG]; };
+
+/* ---------- lugar del choque ---------- */
+const PRESETS = { atl:[28.9, -43.6, 'mar', 'el océano Atlántico, bajo el punto real del máximo acercamiento de 2029'], sah:[23, 13, 'tierra', 'el desierto del Sahara'], gye:[-2.19, -79.89, 'tierra', 'Guayaquil'] };
+let site = { la:28.9, lo:-43.6, sea:true, name:PRESETS.atl[3] };
+const marker = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 12), new THREE.MeshBasicMaterial({ color:0xff8a5c })); scene.add(marker);
+// ¿mar o tierra? primera suposición por el color del mapa (el botón permite corregirla)
+const probe = document.createElement('canvas'), pctx = probe.getContext('2d', { willReadFrequently:true }); let probeOK = false;
+{ const im = new Image(); im.onload = () => { probe.width = im.width; probe.height = im.height; pctx.drawImage(im, 0, 0); probeOK = true; }; im.src = '../../tex/tierra-dia.webp'; }
+function guessSea(la, lo){ if (!probeOK) return false; const x = Math.floor((lo + 180) / 360 * probe.width) % probe.width, y = Math.min(probe.height - 1, Math.floor((90 - la) / 180 * probe.height));
+  const [r, g, b] = pctx.getImageData(x, y, 1, 1).data; return b - r > 25 && b - g > 15; }
+
+// anillos de efectos sobre la superficie (círculo de radio r km alrededor del punto)
+const ringGroup = new THREE.Group(); scene.add(ringGroup);
+const RINGS = [];
+function surfCircle(c, rkm, col, op, tagAng = Math.PI / 2){
+  const n = c.clone().normalize(), e1 = new THREE.Vector3(0, 1, 0).cross(n).normalize(); if (e1.lengthSq() < 1e-6) e1.set(1, 0, 0); const e2 = n.clone().cross(e1), a = rkm / RE, pts = [];
+  for (let i = 0; i <= 256; i++){ const t = i / 256 * 2 * Math.PI; pts.push(n.clone().multiplyScalar(Math.cos(a)).addScaledVector(e1, Math.sin(a) * Math.cos(t)).addScaledVector(e2, Math.sin(a) * Math.sin(t)).multiplyScalar(RE * 1.0006)); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:op, depthTest:true }));
+  l.userData.top = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(e1, Math.sin(a) * Math.cos(tagAng)).addScaledVector(e2, Math.sin(a) * Math.sin(tagAng)).multiplyScalar(RE * 1.0006); return l;
+}
+const ZCOL = { crater:'#c9c3d6', fire:'#ffe08a', burn:'#ff7a5c', b42:'#ff4d6d', b27:'#ff9d4d', b7:'#7fc7ff' };
+function zones(){
+  const f = effects(site.sea);
+  const z = site.sea ? [['fire', f.Rf, 'Bola de fuego'], ['burn', f.burn3, 'Quemaduras de 3.er grado'], ['b42', f.b42, 'Se derrumban edificios'], ['b27', f.b27, 'Se derrumban casas'], ['b7', f.b7, 'Se rompen los vidrios']]
+    : [['crater', f.Dfr / 2, 'Borde del cráter'], ['fire', f.Rf, 'Bola de fuego'], ['burn', f.burn3, 'Quemaduras de 3.er grado'], ['b42', f.b42, 'Se derrumban edificios'], ['b27', f.b27, 'Se derrumban casas'], ['b7', f.b7, 'Se rompen los vidrios']];
+  return { f, z };
+}
+function placeSite(la, lo, sea, name){
+  site = { la, lo, sea, name }; marker.position.copy(ll2v(la, lo, RE * 1.001)); marker.visible = true;
+  ringGroup.clear(); RINGS.length = 0; clearTags(); hideBlast();
+  document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.s === 'mar') === sea)));
+  $('msg').textContent = `Lugar elegido: ${name} (${nf(Math.abs(la), 1)}° ${la >= 0 ? 'N' : 'S'}, ${nf(Math.abs(lo), 1)}° ${lo >= 0 ? 'E' : 'O'}). Pulsa «Ver el choque».`;
+  card(false);
+}
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = PRESETS[b.dataset.p]; placeSite(p[0], p[1], p[2] === 'mar', p[3]); flyToSite(2600); });
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => placeSite(site.la, site.lo, b.dataset.s === 'mar', site.name));
+// tocar la Tierra para elegir el lugar (sin arrastrar)
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || anim) return;
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObject(earth)[0]; if (!hit) return; const [la, lo] = v2ll(hit.point);
+  placeSite(la, lo, guessSea(la, lo), 'el lugar que elegiste');
+});
+
+/* ---------- etiquetas ---------- */
+const TAGS = [];
+function addTag(text, color, pos){ const el = document.createElement('div'); el.className = 'tag'; el.textContent = text; el.style.color = color; $('tags').appendChild(el); TAGS.push({ el, pos }); }
+function clearTags(){ for (const t of TAGS) t.el.remove(); TAGS.length = 0; }
+const _p = new THREE.Vector3(), _n = new THREE.Vector3();
+function placeTags(){ for (const t of TAGS){ _p.copy(t.pos); _n.copy(t.pos).normalize(); const facing = _n.dot(camera.position.clone().sub(t.pos).normalize()) > 0.05; _p.project(camera);
+  const ok = facing && _p.z < 1 && Math.abs(_p.x) < 1.05 && Math.abs(_p.y) < 1.05; t.el.style.display = ok ? 'block' : 'none';
+  if (ok) t.el.style.transform = `translate(${((_p.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - _p.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-110%)`; } }
+
+/* ---------- cámara ---------- */
+let flight = null;
+function flyTo(pos, tgt, ms = 2200){ flight = { t0:performance.now(), ms, a:camera.position.clone(), b:pos, ta:controls.target.clone(), tb:tgt }; }
+function flyToSite(alt){ const n = ll2v(site.la, site.lo).normalize(), east = new THREE.Vector3(0, 1, 0).cross(n).normalize(), north = n.clone().cross(east);
+  const tgt = n.clone().multiplyScalar(RE); flyTo(tgt.clone().addScaledVector(n, alt).addScaledVector(north, -alt * 0.55), tgt); }
+$('globe').onclick = () => { anim = null; flyTo(ll2v(site.la, site.lo).normalize().multiplyScalar(22000), new THREE.Vector3()); };
+controls.addEventListener('start', () => { flight = null; });
+
+/* ---------- el choque animado ---------- */
+// el asteroide llega desde el oeste con 45° de inclinación; la animación va en cámara lenta y luego acelera
+const rock = new THREE.Group(); scene.add(rock); rock.visible = false;
+{ const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); v.multiplyScalar(1 + 0.12 * Math.sin(3 * v.x + 1) * Math.cos(2.6 * v.y) + 0.06 * Math.sin(8 * v.z)); v.x *= 0.225; v.y *= 0.15; v.z *= 0.14; p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); rock.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color:0x9d8f80, roughness:1, flatShading:true }))); }
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,240,1)'); gr.addColorStop(0.2, 'rgba(255,220,150,.9)'); gr.addColorStop(0.5, 'rgba(255,130,60,.45)'); gr.addColorStop(1, 'rgba(255,80,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const headGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); scene.add(headGlow); headGlow.visible = false;
+const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
+const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color:0xffb37a, transparent:true, opacity:0.9 })); scene.add(trail); trail.visible = false;
+const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); scene.add(flash); flash.visible = false;
+const shockMat = new THREE.MeshBasicMaterial({ color:0xffd2a8, transparent:true, opacity:0.35, side:THREE.DoubleSide, depthWrite:false });
+let shock = null;
+function hideBlast(){ rock.visible = headGlow.visible = trail.visible = flash.visible = false; if (shock){ scene.remove(shock); shock = null; } $('clock').hidden = true; }
+let anim = null;
+const START_KM = 1500;   // desde 1 500 km: a 12,6 km/s son unos 2 minutos reales
+function startImpact(){
+  hideBlast(); ringGroup.clear(); RINGS.length = 0; clearTags();
+  const n = ll2v(site.la, site.lo).normalize(), east = new THREE.Vector3(0, 1, 0).cross(n).normalize(), P = n.clone().multiplyScalar(RE);
+  const dir = n.clone().multiplyScalar(Math.sin(ANG)).addScaledVector(east, -Math.cos(ANG)).normalize();   // hacia arriba y hacia el oeste
+  anim = { t:0, P, n, east, dir, phase:'in' };
+  rock.visible = headGlow.visible = trail.visible = true; marker.visible = false;
+  flyTo(P.clone().addScaledVector(n, 700).addScaledVector(east, 900).addScaledVector(n.clone().cross(east), -700), P.clone().addScaledVector(dir, 250), 1800);
+  card(false); $('msg').textContent = 'Apophis llega a 12,6 km/s con un ángulo de 45°. Casi no se frena en el aire: es demasiado grande y pesado para deshacerse.';
+}
+$('go').onclick = startImpact;
+const T_IN = 7, REAL_IN = START_KM / (V / 1000);   // segundos de animación y segundos reales de la llegada
+function stepImpact(dt){
+  const a = anim; a.t += dt;
+  if (a.phase === 'in'){
+    const u = Math.min(1, a.t / T_IN), d = START_KM * (1 - u), pos = a.P.clone().addScaledVector(a.dir, d);
+    rock.position.copy(pos); rock.scale.setScalar(Math.max(0.34, d / 60)); rock.lookAt(a.P);
+    headGlow.position.copy(pos); const hot = d < 120 ? 1 : 0.25; headGlow.scale.setScalar((d < 120 ? 40 : 14) * (0.8 + Math.random() * 0.4) * hot + 8);
+    const tp = trailGeo.attributes.position.array, tail = a.P.clone().addScaledVector(a.dir, Math.min(START_KM, d + (d < 120 ? 260 : 60)));
+    tp.set([pos.x, pos.y, pos.z, tail.x, tail.y, tail.z]); trailGeo.attributes.position.needsUpdate = true;
+    $('clock').hidden = false; $('clock').textContent = `Choque en ${nf(REAL_IN * (1 - u), 0)} s · altura ${nf(d * Math.sin(ANG))} km`;
+    if (d < 100 && !a.saidAir){ a.saidAir = true; $('msg').textContent = 'Entra al aire a unos 100 km de altura: se pone al rojo blanco y deja una estela brillante. En unos 10 segundos más toca el suelo.'; }
+    if (u >= 1){ a.phase = 'boom'; a.t = 0; rock.visible = headGlow.visible = trail.visible = false; flash.visible = true; flash.position.copy(a.P.clone().addScaledVector(a.n, 3));
+      shock = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), shockMat); shock.position.copy(a.P); shock.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.n); scene.add(shock);
+      $('msg').textContent = site.sea ? 'Choque en el mar: el agua se aparta y se forma un hueco de varios km, una bola de fuego y vapor, y empieza un tsunami.' : 'Choque: en menos de un segundo se abre el cráter y sube una bola de fuego más brillante que el Sol.'; }
+  } else if (a.phase === 'boom'){
+    const { f, z } = zones(), T = 9, u = Math.min(1, a.t / T);
+    flash.scale.setScalar(a.t < 1.5 ? 30 + a.t * 160 : Math.max(0, 270 - (a.t - 1.5) * 90)); flash.visible = flash.scale.x > 1;
+    // onda expansiva: el tiempo real crece rápido (unos 5 min hasta 120 km)
+    const r = f.b7 * Math.pow(u, 0.75); shock.scale.set(r, r * 0.18, r); shockMat.opacity = 0.35 * (1 - u * 0.7);
+    const realMin = 5.6 * Math.pow(u, 1.25);
+    $('clock').textContent = `${nf(realMin, 1)} min después · onda expansiva a ${nf(r)} km`;
+    for (const [id, rk, nm] of z) if (r >= rk && !RINGS.includes(id)){ RINGS.push(id); const l = surfCircle(a.P, rk, ZCOL[id], 0.95, Math.PI / 2 + (RINGS.length % 2 ? 0.5 : -0.5) * (RINGS.length > 2 ? 1 : 0) + (id === 'b42' ? Math.PI : 0)); ringGroup.add(l); if (rk > 6) addTag(`${nm} · ${nf(rk)} km`, ZCOL[id], l.userData.top); }
+    if (a.t > 2 && !a.wide){ a.wide = true; flyTo(a.P.clone().addScaledVector(a.n, 420).addScaledVector(a.n.clone().cross(a.east), -300), a.P.clone(), 3500); }
+    if (u >= 1){ a.phase = 'done'; scene.remove(shock); shock = null; $('clock').hidden = true; card(true);
+      $('msg').textContent = 'Los círculos muestran hasta dónde llega cada efecto. Toca otro lugar o pulsa «Ver el choque» otra vez.'; anim = null; }
+  }
+}
+
+/* ---------- ficha ---------- */
+function card(after){
+  const { f, z } = zones(), place = site.name;
+  $('c-k').textContent = '¿Y si…? · hipotético'; $('c-t').textContent = after ? `Si cayera en ${place}` : '¿Qué pasaría si chocara?';
+  const zl = z.map(([id, r, nm]) => `<div class="zone" style="color:${ZCOL[id]}"><i></i><span style="color:#ddd5ea">${nm}</span><b>${r < 10 ? nf(r, 1) : nf(r)} km</b></div>`).join('');
+  $('c-b').innerHTML = `
+    <p><b>No va a pasar.</b> Esta es una simulación inventada para entender por qué se vigilan los asteroides. La física, en cambio, es real: son las fórmulas que usan los científicos para estimar los efectos de un choque.</p>
+    ${kv({'Tamaño':'340 m (JPL)', 'Masa (si es roca de 2,6 t/m³)':`≈ ${nf(MASS / 1e9)} millones de toneladas`, 'Velocidad al llegar':`≈ ${nf(V / 1000, 1)} km/s (${nf(V * 3.6)} km/h)`, 'Energía':`≈ ${nf(EMT)} megatones de TNT`, 'Comparación':`unas ${nf(EMT / 50)} veces la bomba más grande jamás probada (Tsar, 50 Mt) y unas ${nf(EMT / 0.015)} veces la de Hiroshima`})}
+    <h4>Hasta dónde llega cada efecto${site.sea ? ' (en el mar)' : ''} · distancia desde el choque</h4>
+    ${zl}
+    ${site.sea ? `<p>En el mar no queda un cráter duradero: el agua se abre en un hueco de unos ${nf(f.Dtc, 1)} km que se vuelve a cerrar y lanza olas en todas direcciones. El tsunami sería el efecto que llega más lejos; los estudios dan alturas muy distintas según la profundidad y la costa, así que aquí no se calcula.</p>`
+      : `<p>Quedaría un cráter de unos <b>${nf(f.Dfr, 1)} km</b> de ancho, unas 4 veces el Cráter del Meteoro de Arizona.</p>`}
+    ${kv({'Sacudida del suelo':`como un terremoto de magnitud ≈ ${nf(f.M, 1)} cerca del choque`, '¿Afectaría a todo el planeta?':'no: el daño sería grave pero regional, no un cambio del clima mundial como el de los dinosaurios (ese asteroide medía unos 10 km)', '¿Cada cuánto cae uno así?':'en promedio, uno cada varias decenas de miles de años en toda la Tierra'})}
+    <h4>Cómo se evitaría</h4><p>Con años de aviso se puede desviar: en 2022 la nave DART de la NASA chocó contra el asteroide Dimorphos y cambió su órbita. <a href="../../asteroides/" style="color:var(--ys)">Míralo en la simulación de asteroides →</a></p>
+    <div class="note">Cálculo aproximado con las fórmulas del Earth Impact Effects Program (Collins, Melosh y Marcus, 2005): roca de 2 600 kg/m³ que choca a 45° contra roca sedimentaria. Las quemaduras no cuentan nubes ni la curvatura de la Tierra; la onda expansiva es la de una explosión en el suelo. En la animación, el camino de llegada (desde el oeste) es inventado y el tiempo va acelerado.</div>
+    <p class="src">Fuentes: <a href="https://impact.ese.ic.ac.uk/ImpactEarth/ImpactEffects/effects.pdf" target="_blank" rel="noopener">Collins et al. 2005</a> · <a href="https://impact.ese.ic.ac.uk/ImpactEarth/" target="_blank" rel="noopener">Earth Impact Effects Program</a> · <a href="https://planetary.org/articles/will-apophis-hit-earth" target="_blank" rel="noopener">The Planetary Society</a> · <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942" target="_blank" rel="noopener">JPL · 99942 Apophis</a></p>`;
+  $('card').classList.remove('min');
+}
+const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+$('c-min').onclick = () => $('card').classList.toggle('min');
+
+/* ---------- bucle ---------- */
+let last = performance.now();
+function frame(now){
+  requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (anim) stepImpact(dt);
+  if (flight){ const u = Math.min(1, (now - flight.t0) / flight.ms), k = u * u * (3 - 2 * u); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.ta, flight.tb, k); if (u >= 1) flight = null; }
+  controls.minDistance = controls.target.length() > 100 ? 30 : 6400;
+  sun.position.copy(camera.position).add(new THREE.Vector3(3000, 4000, 0));
+  controls.update(); placeTags(); renderer.render(scene, camera);
+}
+placeSite(28.9, -43.6, true, PRESETS.atl[3]);
+camera.position.copy(ll2v(site.la, site.lo).normalize().multiplyScalar(22000)); controls.target.set(0, 0, 0);
+requestAnimationFrame(frame);
+$('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
+window.ysi = { startImpact, placeSite, effects, get anim(){ return anim; }, skip:(s) => { if (anim) stepImpact(s); } };
+</script>
+</body>
+</html>
