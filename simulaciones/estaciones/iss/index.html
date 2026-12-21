@@ -61,6 +61,8 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}dl.k
 .pt:hover,.pt.on{background:var(--warm);color:#1a1100;border-color:var(--warm)}
 .pt.act{width:auto;height:30px;margin:-15px 0 0 -16px;border-radius:15px;padding:0 9px;display:flex;align-items:center;gap:6px;background:rgba(255,181,71,.94);border-color:#ffe2b0;color:#1a1100;font:600 12px var(--f-body);font-size:15px;box-shadow:0 0 0 4px rgba(255,181,71,.25)}
 .pt.act span{font:600 12px var(--f-body);display:none}.pt.act:hover span,.pt.act:focus-visible span{display:inline}
+dl.who{margin:6px 0;font-size:13px}dl.who dt{color:var(--warm);font-size:12.5px}dl.who dd{margin:0 0 6px;color:#c9cfdb}
+.pl .x{grid-column:2;color:#c9cfdb;font-size:12px}
 .pl .ico{grid-row:span 2;font-size:20px;line-height:1;padding-top:2px}
 .pl .go{grid-column:2;justify-self:start;margin-top:6px;background:var(--warm);color:#1a1100;border-radius:7px;padding:5px 10px;font:600 12px var(--f-body)}
 .pl button:not([aria-current=true]) .go{display:none}
@@ -97,7 +99,7 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}dl.k
   .hint{display:none}
   #suitHud{white-space:normal;width:92vw;font-size:10.5px;top:calc(100px + var(--top))}
   body[data-mode=dentro]:not(.min) .side{height:30vh} body[data-mode=dentro] .bar{bottom:calc(var(--sideH, 30vh) + 6px)} body[data-mode=dentro] .move{bottom:calc(var(--sideH, 30vh) + 112px);left:auto;right:8px}
-  .where{top:calc(60px + var(--top))}
+  .where{top:calc(104px + var(--top));max-width:92vw;text-align:center}
 }
 </style>
 </head>
@@ -133,7 +135,7 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}dl.k
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MODS, MOD, FLIGHTS, VEH, SITES, STATS, SPOTS, D, fdate } from './datos.js';
+import { MODS, MOD, FLIGHTS, VEH, SITES, STATS, SPOTS, VISIT, VISIT_AL, TRIP, D, fdate } from './datos.js';
 import { buildStation } from './modelo.js';
 import { buildInterior } from './interior.js';
 import { loadTLE, Orbit, sunECI, inShadow, passes, compass, makeSky, stationBasis } from './orbita.js';
@@ -215,6 +217,7 @@ let mode = 'orbita', view = 'cerca';
 const tabs = [...document.querySelectorAll('.tab')];
 tabs.forEach(b => b.onclick = () => setMode(b.dataset.mode));
 function setMode(m){
+  fly = null;
   if (EVA.step >= 0 || EVA.out){ if (EVA.out){ goInsideLock(); } tasks.length = 0; Q.outer(false); Q.inner(true); Q.state.inLock = false; Q.suit(true); Q.press(101.3, 'CABINA NORMAL'); helmet(false); setSoundLevel(1); EVA.step = -1; EVA.busy = false; }
   if (cine){ ext.remove(cine.g); cine = null; }
   windowMode(false);
@@ -252,10 +255,33 @@ function panelOrbit(){
       : `<p style="color:var(--dim)">${orbit ? 'En los próximos 4 días no pasa de noche con la estación iluminada por el Sol. Pasa por encima, pero de día o en la sombra de la Tierra no se ve.' : 'Calculando…'}</p>`}
     <p style="color:var(--dim);font-size:12.5px">Se ve como una estrella muy brillante que cruza el cielo en unos minutos, sin parpadear. Solo se ve poco después del atardecer o antes del amanecer: el cielo ya está oscuro, pero a 420 km de altura todavía le llega el Sol.</p>
     ${!vis.length && any.length ? `<h3>Próximos pasos (no visibles)</h3>${any.map(p => `<div class="pass"><b>${fmtT(p.t0)}</b> · hasta ${Math.round(p.maxEl)}° de altura</div>`).join('')}` : ''}
+    <h3>Naves acopladas · ${fdate(VISIT_AL)}</h3><ul class="pl">${VISIT.map(v => `<li><button data-ship="${v.id}"><span class="ico">${v.ico}</span><b>${v.t}</b><span class="s">${v.donde} · desde el ${fdate(v.desde)}</span><span class="x">${v.x}</span></button></li>`).join('')}</ul>
+    <p style="color:var(--dim);font-size:12.5px">Toca una nave para verla de cerca.</p>
+    <h3>Quiénes viven hoy ahí · 7 personas</h3><dl class="who">${TRIP.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <h3>Datos de la estación</h3><dl class="kv">${STATS.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div class="src">Fuentes:<ul><li>Elementos orbitales (TLE): ${tleSrc ? tleSrc + ', actualizados cada pocas horas' : '<b>sin conexión</b>: posición aproximada'}; propagación SGP4 con <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>.</li>
-    <li><a href="https://www.nasa.gov/reference/international-space-station/">NASA · Estación Espacial Internacional</a></li><li>Configuración de noviembre de 2026: <a href="https://www.nasa.gov/blogs/spacestation/">blog de la estación de la NASA</a>.</li></ul></div>`;
+    <li><a href="https://www.nasa.gov/reference/international-space-station/">NASA · Estación Espacial Internacional</a></li><li>Naves y tripulación al ${fdate(VISIT_AL)}: <a href="https://www.nasa.gov/blogs/spacestation/">blog de la estación de la NASA</a>.</li></ul></div>`;
+  $('bd').querySelectorAll('[data-ship]').forEach(b => b.onclick = () => flyShip(b.dataset.ship));
 }
+// acerca la cámara a una nave acoplada
+function flyShip(id){
+  const o = station.parts.get(id), v = VISIT.find(x => x.id === id); if (!o || !v) return;
+  if (view === 'globo'){ view = 'cerca'; globe.visible = false; setMode('orbita'); }
+  station.setDate(Date.now()); o.updateMatrixWorld(true);
+  const n = V(1,0,0).applyQuaternion(o.quaternion), c = o.position.clone().addScaledVector(n, 3.4);
+  const dir = Math.abs(n.y) > .5 ? V(.62, n.y*.28, .74) : V(n.x*.45, .38, .8), k0 = innerWidth < innerHeight ? 21 : 15;
+  const p1 = c.clone().addScaledVector(dir.normalize(), k0), p0 = cam.position.clone(), t0 = ctl.target.clone();
+  if (innerWidth <= 900) setPanel(true, false);
+  $('where').hidden = false; $('where').textContent = v.t + ' · ' + v.donde; $('where').style.opacity = 1;
+  fly = { t:0, p0, p1, t0, c };
+}
+let fly = null;
+function stepFly(dt){
+  if (mode !== 'orbita'){ fly = null; return; } fly.t += dt; const k = Math.min(1, fly.t/1.6), e = k*k*(3 - 2*k);
+  if (!fly.free){ cam.position.lerpVectors(fly.p0, fly.p1, e); ctl.target.lerpVectors(fly.t0, fly.c, e); if (k === 1) fly.free = true; }
+  if (fly.t > 8){ fly = null; $('where').style.opacity = 0; $('where').hidden = true; }
+}
+ctl.addEventListener('start', () => { if (fly) fly.free = true; });
 function liveOrbit(){
   const el = $('live'); if (!el || !orbit) return;
   const g = orbit.geo(), v = orbit.v.length(), lit = !inShadow(orbit.r, sunE);
@@ -270,7 +296,7 @@ const look = { yaw:Math.PI/2, pitch:0 }, vel = V(0,0,0), keys = new Set();
 let curMod = null, spotEls = [], travel = null, spotSel = -1;
 function enterInside(){
   cam.near = .05; cam.fov = 70; cam.updateProjectionMatrix();
-  if (!intr.inside(cam.position)){ cam.position.copy(intr.center('destiny')); look.yaw = -Math.PI/2; look.pitch = 0; }
+  if (!intr.inside(cam.position)){ cam.position.copy(intr.center('destiny')).add(V(2.6, .1, 0)); look.yaw = Math.PI/2; look.pitch = 0; }   // desde Destiny mirando hacia atrás: se ve el corredor hasta los módulos rusos
   barInside(); curMod = null; updateWhere(true);
 }
 function barInside(){
@@ -486,7 +512,7 @@ function goOutside(){
   EVA.out = true; EVA.t0 = performance.now(); EVA.anchor = Q.hatchOut.clone().addScaledVector(Q.hatchDir, -.4);
   station.setDate(Date.now()); station.root.visible = true; intr.root.visible = false;
   EVA.boxes = [];
-  for (const id of [...MODS.map(m => m.id), 'pma2','pma3','ida2','ida3','z1','s0','s1','p1','bishop','v-crew','v-soyuz','v-prog1','v-prog2','v-prog3']){
+  for (const id of [...MODS.map(m => m.id), 'pma2','pma3','ida2','ida3','z1','s0','s1','p1','bishop',...VISIT.map(v => v.id)]){
     const o = station.parts.get(id); if (o && o.visible) EVA.boxes.push(new THREE.Box3().setFromObject(o).expandByScalar(.35)); }
   cam.position.copy(Q.hatchOut).addScaledVector(Q.hatchDir, .9); const d = Q.hatchDir; look.yaw = Math.atan2(-d.x, -d.z); look.pitch = -.25; vel.set(0,0,0);
   if (!tether){ tether = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length:16 }, () => V(0,0,0))), new THREE.LineBasicMaterial({ color:0xd8d8d0 })); }
@@ -583,7 +609,7 @@ function loop(now){
   }
   for (let i = tasks.length - 1; i >= 0; i--){ const t = tasks[i]; t.t += dt; t.fn(Math.min(1, t.t/t.dur)); if (t.t >= t.dur){ tasks.splice(i, 1); t.done && t.done(); } }
   if (mode === 'dentro'){ if (cine) stepCine(dt); else stepInside(dt); intr.update(now/1000, dt); }
-  else ctl.update();
+  else { if (fly) stepFly(dt); ctl.update(); }
   if (mode === 'dentro' && cine) drawStation(ext, cine.cam);
   else drawStation(mode === 'dentro' && !EVA.out ? inn : ext);
   if ((frames++) % 10 === 0){ suitHud(); if (winOn && orbit){ const g = orbit.geo(); $('where').textContent = `Debajo de ti: ${Math.abs(g.lat).toFixed(1)}° ${g.lat >= 0 ? 'N' : 'S'}, ${Math.abs(g.lon).toFixed(1)}° ${g.lon >= 0 ? 'E' : 'O'} · ${lastLit ? 'de día' : 'de noche'}`; } }
@@ -620,7 +646,7 @@ const startMode = (location.hash || '').slice(1);
 setMode(['orbita','dentro','armado'].includes(startMode) ? startMode : 'orbita');
 $('ldg').style.opacity = 0; setTimeout(() => $('ldg').hidden = true, 700);
 requestAnimationFrame(loop);
-window.__iss = { tasks, EVA, runAct, nextEVA, get cine(){ return cine; }, FLIGHTS, renderer, look, setTime:(t) => { simT = t; }, get simT(){ return simT; }, cam, station, intr, setMode, goTo, get orbit(){ return orbit; }, selectSpot, pickFlight, startLaunch, get launch(){ return launch; } };
+window.__iss = { get fly(){ return fly; }, tasks, EVA, runAct, nextEVA, get cine(){ return cine; }, FLIGHTS, renderer, look, setTime:(t) => { simT = t; }, get simT(){ return simT; }, cam, station, intr, setMode, goTo, get orbit(){ return orbit; }, selectSpot, pickFlight, startLaunch, get launch(){ return launch; } };
 </script>
 </body>
 </html>

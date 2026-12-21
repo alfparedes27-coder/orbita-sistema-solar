@@ -243,6 +243,22 @@ export function buildVehicle(tipo, folded = false){
     trunk.geometry.rotateZ(-Math.PI/2); trunk.position.x = 4.45; trunk.castShadow = true; g.add(trunk);
     const cells = mesh(new THREE.CylinderGeometry(1.87, 1.87, 2.6, 40, 1, true, 0, Math.PI), M.rosa); cells.geometry.rotateZ(-Math.PI/2); cells.position.x = 4.45; g.add(cells);
     for (let i = 0; i < 4; i++){ const f = box(1.0, .05, .9, M.white); const a = i*Math.PI/2 + Math.PI/4; f.position.set(5.6, Math.cos(a)*2.1, Math.sin(a)*2.1); f.rotation.x = a; g.add(f); }
+  } else if (tipo === 'cygnus'){
+    // Cygnus XL: módulo de carga presurizado de 3,07 m, módulo de servicio y dos alas redondas UltraFlex
+    const cbm = cylX(1.0, 1.0, .3, M.alu, 32); cbm.position.x = .15; g.add(cbm);
+    const c1 = cylX(1.05, 1.535, .5, M.bc[0], 40); c1.position.x = .55; g.add(c1);
+    const pcm = cylX(1.535, 1.535, 4.9, M.bc[1], 48); pcm.position.x = .8 + 2.45; g.add(pcm);
+    for (let i = 0; i < 4; i++){ const b = cylX(1.555, 1.555, .07, M.alu, 48); b.position.x = 1.0 + i*1.5; g.add(b); }
+    const c2 = cylX(1.535, 1.2, .35, M.bc[0], 40); c2.position.x = 5.87; g.add(c2);
+    const sm = cylX(1.4, 1.4, 1.35, M.gold, 10); sm.position.x = 6.72; g.add(sm);
+    const lid = cylX(1.42, 1.42, .1, M.dark, 10); lid.position.x = 7.42; g.add(lid);
+    const noz = cylX(.16, .42, .6, M.dark, 20); noz.position.x = 7.75; g.add(noz);
+    if (!folded) for (const s of [-1, 1]){
+      const mast = box(.08, .08, 1.0, M.alu); mast.position.set(6.7, 0, s*1.8); g.add(mast);
+      const fan = mesh(new THREE.CircleGeometry(1.85, 40), M.rosa); fan.rotation.y = Math.PI/2; fan.position.set(6.7, 0, s*(2.2 + 1.85)); g.add(fan);
+      for (let i = 0; i < 10; i++){ const r = box(.03, 1.85, .03, M.alu), a = i*Math.PI/5; r.position.set(6.7, Math.cos(a)*.925, s*4.05 + Math.sin(a)*.925); r.rotation.x = a; g.add(r); }
+      const hub = cylX(.12, .12, .12, M.alu, 14); hub.position.set(6.7, 0, s*4.05); g.add(hub);
+    }
   } else if (tipo === 'soyuz' || tipo === 'progress'){
     const om = tipo === 'soyuz' ? mesh(new THREE.SphereGeometry(1.15, 28, 20), M.soyuzG) : cylX(1.1, 1.1, 2.6, M.soyuzG, 28);
     om.position.x = tipo === 'soyuz' ? 1.35 : 1.6; if (tipo === 'soyuz') om.scale.x = 1.15; g.add(om);
@@ -346,8 +362,8 @@ export function buildStation(){
   for (const k in iro) parts.set(k, iro[k]);
   // naves visitantes actuales
   for (const v of VISIT){
-    const o = buildVehicle(v.tipo), p = PORTS[v.port], off = v.port.startsWith('harmony') ? 2.6 : .05;
-    o.position.copy(p.p).addScaledVector(p.n, off); o.quaternion.copy(orientQ(p.n)); add(v.id, o); o.userData.visit = v;
+    const o = buildVehicle(v.tipo); o.userData.dock = (port) => { const p = PORTS[port], off = port.startsWith('harmony') ? 2.6 : .05; o.position.copy(p.p).addScaledVector(p.n, off); o.quaternion.copy(orientQ(p.n)); };
+    o.userData.dock(v.port); add(v.id, o); o.userData.visit = v;
   }
 
   // ---------- fechas ----------
@@ -358,7 +374,7 @@ export function buildStation(){
   addDate.nauka = D('2021-07-29'); addDate.era = D('2021-07-29');
   const setDate = (t) => {
     for (const [id, o] of parts){
-      if (id.startsWith('v-')){ o.visible = t >= D(o.userData.visit.desde); continue; }   // cada nave desde el día en que se acopló
+      if (id.startsWith('v-')){ const v = o.userData.visit; o.visible = t >= D(v.desde); let at = v.port; for (const [d, p] of (v.mueve || [])) if (t >= D(d)) at = p; o.userData.dock(at); continue; }   // cada nave desde el día en que se acopló, y en su puerto de ese día
       const a = addDate[id]; if (a === undefined) continue;
       o.visible = t >= a && !(remDate[id] && t >= remDate[id]);
     }

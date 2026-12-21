@@ -75,16 +75,16 @@ export const LINKS = [
 
 // Escotillas cerradas (naves o equipos detrás): módulo, dirección, rótulo
 export const CLOSED = [
-  { m:'harmony', dir:'+x', t:'IDA‑2 · Crew Dragon (Crew‑13)' },
-  { m:'harmony', dir:'+y', t:'IDA‑3 · libre (la Dragon CRS‑35 se fue el 20 nov 2026)' },
-  { m:'harmony', dir:'-y', t:'Puerto para Cygnus y HTV‑X' },
+  { m:'harmony', dir:'+x', t:'IDA‑2 · libre desde el 21 dic 2026 (espera a la Starliner‑1)' },
+  { m:'harmony', dir:'+y', t:'IDA‑3 · Crew Dragon (Crew‑13)' },
+  { m:'harmony', dir:'-y', t:'Puerto libre (para naves de carga como la HTV‑X)' },
   { m:'zvezda', dir:'-x', t:'Progress MS‑34 (Progress 95)' },
   { m:'poisk', dir:'+y', t:'Progress MS‑35 (Progress 96)' },
   { m:'rassvet', dir:'-y', t:'Progress MS‑36 (Progress 97)' },
   { m:'tranquility', dir:'-z', t:'Esclusa comercial Bishop' },
   { m:'kibo', dir:'-z', t:'Esclusa de experimentos de Kibō' },
   { m:'unity', dir:'+y', t:'Z1 · cables hacia la armazón' },
-  { m:'unity', dir:'-y', t:'Puerto libre' },
+  { m:'unity', dir:'-y', t:'Cygnus XL «S.S. Jim Lovell» (carga)' },
   { m:'prichal', dir:'-y', t:'Soyuz MS‑29' }, { m:'prichal', dir:'+x', t:'Puerto libre' }, { m:'prichal', dir:'-x', t:'Puerto libre' },
   { m:'prichal', dir:'+z', t:'Puerto libre' }, { m:'prichal', dir:'-z', t:'Puerto libre' },
   { m:'columbus', dir:'+z', t:'Pared exterior (experimentos afuera)' },
@@ -100,7 +100,7 @@ export const SPOTS = [
   { m:'destiny', s:.8, w:'+y', d:.9, t:'Luces y aire', x:'Las luces LED del techo cambian de color durante el día: más azules en la mañana y más rojizas en la noche, para que el cuerpo sepa cuándo dormir. La estación da 16 vueltas a la Tierra al día, así que afuera hay 16 amaneceres. Los ventiladores no paran nunca: sin gravedad el aire no circula solo y alrededor de la cabeza se formaría una burbuja de dióxido de carbono.' },
   { m:'destiny', s:.4, w:'-z', d:.9, t:'Laptops por todas partes', x:'Hay decenas de computadoras portátiles sujetas a brazos articulados. Con ellas se revisan los procedimientos, se controlan experimentos y se habla con la familia. El control de la misión en Houston puede ver y manejar muchos sistemas desde la Tierra.' },
   { m:'harmony', s:.35, w:'+y', d:.85, t:'Cabina para dormir', x:'Cuatro astronautas duermen en Harmony, cada uno en una cabina del tamaño de una cabina telefónica: arriba, abajo, a la izquierda y a la derecha. Duermen en un saco amarrado a la pared, para no chocar con nada mientras flotan. Tienen su laptop, fotos de la familia y una puerta corrediza.' },
-  { m:'harmony', s:.95, w:'+x', d:.7, t:'Puerto de la Crew Dragon', x:'Detrás de esta escotilla está el adaptador IDA‑2, donde se acoplan solas las Crew Dragon de SpaceX. Arriba hay otro igual, el IDA‑3, donde llegan las Dragon de carga. Las naves se acercan a unos centímetros por segundo.' },
+  { m:'harmony', s:.95, w:'+x', d:.7, t:'El puerto de adelante', x:'Detrás de esta escotilla está el adaptador IDA‑2, donde las naves comerciales se acoplan solas, acercándose a unos centímetros por segundo. Hoy está libre: el 21 de diciembre de 2026 la Dragon de la Crew‑13 se soltó de aquí y se volvió a acoplar arriba, en el IDA‑3, para dejarle el lugar a la Starliner‑1 de Boeing.' },
   { m:'columbus', s:.5, w:'-y', d:.85, t:'El laboratorio europeo', x:'Columbus tiene 10 racks: aquí se estudian plantas y células (Biolab), fluidos que se comportan raro sin gravedad y cómo cambia el cuerpo humano en el espacio. Se controla desde un centro de la ESA en Oberpfaffenhofen, Alemania.' },
   { m:'kibo', s:.55, w:'+y', d:.85, t:'El laboratorio japonés', x:'Kibō es el módulo más grande: 11,2 m. Aquí se han cultivado cristales de proteínas para diseñar medicinas, se han criado peces medaka y ratones para estudiar los huesos y músculos, y se han soltado decenas de pequeños satélites CubeSat.' },
   { m:'kibo', s:.96, w:'-z', d:.7, t:'La esclusa de experimentos', x:'Al fondo hay una pequeña esclusa: se mete un experimento, se saca el aire y el brazo robótico japonés lo lleva a la plataforma exterior, donde queda en el vacío. Por aquí también salen los CubeSat que se lanzan desde la estación.' },
@@ -111,7 +111,7 @@ export const SPOTS = [
   { m:'tranquility', s:.82, w:'-y', d:.6, t:'ARED: pesas sin pesas', x:'Las pesas no sirven si no hay gravedad. ARED usa cilindros de vacío que resisten como si levantaras hasta unos 270 kg. Así se hacen sentadillas y peso muerto en órbita.' },
   { m:'tranquility', s:.5, w:'+y', d:.9, t:'Agua y oxígeno', x:'Aquí están los racks que reciclan el agua y los que fabrican oxígeno separando el agua en hidrógeno y oxígeno con electricidad. El dióxido de carbono que exhalan los astronautas se retira del aire con filtros especiales.' },
   { m:'cupola', s:.55, w:'-y', d:.55, t:'La ventana al mundo', x:'Siete ventanas: seis alrededor y una redonda de 80 cm en el centro. Lo que ves abajo es la Tierra en el lugar real por donde pasa la estación en este momento. A 7,7 km/s, se cruza el océano Atlántico en unos 15 minutos.' },
-  { m:'cupola', s:.25, w:'+x', d:1.0, t:'Estación del brazo robótico', x:'Desde aquí se maneja el Canadarm2 con dos palancas, una para mover y otra para girar, mirando por las ventanas y tres pantallas. Así se atrapan naves de carga como la Cygnus y se mueven equipos por fuera.' },
+  { m:'cupola', s:.25, w:'+x', d:1.0, t:'Estación del brazo robótico', x:'Desde aquí se maneja el Canadarm2 con dos palancas, una para mover y otra para girar, mirando por las ventanas y tres pantallas. Así se atrapan naves de carga: el 1 de diciembre de 2026 Jessica Watkins y Luke Delaney atraparon la Cygnus XL, que quedó debajo de Unity.' },
   { m:'pmm', s:.5, w:'+y', d:.9, t:'La bodega italiana', x:'Leonardo viajó varias veces dentro de la bodega del transbordador llevando carga a la estación y de vuelta a la Tierra. En 2011 se quedó para siempre. Hoy guarda comida, ropa y repuestos.' },
   { m:'beam', s:.5, w:'+y', d:.85, t:'Paredes de tela', x:'BEAM viajó doblado como una maleta y se infló con aire. Sus paredes son muchas capas de tela muy resistente, incluso más fuertes que el aluminio contra los micrometeoritos. Las empresas privadas quieren hacer estaciones enteras así.' },
   { m:'quest', s:.3, w:'+x', d:.85, t:'Trajes para caminar en el espacio', x:'Los trajes EMU cuelgan aquí, listos para salir. Antes de una caminata los astronautas respiran oxígeno puro para sacar el nitrógeno de la sangre; si no, al bajar la presión del traje les daría la enfermedad de los buzos.' },
@@ -122,7 +122,7 @@ export const SPOTS = [
   { m:'zvezda', s:.46, w:'+z', d:.55, t:'Las cabinas rusas', x:'Dos cabinas pequeñas (kayutas), cada una con una ventanita redonda para mirar la Tierra antes de dormir. En las primeras expediciones eran las únicas camas de la estación.' },
   { m:'zvezda', s:.35, w:'-y', d:1.0, t:'Ventana de Zvezdá', x:'Zvezdá tiene 14 ventanas. Por las de abajo los cosmonautas fotografían la Tierra y vigilan la llegada de las naves Soyuz y Progress.' },
   { m:'zvezda', s:.85, w:'+y', d:1.1, t:'Motores y control', x:'Atrás de Zvezdá están los motores principales. Junto con las naves Progress, elevan la órbita varias veces al año: el poco aire que hay a 420 km frena la estación y la hace bajar unos 2 km por mes, y más cuando el Sol está muy activo.' },
-  { m:'zvezda', s:.96, w:'-x', d:.6, t:'La pequeña fuga', x:'En la cámara de atrás de Zvezdá hay una fuga de aire muy lenta desde 2019. Los cosmonautas sellaron grietas y, cuando no se usa, la escotilla se mantiene cerrada para cuidar el aire del resto de la estación.' },
+  { m:'zvezda', s:.96, w:'-x', d:.6, t:'El túnel que se cerró', x:'Detrás de esta escotilla hay un túnel corto, el PrK, que pierde aire desde 2019 por grietas muy finas. En junio de 2026 la fuga aumentó y, durante una reparación, parte de la tripulación esperó dentro de su Dragon por precaución. Según el sitio especializado RussianSpaceWeb, el túnel se quedará cerrado para siempre: por ese puerto ya no pasa carga, solo sirve para que las Progress empujen la estación.' },
   { m:'poisk', s:.5, w:'+x', d:.85, t:'La esclusa rusa', x:'Desde aquí salen los cosmonautas a caminar en el espacio con trajes Orlan, que se entran por una puerta en la espalda, como un armario. Arriba se acoplan las naves Soyuz y Progress.' },
   { m:'rassvet', s:.5, w:'+x', d:.75, t:'Un puerto para naves', x:'Abajo de Rassvet se acoplaban las Soyuz. El 26 de noviembre de 2026 llegó aquí la Progress MS‑36: la primera nave de carga Progress que se acopla a Rassvet. Por primera vez hay tres Progress a la vez en la estación.' },
   { m:'nauka', s:.3, w:'+z', d:1.2, t:'El laboratorio ruso', x:'Naúka tiene lugar para experimentos, un baño, una cabina más y una gran ventana. Por fuera lleva el Brazo Robótico Europeo (ERA), que camina por el módulo como una oruga.' },
@@ -200,19 +200,26 @@ export const MOVES = {
 };
 export const fdate = (s) => { const [y,m,d] = s.split('-').map(Number); return d + ' ' + ['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sep.','oct.','nov.','dic.'][m-1] + ' ' + y; };
 
-// Naves acopladas al 27 nov 2026 (NASA «Space Station Visiting Vehicles», actualizada el 26 nov 2026; puertos de NASA y Roscosmos).
-// desde: fecha de acoplamiento; la nave aparece en el modelo a partir de ese día.
+// Naves acopladas al 21 dic 2026 (blog de la estación de la NASA, 1 y 21 dic 2026; puertos de NASA y Roscosmos).
+// desde: fecha de acoplamiento; la nave aparece en el modelo a partir de ese día. mueve: cambios de puerto [fecha, puerto].
+export const VISIT_AL = '2026-12-21';
 export const VISIT = [
-  { id:'v-crew', tipo:'dragon', port:'harmony+x', t:'Crew Dragon (Crew‑13)', desde:'2026-10-01' },
-  { id:'v-soyuz', tipo:'soyuz', port:'prichal-y', t:'Soyuz MS‑29', desde:'2026-07-14' },
-  { id:'v-prog1', tipo:'progress', port:'zvezda-x', t:'Progress MS‑34 (Progress 95)', desde:'2026-04-28' },
-  { id:'v-prog2', tipo:'progress', port:'poisk+y', t:'Progress MS‑35 (Progress 96)', desde:'2026-09-19' },
-  { id:'v-prog3', tipo:'progress', port:'rassvet-y', t:'Progress MS‑36 (Progress 97)', desde:'2026-11-26' },
+  { id:'v-crew', tipo:'dragon', port:'harmony+x', mueve:[['2026-12-21','harmony+y']], t:'Crew Dragon «Grace» (Crew‑13)', donde:'Harmony, puerto de arriba', ico:'👩‍🚀', desde:'2026-10-01', x:'Trajo a cuatro astronautas. El 21 de diciembre se mudó del puerto de adelante al de arriba.' },
+  { id:'v-cygnus', tipo:'cygnus', port:'unity-y', t:'Cygnus XL «S.S. Jim Lovell»', donde:'Unity, puerto de abajo', ico:'📦', desde:'2026-12-01', x:'Nave de carga con unas 5 toneladas de comida, equipos y experimentos. La atrapó el Canadarm2. Se quedará hasta mayo de 2027.' },
+  { id:'v-soyuz', tipo:'soyuz', port:'prichal-y', t:'Soyuz MS‑29', donde:'Prichal, puerto de abajo', ico:'🧑‍🚀', desde:'2026-07-14', x:'La nave de Dubrov, Kikina y Menon, y su bote salvavidas.' },
+  { id:'v-prog1', tipo:'progress', port:'zvezda-x', t:'Progress MS‑34 (Progress 95)', donde:'Zvezdá, puerto de atrás', ico:'📦', desde:'2026-04-28', x:'Con sus motores se puede subir la órbita de toda la estación.' },
+  { id:'v-prog2', tipo:'progress', port:'poisk+y', t:'Progress MS‑35 (Progress 96)', donde:'Poisk, puerto de arriba', ico:'📦', desde:'2026-09-19', x:'Carga rusa: comida, agua, combustible y repuestos.' },
+  { id:'v-prog3', tipo:'progress', port:'rassvet-y', t:'Progress MS‑36 (Progress 97)', donde:'Rassvet, puerto de abajo', ico:'📦', desde:'2026-11-26', x:'La primera nave de carga Progress que se acopla a Rassvet.' },
+];
+// quién vive hoy en la estación
+export const TRIP = [
+  ['Crew‑13 (Dragon)', 'Jessica Watkins y Luke Delaney (NASA), Joshua Kutryk (Canadá), Sergey Teteryatnikov (Rusia)'],
+  ['Soyuz MS‑29', 'Pyotr Dubrov y Anna Kikina (Rusia), Anil Menon (NASA)'],
 ];
 
 export const STATS = [
   ['Masa', '≈ 420 toneladas'], ['Largo de la armazón', '109 m'], ['Alas solares', '8 originales + 8 iROSA'],
   ['Volumen presurizado', '916 m³'], ['Habitable', '388 m³ (como una casa de 5 dormitorios)'],
-  ['Altura', '≈ 415–420 km'], ['Velocidad', '7,66 km/s ≈ 27 600 km/h'], ['Una vuelta', '≈ 92,9 min'],
-  ['Inclinación', '51,64°'], ['Habitada desde', '2 nov. 2000'], ['Países', '15 (5 agencias)'], ['Fin previsto', '≈ 2030, con una nave de SpaceX que la hará caer al Pacífico'],
+  ['Altura', '≈ 420 km (sube y baja con los empujes)'], ['Velocidad', '7,66 km/s ≈ 27 600 km/h'], ['Una vuelta', '≈ 92,9 min'],
+  ['Inclinación', '51,64°'], ['Habitada desde', '2 nov. 2000'], ['Países', '15 (5 agencias)'], ['Fin previsto', '2030 según el plan de la NASA; el Congreso de EE. UU. aprobó en dic. 2026 extenderla hasta sept. 2032 (falta la firma). Una nave de SpaceX la hará caer al Pacífico'],
 ];
