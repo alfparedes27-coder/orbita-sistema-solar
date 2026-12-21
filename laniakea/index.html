@@ -568,7 +568,8 @@ $('c-min').onclick = () => $('card').classList.toggle('min');
 
 /* ---------- lista de capas ---------- */
 $('laylist').innerHTML = LAYERS.map(l => `<div class="lay" data-id="${l.id}" style="--c:${l.c}"><span class="n">${l.n}</span><span><b>${l.name}</b><small>${l.small}</small></span><input type="checkbox" aria-label="Mostrar ${l.name}"></div>`).join('')
-  + `<div class="sep">Antes</div><a class="lay" href="../grupo-local/" style="--c:#9fb4ff;text-decoration:none;color:inherit"><span class="n">←</span><span><b>El Grupo Local</b><small>Andrómeda, Triángulo y las enanas</small></span></a>`;
+  + `<div class="sep">Antes</div><a class="lay" href="../grupo-local/" style="--c:#9fb4ff;text-decoration:none;color:inherit"><span class="n">←</span><span><b>El Grupo Local</b><small>Andrómeda, Triángulo y las enanas</small></span></a>`
+  + `<div class="sep">Siguiente</div><a class="lay" href="../universo/" style="--c:#ff9a6b;text-decoration:none;color:inherit"><span class="n">→</span><span><b>Hasta el borde del universo</b><small>Fondo de microondas, MoM‑z14 y la red cósmica</small></span></a>`;
 const rowOf = id => document.querySelector(`.lay[data-id="${id}"]`);
 function setOn(l, on){ l.on = on; rowOf(l.id).querySelector('input').checked = on; }
 $('laylist').addEventListener('click', e => {

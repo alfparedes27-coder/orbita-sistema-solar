@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Hasta el borde del universo observable</title>
+<meta name="description" content="El universo observable en 3D: el fondo de microondas, las galaxias más lejanas (MoM-z14), la red cósmica y una calculadora de corrimiento al rojo con la cosmología de Planck 2018.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Diseño: la galaxia a pantalla completa, vista desde afuera. Capas numeradas de afuera hacia adentro a la izquierda,
+   ficha de la capa u objeto a la derecha. Mismo lenguaje visual que el resto del simulador (Jost + IBM Plex, paneles oscuros). */
+:root{
+  --void:#020309; --panel:rgba(9,11,20,.86); --line:#222a3e; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9aa0b5; --faint:#626a82;
+  --acc:#b9a6ff; --acc-ink:#120a2a; --sun:#ffd36a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(14px, env(safe-area-inset-left,0px)); --gr:max(14px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#a9c8ff}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;z-index:6;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12.5px;padding:9px 11px}
+.back:hover{color:var(--ink)}
+.title{padding:7px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.acts{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12.5px;color:var(--ink);min-height:34px}
+.chip:hover{border-color:var(--line2)}
+.chip.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+/* capas */
+#layers{position:fixed;left:var(--gl);top:calc(78px + var(--top));width:272px;z-index:5;padding:10px;max-height:calc(100vh - 150px);overflow:auto}
+#layers h2{margin:0 0 2px;font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#layers .sub{margin:0 0 8px;color:var(--faint);font-size:11.5px}
+.lay{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:7px 6px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+.lay:hover{background:rgba(255,255,255,.03)}
+.lay.on{border-color:var(--line2);background:rgba(185,166,255,.07)}
+.lay .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-display);color:var(--acc-ink);background:var(--c,#888)}
+.lay b{display:block;font:600 13px/1.25 var(--f-display)}
+.lay small{display:block;color:var(--dim);font-size:11.5px;line-height:1.3}
+.lay input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.lay.soon{cursor:default;opacity:.5}
+.lay.soon .n{background:transparent;border:1px dashed var(--faint);color:var(--faint)}
+.lay .tag{font:500 10px var(--f-data);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.sep{margin:8px 6px 4px;font:600 10.5px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+/* ficha */
+#card{position:fixed;right:var(--gr);top:calc(78px + var(--top));bottom:calc(14px + var(--bot));width:380px;z-index:5;display:flex;flex-direction:column;overflow:hidden}
+.chead{display:flex;align-items:flex-start;gap:8px;padding:12px 14px 4px}
+.chead .k{font:600 10.5px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--acc))}
+.chead h3{margin:3px 0 0;font:600 19px/1.2 var(--f-display)}
+.chead .x{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:7px;width:32px;height:32px;flex:none}
+.cbody{padding:4px 14px 16px;overflow:auto;flex:1;font-size:13.2px;line-height:1.55}
+.cbody p{margin:7px 0}
+.cbody .lead{font-size:14px;color:#dcdbe6}
+.cbody h4{margin:14px 0 3px;font:600 13.5px var(--f-display);color:var(--c,var(--acc))}
+.cbody ul{margin:5px 0;padding-left:18px}.cbody li{margin:4px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:10px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:#a9c8ff}
+.vbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;margin:10px 0 4px}
+.vbtn:hover{border-color:var(--acc)}
+.vplay{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink)}
+.vplay svg{width:17px;height:17px;margin-left:2px}
+.vbtn b{display:block;font:600 13px var(--f-display)} .vbtn small{color:var(--dim);font-size:11.5px}
+.legend{display:grid;gap:4px;margin:8px 0;font-size:12.5px}
+.legend span{display:flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:22px;height:0;border-top:2px solid var(--c)}
+.sw.dash{border-top-style:dashed;opacity:.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.navrow{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.navrow .chip{flex:1 1 auto}
+.golink{display:block;text-align:center;text-decoration:none;margin-top:10px}
+/* etiquetas en 3D */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;font:500 11.5px var(--f-body);color:var(--c,#cfd3e6);text-shadow:0 0 4px #000,0 0 8px #000;transform:translate(-50%,-50%);will-change:transform}
+.lb.big{font:600 13px var(--f-display);letter-spacing:.02em}
+.lb.ring{font:500 10.5px var(--f-data);color:#6d7592}
+.lb.sun{font:600 12.5px var(--f-display);color:var(--sun)}
+.lb.sun::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:1.5px solid var(--sun);border-radius:50%;animation:pulse 2s ease-out infinite}
+@keyframes pulse{from{transform:scale(.6);opacity:1}to{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lb.sun::before{animation:none}}
+#tip{position:fixed;z-index:7;pointer-events:none;padding:5px 8px;font-size:12px;border-radius:6px;background:rgba(9,11,20,.92);border:1px solid var(--line2)}
+/* barra inferior */
+#foot{position:fixed;left:calc(var(--gl) + 286px);bottom:calc(14px + var(--bot));z-index:4;display:flex;gap:14px;align-items:flex-end;pointer-events:none}
+#scale{font:500 11.5px var(--f-data);color:var(--dim)}
+#scale i{display:block;height:6px;border:1.5px solid var(--dim);border-top:0;margin-bottom:4px}
+#hint{font-size:11.5px;color:var(--faint)}
+#tourbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--bot));z-index:6;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px)}
+#tourbar span{font:600 13px var(--f-display)}
+#tourbar .chip{min-height:30px;padding:4px 10px}
+/* video */
+#vmodal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(2,4,9,.74);backdrop-filter:blur(6px)}
+.vcard{width:min(860px,100%);overflow:hidden}
+.vhead{display:flex;align-items:flex-start;gap:10px;padding:12px 14px}
+.vhead h3{margin:3px 0 0;font:600 16px var(--f-display)}
+.vframe{position:relative;aspect-ratio:16/9;background:#000}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vfall{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.vfall p{color:var(--dim);font-size:13px;max-width:420px}
+.vfoot{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;font-size:12px;color:var(--dim)}
+.vfoot a{text-decoration:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:var(--void);font:600 14px var(--f-display);color:var(--dim);letter-spacing:.06em;transition:opacity .6s}
+@media (max-width:860px){
+  #layers{top:auto;bottom:calc(10px + var(--bot));left:var(--gl);right:var(--gr);width:auto;max-height:none;padding:6px;display:flex;gap:4px;overflow-x:auto}
+  #layers h2,#layers .sub,.sep,.lay small,.lay .tag,.lay.soon{display:none}
+  .lay{grid-template-columns:22px auto 18px;flex:none;padding:6px 8px}
+  .lay b{font-size:12px;white-space:nowrap}
+  #card{top:auto;left:var(--gl);right:var(--gr);width:auto;bottom:calc(64px + var(--bot));max-height:44vh}
+  #card.min .cbody{display:none}
+  #card{max-height:40vh}
+  #foot{left:var(--gl);bottom:auto;top:calc(250px + var(--top))}
+  #hint{display:none}
+  .acts .chip{font-size:12px;padding:5px 8px}
+  #tourbar{bottom:auto;top:calc(198px + var(--top));left:var(--gl);right:auto;transform:none;padding:5px 6px 5px 10px}
+  #tourbar span{font-size:12px}
+  .title h1{font-size:15px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="El universo observable en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
+<div id="labels"></div>
+<div id="tip" hidden></div>
+<div id="loading">Calculando el universo…</div>
+
+<div class="top">
+  <a class="back panel" href="../laniakea/">← Laniakea</a>
+  <div class="title panel"><div class="kick">Más allá de Laniakea</div><h1>Hasta el borde del universo</h1></div>
+  <div class="acts panel">
+    <button class="chip pri" id="b-tour" type="button">▶ Recorrido desde afuera</button>
+    <button class="chip" id="b-top" type="button">Todo el universo observable</button>
+    <button class="chip" id="b-edge" type="button">Mirar hacia MoM‑z14</button>
+    <button class="chip" id="b-sun" type="button">Nuestro rincón</button>
+  </div>
+</div>
+
+<aside id="layers" class="panel" aria-label="Capas de la galaxia">
+  <h2>De afuera hacia adentro</h2>
+  <p class="sub">Toca una capa para ir a ella; la casilla la muestra u oculta.</p>
+  <div id="laylist"></div>
+</aside>
+
+<aside id="card" class="panel" aria-live="polite">
+  <div class="chead"><div><div class="k" id="c-kick"></div><h3 id="c-title"></h3></div>
+    <button class="x" id="c-min" type="button" aria-label="Minimizar la ficha">–</button></div>
+  <div class="cbody" id="c-body"></div>
+</aside>
+
+<div id="foot"><div id="scale"><i></i><span></span></div><div id="hint">Arrastra para girar · rueda o pellizca para acercar · clic derecho o dos dedos para desplazar · toca un punto para ver su ficha</div></div>
+<div id="tourbar" class="panel" hidden><span id="tb-txt"></span><button class="chip" id="tb-next" type="button">Siguiente ›</button><button class="chip" id="tb-stop" type="button">Detener</button></div>
+
+<div id="vmodal" hidden>
+  <div class="vcard panel" role="dialog" aria-modal="true" aria-labelledby="vm-title">
+    <div class="vhead"><div><div class="kick" id="vm-kind"></div><h3 id="vm-title"></h3></div>
+      <button class="chip" id="vm-close" type="button" aria-label="Cerrar video" style="margin-left:auto">×</button></div>
+    <div class="vframe" id="vm-frame"></div>
+    <div class="vfoot"><span id="vm-credit"></span><a id="vm-yt" class="chip" href="#" target="_blank" rel="noopener">Ver en YouTube ↗</a></div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const DEG = Math.PI/180, LY = 3261.56;                      // años luz por kiloparsec
+const R0 = 8.15, ZSUN = 0.0208;                             // Sol: distancia al centro (Reid 2019) y altura sobre el plano (kpc)
+const fmt = (n, d=0) => { const s = Math.abs(n) >= 1e4 ? Math.round(n).toString() : n.toFixed(d); const [a,b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ') + (b ? ','+b : ''); };
+const ly = kpc => kpc*LY >= 1e6 ? fmt(kpc*LY/1e6, 2) + ' millones de años luz' : fmt(Math.round(kpc*LY/100)*100) + ' años luz';
+const kpcs = kpc => fmt(kpc, kpc < 10 ? 1 : 0).replace(/,0$/,'') + ' kpc';
+
+/* ---------- coordenadas ----------
+   Marco galactocéntrico: x del Sol hacia el centro, y hacia donde gira la galaxia (l = 90°), z hacia el polo norte galáctico.
+   En la escena: plano de la galaxia = XZ, Y = polo norte.  1 unidad = 1 kiloparsec (3 262 años luz). */
+const gc = (x, y, z) => new THREE.Vector3(x, z, -y);
+const helio = (l, b, d) => { const L = l*DEG, B = b*DEG; return gc(d*Math.cos(B)*Math.cos(L) - R0, d*Math.cos(B)*Math.sin(L), d*Math.sin(B) + ZSUN); };
+const SUN = gc(-R0, 0, ZSUN);
+
+/* ---------- escena ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#020309');
+const camera = new THREE.PerspectiveCamera(50, 1, 1, 400000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 2; controls.maxDistance = 160000; controls.zoomSpeed = 1.2;
+let pxScale = 1;
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); pxScale = h*renderer.getPixelRatio()/(2*Math.tan(camera.fov*DEG/2)); for (const m of pointMats) m.uniforms.uScale.value = pxScale; }
+
+let seed = 20251122; const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0)/4294967296;
+const gauss = () => Math.sqrt(-2*Math.log(rnd() + 1e-12))*Math.cos(2*Math.PI*rnd());
+const sphere = () => { const u = 2*rnd() - 1, p = 2*Math.PI*rnd(), c = Math.sqrt(1 - u*u); return [c*Math.cos(p), u, c*Math.sin(p)]; };
+
+/* puntos que brillan (mezcla aditiva); tamaño en kpc reales, con un mínimo en píxeles para que se vean desde lejos */
+const pointMats = [];
+function points(pos, col, size, opt={}){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('acol', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('asize', new THREE.Float32BufferAttribute(size, 1));
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms:{ uFade:{value:0}, uScale:{value:pxScale}, uMin:{value:opt.min ?? 1}, uMax:{value:opt.max ?? 24} },
+    vertexShader:`attribute vec3 acol; attribute float asize; uniform float uScale, uMin, uMax; varying vec3 vC; varying float vK;
+      void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); gl_Position = projectionMatrix*mv;
+        float s = asize*uScale/max(-mv.z, 1e-4); vK = clamp(s/uMin, 0.25, 1.0); vC = acol; gl_PointSize = clamp(s, uMin, uMax); }`,
+    fragmentShader:`uniform float uFade; varying vec3 vC; varying float vK;
+      void main(){ float r = length(gl_PointCoord - 0.5)*2.0; if (r > 1.0) discard; float a = pow(1.0 - r, 1.7);
+        gl_FragColor = vec4(vC*a*uFade*vK, 1.0); }` });
+  pointMats.push(m);
+  const p = new THREE.Points(g, m); p.frustumCulled = false; scene.add(p); return p;
+}
+function lineMat(color, opacity, dashed){
+  const m = dashed ? new THREE.LineDashedMaterial({ color, transparent:true, opacity:0, depthWrite:false, dashSize:0.35, gapSize:0.3 })
+                   : new THREE.LineBasicMaterial({ color, transparent:true, opacity:0, depthWrite:false });
+  m.userData.base = opacity; return m;
+}
+function polyline(pts, mat){ const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, mat); if (mat.isLineDashedMaterial) l.computeLineDistances(); l.frustumCulled = false; scene.add(l); return l; }
+function circle(r, y=0, n=256){ const a = []; for (let i=0;i<=n;i++){ const t = i/n*2*Math.PI; a.push(new THREE.Vector3(r*Math.cos(t), y, r*Math.sin(t))); } return a; }
+
+/* ---------- unidades de esta página: 1 unidad = 1 megapársec (3,26 millones de años luz); el observador está en el centro ---------- */
+const MLY = 3.26156;                                                   // millones de años luz por Mpc
+const dly = mpc => { const m = mpc*MLY; return m >= 1000 ? fmt(m/1000, m >= 10000 ? 1 : 2) + ' mil millones de años luz' : fmt(Math.round(m)) + ' millones de años luz'; };
+const gyr = g => g >= 1 ? fmt(g, 2) + ' mil millones de años' : fmt(Math.round(g*1000)) + ' millones de años';
+const g2s = v => new THREE.Vector3(v[0], v[2], -v[1]);
+const EQ2GAL = [[-0.0548755604,-0.8734370902,-0.4838350155],[0.4941094279,-0.4448296300,0.7469822445],[-0.8676661490,-0.1980763734,0.4559837762]];
+const hms = t => { const [h, m, x] = t.split(':').map(Number); return (h + m/60 + x/3600)*15; };
+const dms = t => { const n = t.trim()[0] === '-' ? -1 : 1; const [d, m, x] = t.replace('-', '').split(':').map(Number); return n*(d + m/60 + x/3600); };
+function radec(ra, dec){ const a = hms(ra)*DEG, d = dms(dec)*DEG, e = [Math.cos(d)*Math.cos(a), Math.cos(d)*Math.sin(a), Math.sin(d)]; return g2s(EQ2GAL.map(r => r[0]*e[0] + r[1]*e[1] + r[2]*e[2])).normalize(); }
+const galdir = (l, b) => g2s([Math.cos(b*DEG)*Math.cos(l*DEG), Math.cos(b*DEG)*Math.sin(l*DEG), Math.sin(b*DEG)]);
+
+/* ---------- cosmología de Planck 2018: H0 = 67,66 km/s/Mpc, Ωm = 0,3111, radiación incluida, universo plano ---------- */
+const H0 = 67.66, OM = 0.3111, OR = 9.18e-5, OL = 1 - OM - OR, DH = 299792.458/H0, TH = 977.79/H0;
+const Ez = z => Math.sqrt(OR*(1 + z)**4 + OM*(1 + z)**3 + OL);
+function simpson(f, z, n=800){ const ub = Math.log(1 + z), h = ub/n; let s = 0; for (let i=0;i<=n;i++){ const u = i*h, zz = Math.exp(u) - 1, w = (i === 0 || i === n) ? 1 : (i % 2 ? 4 : 2); s += w*f(zz)*(1 + zz); } return s*h/3; }
+const Dc = z => DH*simpson(zz => 1/Ez(zz), z);                       // distancia comóvil (dónde está hoy), Mpc
+const tLook = z => TH*simpson(zz => 1/((1 + zz)*Ez(zz)), z);          // tiempo que viajó la luz, miles de millones de años
+const AGE = TH*simpson(zz => 1/((1 + zz)*Ez(zz)), 1e8, 3000);
+const R_CMB = Dc(1089.9), R_HOR = Dc(1e8), R_EVENT = 5084;           // horizonte de eventos calculado aparte (≈ 16 600 millones de años luz)
+
+const LAYERS = [
+  { id:'borde', n:1, c:'#ff9a6b', name:'El borde: el fondo de microondas', small:'La luz más antigua que existe', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:42000, el:22, az:210} },
+  { id:'primeras', n:2, c:'#c9a6ff', name:'Las primeras galaxias', small:'MoM‑z14 y otros récords de distancia', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:26000, el:28, az:160} },
+  { id:'red', n:3, c:'#8fd8ff', name:'La red cósmica', small:'Murallas, vacíos y supercúmulos', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:1500, el:30, az:200} },
+  { id:'calc', n:4, c:'#ffd27a', name:'¿Qué tan lejos?', small:'Calculadora de corrimiento al rojo', mats:[], lines:[], labels:[], fade:0, on:false, cam:{r:30000, el:25, az:200} },
+];
+const L = Object.fromEntries(LAYERS.map(l => [l.id, l]));
+const labels = [];
+function label(text, pos, layer, opt={}){
+  const el = document.createElement('div'); el.className = 'lb ' + (opt.cls || ''); el.textContent = text; el.style.display = 'none';
+  if (opt.color) el.style.setProperty('--c', opt.color);
+  $('labels').appendChild(el);
+  const o = { el, pos, layer, min:opt.min ?? 0, max:opt.max ?? 1e12, pri:opt.pri ?? 1, w:0, h:0, show:false };
+  labels.push(o); if (layer) layer.labels.push(o); return o;
+}
+const picks = [];
+const pick = (o) => (picks.push(o), o);
+function ringSprite(R, col, layer, k=0.5){
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms:{ uFade:{value:0}, uR:{value:R}, uCol:{value:new THREE.Color(col)}, uK:{value:k} },
+    vertexShader:`uniform float uR; varying vec2 vP; void main(){ vP = position.xy; vec4 c = modelViewMatrix*vec4(0.0,0.0,0.0,1.0); c.xy += position.xy*uR; gl_Position = projectionMatrix*c; }`,
+    fragmentShader:`uniform float uFade, uK; uniform vec3 uCol; varying vec2 vP; void main(){ float q = length(vP); if (q > 1.0) discard;
+      float g = exp(-pow((q - 0.99)/0.008, 2.0))*0.7 + pow(q, 6.0)*0.08; gl_FragColor = vec4(uCol*g*uK*uFade, 1.0); }` });
+  m.userData.ring = R; const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); mesh.frustumCulled = false; scene.add(mesh); layer.mats.push(m); return { m, mesh };
+}
+
+/* ===== 1. El borde: fondo cósmico de microondas y horizonte ===== */
+const B = L.borde;
+const DIP = galdir(264.02, 48.25);                                    // hacia dónde nos movemos respecto al fondo (Planck 2018): 369,8 km/s
+{
+  // la esfera del fondo de microondas, coloreada por el dipolo real (±3,36 mK sobre 2,7255 K)
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending,
+    uniforms:{ uFade:{value:0}, uDip:{value:DIP} },
+    vertexShader:`varying vec3 vD; varying vec3 vN; varying vec3 vV; void main(){ vD = normalize(position); vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+    fragmentShader:`uniform float uFade; uniform vec3 uDip; varying vec3 vD; varying vec3 vN; varying vec3 vV;
+      void main(){ float d = dot(normalize(vD), uDip); vec3 hot = vec3(1.0,0.42,0.2), cold = vec3(0.25,0.45,1.0), mid = vec3(0.75,0.6,0.55);
+        vec3 c = d > 0.0 ? mix(mid, hot, d) : mix(mid, cold, -d); float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+        gl_FragColor = vec4(c*(0.06 + pow(f, 2.5)*0.55)*uFade, 1.0); }` });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(R_CMB, 96, 64), m); s.frustumCulled = false; scene.add(s); B.mats.push(m);
+  ringSprite(R_HOR, '#ffb38a', B, 0.6);
+  const arrow = polyline([new THREE.Vector3(), DIP.clone().multiplyScalar(R_CMB*0.97)], lineMat('#ff8a5c', .6, true)); arrow.material.dashSize = 300; arrow.material.gapSize = 220; B.lines.push(arrow.material);
+  label('Fondo de microondas · ' + dly(R_CMB), new THREE.Vector3(0, R_CMB*0.72, R_CMB*0.7), B, {cls:'big', color:'#ffb38a', min:15000, pri:4});
+  label('Horizonte · ' + dly(R_HOR), new THREE.Vector3(-R_HOR*0.71, -R_HOR*0.71, 0), B, {color:'#ffcfb0', min:20000, pri:3});
+  label('Hacia aquí nos movemos: 370 km/s', DIP.clone().multiplyScalar(R_CMB*0.55), B, {color:'#ff9a6b', min:8000, pri:2});
+  label('Tú estás aquí', new THREE.Vector3(), B, {cls:'sun', min:0, pri:5});
+  pick({kind:'info', name:'El fondo cósmico de microondas', pos:new THREE.Vector3(0, R_CMB, 0), layer:B, ref:'cmb'});
+  pick({kind:'info', name:'El dipolo: nuestro movimiento', pos:DIP.clone().multiplyScalar(R_CMB*0.55), layer:B, ref:'dipolo'});
+  B.mats.push(points([0, 0, 0], [1.5, 1.3, 0.8], [1], {min:6, max:12}).material);
+}
+
+/* ===== 2. Las primeras galaxias ===== */
+const P = L.primeras;
+const FAR = [
+  ['MoM‑z14', '10:00:22.40', '+02:16:23.2', 14.44, 'galaxia', 'JWST, confirmada en 2025 (Naidu y colaboradores): el récord actual. Es sorprendentemente brillante para su época y ya muestra elementos más pesados que el hidrógeno y el helio.'],
+  ['JADES‑GS‑z14‑0', '03:32:19.90', '-27:51:20.3', 14.18, 'galaxia', 'JWST, 2024: fue el récord hasta MoM‑z14. ALMA detectó oxígeno en ella: ya habían nacido y muerto estrellas antes.'],
+  ['JADES‑GS‑z13‑0', '03:32:35.97', '-27:46:35.4', 13.20, 'galaxia', 'JWST, 2022: una de las primeras confirmadas por el James Webb, en el campo profundo GOODS‑Sur.'],
+  ['EGS‑z11‑R0', '14:19:30', '+52:52:00', 11.45, 'galaxia', 'JWST, 2026: la galaxia roja (con polvo) más lejana confirmada. Su posición aquí es la del campo EGS, aproximada.'],
+  ['GN‑z11', '12:36:25.46', '+62:14:31.4', 10.60, 'galaxia', 'Hubble la encontró en 2016 y fue récord muchos años. El James Webb confirmó su distancia y vio señales de un agujero negro en su centro.'],
+  ['GRB 090423', '09:55:33.3', '+18:08:58', 8.2, 'explosión', 'El estallido de rayos gamma más lejano conocido: la muerte de una estrella gigante, vista por el satélite Swift en 2009.'],
+  ['Cuásar J0313−1806', '03:13:43.84', '-18:06:36.4', 7.64, 'cuásar', 'El cuásar más lejano conocido (2021): un agujero negro de 1 600 millones de soles cuando el universo tenía menos de 700 millones de años.'],
+  ['3C 273', '12:29:06.70', '+02:03:08.6', 0.158, 'cuásar', 'El primer cuásar identificado (1963) y el más brillante en el cielo: se ve con un telescopio de aficionado.'],
+];
+{
+  for (const z of [1, 6, 15]){ const R = Dc(z); ringSprite(R, '#a58cff', P, 0.35); label(`Hace ${gyr(tLook(z))} (z = ${z})`, new THREE.Vector3(R*0.7, R*0.7, 0), P, {cls:'ring', min:R*1.1, pri:1}); }
+  const p = [], cc = [], ss = [];
+  for (const [nm, ra, dec, z, tipo, txt] of FAR){
+    const d = Dc(z), v = radec(ra, dec).multiplyScalar(d); p.push(v.x, v.y, v.z);
+    if (tipo === 'galaxia'){ cc.push(0.85, 0.7, 1.4); } else if (tipo === 'cuásar'){ cc.push(0.6, 1.2, 1.4); } else { cc.push(1.4, 1.0, 0.5); } ss.push(40);
+    const ln = polyline([new THREE.Vector3(), v], lineMat('#7d6bb8', .35, true)); ln.material.dashSize = 150; ln.material.gapSize = 120; P.lines.push(ln.material);
+    label(nm, v, P, {color: z > 13 ? '#e3d2ff' : '#c9b8f0', cls: z > 14.3 ? 'big' : '', min:200, pri: z > 14.3 ? 4 : 2});
+    pick({kind:'far', name:nm, pos:v, layer:P, ref:{z, tipo, txt, ra, dec}});
+  }
+  P.mats.push(points(p, cc, ss, {min:6, max:14}).material);
+  // la «edad oscura»: entre el fondo de microondas y las primeras estrellas (z ≈ 1090 a z ≈ 30) no hay nada que brille
+  label('Edad oscura: aún no había estrellas', new THREE.Vector3(0, -Dc(60), 0), P, {color:'#8a7bb0', min:14000, pri:2});
+}
+
+/* ===== 3. La red cósmica ===== */
+const W = L.red;
+const STRUCT = [
+  ['Laniakea (nuestro supercúmulo)', '16:15:03', '-60:54:26', 63, 80, 'super', 'Nuestro supercúmulo: unas 100 000 galaxias que caen hacia el Gran Atractor. Tiene su propia página.'],
+  ['Concentración de Shapley', '13:27:57', '-31:29:44', 200, 30, 'super', 'La mayor concentración de cúmulos de galaxias cerca de nosotros. Su gravedad tira de todo el Grupo Local.'],
+  ['Cadena de Perseo‑Piscis', '03:19:48', '+41:30:42', 75, 25, 'super', 'Una cadena de cúmulos de galaxias de unos 100 Mpc de largo, vecina de Laniakea al otro lado del Vacío Local.'],
+  ['Cúmulo de Coma', '12:59:49', '+27:58:50', 100, 8, 'super', 'Un cúmulo de más de 1 000 galaxias. Allí Fritz Zwicky notó en 1933 que faltaba masa: la primera pista de la materia oscura.'],
+  ['Vacío de Boyero (Boötes)', '14:50:00', '+46:00:00', 228, 50, 'vacio', 'Uno de los vacíos más grandes conocidos: unos 330 millones de años luz de diámetro con apenas unas 60 galaxias.'],
+  ['Vacío Local', '18:38:00', '+18:00:00', 30, 22, 'vacio', 'El vacío vecino al Grupo Local. Las galaxias de su borde se alejan de él: los vacíos «empujan» porque tienen menos masa que el promedio.'],
+  ['Repulsor del Dipolo', '', '', 220, 40, 'vacio', 'Una región muy vacía en dirección casi opuesta a la de nuestro movimiento: nos «empuja» mientras Shapley nos jala (Hoffman y colaboradores, 2017). Dirección aproximada.'],
+];
+const WALLS = [
+  ['Gran Muralla CfA2', 9.0, 17.0, 20, 40, 105, 125, 'Descubierta en 1989 por Geller y Huchra en el primer gran mapa 3D de galaxias: una lámina de galaxias de unos 500 millones de años luz de largo que pasa por Coma.'],
+  ['Gran Muralla de Sloan', 9.7, 15.0, -4, 6, 300, 345, 'Encontrada en 2003 con el Sloan Digital Sky Survey: unos 1 400 millones de años luz de largo. Posición aproximada.'],
+  ['Arco Gigante', 14.3, 15.2, 22, 34, 2820, 2860, 'Un arco de galaxias de unos 3 300 millones de años luz a z ≈ 0,8, anunciado en 2021. Todavía se discute si es una estructura real. Posición aproximada.'],
+  ['Gran Muralla Hércules–Corona Boreal', 15.3, 17.0, 15, 45, 4500, 5300, 'Propuesta en 2013 a partir de estallidos de rayos gamma a z ≈ 1,6–2,1. Sería la estructura más grande conocida, pero es muy debatida. Posición aproximada.'],
+];
+{
+  const DUMMY = galdir(264.02 + 180, -48.25);
+  // telaraña ilustrativa: galaxias sobre las paredes entre «celdas» vacías de ≈ 30–50 Mpc (la escala típica de los vacíos)
+  const RW = 700, seeds = [];
+  for (let i=0;i<22000;i++){ const s = sphere(), r = RW*1.05*Math.cbrt(rnd()); seeds.push(new THREE.Vector3(s[0]*r, s[1]*r, s[2]*r)); }
+  // vacíos reales: se vacían
+  const voids = STRUCT.filter(s => s[5] === 'vacio').map(s => ({ c:(s[1] ? radec(s[1], s[2]) : DUMMY).multiplyScalar(s[3]), r:s[4] }));
+  const grid = new Map(), cs = 50, key = (x, y, z) => `${Math.floor(x/cs)},${Math.floor(y/cs)},${Math.floor(z/cs)}`;
+  seeds.forEach((s, i) => { const k = key(s.x, s.y, s.z); (grid.get(k) || grid.set(k, []).get(k)).push(i); });
+  const p = [], cc = [], ss = [], v = new THREE.Vector3();
+  let tries = 0;
+  while (p.length < 3*60000 && tries < 900000){ tries++;
+    const s = sphere(), r = RW*Math.cbrt(rnd()); v.set(s[0]*r, s[1]*r, s[2]*r);
+    let d1 = 1e9, d2 = 1e9; const gx = Math.floor(v.x/cs), gy = Math.floor(v.y/cs), gz = Math.floor(v.z/cs);
+    for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) for (let c=-1;c<=1;c++){ const l = grid.get(`${gx + a},${gy + b},${gz + c}`); if (!l) continue;
+      for (const i of l){ const d = v.distanceToSquared(seeds[i]); if (d < d1){ d2 = d1; d1 = d; } else if (d < d2) d2 = d; } }
+    const wall = Math.sqrt(d2) - Math.sqrt(d1); if (wall > 2.2) continue;                         // cerca de una pared entre dos celdas
+    if (voids.some(o => v.distanceTo(o.c) < o.r)) continue;
+    const w = (0.25 + 0.3*rnd())*(1 - r/RW*0.5); p.push(v.x, v.y, v.z); cc.push(w*0.7, w*0.85, w*1.15); ss.push(2.2);
+  }
+  W.mats.push(points(p, cc, ss, {min:1, max:4}).material);
+  label('Telaraña ilustrativa (tamaño típico de los vacíos)', new THREE.Vector3(0, RW*0.95, 0), W, {color:'#8fb5d8', min:1200, pri:1});
+  ringSprite(RW, '#5f87b0', W, 0.35);
+  for (const [nm, ra, dec, d, r, tipo, txt] of STRUCT){
+    const c = (ra ? radec(ra, dec) : DUMMY).multiplyScalar(d);
+    if (tipo === 'vacio'){ const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), new THREE.MeshBasicMaterial({ color:'#3a5a8a', wireframe:true, transparent:true, opacity:0, depthWrite:false }));
+      s.position.copy(c); scene.add(s); s.material.userData.base = 0.16; W.lines.push(s.material); }
+    else { const cl = []; for (let i=0;i<(tipo === 'super' ? 900 : 300);i++){ const g = [gauss(), gauss(), gauss()]; cl.push(c.x + g[0]*r*0.5, c.y + g[1]*r*0.5, c.z + g[2]*r*0.5); }
+      W.mats.push(points(cl, cl.map((_, i) => [1.2, 0.95, 0.55][i % 3]), cl.filter((_, i) => i % 3 === 0).map(() => 2.5), {min:1.4, max:5}).material); }
+    label(nm, c, W, {cls: tipo === 'super' ? 'big' : '', color: tipo === 'vacio' ? '#9fc3ea' : '#ffd99a', min:40, max:30000, pri: 3});
+    pick({kind:'struct', name:nm, pos:c, layer:W, ref:{txt, d, tipo}});
+  }
+  for (const [nm, ra0, ra1, de0, de1, d0, d1, txt] of WALLS){
+    const cl = [];
+    for (let i=0;i<2500;i++){ const ra = (ra0 + (ra1 - ra0)*rnd()), de = de0 + (de1 - de0)*rnd(), d = d0 + (d1 - d0)*rnd();
+      const a = ra*15*DEG, dd = de*DEG, e = [Math.cos(dd)*Math.cos(a), Math.cos(dd)*Math.sin(a), Math.sin(dd)], v = g2s(EQ2GAL.map(r => r[0]*e[0] + r[1]*e[1] + r[2]*e[2])).normalize().multiplyScalar(d);
+      cl.push(v.x, v.y, v.z); }
+    W.mats.push(points(cl, cl.map((_, i) => [0.95, 0.8, 0.55][i % 3]), cl.filter((_, i) => i % 3 === 0).map(() => (d0 > 1000 ? 18 : 3)), {min:1.2, max:5}).material);
+    const mid = ((ra0 + ra1)/2*15)*DEG, md = ((de0 + de1)/2)*DEG, e = [Math.cos(md)*Math.cos(mid), Math.cos(md)*Math.sin(mid), Math.sin(md)], c = g2s(EQ2GAL.map(r => r[0]*e[0] + r[1]*e[1] + r[2]*e[2])).normalize().multiplyScalar((d0 + d1)/2);
+    label(nm, c, W, {color:'#ffd99a', min:100, max:60000, pri:3});
+    pick({kind:'struct', name:nm, pos:c, layer:W, ref:{txt, d:(d0 + d1)/2, tipo:'muralla'}});
+  }
+}
+
+/* ===== 4. ¿Qué tan lejos? ===== */
+const C = L.calc;
+const CALC = { z:14.44 };
+const calcRing = ringSprite(Dc(14.44), '#ffd27a', C, 0.9);
+const calcLab = label('', new THREE.Vector3(), C, {cls:'big', color:'#ffe2a0', min:0, pri:5});
+function setZ(z){
+  CALC.z = z; const d = Dc(z); calcRing.m.uniforms.uR.value = Math.max(d, 0.5); calcRing.m.userData.ring = Math.max(d, 0.5);
+  calcLab.pos.set(d*0.71, d*0.71, 0); calcLab.el.textContent = 'z = ' + fmt(z, z < 1 ? 3 : 2); calcLab.w = 0;
+  const out = document.getElementById('cz-out'); if (!out) return;
+  const t = tLook(z);
+  out.innerHTML = kv({'Corrimiento al rojo':'z = ' + fmt(z, z < 1 ? 3 : 2), 'La luz salió hace':gyr(t), 'Edad del universo entonces':gyr(AGE - t), 'Dónde está hoy (distancia comóvil)':dly(d), 'Dónde estaba cuando salió la luz':dly(d/(1 + z)), 'Cuánto se estiró la luz':'×' + fmt(1 + z, z < 9 ? 2 : 1)});
+}
+
+
+/* ---------- videos (canal confirmado con oEmbed) ---------- */
+const VIDEOS = {
+  cmb:{ id:'p0sBukSVD8Q', ch:'Instituto de Física Teórica IFT', t:'¿Qué es el fondo de radiación de microondas?', t0:0, t1:300 },
+  tam:{ id:'fTQ9IJgh9HI', ch:'ASTRODATOS', t:'¿Cómo puede el diámetro del Universo exceder su edad?', t0:0, t1:300 },
+  lejanas:{ id:'5g6pVpglQgM', ch:'José Manuel Nieves', t:'Observan la galaxia más lejana. El James Webb bate su propio récord', t0:0, t1:300 },
+  red:{ id:'01yI8egOe8Q', ch:'Alex Riveiro', t:'¿Qué son los supervacíos cósmicos?', t0:0, t1:300 },
+};
+const CAN_EMBED = /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test(location.hostname);
+let vReturn = null;
+function openVideo(key, kind){
+  const v = VIDEOS[key]; if (!v) return; vReturn = document.activeElement;
+  $('vm-kind').textContent = kind + ' · video de hasta 5 minutos'; $('vm-title').textContent = v.t; $('vm-credit').textContent = 'Video: ' + v.ch;
+  const watch = `https://www.youtube.com/watch?v=${v.id}&t=${v.t0}s`; $('vm-yt').href = watch;
+  const fr = $('vm-frame'); fr.innerHTML = '';
+  if (CAN_EMBED){ const q = new URLSearchParams({autoplay:'1', start:String(v.t0), end:String(v.t1), rel:'0', playsinline:'1', modestbranding:'1', hl:'es', origin:location.origin});
+    const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v.id}?${q}`; f.title = v.t;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; fr.appendChild(f); }
+  else fr.innerHTML = `<div class="vfall"><div><a class="chip pri" href="${watch}" target="_blank" rel="noopener">Ver el video en YouTube ↗</a><p>Aquí el reproductor no puede insertarse, así que el video se abre en una pestaña nueva. En la página del simulador sí se ve dentro.</p></div></div>`;
+  $('vmodal').hidden = false; $('vm-close').focus();
+}
+function closeVideo(){ if ($('vmodal').hidden) return; $('vm-frame').innerHTML = ''; $('vmodal').hidden = true; if (vReturn && vReturn.focus) vReturn.focus(); }
+$('vm-close').onclick = closeVideo; $('vmodal').onclick = e => { if (e.target === $('vmodal')) closeVideo(); };
+const vbtn = (key, kind) => { const v = VIDEOS[key]; return `<button class="vbtn" type="button" data-vid="${key}" data-kind="${kind}"><span class="vplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>${v.t}</b><small>${v.ch} · YouTube</small></span></button>`; };
+
+/* ---------- fichas ---------- */
+const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+const src = a => `<p class="src">Fuentes: ${a.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</p>`;
+
+const CARDS = {
+ borde:() => `<p class="lead">Este es el borde de todo lo que podemos ver. La esfera es el <b>fondo cósmico de microondas</b>: la luz que salió cuando el universo tenía solo 380 000 años y por fin se volvió transparente. Viene de todas las direcciones a la vez, y tú estás en el centro, igual que cualquier observador en cualquier galaxia.</p>
+   ${kv({'Edad del universo':gyr(AGE), 'Radio del fondo de microondas hoy':dly(R_CMB), 'Radio del universo observable':dly(R_HOR), 'Temperatura del fondo':'2,7255 K (−270,4 °C)', 'Lo más lejos que llegaría hoy un rayo de luz':dly(R_EVENT)})}
+   <h4>¿Cómo puede medir 46 000 millones de años luz si tiene 13 800 millones de años?</h4>
+   <p>Porque el espacio se fue estirando mientras la luz viajaba. La luz del fondo de microondas viajó 13 800 millones de años, pero el lugar de donde salió hoy ya está a unos 45 000 millones de años luz. Nada viajó más rápido que la luz: lo que creció fue el espacio entre las cosas.</p>
+   <h4>Los colores: nuestro propio movimiento</h4>
+   <p>El fondo es casi idéntico en todas las direcciones. La diferencia más grande es esta: se ve un poquito más caliente (+3,4 milésimas de grado) hacia donde vamos y más frío hacia atrás, porque nos movemos a unos 370 km/s respecto a él, hacia la constelación de Crater. Las arrugas mucho más pequeñas, de 1 parte en 100 000, son las semillas de todas las galaxias; aquí no se dibujan.</p>
+   <h4>¿Y más allá del borde?</h4>
+   <p>El universo casi seguro sigue, pero su luz todavía no ha tenido tiempo de llegar. El borde depende de quién mira: no es una pared.</p>
+   <div class="note">Distancias calculadas en esta página con los parámetros de Planck 2018 (H₀ = 67,66 km/s/Mpc, Ωm = 0,311, universo plano). El dipolo (dirección y tamaño) es el medido por Planck; los colores exageran muchísimo la diferencia para que se note.</div>
+   ${vbtn('cmb','Fondo de microondas')} ${vbtn('tam','El tamaño del universo')}
+   ${src([['Planck 2018: parámetros cosmológicos','https://arxiv.org/abs/1807.06209']])}`,
+ primeras:() => `<p class="lead">Mirar lejos es mirar al pasado. Estas son las cosas más lejanas que se han confirmado, cada una en su dirección real del cielo y a la distancia a la que está <b>hoy</b>. El récord es <b>MoM‑z14</b>: la vemos como era 280 millones de años después del Big Bang.</p>
+   ${kv({'Récord confirmado':'MoM‑z14 · z = 14,44', 'La luz salió hace':gyr(tLook(14.44)), 'Dónde está hoy':dly(Dc(14.44)), 'Dónde estaba al salir la luz':dly(Dc(14.44)/15.44)})}
+   <h4>Las capas del pasado</h4>
+   <p>Los anillos violeta marcan hasta dónde llegas mirando a distintas épocas. Entre el fondo de microondas y las primeras estrellas hubo una <b>edad oscura</b> de unos 100 a 200 millones de años sin nada que brillara. Luego nacieron las primeras estrellas y galaxias, y su luz fue «limpiando» la niebla de hidrógeno: la <b>reionización</b>, que terminó hacia z ≈ 6.</p>
+   <h4>Una sorpresa del James Webb</h4>
+   <p>Antes de 2022 se esperaba encontrar muy pocas galaxias brillantes tan temprano. El James Webb ha encontrado muchas más: es uno de los grandes temas de la astronomía de hoy.</p>
+   <p>Toca cada punto para ver su ficha. Las líneas punteadas son la dirección en que hay que apuntar el telescopio.</p>
+   <div class="note">Direcciones: coordenadas publicadas (las de EGS‑z11‑R0 son las de su campo, aproximadas). Distancias: corrimiento al rojo medido + cosmología de Planck 2018.</div>
+   ${vbtn('lejanas','La galaxia más lejana')}
+   ${src([['Naidu et al. 2025 (MoM‑z14)','https://arxiv.org/abs/2505.11263'],['ESA: Webb gazes further back in time','https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_gazes_further_back_in_time']])}`,
+ red:() => `<p class="lead">A escala de cientos de millones de años luz, las galaxias no están repartidas al azar: forman una <b>red cósmica</b> de murallas y filamentos alrededor de enormes <b>vacíos</b>, como la espuma de jabón. Esa red nació de las pequeñas arrugas que se ven en el fondo de microondas, que la gravedad fue haciendo crecer.</p>
+   ${kv({'Tamaño típico de un vacío':'30 a 50 Mpc · 100 a 160 millones de años luz', 'Gran Muralla CfA2':'≈ 500 millones de años luz', 'Gran Muralla de Sloan':'≈ 1 400 millones de años luz', 'Vacío de Boyero':'≈ 330 millones de años luz'})}
+   <h4>Qué es real y qué es dibujo</h4>
+   <ul><li><b>Reales</b> (posición aproximada a partir de su dirección y corrimiento al rojo): Laniakea, Shapley, Perseo‑Piscis, Coma, las murallas, el Vacío de Boyero, el Vacío Local y el Repulsor del Dipolo.</li>
+   <li><b>Ilustrativa</b>: la telaraña azul de fondo. Tiene el tamaño típico de los vacíos, pero no son galaxias reales. Los mapas reales (2dF, SDSS, DESI) cubren solo partes del cielo.</li></ul>
+   <p>Nos movemos a 370 km/s porque Shapley y Laniakea nos jalan y el Repulsor del Dipolo nos empuja.</p>
+   ${vbtn('red','Los supervacíos')}
+   ${src([['Geller y Huchra 1989 (Gran Muralla)','https://doi.org/10.1126/science.246.4932.897'],['Hoffman et al. 2017 (Repulsor del Dipolo)','https://arxiv.org/abs/1702.02483'],['Laniakea en este simulador','../laniakea/']])}`,
+ calc:() => `<p class="lead">El <b>corrimiento al rojo</b> (z) dice cuánto se estiró la luz por la expansión del espacio mientras viajaba. Con un solo número se calcula todo lo demás. Mueve el control o elige un ejemplo:</p>
+   <input id="cz" type="range" min="0" max="1000" value="0" step="1" aria-label="Corrimiento al rojo" style="width:100%;accent-color:#ffd27a;height:32px">
+   <div class="navrow" id="cz-pre">
+     <button class="chip" type="button" data-z="0.0036">Virgo</button><button class="chip" type="button" data-z="0.023">Coma</button><button class="chip" type="button" data-z="0.158">3C 273</button>
+     <button class="chip" type="button" data-z="1">z = 1</button><button class="chip" type="button" data-z="7.64">Cuásar J0313</button><button class="chip" type="button" data-z="14.44">MoM‑z14</button><button class="chip" type="button" data-z="1089.9">Fondo de microondas</button></div>
+   <div id="cz-out"></div>
+   <h4>Las dos distancias</h4>
+   <p>Para una galaxia lejana hay dos respuestas: dónde estaba cuando salió la luz y dónde está hoy. Para MoM‑z14, cuando salió la luz estaba a solo unos 2 200 millones de años luz; hoy está a unos 33 900 millones. Y la luz viajó 13 500 millones de años: ninguna de las tres cifras es «la» distancia.</p>
+   <div class="note">Cálculo en vivo en tu navegador: integral de la expansión con Planck 2018 (H₀ = 67,66 km/s/Mpc, Ωm = 0,311, ΩΛ = 0,689, radiación incluida). El anillo dorado marca la distancia de hoy.</div>
+   ${src([['Planck 2018','https://arxiv.org/abs/1807.06209'],['Hogg 1999: medidas de distancia en cosmología','https://arxiv.org/abs/astro-ph/9905116']])}`,
+};
+const INFO = {
+ cmb:'La luz más antigua: salió cuando el universo tenía 380 000 años y estaba a unos 3 000 K (unos 2 700 °C). La expansión la estiró 1 100 veces y hoy llega como microondas a 2,7 K. La descubrieron por accidente Penzias y Wilson en 1965 (Premio Nobel 1978). Una pequeña parte de la «nieve» de los televisores antiguos venía de ella.',
+ dipolo:'El Sol, la Vía Láctea y el Grupo Local se mueven a unos 370 km/s respecto al fondo de microondas, hacia la constelación de Crater. Por eso el fondo se ve 3,4 milésimas de grado más caliente hacia adelante. Ese movimiento lo causan Shapley, Laniakea y el Repulsor del Dipolo.',
+};
+let cardState = null;
+function showLayerCard(l){
+  cardState = {layer:l};
+  $('card').style.setProperty('--c', l.c);
+  $('c-kick').textContent = `Capa ${l.n} de 4 · hasta el borde del universo`; $('c-title').textContent = l.name;
+  $('c-body').innerHTML = CARDS[l.id](); $('c-body').scrollTop = 0; $('card').classList.remove('min');
+  if (l.id === 'calc'){ const s = $('cz'); s.value = Math.round(Math.log10(CALC.z/0.001)/Math.log10(1100/0.001)*1000); setZ(CALC.z);
+    s.oninput = () => setZ(+(0.001*Math.pow(1100/0.001, s.value/1000)).toPrecision(3)); }
+}
+function showObjCard(o){
+  cardState = {obj:o};
+  const back = `<div class="navrow"><button class="chip" type="button" data-layer="${o.layer.id}">← ${o.layer.name}</button></div>`;
+  $('card').style.setProperty('--c', o.layer.c); $('card').classList.remove('min');
+  let k = '', h = '';
+  if (o.kind === 'info'){ k = o.layer.name; h = `<p class="lead">${INFO[o.ref]}</p>`; }
+  else if (o.kind === 'far'){ const f = o.ref, t = tLook(f.z), d = Dc(f.z); k = f.tipo === 'galaxia' ? 'Galaxia lejana' : f.tipo === 'cuásar' ? 'Cuásar' : 'Estallido de rayos gamma';
+    h = `<p class="lead">${f.txt}</p>${kv({'Corrimiento al rojo':'z = ' + fmt(f.z, f.z < 1 ? 3 : 2), 'La luz salió hace':gyr(t), 'Edad del universo entonces':gyr(AGE - t), 'Dónde está hoy':dly(d), 'Dónde estaba al salir la luz':dly(d/(1 + f.z)), 'Posición (J2000)':f.ra + ' · ' + f.dec})}<div class="navrow"><button class="chip" type="button" data-z="${f.z}">Ver en la calculadora</button></div>`; }
+  else if (o.kind === 'struct'){ const s = o.ref; k = s.tipo === 'vacio' ? 'Vacío cósmico' : s.tipo === 'muralla' ? 'Gran estructura' : 'Supercúmulo';
+    h = `<p class="lead">${s.txt}</p>${kv({'Distancia aproximada':dly(s.d)})}${o.name.startsWith('Laniakea') ? '<a class="chip pri golink" href="../laniakea/">Abrir Laniakea →</a>' : ''}`; }
+  $('c-kick').textContent = k; $('c-title').textContent = o.name; $('c-body').innerHTML = h + back; $('c-body').scrollTop = 0;
+}
+$('c-body').addEventListener('click', e => {
+  const v = e.target.closest('[data-vid]'); if (v) return openVideo(v.dataset.vid, v.dataset.kind);
+  const l = e.target.closest('[data-layer]'); if (l){ showLayerCard(L[l.dataset.layer]); return; }
+  const z = e.target.closest('[data-z]'); if (z){ CALC.z = +z.dataset.z; setOn(L.calc, true); if (cardState?.layer !== L.calc){ showLayerCard(L.calc); fly(L.calc.cam, new THREE.Vector3()); } else { $('cz').value = Math.round(Math.log10(CALC.z/0.001)/Math.log10(1100/0.001)*1000); setZ(CALC.z); } }
+});
+$('c-min').onclick = () => $('card').classList.toggle('min');
+
+/* ---------- lista de capas ---------- */
+$('laylist').innerHTML = LAYERS.map(l => `<div class="lay" data-id="${l.id}" style="--c:${l.c}"><span class="n">${l.n}</span><span><b>${l.name}</b><small>${l.small}</small></span><input type="checkbox" aria-label="Mostrar ${l.name}"></div>`).join('')
+  + `<div class="sep">Para volver</div><a class="lay" href="../laniakea/" style="--c:#ffd27a;text-decoration:none;color:inherit"><span class="n">←</span><span><b>Laniakea</b><small>Nuestro supercúmulo</small></span><span class="tag">abrir</span></a>`;
+const rowOf = id => document.querySelector(`.lay[data-id="${id}"]`);
+function setOn(l, on){ l.on = on; rowOf(l.id).querySelector('input').checked = on; }
+$('laylist').addEventListener('click', e => {
+  const row = e.target.closest('.lay[data-id]'); if (!row) return; const l = L[row.dataset.id];
+  if (e.target.matches('input')){ setOn(l, e.target.checked); return; }
+  stopTour(); setOn(l, true); focusLayer(l);
+});
+function focusLayer(l){ document.querySelectorAll('.lay').forEach(r => r.classList.toggle('on', r.dataset.id === l.id)); showLayerCard(l); fly(l.cam, new THREE.Vector3()); }
+
+/* ---------- cámara ---------- */
+let flight = null;
+const sph = (c, target) => { const r = c.r, el = c.el*DEG, az = c.az*DEG; return new THREE.Vector3(target.x + r*Math.cos(el)*Math.cos(az), target.y + r*Math.sin(el), target.z + r*Math.cos(el)*Math.sin(az)); };
+function fly(c, target, ms=2800){
+  const off0 = camera.position.clone().sub(controls.target), s0 = new THREE.Spherical().setFromVector3(off0);
+  const s1 = new THREE.Spherical().setFromVector3(sph(c, new THREE.Vector3()));
+  let dth = s1.theta - s0.theta; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
+  flight = { t0:performance.now(), ms, s0, s1, dth, a:controls.target.clone(), b:target.clone() };
+}
+function stepFlight(now){
+  if (!flight) return; let u = Math.min(1, (now - flight.t0)/flight.ms); const e = u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+  const {s0, s1} = flight, r = Math.exp(Math.log(s0.radius)*(1 - e) + Math.log(s1.radius)*e);
+  const s = new THREE.Spherical(r, s0.phi + (s1.phi - s0.phi)*e, s0.theta + flight.dth*e);
+  controls.target.lerpVectors(flight.a, flight.b, e); camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
+  if (u >= 1) flight = null;
+}
+
+function flyDir(d, r){ const s = new THREE.Spherical().setFromVector3(d); fly({r, el:90 - s.phi/DEG, az:Math.atan2(d.z, d.x)/DEG}, new THREE.Vector3()); }
+$('b-top').onclick = () => { stopTour(); fly({r:42000, el:22, az:210}, new THREE.Vector3()); };
+// mirar hacia MoM‑z14: la cámara detrás del observador, apuntando en esa dirección
+$('b-edge').onclick = () => { stopTour(); setOn(L.primeras, true); flyDir(radec('10:00:22.40', '+02:16:23.2').negate(), 6000); };
+$('b-sun').onclick = () => { stopTour(); setOn(L.red, true); showLayerCard(L.red); fly({r:420, el:30, az:200}, new THREE.Vector3()); };
+
+/* ---------- recorrido: se dibuja de afuera hacia adentro ---------- */
+let tour = null;
+const TOUR_MS = 11000;
+function startTour(){
+  for (const l of LAYERS){ setOn(l, false); l.fade = 0; }
+  camera.position.copy(sph({r:90000, el:22, az:210}, new THREE.Vector3())); controls.target.set(0, 0, 0);
+  tour = { i:-1, next:0 }; $('tourbar').hidden = false; tourStep();
+}
+function tourStep(){
+  if (!tour) return; tour.i++;
+  if (tour.i >= LAYERS.length){ stopTour(true); return; }
+  const l = LAYERS[tour.i]; setOn(l, true); focusLayer(l);
+  $('tb-txt').textContent = `Capa ${l.n}: ${l.name}`; $('tb-next').textContent = tour.i === LAYERS.length - 1 ? 'Terminar' : 'Siguiente ›';
+  tour.next = performance.now() + TOUR_MS;
+}
+function stopTour(finished){
+  if (!tour) return; tour = null; $('tourbar').hidden = true;
+  for (const l of LAYERS) setOn(l, true);
+}
+$('b-tour').onclick = startTour; $('tb-next').onclick = tourStep; $('tb-stop').onclick = () => stopTour(false);
+controls.addEventListener('start', () => { flight = null; if (tour) tour.next = Infinity; });
+
+/* ---------- tocar objetos ---------- */
+const v3 = new THREE.Vector3();
+function nearest(cx, cy, maxPx){
+  const rect = canvas.getBoundingClientRect(); let best = null, bd = maxPx*maxPx;
+  for (const o of picks){ if (o.layer.fade < .3) continue; v3.copy(o.pos).project(camera); if (v3.z > 1) continue;
+    const x = (v3.x + 1)/2*rect.width, y = (1 - v3.y)/2*rect.height, d = (x - cx)**2 + (y - cy)**2;
+    if (d < bd){ bd = d; best = o; } }
+  return best;
+}
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY}; });
+canvas.addEventListener('pointerup', e => { if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null; if (moved > 6) return;
+  const o = nearest(e.clientX, e.clientY, e.pointerType === 'touch' ? 26 : 16); if (o){ stopTour(); showObjCard(o); } });
+canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) { $('tip').hidden = true; return; }
+  const o = nearest(e.clientX, e.clientY, 14); const t = $('tip');
+  if (o){ t.textContent = o.name; t.hidden = false; t.style.left = (e.clientX + 14) + 'px'; t.style.top = (e.clientY + 12) + 'px'; canvas.style.cursor = 'pointer'; }
+  else { t.hidden = true; canvas.style.cursor = ''; } });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeVideo(); });
+
+/* ---------- etiquetas y escala ---------- */
+function updateLabels(){
+  const w = innerWidth, h = innerHeight, dist = camera.position.distanceTo(controls.target), boxes = [];
+  const vis = [];
+  for (const o of labels){
+    const f = o.layer ? o.layer.fade : 1; let ok = f > .25 && dist >= o.min && dist <= o.max;
+    if (ok){ v3.copy(o.pos).project(camera); ok = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1; }
+    if (ok){ o.sx = (v3.x + 1)/2*w; o.sy = (1 - v3.y)/2*h; o.f = f; vis.push(o); } else if (o.show){ o.el.style.display = 'none'; o.show = false; }
+  }
+  vis.sort((a, b) => b.pri - a.pri);
+  for (const o of vis){
+    if (!o.w){ o.el.style.display = 'block'; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; o.el.style.display = 'none'; }
+    const bx = [o.sx - o.w/2 - 3, o.sy - o.h/2 - 2, o.sx + o.w/2 + 3, o.sy + o.h/2 + 2];
+    const clash = o.pri < 5 && boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
+    if (clash){ if (o.show){ o.el.style.display = 'none'; o.show = false; } continue; }
+    boxes.push(bx);
+    if (!o.show){ o.el.style.display = 'block'; o.show = true; }
+    o.el.style.transform = `translate(${o.sx.toFixed(1)}px,${(o.sy - (o.el.classList.contains('ring') || o.el.classList.contains('sun') ? 0 : 12)).toFixed(1)}px) translate(-50%,-50%)`;
+    o.el.style.opacity = Math.min(1, o.f*1.3).toFixed(2);
+  }
+  // barra de escala: el tramo «redondo» más largo que quepa en 150 px a la distancia del punto mirado
+  const kpcPerPx = 2*dist*Math.tan(camera.fov*DEG/2)/h;
+  const nice = [1e6,2e6,5e6,1e7,2e7,5e7,1e8,2e8,5e8,1e9,2e9,5e9,1e10,2e10];
+  let pick_ = nice[0]; for (const n of nice) if (n/(LY*1000)/kpcPerPx <= 150) pick_ = n;
+  $('scale').querySelector('i').style.width = (pick_/(LY*1000)/kpcPerPx).toFixed(0) + 'px';
+  $('scale').querySelector('span').textContent = (pick_ >= 1e9 ? fmt(pick_/1e9) + ' mil millones de' : fmt(pick_/1e6) + (pick_ >= 2e6 ? ' millones de' : ' millón de')) + ' años luz';
+}
+
+
+/* ---------- bucle ---------- */
+function frame(now){
+  requestAnimationFrame(frame);
+  stepFlight(now); controls.update();
+  if (tour && now > tour.next) tourStep();
+  const dist = camera.position.distanceTo(controls.target), camO = camera.position.length();
+  const nr = Math.min(50, Math.max(0.05, dist*0.002)); if (Math.abs(nr - camera.near)/camera.near > 0.2){ camera.near = nr; camera.updateProjectionMatrix(); }
+  for (const l of LAYERS){ const tgt = l.on ? 1 : 0; l.fade += (tgt - l.fade)*0.045; if (Math.abs(tgt - l.fade) < .002) l.fade = tgt;
+    // la telaraña se apaga cuando miras el universo entero (allí no aporta) y el anillo de la calculadora sólo se ve en su capa
+    const k = l.id === 'red' ? 1 - THREE.MathUtils.smoothstep(dist, 9000, 22000) : 1;
+    for (const m of l.mats){ const r = m.userData.ring; m.uniforms.uFade.value = l.fade*k*(r ? THREE.MathUtils.smoothstep(camO, r*0.5, r*1.05) : 1); }
+    for (const m of l.lines) m.opacity = m.userData.base*l.fade*k; }
+  calcRing.m.uniforms.uFade.value = L.calc.fade*(cardState && cardState.layer === L.calc ? 1 : 0.35);
+  updateLabels();
+  renderer.render(scene, camera);
+}
+addEventListener('resize', resize); resize();
+camera.position.copy(sph({r:90000, el:22, az:210}, new THREE.Vector3()));
+requestAnimationFrame(frame);
+$('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
+const start = location.hash.slice(1);
+if (L[start]){ for (const l of LAYERS) setOn(l, true); focusLayer(L[start]); }
+else startTour();
+window.universo = { LAYERS, picks, camera, controls, startTour, stopTour, focusLayer, fly, Dc, tLook, AGE, setZ };
+</script>
+</body>
+</html>
