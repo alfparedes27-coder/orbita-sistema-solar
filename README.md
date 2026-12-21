@@ -27,6 +27,9 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 
 ## Cómo está organizado
 
+- `nav.js` y `nav.css`: la puerta única «Ir a…» (buscador + 16 mundos). Leen `datos/catalogo.js`, que genera `python tools/generar-catalogo.py`
+  con el título y la descripción de cada página más `tools/catalogo-curado.json` (palabras clave, enlaces directos `anclas` y `parecidos`: qué mostrar
+  cuando piden algo que el sitio todavía no tiene). Enlaces: `#ir` y `#ir=saturno`. **Después de crear una página, vuelve a generar el catálogo.**
 - `index.html`: el simulador. Los datos pesados (efemérides JPL, catálogo de estrellas, mapa de las simulaciones) están en `datos/`
   y las texturas en `simulaciones/tex/`; se descargan aparte, se guardan en caché y los mapas de los planetas llegan en segundo plano.
 - `simulaciones/`: una carpeta por simulación. Las tres cabinas (Dragon, Soyuz, Starliner) comparten `simulaciones/cabina/comun.js`
@@ -47,7 +50,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   y desafíos: encender el Aquarius, la «caja de correo», el encendido a mano y el pilotaje de Orión junto a su etapa).
 - `simulaciones/jpl/`: visita al JPL de la NASA. `trajes/` es la sala de trajes espaciales: línea del tiempo en 3D con modelos
   procedurales (tela con relieve de hilos, metal, visores con transparencia real), qué es cada pieza, capas, datos y fuentes.
-  Están los 11 trajes: Mercury, Gemini G4C, Apollo A7L, Sokol KV‑2, Orlan‑MKS, EMU, ACES, Feitian, SpaceX, Boeing «azul» y AxEMU.
+  Están 15 trajes: SK‑1, Mercury, Berkut, Gemini G4C, Apollo A7L, Yastreb, Krechet‑94, Sokol KV‑2, Orlan‑MKS, EMU, ACES, Feitian, SpaceX, Boeing «azul» y AxEMU.
 - `simulaciones/starbase/`: Starbase (Texas) en 3D: los cohetes de SpaceX en fila con su historia, la torre con los palillos,
   una galería para recorrer a pie (Dragon, motores, aletas, losetas, Starlink, trajes) y la línea del tiempo de Tesla.
   `starbase/dragon/`: el interior de la Crew Dragon, desde los asientos.

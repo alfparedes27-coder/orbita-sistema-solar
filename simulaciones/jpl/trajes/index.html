@@ -240,9 +240,9 @@ const flagTex=(kind)=>{ const c=document.createElement('canvas'); c.width=190; c
   else if(kind==='cn'){ g.fillStyle='#de2910'; g.fillRect(0,0,190,100); g.fillStyle='#ffde00';
     const star=(x,y,r,a)=>{ g.beginPath(); for(let k=0;k<10;k++){ const q=a+k*Math.PI/5, rr=k%2?r*.382:r; g.lineTo(x+rr*Math.sin(q),y-rr*Math.cos(q)); } g.closePath(); g.fill(); };
     star(32,25,15,0); [[63,10],[76,20],[76,35],[63,45]].forEach(([x,y])=>star(x,y,5,Math.atan2(x-32,25-y)+Math.PI)); }
-  else if(kind==='su'){ g.fillStyle='#cc0000'; g.fillRect(0,0,190,100); g.fillStyle='#ffd700'; g.strokeStyle='#ffd700'; g.lineWidth=4;
-    g.beginPath(); for(let k=0;k<10;k++){ const q=k*Math.PI/5, rr=k%2?3:7.5; g.lineTo(30+rr*Math.sin(q),14-rr*Math.cos(q)); } g.closePath(); g.fill();
-    g.beginPath(); g.arc(30,40,12,Math.PI*.15,Math.PI*1.25); g.stroke(); g.beginPath(); g.moveTo(20,52); g.lineTo(42,28); g.stroke(); g.fillRect(38,24,9,6); }
+  else if(kind==='su'){ g.fillStyle='#c8102e'; g.fillRect(0,0,190,100); g.strokeStyle='#ffd100'; g.fillStyle='#ffd100'; g.lineCap='round'; g.lineWidth=4.5;   // bandera de la URSS (hoz y martillo simplificados)
+    g.beginPath(); g.arc(35,37,11,-1.9,2.0); g.stroke(); g.lineWidth=4; g.beginPath(); g.moveTo(31,47); g.lineTo(24,54); g.stroke(); g.beginPath(); g.moveTo(28,32); g.lineTo(47,53); g.stroke(); g.lineWidth=7; g.beginPath(); g.moveTo(24,36); g.lineTo(32,28); g.stroke();
+    g.beginPath(); for(let k=0;k<10;k++){ const q=k*Math.PI/5, rr=k%2?2.8:7; g.lineTo(35+rr*Math.sin(q),14-rr*Math.cos(q)); } g.closePath(); g.fill(); }
   else { const cs=['#f4f4f4','#0039a6','#d52b1e']; cs.forEach((cl,i)=>{ g.fillStyle=cl; g.fillRect(0,i*100/3,190,100/3+.5); }); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
 
@@ -308,6 +308,18 @@ const M={
   axOrange: fabric('#d9682a',{seed:124,nscale:.45}),
   axBlue: fabric('#2d5ea8',{seed:125,nscale:.45}),
   axVisor: new THREE.MeshPhysicalMaterial({color:0xc9d6e6,metalness:.9,roughness:.06,envMapIntensity:1.3,transparent:true,opacity:.92}),
+  sk1: fabric('#e8621a',{seed:131,nscale:.5,grimeAmt:.05,tint:0xffc49a}),
+  sk1Dk: fabric('#b9460f',{seed:132,nscale:.5,grimeAmt:.03}),
+  sk1Gl: fabric('#c4541a',{seed:133,nscale:.3}),
+  sk1In: fabric('#8a95a4',{seed:134,nscale:.8,weave:TX.weaveFine,grimeAmt:.04}),
+  sk1Flo: new THREE.MeshPhysicalMaterial({color:0xe9c53a,roughness:.45,clearcoat:.4}),
+  brown: new THREE.MeshPhysicalMaterial({color:0x4a3222,roughness:.5,clearcoat:.3}),
+  berk: fabric('#ecebe4',{seed:141,nscale:.6,grimeAmt:.06}),
+  berkGl: fabric('#d8d3c4',{seed:142,nscale:.4}),
+  yas: fabric('#d3d6d2',{seed:151,nscale:.5,grimeAmt:.05}),
+  yasPk: fabric('#c3c7c2',{seed:152,nscale:.4}),
+  cableS: new THREE.MeshPhysicalMaterial({color:0xd9c79a,roughness:.55,metalness:.2}),
+  kre: fabric('#efebdf',{seed:161,rough:.62,sheen:1,nscale:.3,weave:TX.weaveFine,grimeAmt:.05}),
   ghost: new THREE.MeshPhysicalMaterial({color:0x7f93b5,roughness:.25,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}),
 };
 
@@ -953,6 +965,153 @@ function buildFeitian(){
   return {g,P,parts,inflate,anim:{door,stripes,lampL,alarm},order:['casco','visor','luces','panel','torso','mochila','entrada','ajuste','umbilical','guantes','cuerdas','bandera','botas','franjas']};
 }
 
+/* ================= TRAJES SOVIÉTICOS DE LOS AÑOS 60: SK‑1, BERKUT, YASTREB Y KRECHET ================= */
+const cccpTex=(()=>{ const c=document.createElement('canvas'); c.width=512; c.height=160; const g=c.getContext('2d'); g.clearRect(0,0,512,160); g.fillStyle='#c8201c'; g.font='700 150px "Arial Narrow", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.save(); g.translate(256,84); g.scale(1,.98); g.fillText('СССР',0,0); g.restore(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; })();
+// casco redondo con visor al frente: lo comparten el SK‑1, el Berkut y el Yastreb (cada uno con sus medidas)
+function cascoSov(P,{r=.17,sy=1.08,sz=1.1,letras=true,oro=false,mat=M.shellWhite}={}){
+  const o={}; const Y=.155;
+  const head=new THREE.Group(); head.position.y=.16; P.neck.add(head);
+  const man=mesh(new THREE.SphereGeometry(.095,32,24),M.mannequin,head,{y:-.005}); man.scale.set(.9,1.12,1);
+  const cap=mesh(new THREE.SphereGeometry(.101,32,20,0,Math.PI*2,0,Math.PI*.55),M.leather,head,{y:.008}); cap.scale.set(.93,1.12,1.03);
+  const mic=mesh(tube([[.085,-.02,.04],[.065,-.06,.09],[.02,-.07,.108]],.005,12),M.rubberDark,head);
+  const ears=[]; for(const s of[-1,1]) ears.push(mesh(new THREE.CylinderGeometry(.03,.03,.02,20),M.rubberDark,head,{x:s*.088,y:0,rz:Math.PI/2}));
+  o.audio=[cap,mic,...ears];
+  const sc=m=>{ m.scale.set(1,sy,sz); return m; };
+  const back=sc(mesh(new THREE.SphereGeometry(r,64,40,Math.PI*1.0,Math.PI*1.0,0,Math.PI*.8),mat,P.neck,{y:Y}));
+  const crown=sc(mesh(new THREE.SphereGeometry(r*1.004,64,24,0,Math.PI*2,0,Math.PI*.42),mat,P.neck,{y:Y}));
+  const chin=sc(mesh(new THREE.SphereGeometry(r*1.003,64,14,0,Math.PI,Math.PI*.7,Math.PI*.12),mat,P.neck,{y:Y}));
+  const cheeks=[]; for(const s of[0,1]) cheeks.push(sc(mesh(new THREE.SphereGeometry(r*1.003,20,24,s?Math.PI*.86:0,Math.PI*.14,Math.PI*.4,Math.PI*.32),mat,P.neck,{y:Y})));
+  const base=mesh(new THREE.CylinderGeometry(r*.8,r*.86,.05,48),M.alu,P.neck,{y:.0});
+  o.casco=[back,crown,chin,...cheeks,base];
+  const vis=sc(mesh(new THREE.TorusGeometry(r*.965,.007,8,48,Math.PI*.8),M.plasticDark,P.neck,{y:Y+r*.25,rx:Math.PI/2,rz:Math.PI*.1})); vis.scale.set(1,sz,1);
+  o.visorFijo=[vis];
+  const vp=new THREE.Group(); vp.position.y=Y; P.neck.add(vp); o.vp=vp;
+  const v2=mesh(new THREE.SphereGeometry(r*.982,56,30,Math.PI*.1,Math.PI*.8,Math.PI*.4,Math.PI*.33),oro?M.gold:M.visorClear,vp,{cast:oro}); v2.scale.set(1,sy,sz);
+  const piv=[]; for(const s of[-1,1]) piv.push(mesh(new THREE.CylinderGeometry(.024,.024,.022,24),M.alu,vp,{x:s*r*1.0,rz:Math.PI/2}));
+  o.visorMovil=[v2,...piv];
+  if(letras){ const L=mesh(new THREE.SphereGeometry(r*1.012,40,12,Math.PI*.28,Math.PI*.44,Math.PI*.265,Math.PI*.135),new THREE.MeshPhysicalMaterial({map:cccpTex,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}),P.neck,{y:Y,cast:false}); L.scale.set(1,sy,sz); o.letras=[L]; }
+  return o;
+}
+function botasSov(P,mat,suela,{caña=.2,cordones=false}={}){ const boots=[];
+  P.legs.forEach((lg,i)=>{ const s=i?1:-1; const b=new THREE.Group(); b.position.set(s*.02,-.86,.02); lg.add(b);
+    boots.push(mesh(new RoundedBoxGeometry(.108,.11,.27,4,.042),mat,b,{y:-.05,z:.04})); boots.push(mesh(new THREE.CylinderGeometry(.071,.075,caña,32),mat,b,{y:-.02+caña/2}));
+    boots.push(mesh(new RoundedBoxGeometry(.114,.026,.285,3,.01),suela,b,{y:-.108,z:.04}));
+    if(cordones) for(let k=0;k<6;k++) boots.push(mesh(new THREE.CylinderGeometry(.0035,.0035,.05,8),M.snoopyW,b,{y:.0+k*.026,z:.078-Math.min(k,1)*.0+(k<1?.012:0),rz:Math.PI/2+(k%2?.35:-.35)})); });
+  return boots; }
+
+/* ---- SK‑1 (Vostok, 1961–1963) ---- */
+function buildSK1(){
+  const {g,P,inflate}=body({mat:M.sk1,seed:131,bulk:1.02,wr:.03});
+  const parts={}; const add=(k,meshes,o,p)=>{ parts[k]={meshes:[].concat(meshes),obj:o,pos:p}; };
+  add('cubierta',[P.torso],g,V3(.13,1.02,.15));
+  const H=cascoSov(P,{r:.172,sy:1.08,sz:1.12});
+  add('casco',H.casco,P.neck,V3(-.15,.26,.04)); add('letras',H.letras,P.neck,V3(.15,.27,.1)); add('visor',[...H.visorFijo,...H.visorMovil],P.neck,V3(.07,.16,.19)); add('audio',H.audio,P.neck,V3(-.05,.1,.17));
+  // cuello flotador enrollado
+  const flo=[]; const fl=mesh(new THREE.TorusGeometry(.165,.036,16,64),M.sk1Dk,P.neck,{y:-.05,rx:Math.PI/2}); fl.scale.set(1.08,.92,1); flo.push(fl);
+  for(const s of[-1,1]) flo.push(mesh(tube([[s*.1,-.06,.13],[s*.085,-.16,.165],[s*.08,-.22,.16]],.008,14),M.harness,P.neck));
+  const floI=mesh(new THREE.TorusGeometry(.215,.07,18,64),M.sk1Flo,P.neck,{y:-.03,rx:Math.PI/2}); floI.visible=false;
+  add('flotador',flo,P.neck,V3(.16,-.04,.1));
+  // mangueras de ventilación y conector al costado izquierdo
+  const ve=[]; ve.push(mesh(new THREE.CylinderGeometry(.036,.036,.04,28),M.alu,g,{x:.12,y:1.1,z:.15,rx:Math.PI/2-.1})); ve.push(corrugated([[.12,1.1,.18],[.19,1.02,.23],[.27,.92,.2],[.31,.78,.13]],.017,M.hoseGray,g)); ve.push(mesh(new THREE.CylinderGeometry(.026,.026,.05,24),M.alu,g,{x:.315,y:.755,z:.12,rx:.3}));
+  add('ventilacion',ve,g,V3(.15,1.1,.2));
+  // manómetro, reloj y espejo
+  const mBand=mesh(sweep([[0,-.4,.055],[0,-.425,.06]],{nT:3,wr:0,r:()=>[.076,.074],ref:V3(1,0,0)}),M.sk1Dk,P.arms[0]);
+  const mir=mesh(new THREE.CylinderGeometry(.03,.03,.006,28),M.mirror,P.arms[0],{x:-.035,y:-.415,z:.12,rx:Math.PI/2-.2,rz:.35}); const mr=mesh(new THREE.TorusGeometry(.03,.004,8,28),M.plasticDark,P.arms[0],{x:-.035,y:-.415,z:.121,rx:-.2,ry:-.35});
+  add('espejo',[mBand,mir,mr],P.arms[0],V3(-.05,-.4,.14));
+  const gg=mesh(new THREE.CylinderGeometry(.024,.024,.016,24),M.alu,P.arms[1],{x:.02,y:-.4,z:.103,rx:Math.PI/2-.2}); const gf=mesh(new THREE.CircleGeometry(.02,24),M.dial,P.arms[1],{x:.02,y:-.4016,z:.1118,rx:-.2});
+  const gb=mesh(sweep([[0,-.39,.053],[0,-.413,.058]],{nT:3,wr:0,r:()=>[.076,.074],ref:V3(1,0,0)}),M.leather,P.arms[1]); add('manometro',[gg,gf,gb],P.arms[1],V3(.03,-.38,.13));
+  // bolsillos y cremallera
+  const pk=[]; for(const s of[-1,1]) pk.push(mesh(new RoundedBoxGeometry(.1,.14,.03,2,.012),M.sk1,P.legs[s>0?1:0],{x:s*.035,y:-.26,z:.105,ry:s*.25}));
+  pk.push(mesh(tube([[0,1.5,.135],[0,1.3,.168],[0,1.05,.152],[0,.92,.13]],.005,24),M.sk1Dk,g)); add('bolsillos',pk,P.legs[1],V3(.05,-.22,.14));
+  const gl=[], rings=[]; P.wrists.forEach((wr,i)=>{ const hh=hand(wr,i?1:-1,{shell:M.sk1Gl,ring:M.alu}); gl.push(...hh.parts.filter(p=>p!==hh.ring)); rings.push(hh.ring); });
+  add('guantes',[...gl,...rings],P.wrists[0],V3(0,-.14,.06));
+  add('botas',botasSov(P,M.brown,M.rubberDark,{caña:.22,cordones:true}),P.legs[0],V3(-.03,-.86,.2));
+  // la capa de presión gris azulada (se ve al quitar la cubierta)
+  const naranja=[P.torso,...inflate.filter(m=>m!==P.torso),pk[0],pk[1]];
+  add('presion',[],g,V3(-.13,1.25,.17));
+  return {g,P,parts,inflate,anim:{visorPivot:H.vp,naranja,floI,flo:fl},order:['casco','letras','visor','audio','flotador','ventilacion','espejo','manometro','cubierta','presion','bolsillos','guantes','botas']};
+}
+
+/* ---- BERKUT (Vosjod 2, 1965) ---- */
+function buildBerkut(){
+  const {g,P,inflate}=body({mat:M.berk,seed:141,bulk:1.07,wr:.026});
+  const parts={}; const add=(k,meshes,o,p)=>{ parts[k]={meshes:[].concat(meshes),obj:o,pos:p}; };
+  add('cubierta',[P.torso],g,V3(.14,1.0,.15));
+  const H=cascoSov(P,{r:.175,sy:1.08,sz:1.1,oro:true});
+  add('casco',H.casco,P.neck,V3(-.15,.27,.04)); add('letras',H.letras,P.neck,V3(.16,.28,.1)); add('filtro',H.visorMovil,P.neck,V3(.07,.17,.2));
+  // cordones: el mono blanco se ajusta atándolo por los costados, brazos y piernas
+  const lac=[]; const X=(par,y0,y1,x,z,n,dx=.018)=>{ for(let k=0;k<n;k++){ const y=lerp(y0,y1,k/n), d=(y1-y0)/n; for(const s of[-1,1]) lac.push(mesh(tube([[x-dx*s,y,z],[x+dx*s,y+d,z+.002]],.0026,3),M.sxGray,par)); } };
+  X(g,.98,1.44,0,.165,9,.03); for(const ag of P.arms) X(ag,-.12,-.4,0,.088,6); for(const lg of P.legs) X(lg,-.15,-.6,0,.122,8);
+  add('cordones',lac,g,V3(-.05,1.2,.18));
+  // mochila KP‑55
+  const kp=new THREE.Group(); g.add(kp); const K=[]; K.push(mesh(new RoundedBoxGeometry(.36,.46,.15,5,.045),M.shellWhite,kp,{y:1.26,z:-.25})); for(let i=0;i<3;i++) K.push(mesh(new THREE.CapsuleGeometry(.045,.26,8,24),M.alu,kp,{x:-.11+i*.11,y:1.26,z:-.345}));
+  K.push(mesh(new RoundedBoxGeometry(.3,.06,.16,3,.02),M.plasticGray,kp,{y:1.045,z:-.26})); const ks=[]; for(const s of[-1,1]) ks.push(mesh(tube([[s*.14,1.47,-.18],[s*.15,1.56,-.04],[s*.14,1.46,.13],[s*.13,1.24,.175],[s*.17,1.06,.1],[s*.16,1.04,-.17]],.012,34),M.harness,g));
+  add('mochila',[...K,...ks],g,V3(.19,1.4,-.28));
+  // pecho: manguera, regulador y manómetro
+  const pe=[]; pe.push(mesh(new RoundedBoxGeometry(.13,.09,.05,3,.012),M.plasticGray,g,{x:-.01,y:1.1,z:.18})); pe.push(mesh(new THREE.CylinderGeometry(.02,.02,.03,20),M.anoRed,g,{x:.03,y:1.105,z:.21,rx:Math.PI/2})); pe.push(mesh(new THREE.CylinderGeometry(.024,.024,.014,24),M.alu,g,{x:-.035,y:1.105,z:.21,rx:Math.PI/2})); pe.push(mesh(new THREE.CircleGeometry(.02,24),M.dial,g,{x:-.035,y:1.105,z:.2175}));
+  add('regulador',pe,g,V3(-.04,1.14,.23));
+  const ho=[corrugated([[.05,1.08,.19],[.15,1.03,.2],[.23,1.06,.08],[.22,1.12,-.1],[.17,1.12,-.2]],.015,M.hoseGray,g)]; add('manguera',ho,g,V3(.2,1.05,.14));
+  // cámara de cine en el pecho
+  const cam=mesh(new RoundedBoxGeometry(.09,.08,.07,2,.012),M.plasticDark,g,{x:.075,y:1.33,z:.18}), lens=mesh(new THREE.CylinderGeometry(.02,.022,.04,18),M.alu,g,{x:.075,y:1.33,z:.23,rx:Math.PI/2}); add('camara',[cam,lens],g,V3(.1,1.37,.24));
+  // cable de 7 m (enrollado para que quepa en la sala)
+  const pts=[]; for(let k=0;k<=90;k++){ const t=k/90, a=t*Math.PI*9; pts.push([-.24-.1*Math.cos(a)-.22*t,1.0-.72*t,.16+.1*Math.sin(a)+.12*t]); } pts.unshift([-.12,1.02,.15],[-.17,1.02,.17]);
+  const cab=mesh(tube(pts,.012,360),M.cableS,g); const gan=mesh(new THREE.TorusGeometry(.024,.006,8,24),M.alu,g,{x:-.12,y:1.02,z:.15}); add('cable',[cab,gan],g,V3(-.36,.72,.3));
+  const gl=[], rings=[]; P.wrists.forEach((wr,i)=>{ const hh=hand(wr,i?1:-1,{shell:M.berkGl,ring:M.alu}); gl.push(...hh.parts.filter(p=>p!==hh.ring)); rings.push(hh.ring); });
+  add('guantes',[...gl,...rings],P.wrists[1],V3(0,-.14,.06));
+  add('botas',botasSov(P,M.berkGl,M.rubberDark,{caña:.16,cordones:true}),P.legs[0],V3(-.03,-.88,.2));
+  return {g,P,parts,inflate,anim:{visorPivot:H.vp},order:['casco','letras','filtro','regulador','camara','manguera','mochila','cable','cordones','cubierta','guantes','botas']};
+}
+
+/* ---- YASTREB (Soyuz 4 y 5, 1969) ---- */
+function buildYastreb(){
+  const {g,P,inflate}=body({mat:M.yas,seed:151,bulk:1.05,wr:.02,kneeRibs:[[.4,.62,4,.05]],elbowRibs:[[.4,.62,4,.05]]});
+  const parts={}; const add=(k,meshes,o,p)=>{ parts[k]={meshes:[].concat(meshes),obj:o,pos:p}; };
+  add('cubierta',[P.torso],g,V3(.14,.98,.15));
+  const H=cascoSov(P,{r:.172,sy:1.08,sz:1.06,oro:true,letras:false}); add('casco',H.casco,P.neck,V3(-.15,.26,.04)); add('filtro',H.visorMovil,P.neck,V3(.07,.17,.19));
+  // articulaciones con cables y poleas en codos, hombros y rodillas
+  const pol=[]; for(const [ag,k] of P.arms.map((a,i)=>[a,i])){ const s=k?1:-1; for(const [y,z] of [[-.05,.09],[-.27,.1]]) pol.push(mesh(new THREE.CylinderGeometry(.013,.013,.014,18),M.alu,ag,{x:s*.012,y,z,rx:Math.PI/2})); pol.push(mesh(tube([[s*.012,-.05,.1],[s*.03,-.16,.1],[s*.012,-.27,.11]],.0028,14),M.alu,ag)); pol.push(mesh(tube([[s*.012,-.27,.11],[-s*.012,-.35,.115],[s*.005,-.43,.13]],.0028,14),M.alu,ag)); }
+  for(const lg of P.legs){ for(const y of[-.32,-.56]) pol.push(mesh(new THREE.CylinderGeometry(.014,.014,.014,18),M.alu,lg,{y,z:.125,rx:Math.PI/2})); pol.push(mesh(tube([[0,-.32,.135],[.03,-.44,.135],[0,-.56,.135]],.003,14),M.alu,lg)); pol.push(mesh(tube([[0,-.32,.135],[-.03,-.44,.135],[0,-.56,.135]],.003,14),M.alu,lg)); }
+  add('poleas',pol,P.arms[1],V3(.02,-.24,.13));
+  // mochila RVR‑1P: se lleva en la pierna o en el pecho
+  const rvr=new THREE.Group(); g.add(rvr); const R=[]; R.push(mesh(new RoundedBoxGeometry(.3,.36,.15,5,.035),M.yasPk,rvr,{})); R.push(mesh(new RoundedBoxGeometry(.2,.06,.02,2,.008),M.plasticDark,rvr,{y:.11,z:.078})); for(let i=0;i<4;i++) R.push(mesh(new THREE.CylinderGeometry(.012,.012,.02,16),i===0?M.anoRed:M.alu,rvr,{x:-.07+i*.047,y:.11,z:.09,rx:Math.PI/2})); for(const s of[-1,1]) R.push(mesh(new RoundedBoxGeometry(.03,.38,.157,2,.008),M.harness,rvr,{x:s*.1}));
+  rvr.position.set(.02,.62,.2); add('mochila',R,rvr,V3(-.05,.02,.1));
+  const hoP=mesh(tube([[.08,1.1,.16],[.17,1.0,.22],[.18,.86,.24],[.12,.76,.24]],.017,30),M.hoseGray,g), hoC=mesh(tube([[.1,1.06,.16],[.19,1.08,.2],[.2,1.18,.26],[.15,1.24,.26]],.017,30),M.hoseGray,g); hoC.visible=false;
+  const cn=[]; for(const x of[-.07,.08]) cn.push(mesh(new THREE.CylinderGeometry(.026,.026,.035,24),x<0?M.anoBlue:M.anoRed,g,{x,y:1.1,z:.16,rx:Math.PI/2})); add('mangueras',[hoP,hoC,...cn],g,V3(.18,1.02,.24));
+  const teth=[mesh(tube([[-.13,1.0,.14],[-.26,.9,.24],[-.32,.7,.3],[-.27,.5,.34],[-.34,.3,.38]],.009,40),M.cableS,g),mesh(new THREE.TorusGeometry(.024,.006,8,24),M.alu,g,{x:-.13,y:1.0,z:.14})]; add('cable',teth,g,V3(-.31,.72,.32));
+  const gl=[], rings=[]; P.wrists.forEach((wr,i)=>{ const hh=hand(wr,i?1:-1,{shell:M.berkGl,ring:M.alu}); gl.push(...hh.parts.filter(p=>p!==hh.ring)); rings.push(hh.ring); });
+  add('guantes',[...gl,...rings],P.wrists[0],V3(0,-.14,.06));
+  add('botas',botasSov(P,M.yas,M.rubberDark,{caña:.18}),P.legs[0],V3(-.03,-.88,.2));
+  return {g,P,parts,inflate,anim:{visorPivot:H.vp,rvr,hoP,hoC},order:['casco','filtro','mochila','mangueras','poleas','cable','cubierta','guantes','botas']};
+}
+
+/* ---- KRECHET‑94 (Luna, 1967–1972; nunca voló) ---- */
+function buildKrechet(){
+  const {g,P,inflate}=body({mat:M.kre,seed:161,bulk:1.1,wr:.012,kneeRibs:[[.4,.62,4,.055]],elbowRibs:[[.4,.62,4,.055]]});
+  const parts={}; const add=(k,meshes,o,p)=>{ parts[k]={meshes:[].concat(meshes),obj:o,pos:p}; };
+  const shellT=mesh(new RoundedBoxGeometry(.52,.46,.36,7,.12),M.kre,g,{y:1.31,z:-.01}), shellB=mesh(new RoundedBoxGeometry(.43,.13,.31,5,.06),M.kre,g,{y:1.05}); add('torso',[shellT,shellB],g,V3(-.2,1.2,.17));
+  const orl=[]; orl.push(mesh(sweep([[0,1.0,0],[0,.975,0]],{nT:3,wr:0,r:()=>[.217,.16]}),M.axOrange,g)); for(const ag of P.arms) orl.push(mesh(sweep([[0,-.08,.004],[0,-.1,.005]],{nT:3,wr:0,r:()=>[.098,.096],ref:V3(1,0,0)}),M.axOrange,ag)); for(const lg of P.legs) orl.push(mesh(sweep([[0,-.7,.022],[0,-.72,.02]],{nT:3,wr:0,r:()=>[.094,.097]}),M.axOrange,lg)); add('ribetes',orl,P.legs[1],V3(.03,-.7,.12));
+  // cojinetes de hombros y muñecas; cintura y cadera articuladas
+  const brg=[]; for(const ag of P.arms){ brg.push(mesh(new THREE.TorusGeometry(.098,.012,10,44),M.alu,ag,{y:-.02,rx:Math.PI/2})); brg.push(mesh(new THREE.TorusGeometry(.066,.009,10,40),M.alu,ag,{y:-.53,z:.08,rx:Math.PI/2-.18})); } add('cojinetes',brg,P.arms[0],V3(-.08,0,.08));
+  const wst=[]; for(let i=0;i<4;i++) wst.push(mesh(new THREE.TorusGeometry(.19,.014,10,56),M.kre,g,{y:.965-i*.024,rx:Math.PI/2})); wst.forEach(m=>m.scale.set(1.08,.8,1)); add('cintura',wst,g,V3(.17,.94,.12));
+  // casco unido al torso
+  const HY=1.63, hs=m=>{ m.scale.set(1,1.06,1.06); return m; };
+  const helm=hs(mesh(new THREE.SphereGeometry(.205,60,36,Math.PI*.98,Math.PI*1.04,0,Math.PI*.7),M.shellWhite,g,{y:HY,z:.02})), crown=hs(mesh(new THREE.SphereGeometry(.206,60,16,0,Math.PI*2,0,Math.PI*.24),M.shellWhite,g,{y:HY,z:.02})), low=hs(mesh(new THREE.SphereGeometry(.206,60,10,0,Math.PI*2,Math.PI*.64,Math.PI*.1),M.shellWhite,g,{y:HY,z:.02})), ring=mesh(new THREE.CylinderGeometry(.19,.22,.06,56),M.kre,g,{y:1.52,z:.015});
+  const face=mesh(new THREE.SphereGeometry(.092,32,24),M.mannequin,g,{y:HY+.01,z:.03}); face.scale.set(.9,1.12,1); add('casco',[helm,crown,low,ring],g,V3(-.17,1.76,.03));
+  const win=hs(mesh(new THREE.SphereGeometry(.203,56,28,Math.PI*.04,Math.PI*.92,Math.PI*.23,Math.PI*.43),M.visorClear,g,{y:HY,z:.02,cast:false}));
+  const vp=new THREE.Group(); vp.position.set(0,HY,.02); g.add(vp); const gold=hs(mesh(new THREE.SphereGeometry(.213,56,28,Math.PI*.08,Math.PI*.84,Math.PI*.22,Math.PI*.42),M.gold,vp)); const pv=[]; for(const s of[-1,1]) pv.push(mesh(new THREE.CylinderGeometry(.026,.026,.02,24),M.alu,vp,{x:s*.21,rz:Math.PI/2})); add('visores',[win,gold,...pv],g,V3(.09,1.7,.21));
+  // panel que se pliega contra el pecho
+  const pan=new THREE.Group(); pan.position.set(0,1.18,.185); g.add(pan); const Q=[]; Q.push(mesh(new RoundedBoxGeometry(.25,.13,.045,3,.012),M.plasticGray,pan,{y:.065,z:.02})); for(const [x,m] of [[-.08,M.dial],[0,M.dial]]) { Q.push(mesh(new THREE.CylinderGeometry(.026,.026,.01,28),M.alu,pan,{x,y:.085,z:.046,rx:Math.PI/2})); Q.push(mesh(new THREE.CircleGeometry(.022,28),m,pan,{x,y:.085,z:.052})); } for(let i=0;i<5;i++) Q.push(mesh(new THREE.CylinderGeometry(.007,.007,.022,12),i===4?M.anoRed:M.plasticDark,pan,{x:-.09+i*.045,y:.028,z:.05,rx:Math.PI/2})); Q.push(mesh(new RoundedBoxGeometry(.045,.03,.012,2,.004),M.anoRed,pan,{x:.075,y:.085,z:.048})); add('panel',Q,pan,V3(.05,.14,.06));
+  // mochila = puerta trasera
+  const door=new THREE.Group(); door.position.set(.24,.98,-.185); g.add(door); const D=[mesh(new RoundedBoxGeometry(.48,.72,.27,6,.07),M.kre,door,{x:-.24,y:.36,z:-.135}),mesh(new RoundedBoxGeometry(.32,.05,.02,2,.008),M.axOrange,door,{x:-.24,y:.6,z:-.272})]; const lev=mesh(tube([[-.49,.22,-.06],[-.53,.22,-.0],[-.53,.24,.1]],.011),M.alu,door); add('mochila',[...D,lev],g,V3(0,1.42,-.45));
+  const hatch=mesh(new THREE.CircleGeometry(.25,40),M.rubberDark,g,{y:1.32,z:-.206,ry:Math.PI}); hatch.scale.set(.85,1.15,1); add('entrada',[hatch],g,V3(-.08,1.33,-.22));
+  // aro trasero para levantarse si caía de espaldas (forma aproximada: hay muy pocas fotos)
+  const aro=mesh(new THREE.TorusGeometry(.62,.012,10,80,Math.PI*1.16),M.alu,g,{y:.98,z:-.02,rx:Math.PI/2+.12,rz:Math.PI*.92}); add('aro',[aro],g,V3(-.44,.98,-.42));
+  const gl=[], rings=[]; P.wrists.forEach((wr,i)=>{ const hh=hand(wr,i?1:-1,{shell:M.berkGl,tips:M.rubberDark,ring:M.alu}); gl.push(...hh.parts.filter(p=>p!==hh.ring)); rings.push(hh.ring); }); add('guantes',[...gl,...rings],P.wrists[1],V3(0,-.14,.06));
+  const boots=[]; P.legs.forEach((lg,i)=>{ const s=i?1:-1; const b=new THREE.Group(); b.position.set(s*.02,-.86,.03); lg.add(b); boots.push(mesh(new RoundedBoxGeometry(.15,.14,.31,4,.055),M.brown,b,{y:-.045,z:.03})); boots.push(mesh(new THREE.CylinderGeometry(.092,.096,.17,32),M.brown,b,{y:.06})); boots.push(mesh(new RoundedBoxGeometry(.158,.034,.325,3,.012),M.rubberDark,b,{y:-.106,z:.03})); boots.push(mesh(tube([[-.075,.0,.1],[0,.03,.165],[.075,.0,.1]],.007),M.harness,b)); }); add('botas',boots,P.legs[0],V3(-.03,-.9,.21));
+  return {g,P,parts,inflate,anim:{door,visorPivot:vp,pan},order:['casco','visores','panel','torso','cojinetes','cintura','mochila','entrada','aro','ribetes','guantes','botas']};
+}
+
 /* ================= TRAJE 10: BOEING «AZUL» (cápsula Starliner) ================= */
 function buildBoeing(){
   const {g,P,inflate}=body({mat:M.bbBlue,seed:111,bulk:.9,wr:.016});
@@ -1066,143 +1225,33 @@ function buildGhost(o){
   return {g,P,parts:{},inflate:[],anim:{},order:[]};
 }
 
-
-/* ================= TRAJES SOVIÉTICOS: SK‑1, BERKUT, YASTREB Y KRECHET‑94 ================= */
-// letrero «СССР» pintado a mano en el casco
-const cccpTex=(()=>{ const c=document.createElement('canvas'); c.width=256; c.height=96; const g=c.getContext('2d'); g.clearRect(0,0,256,96);
-  g.fillStyle='#c8231d'; g.font='700 78px "Jost", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('СССР',128,52);
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
-const decal=(w,h,parent,o)=>mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshPhysicalMaterial({map:cccpTex,transparent:true,roughness:.6,depthWrite:false}),parent,{cast:false,...o});
-M.skOrange=fabric('#e0501a',{seed:131,nscale:.5,sheen:.5});
-M.skGray=fabric('#8b8f93',{seed:132,nscale:.45});
-M.berkut=fabric('#e7e4dc',{seed:141,nscale:.5});
-M.yastreb=fabric('#dcd9d1',{seed:151,nscale:.5});
-M.krechet=fabric('#ecebe6',{seed:161,nscale:.45});
-M.metalBox=new THREE.MeshPhysicalMaterial({color:0xe8e6df,metalness:.35,roughness:.35,clearcoat:.5});
-const glovesOf=(P,shell,ring,tips)=>{ const gl=[]; P.wrists.forEach((wr,i)=>{ const s=i?1:-1; const hh=hand(wr,s,{shell,tips,ring}); gl.push(...hh.parts); }); return gl; };
-const bootsOf=(P,mat,sole=M.rubberDark,big=false)=>{ const b=[]; P.legs.forEach((lg,i)=>{ const s=i?1:-1; const gb=new THREE.Group(); gb.position.set(s*.02,-.86,.025); lg.add(gb);
-  b.push(mesh(new RoundedBoxGeometry(big?.14:.105,.11,big?.29:.26,4,.045),mat,gb,{y:-.05,z:.035})); b.push(mesh(new THREE.CylinderGeometry(big?.075:.066,big?.08:.07,.15,28),mat,gb,{y:.05}));
-  b.push(mesh(new RoundedBoxGeometry(big?.145:.11,.024,big?.3:.27,3,.01),sole,gb,{y:-.108,z:.035})); }); return b; };
-// casco esférico con visor abatible (SK‑1, Berkut, Yastreb)
-function sovHelmet(P,shellMat,{filter=false}={}){
-  const ring=mesh(new THREE.CylinderGeometry(.13,.14,.05,40),M.alu,P.neck,{y:0});
-  const head=new THREE.Group(); head.position.y=.16; P.neck.add(head); const man=mesh(new THREE.SphereGeometry(.095,32,24),M.mannequin,head,{y:-.005}); man.scale.set(.9,1.12,1);
-  const helm=mesh(new THREE.SphereGeometry(.165,56,36,Math.PI*1.1,Math.PI*.8,0,Math.PI*.86),shellMat,P.neck,{y:.16}); helm.scale.set(1,1.08,1.06);
-  const crown=mesh(new THREE.SphereGeometry(.166,56,14,0,Math.PI*2,0,Math.PI*.22),shellMat,P.neck,{y:.16}); crown.scale.set(1,1.08,1.06);
-  const vp=new THREE.Group(); vp.position.y=.16; P.neck.add(vp);
-  const visor=mesh(new THREE.SphereGeometry(.168,48,28,Math.PI*.14,Math.PI*.72,Math.PI*.22,Math.PI*.46),filter?M.gold:M.visorClear,vp,{cast:false}); visor.scale.set(1,1.08,1.06);
-  const vr=mesh(new THREE.TorusGeometry(.15,.009,8,48,Math.PI*1.05),M.plasticDark,vp,{z:.02,rz:-Math.PI*.02}); vr.scale.set(1.08,.72,1);
-  for(const s of[-1,1]) mesh(new THREE.CylinderGeometry(.03,.03,.035,20),M.alu,vp,{x:s*.167,rz:Math.PI/2});
-  const txt=decal(.16,.06,P.neck,{y:.33,z:.1,rx:-.62});
-  return {helm,crown,ring,visor,vr,vp,txt};
-}
-
-function buildSK1(){
-  const {g,P,inflate}=body({mat:M.skOrange,seed:131,bulk:.92,wr:.02});
-  const parts={}; const add=(k,meshes,a,p)=>{ parts[k]={meshes:[].concat(meshes),obj:a,pos:p}; };
-  const H=sovHelmet(P,M.shellWhite);
-  add('casco',[H.helm,H.crown,H.ring],P.neck,V3(-.15,.24,.05)); add('visor',[H.visor,H.vr],P.neck,V3(.05,.2,.18)); add('cccp',[H.txt],P.neck,V3(0,.34,.12));
-  add('cubierta',[P.torso],g,V3(.12,1.0,.13));
-  // collar inflable para el agua (gris) y cierres de cordón
-  const collar=mesh(new THREE.TorusGeometry(.15,.035,14,40),M.skGray,P.neck,{y:-.04,rx:Math.PI/2}); add('collar',[collar],P.neck,V3(-.17,-.02,.08));
-  const laces=[]; for(const s of[-1,1]) laces.push(mesh(tube([[s*.05,1.48,.14],[s*.04,1.25,.16],[s*.03,1.04,.14]],.005,18),M.rubberDark,g));
-  add('cordones',laces,g,V3(.05,1.28,.18));
-  // conexión de ventilación al asiento eyectable y mangueras
-  const hose=[corrugated([[.06,1.05,.14],[.14,.98,.18],[.22,.9,.17],[.3,.86,.12]],.016,M.hoseGray,g), mesh(new THREE.CylinderGeometry(.028,.028,.05,20),M.alu,g,{x:.06,y:1.06,z:.14,rx:Math.PI/2.4})];
-  add('ventilacion',hose,g,V3(.2,.96,.21));
-  // espejo cosido en la manga izquierda
-  const mir=mesh(new THREE.CylinderGeometry(.032,.032,.006,28),M.mirror,P.arms[0],{x:-.05,y:-.42,z:.1,rz:Math.PI/2,ry:.6}); add('espejo',[mir],P.arms[0],V3(-.07,-.42,.11));
-  const gl=glovesOf(P,M.skOrange,M.alu,M.leather); add('guantes',gl,P.wrists[0],V3(0,-.13,.06));
-  const boots=bootsOf(P,M.leather); add('botas',boots,P.legs[0],V3(-.03,-.9,.2));
-  const flag=mesh(new THREE.PlaneGeometry(.085,.05),new THREE.MeshPhysicalMaterial({map:flagTex('su'),roughness:.8}),P.arms[1],{x:.083,y:-.08,z:.01,ry:Math.PI/2-.1}); add('bandera',[flag],P.arms[1],V3(.09,-.06,.01));
-  return {g,P,parts,inflate,anim:{visorPivot:H.vp},order:['casco','visor','cccp','collar','cubierta','cordones','ventilacion','espejo','guantes','bandera','botas']};
-}
-
-function buildBerkut(){
-  const {g,P,inflate}=body({mat:M.berkut,seed:141,bulk:.98,wr:.02,kneeRibs:[[.42,.6,3,.04]],elbowRibs:[[.42,.6,2,.035]]});
-  const parts={}; const add=(k,meshes,a,p)=>{ parts[k]={meshes:[].concat(meshes),obj:a,pos:p}; };
-  const H=sovHelmet(P,M.shellWhite,{filter:true});
-  add('casco',[H.helm,H.crown,H.ring,H.txt],P.neck,V3(-.15,.24,.05)); add('filtro',[H.visor,H.vr],P.neck,V3(.05,.2,.18));
-  add('capas',[P.torso],g,V3(.12,1.0,.13));
-  // mochila KP‑55 con tres botellas de oxígeno
-  const pack=mesh(new RoundedBoxGeometry(.4,.5,.16,4,.04),M.metalBox,g,{y:1.24,z:-.25});
-  const tanks=[]; for(let i=0;i<3;i++) tanks.push(mesh(new THREE.CapsuleGeometry(.04,.32,8,16),M.alu,g,{x:-.11+i*.11,y:1.24,z:-.35}));
-  add('mochila',[pack,...tanks],g,V3(.0,1.42,-.38));
-  // cable de seguridad de unos 7 m, con tubos de oxígeno de emergencia y cables eléctricos
-  const teth=mesh(tube([[.1,1.05,.14],[.3,.95,.3],[.55,.7,.4],[.8,.5,.3],[1.0,.35,.1],[1.1,.2,-.2]],.014,60),M.gold,g);
-  add('cable',[teth],g,V3(.32,.95,.32));
-  // regulador de presión en el pecho (dos posiciones: 0,4 y 0,27 atm)
-  const reg=mesh(new THREE.CylinderGeometry(.035,.035,.03,28),M.anoRed,g,{x:-.07,y:1.25,z:.16,rx:Math.PI/2-.15});
-  const rk=mesh(new RoundedBoxGeometry(.05,.012,.02,1,.004),M.alu,g,{x:-.07,y:1.25,z:.18,rx:Math.PI/2-.15});
-  add('regulador',[reg,rk],g,V3(-.08,1.28,.2));
-  // cámara de cine en el pecho (no pudo usarla: el traje inflado no lo dejaba alcanzar el disparador)
-  const cam=mesh(new RoundedBoxGeometry(.09,.08,.07,2,.012),M.plasticDark,g,{x:.08,y:1.3,z:.17}); const lens=mesh(new THREE.CylinderGeometry(.02,.022,.04,18),M.alu,g,{x:.08,y:1.3,z:.22,rx:Math.PI/2});
-  add('camara',[cam,lens],g,V3(.1,1.33,.22));
-  const gl=glovesOf(P,M.berkut,M.alu,M.rubberDark); add('guantes',gl,P.wrists[0],V3(0,-.13,.06));
-  const boots=bootsOf(P,M.berkut); add('botas',boots,P.legs[0],V3(-.03,-.9,.2));
-  const flag=mesh(new THREE.PlaneGeometry(.085,.05),new THREE.MeshPhysicalMaterial({map:flagTex('su'),roughness:.8}),P.arms[1],{x:.088,y:-.08,z:.01,ry:Math.PI/2-.1}); add('bandera',[flag],P.arms[1],V3(.09,-.06,.01));
-  return {g,P,parts,inflate,anim:{visorPivot:H.vp},order:['casco','filtro','capas','mochila','cable','regulador','camara','guantes','bandera','botas']};
-}
-
-function buildYastreb(){
-  const {g,P,inflate}=body({mat:M.yastreb,seed:151,bulk:.98,wr:.02,kneeRibs:[[.42,.6,3,.04]],elbowRibs:[[.42,.6,3,.035]]});
-  const parts={}; const add=(k,meshes,a,p)=>{ parts[k]={meshes:[].concat(meshes),obj:a,pos:p}; };
-  const H=sovHelmet(P,M.shellWhite,{filter:true});
-  add('casco',[H.helm,H.crown,H.ring,H.txt],P.neck,V3(-.15,.24,.05)); add('filtro',[H.visor,H.vr],P.neck,V3(.05,.2,.18));
-  // caja blanca de soporte vital por delante (en el pecho y el abdomen; en el vuelo la llevaron en las piernas)
-  const box=mesh(new RoundedBoxGeometry(.3,.28,.14,4,.03),M.metalBox,g,{y:1.06,z:.22});
-  const kn=[]; for(let i=0;i<3;i++) kn.push(mesh(new THREE.CylinderGeometry(.014,.014,.02,16),M.plasticDark,g,{x:-.07+i*.07,y:1.14,z:.3,rx:Math.PI/2}));
-  const hs=[]; for(const s of[-1,1]) hs.push(mesh(tube([[s*.1,1.1,.22],[s*.12,1.28,.18],[s*.08,1.42,.13]],.013,20),M.hoseGray,g));
-  add('soporte',[box,...kn,...hs],g,V3(.0,1.08,.31));
-  // cables y poleas que evitan que el traje se infle como un globo (la lección de Leonov)
-  const cab=[]; for(const ag of P.arms) cab.push(mesh(tube([[0,-.02,.08],[0,-.28,.085],[0,-.5,.09]],.004,16),M.alu,ag));
-  for(const lg of P.legs) cab.push(mesh(tube([[0,0,.12],[0,-.4,.13],[0,-.78,.1]],.004,16),M.alu,lg));
-  for(const s of[-1,1]) cab.push(mesh(new THREE.TorusGeometry(.016,.005,8,16),M.alu,g,{x:s*.22,y:1.42,z:.1}));
-  add('poleas',cab,P.legs[1],V3(.0,-.42,.15));
-  add('cubierta',[P.torso],g,V3(.12,1.3,.13));
-  const teth=[]; for(const s of[-1,1]){ teth.push(mesh(tube([[s*.13,.98,.13],[s*.17,.86,.16],[s*.16,.76,.14]],.006,16),M.webBlue,g)); teth.push(mesh(new THREE.TorusGeometry(.024,.006,8,20),M.alu,g,{x:s*.16,y:.74,z:.14,ry:Math.PI/2})); }
-  add('cuerdas',teth,g,V3(-.17,.8,.19));
-  const gl=glovesOf(P,M.yastreb,M.alu,M.rubberDark); add('guantes',gl,P.wrists[0],V3(0,-.13,.06));
-  const boots=bootsOf(P,M.yastreb); add('botas',boots,P.legs[0],V3(-.03,-.9,.2));
-  const flag=mesh(new THREE.PlaneGeometry(.085,.05),new THREE.MeshPhysicalMaterial({map:flagTex('su'),roughness:.8}),P.arms[1],{x:.088,y:-.08,z:.01,ry:Math.PI/2-.1}); add('bandera',[flag],P.arms[1],V3(.09,-.06,.01));
-  return {g,P,parts,inflate,anim:{visorPivot:H.vp},order:['casco','filtro','soporte','poleas','cubierta','cuerdas','guantes','bandera','botas']};
-}
-
-function buildKrechet(){
-  const {g,P,inflate}=body({mat:M.krechet,seed:161,bulk:1.06,kneeRibs:[[.42,.6,3,.05]],elbowRibs:[[.42,.6,3,.05]],wr:.01});
-  const parts={}; const add=(k,meshes,a,p)=>{ parts[k]={meshes:[].concat(meshes),obj:a,pos:p}; };
-  // torso rígido con el casco integrado, como el Orlan (que nació de este traje)
-  const shellT=mesh(new RoundedBoxGeometry(.48,.44,.34,6,.1),M.krechet,g,{y:1.33,z:-.01}); const shellB=mesh(new RoundedBoxGeometry(.42,.15,.3,5,.06),M.krechet,g,{y:1.07,z:0});
-  add('torso',[shellT,shellB],g,V3(-.17,1.2,.18));
-  const helm=mesh(new THREE.SphereGeometry(.2,48,32,Math.PI*.82,Math.PI*1.36,0,Math.PI*.62),M.krechet,g,{y:1.61,z:.02}); helm.scale.set(1,1.05,1.05);
-  const hTop=mesh(new THREE.SphereGeometry(.2,48,12,0,Math.PI*2,0,Math.PI*.24),M.krechet,g,{y:1.61,z:.02}); hTop.scale.copy(helm.scale);
-  const win=mesh(new THREE.SphereGeometry(.203,48,24,Math.PI*.16,Math.PI*.68,Math.PI*.22,Math.PI*.34),M.visorClear,g,{y:1.61,z:.02,cast:false}); win.scale.set(1,1.05,1.05);
-  const face=mesh(new THREE.SphereGeometry(.09,32,24),M.mannequin,g,{y:1.64,z:.04}); face.scale.set(.9,1.1,1);
-  const vp=new THREE.Group(); vp.position.set(0,1.61,.02); g.add(vp);
-  const filt=mesh(new THREE.SphereGeometry(.21,48,24,Math.PI*.18,Math.PI*.64,Math.PI*.22,Math.PI*.3),M.gold,vp); filt.scale.set(1,1.05,1.05);
-  add('casco',[helm,hTop],g,V3(-.15,1.74,.06)); add('ventana',[win],g,V3(.07,1.67,.21)); add('filtro',[filt],g,V3(.12,1.76,.16));
-  // aro en la espalda: si caía de espaldas, rodaba de lado sobre él y se levantaba con brazos y piernas
-  const hoop=mesh(new THREE.TorusGeometry(.38,.018,10,64,Math.PI*1.2),M.alu,g,{y:1.15,z:-.12,rx:Math.PI/2,rz:Math.PI*1.4});
-  add('aro',[hoop],g,V3(-.36,1.15,-.1));
-  // panel del pecho
-  const pan=mesh(new RoundedBoxGeometry(.24,.12,.07,3,.012),M.plasticGray,g,{y:1.24,z:.21,rx:-.25});
-  const kn=[]; for(let i=0;i<4;i++) kn.push(mesh(new THREE.CylinderGeometry(.012,.012,.02,16),M.plasticDark,g,{x:-.08+i*.053,y:1.25,z:.25,rx:Math.PI/2-.25}));
-  add('panel',[pan,...kn],g,V3(0,1.3,.26));
-  // mochila-puerta con el soporte vital y palanca junto al codo derecho
-  const door=new THREE.Group(); door.position.set(.24,1.02,-.18); g.add(door);
-  const pack=mesh(new RoundedBoxGeometry(.48,.64,.26,6,.06),M.krechet,door,{x:-.24,y:.32,z:-.13});
-  const pRim=mesh(new THREE.TorusGeometry(.28,.008,8,40),M.alu,door,{x:-.24,y:.32,z:.0}); pRim.scale.set(.85,1.1,1);
-  add('mochila',[pack,pRim],g,V3(.0,1.42,-.4));
-  const lever=mesh(tube([[.24,1.2,.02],[.3,1.15,.06],[.32,1.08,.06]],.012),M.alu,g); add('palanca',[lever],g,V3(.33,1.12,.08));
-  const hatch=mesh(new THREE.CircleGeometry(.25,40),M.rubberDark,g,{y:1.33,z:-.182,ry:Math.PI}); hatch.scale.set(.85,1.1,1); add('entrada',[hatch],g,V3(-.08,1.33,-.21));
-  const gl=glovesOf(P,M.glove,M.alu,M.rubberDark); add('guantes',gl,P.wrists[0],V3(0,-.14,.06));
-  const boots=bootsOf(P,M.krechet,M.rubberDark,true); add('botas',boots,P.legs[0],V3(-.03,-.92,.2));
-  const flag=mesh(new THREE.PlaneGeometry(.085,.05),new THREE.MeshPhysicalMaterial({map:flagTex('su'),roughness:.8}),P.arms[1],{x:.096,y:-.06,z:.01,ry:Math.PI/2-.1}); add('bandera',[flag],P.arms[1],V3(.1,-.04,.01));
-  return {g,P,parts,inflate,anim:{door,visorPivot:vp},order:['casco','ventana','filtro','torso','aro','panel','mochila','palanca','entrada','guantes','bandera','botas']};
-}
-
 /* ================= TEXTOS: qué es cada pieza (fuentes al final de cada traje) ================= */
 const SUITS=[
+ {id:'sk1',name:'SK‑1',year:1961,build:buildSK1,
+  kick:'1961–1963 · Zvezda (URSS) · nave Vostok, el traje de Gagarin',
+  sum:'El primer traje que viajó al espacio. Lo llevó Yuri Gagarin el 12 de abril de 1961. No servía para salir: protegía si la cabina perdía el aire y, sobre todo, durante el salto. En la Vostok el cosmonauta no aterrizaba dentro de la cápsula: salía disparado con su asiento y bajaba en paracaídas.',
+  parts:{
+   casco:['Casco fijo','No se quita: está unido al traje. Es blanco y redondo, bastante más grande que la cabeza.'],
+   letras:['Las letras СССР','Se pintaron a mano con pintura roja. «СССР» son las siglas en ruso de la Unión Soviética (URSS): si alguien lo encontraba bajando en paracaídas, sabría que no era un piloto espía.'],
+   visor:['Visor doble que se cierra solo','Dos capas transparentes con aire en medio para que no se empañen. Si la nave perdía presión, el visor bajaba solo. Prueba el botón <b>Visor</b>.'],
+   audio:['Gorra con audífonos','Debajo del casco: una gorra con audífonos y micrófono, para hablar con la Tierra. La palabra más famosa que pasó por ese micrófono fue «¡Poyéjali!» («¡Vamos!»).'],
+   flotador:['Cuello flotador','Un salvavidas enrollado en el cuello. Si caía al agua, se inflaba y le mantenía la cabeza afuera. Prueba el botón <b>Inflar el flotador</b>.'],
+   ventilacion:['Manguera de ventilación','El aire venía de la nave, no del traje: entraba por la manguera, recorría el cuerpo para refrescarlo y salía.'],
+   espejo:['Espejo en la manga derecha','Con el casco fijo no se puede mirar hacia abajo ni a los lados. El espejito mostraba lo que quedaba fuera de la vista.'],
+   manometro:['Manómetro','Marca la presión dentro del traje. (Su lugar exacto aquí es aproximado.)'],
+   cubierta:['Cubierta naranja','No retiene el aire ni el calor: sirve para que los helicópteros de rescate lo vean de lejos en la nieve, el campo o el mar.'],
+   presion:['La capa de presión','Debajo de la cubierta está el traje de verdad: una capa de goma que retiene el aire y otra de lavsán, una tela muy resistente, que no lo deja hincharse. Pulsa <b>Quitar la cubierta</b> para verla.'],
+   bolsillos:['Cierre y bolsillos','Nadie podía ponérselo solo: hacía falta un ayudante.'],
+   guantes:['Guantes','Se traban en anillos de metal en las muñecas.'],
+   botas:['Botas de cuero con cordones','Botas fuertes, para resistir la caída en paracaídas y poder caminar después.'],
+  },
+  layers:[['#7f9fc4','Ropa térmica','azul, para no pasar frío después de aterrizar'],['#4a4d55','Capa hermética','goma: retiene el aire'],['#8e99a8','Capa de carga','lavsán, una tela que no se estira'],['#e8641c','Cubierta','naranja, para el rescate']],
+  layersNote:'Las capas son las que describen las fuentes; sus colores de adentro son aproximados.',
+  data:[['Fabricante','Zvezda, en Tomilino, cerca de Moscú'],['Vuelos','Los seis Vostok, del 12 abr 1961 al 16 jun 1963'],['Masa','20 kg con el casco'],['Presión','270–300 hPa (3,9–4,4 psi), solo si la cabina se despresuriza'],['Salto','servía para eyectarse hasta a 8 km de altura'],['Aire','lo daba la nave'],['Versión para mujeres','SK‑2, de Valentina Tereshkova (Vostok 6, 1963)']],
+  hist:`<p>Ocho meses antes del vuelo de Gagarin todavía se discutía si hacía falta un traje. Algunos ingenieros decían que era muy difícil que la cabina perdiera el aire y que el traje solo añadía peso. Ganó la prudencia, y el SK‑1 se terminó a contrarreloj.</p>
+   <p>El 12 de abril de 1961, Gagarin dio una vuelta a la Tierra en la Vostok 1. La cápsula bajaba demasiado rápido para un aterrizaje suave, así que a unos 7 km de altura saltó con su asiento y tocó tierra en paracaídas en un campo, donde lo vieron una campesina y su nieta. La Unión Soviética tardó años en contar que no había aterrizado dentro de la nave.</p>
+   <p>Entre 1961 y 1963 lo usaron los seis cosmonautas de las Vostok. La última fue <b>Valentina Tereshkova</b>, la primera mujer en el espacio, con la versión SK‑2.</p>`,
+  src:[['Russia Beyond · El secreto del traje de Gagarin','https://www.rbth.com/history/334602-yury-gagarins-spacesuit-secret'],['Smithsonian NASM · Traje de entrenamiento de Gagarin','https://airandspace.si.edu/albums/yuri-gagarin-training-spacesuit'],['Science Museum (Londres) · El SK‑1 y el Sokol','https://blog.sciencemuseum.org.uk/helen-sharmans-spacesuit/'],['Museo de Zvezda · El SK‑1','https://artsandculture.google.com/story/KgUxBko-HRcA8A'],['Resumen (Wikipedia)','https://en.wikipedia.org/wiki/SK-1_spacesuit']]},
  {id:'mercury',name:'Mercury',year:1961,build:buildMercury,
   kick:'1961–1963 · B.F. Goodrich (EE. UU.) · cápsula Mercury',
   sum:'El traje plateado de los primeros siete astronautas de Estados Unidos. Venía de un traje de la Marina para pilotos de cazas a gran altura (el Navy Mark IV), adaptado para el espacio. Era un traje de respaldo: solo se inflaba si la cápsula perdía la presión, algo que nunca pasó en un vuelo Mercury.',
@@ -1225,28 +1274,31 @@ const SUITS=[
    <p>En el segundo vuelo, la cápsula de Gus Grissom se hundió en el mar al abrirse la escotilla antes de tiempo, y casi se ahoga porque una válvula del traje dejó entrar agua. Desde entonces se agregó un chaleco salvavidas.</p>
    <p>John Glenn dio las primeras 3 vueltas a la Tierra de un estadounidense en 1962, y Gordon Cooper pasó 34 horas en órbita en 1963, el vuelo más largo del programa.</p>`,
   src:[['NASA · Trajes de presión de Mercury (PDF)','https://www.nasa.gov/wp-content/uploads/static/history/40thmerc7/pressuresuits.pdf'],['Smithsonian NASM · Navy Mark IV','https://si.edu/object/pressure-suit-mark-iv:nasm_A20020093000'],['Smithsonian NASM · Traje de Glenn','https://artsandculture.google.com/asset/pressure-suit-mercury-john-glenn-friendship-7-flown/hwGPIxRmN4DIoQ'],['NASA · Resumen de los vuelos Mercury','https://www.nasa.gov/missions/project-mercury/mercury-crewed-flights-summary/'],['Smithsonian Magazine · El retraso de Shepard','https://www.smithsonianmag.com/smithsonian-institution/second-man-space-had-wee-wish-that-he-had-bathroom-before-blasting-off-180980002/'],['Resumen con referencias (Wikipedia)','https://en.wikipedia.org/wiki/Mercury_spacesuit']]},
- {id:'sk1',name:'SK‑1 (Gagarin)',year:1961,build:buildSK1,
-  kick:'1961–1963 · Zvezda (URSS) · naves Vostok',
-  sum:'El primer traje espacial que se usó: el de Yuri Gagarin, la primera persona en el espacio, el 12 de abril de 1961. Era un traje de rescate: protegía si la cápsula perdía el aire y le permitía saltar con su asiento eyectable a unos 7 km de altura y bajar en paracaídas, porque la Vostok aterrizaba demasiado fuerte para ir dentro.',
+ {id:'berkut',name:'Berkut',year:1965,build:buildBerkut,
+  kick:'1965 · Zvezda (URSS) · Vosjod 2, la primera caminata espacial',
+  sum:'Con este traje, Alexéi Leonov fue la primera persona que salió al espacio, el 18 de marzo de 1965. Flotó fuera de la nave 12 minutos y 9 segundos. En el vacío el traje se infló tanto que casi no pudo volver a entrar. «Berkut» significa «águila real».',
   parts:{
-   casco:['Casco fijo','No se quitaba: iba unido al traje. Dentro tenía sensores de presión y los audífonos.'],
-   visor:['Doble visor automático','Se cerraba solo para el despegue, el regreso o si la cabina perdía la presión. Prueba el botón <b>Visor</b>.'],
-   cccp:['Las letras «СССР»','Se pintaron a mano en rojo sobre el casco blanco, justo antes del vuelo, para que si Gagarin bajaba en paracaídas en otro país nadie lo confundiera con un piloto espía.'],
-   collar:['Collar inflable','Un salvavidas alrededor del cuello, por si caía al agua: mantenía la cabeza fuera.'],
-   cubierta:['Cubierta naranja','De lavsán, una tela resistente. El naranja brillante era para que los helicópteros de rescate lo encontraran en el campo o en el agua. Debajo, dos capas: la que retiene el aire y la que le da forma.'],
-   cordones:['Ajuste con cordones','El traje se hacía a la medida de cada cosmonauta y no se podía poner sin ayuda.'],
-   ventilacion:['Ventilación','La manguera se conectaba al asiento eyectable, que traía el aire y el oxígeno.'],
-   espejo:['Espejo en la manga','Cosido en la manga izquierda, para ver el panel y su alrededor sin girar la cabeza dentro del casco fijo.'],
-   guantes:['Guantes','Se cerraban en anillos de metal en las muñecas.'],
-   bandera:['Bandera','La bandera de la Unión Soviética.'],
-   botas:['Botas de cuero','Botas con cordones, para poder caminar después de aterrizar en paracaídas.'],
+   casco:['Casco','Fijo, como el del SK‑1, del que viene este traje.'],
+   letras:['СССР','Las siglas en ruso de la Unión Soviética.'],
+   filtro:['Filtro solar','Un visor oscuro que se baja contra el Sol: fuera de la atmósfera quema los ojos. Prueba el botón <b>Filtro solar</b>.'],
+   regulador:['El regulador de presión','La pieza que lo salvó. Con ella se podía bajar la presión del traje de 0,40 a 0,27 atmósferas. Prueba el botón <b>Bajar la presión</b>.'],
+   camara:['Cámara en el pecho','Tenía que filmar la caminata, pero con el traje inflado Leonov no alcanzó el disparador, que estaba en su pierna.'],
+   manguera:['Manguera de oxígeno','El oxígeno iba de la mochila al casco, a razón de 16–20 litros por minuto, y se llevaba el calor y el aire usado al espacio.'],
+   mochila:['Mochila KP‑55','Tres botellas de oxígeno a presión. Pesa 21,5 kg y alcanza para unos 45 minutos. El oxígeno no se reciclaba: se respiraba y se tiraba.'],
+   cable:['Cable de 7 metros','Lo ataba a la nave: un cable de acero con amortiguadores, los hilos de la radio y una manguera de oxígeno de emergencia. Aquí está enrollado para que quepa en la sala.'],
+   cordones:['Cordones de ajuste','El mono blanco se ata con cordones, como un zapato, para ajustarlo al cuerpo.'],
+   cubierta:['Mono blanco con aislante','El blanco refleja el Sol. Debajo lleva varias capas de aislante al vacío, porque afuera se pasa del calor al frío extremo al entrar en la sombra.'],
+   guantes:['Guantes','Al inflarse el traje, las manos de Leonov se salieron de los guantes: los dedos ya no llegaban a las puntas y no podía enrollar bien el cable.'],
+   botas:['Botas','A sus pies les pasó lo mismo: se despegaron de las botas.'],
   },
-  layers:[['#3c4a6a','Ropa térmica','azul, con calefacción y enfriamiento'],['#55524c','Capa de presión','goma: retiene el aire'],['#8b8f93','Capa de forma','tela que no deja que se infle de más'],['#d9682a','Cubierta naranja','lavsán, para que los rescatistas lo vean']],
-  layersNote:'Un traje «blando» de dos capas más la cubierta naranja. Pesaba unos 20 kg con el casco. Para Valentina Tereshkova (Vostok 6, 1963) se hizo una versión femenina, el SK‑2.',
-  data:[['Fabricante','NPP Zvezda, cerca de Moscú'],['Desarrollo','1959–1961, en unos 8 meses'],['Vuelos','Vostok 1 a 5 (1961–1963); SK‑2 en la Vostok 6'],['Masa','~20 kg con el casco'],['Para qué','Dentro de la nave y para saltar en paracaídas desde hasta 8 km'],['Primer usuario','Yuri Gagarin, 12 abr 1961, 108 minutos']],
-  hist:`<p>Gagarin dio una vuelta a la Tierra en 108 minutos. Al regresar, a unos 7 km de altura, se eyectó de la cápsula y bajó en su propio paracaídas. Aterrizó en un campo cerca del río Volga, donde una campesina y su nieta vieron llegar a un hombre con un traje naranja y un casco blanco enorme.</p>
-   <p>Al principio la Vostok no iba a llevar traje, para ahorrar peso. A comienzos de 1960 se decidió que sí, y Zvezda tuvo que crear el primer traje espacial de la historia en muy pocos meses.</p>`,
-  src:[['Science Museum (Londres) · El SK‑1 y el asiento de la Vostok','https://artsandculture.google.com/asset/vostok-vza-ejection-seat-and-sk-1-spacesuit/1AFvemsYKWkpOg'],['Smithsonian NASM · Traje de entrenamiento de Gagarin','https://airandspace.si.edu/albums/yuri-gagarin-training-spacesuit'],['Russia Beyond · El traje de Gagarin','https://www.rbth.com/history/334602-yury-gagarins-spacesuit-secret/amp']]},
+  layers:[['#7f9fc4','Ropa interior','con ventilación'],['#4a4d55','Capa hermética','goma: retiene el oxígeno'],['#6a5f52','Capa hermética de repuesto','la novedad del Berkut, por si fallaba la primera'],['#8e99a8','Capa de carga','tela que no deja hincharse al traje… pero no lo suficiente'],['#d9dde2','Aislante','varias capas al vacío'],['#f1f0ea','Mono exterior','blanco, con cordones']],
+  layersNote:'Orden de las capas según las descripciones técnicas; los colores de adentro son aproximados.',
+  data:[['Fabricante','Zvezda, en Tomilino'],['Vuelo','Vosjod 2, 18–19 mar 1965 (Beliáyev y Leonov)'],['Masa','20 kg el traje + 21,5 kg la mochila'],['Presión','400 hPa (5,9 psi); se podía bajar a 270 hPa'],['Autonomía','45 min'],['Afuera','12 min 9 s flotando; unos 23 min en el vacío'],['Cable','7 m'],['Hechos','9 de prueba y entrenamiento, 4 de vuelo']],
+  hist:`<p>La Vosjod no podía quedarse sin aire: sus aparatos se enfriaban con el aire de la cabina. Por eso llevaba una esclusa inflable, la <b>Volga</b>, un tubo de tela que se desplegaba en órbita. Leonov entró en el tubo, Pável Beliáyev cerró la escotilla detrás y sacó el aire.</p>
+   <p>A las 08:34 UTC Leonov se soltó y flotó. Cuando quiso volver, el traje estaba inflado y tieso como un globo. Tenía que entrar con los pies por delante y no podía doblarse. Sin avisar a la Tierra, bajó la presión con el regulador, arriesgándose a que le dieran burbujas en la sangre, y entró de cabeza. Dentro del tubo tuvo que darse la vuelta para cerrar. Terminó empapado de sudor.</p>
+   <p>El regreso tampoco fue fácil: la nave cayó lejos de lo previsto, en un bosque nevado de los Urales, y los dos pasaron dos noches en la taiga hasta que los rescataron.</p>
+   <p>Lo que aprendieron ese día está en todos los trajes de después: articulaciones que no pelean con el aire, y mochilas que enfrían de verdad.</p>`,
+  src:[['NASA NTRS · Trajes soviéticos y rusos (PDF)','https://ntrs.nasa.gov/api/citations/20160009368/downloads/20160009368.pdf'],['RussianSpaceWeb · El traje Berkut','https://www.russianspaceweb.com/voskhod2-berkut.html'],['Zvezda · La primera caminata espacial','https://artsandculture.google.com/exhibit/the-first-spacewalk/owJyBQMvbQy2JQ'],['Resumen (Wikipedia)','https://en.wikipedia.org/wiki/Berkut_spacesuit']]},
  {id:'gemini',name:'Gemini G4C',year:1965,build:buildGemini,
   kick:'1965–1966 · David Clark Company (EE. UU.) · caminatas',
   sum:'El primer traje de Estados Unidos para salir al espacio. Con él, Ed White hizo la primera caminata espacial estadounidense el 3 de junio de 1965. No tenía mochila: el oxígeno y la radio llegaban desde la nave por un cordón umbilical dorado de unos 7,6 m.',
@@ -1268,28 +1320,6 @@ const SUITS=[
    <p>En Gemini 9A (junio de 1966), Gene Cernan luchó contra un traje tan rígido que cada movimiento lo agotaba. Sudó tanto que se le empañó el visor, su pulso llegó a unos 180 latidos por minuto y bajó 6 kg en la misión. Tuvo que volver antes de tiempo.</p>
    <p>La solución llegó con Buzz Aldrin en Gemini 12 (noviembre de 1966): pasamanos, apoyos para los pies, cuerdas en la cintura, pausas para descansar y entrenamiento bajo el agua. Trabajó más de 2 horas sin agotarse. Así se preparó la caminata en la Luna.</p>`,
   src:[['David Clark Company · Historia','https://www.davidclarkcompany.com/aerospace/history.php'],['NASA · Ed White, primer caminante de EE. UU.','https://www.nasa.gov/image-article/ed-white-first-american-spacewalker/'],['NASA · Gemini IV: aprender a caminar en el espacio','https://nasa.gov/missions/gemini/gemini-iv-learning-to-walk-in-space'],['NASA NTRS · Protección de trajes para caminatas (Kosmo)','https://ntrs.nasa.gov/api/citations/19870017974/downloads/19870017974.pdf'],['NASA · La agotadora caminata de Cernan','https://www.nasa.gov/image-article/first-steps-americas-grueling-second-spacewalk/'],['NASA · Gemini XII domina las caminatas','https://www.nasa.gov/missions/gemini/gemini-xii-crew-masters-the-challenges-of-spacewalks/'],['Smithsonian NASM · Casco de White','https://www.si.edu/object/helmet-gh-4-c-white-gemini-4:nasm_A19670210001']]},
- {id:'berkut',name:'Berkut (Leonov)',year:1965,build:buildBerkut,
-  kick:'1965 · Zvezda (URSS) · primera caminata espacial',
-  sum:'El traje de la primera caminata espacial de la historia: Alexéi Leonov salió de la Vosjod 2 el 18 de marzo de 1965 y flotó 12 minutos y 9 segundos fuera de la nave. Era una versión del SK‑1 con una segunda capa hermética de repuesto, una cubierta blanca y una mochila de oxígeno.',
-  parts:{
-   casco:['Casco','Fijo al traje, como el del SK‑1, con las letras «СССР».'],
-   filtro:['Filtro solar','Un visor con filtro contra la luz directa del Sol, que en el espacio no tiene aire que la suavice. Prueba el botón <b>Filtro solar</b>.'],
-   capas:['Capas y cubierta blanca','Dos capas herméticas (una de repuesto por si fallaba la otra), una capa de forma y aislamiento contra el calor y el frío. La cubierta blanca resistía golpes de 10 a 15 kg.'],
-   mochila:['Mochila KP‑55','Tres botellas de oxígeno a presión: daban oxígeno, mantenían el traje inflado y limpiaban el CO₂ durante unos 45 minutos. Pesaba 21 kg.'],
-   cable:['Cable de seguridad','Un cable de unos 7 m con amortiguadores, cables de acero, tubos de oxígeno de emergencia y cables eléctricos. Lo unía a la nave.'],
-   regulador:['Regulador de presión','Dos posiciones: 0,4 atmósferas (la normal) y 0,27. Leonov lo usó para salvar su vida: prueba el botón <b>Bajar a 0,27 atm</b>.'],
-   camara:['Cámara en el pecho','Debía filmar la caminata, pero con el traje inflado Leonov no alcanzaba el disparador, que estaba en su pierna.'],
-   guantes:['Guantes','Con el traje inflado, las manos se le salían de los guantes y los dedos ya no llegaban a las puntas.'],
-   bandera:['Bandera','La bandera de la Unión Soviética.'],
-   botas:['Botas','Unidas al traje.'],
-  },
-  layers:[['#55524c','Capa hermética principal','goma'],['#6a5f52','Capa hermética de repuesto','la novedad del Berkut'],['#8b8f93','Capa de forma','tela'],['#d9dde3','Aislamiento','varias capas contra el calor y el frío del vacío'],['#e7e4dc','Cubierta blanca','resistente a golpes de 10–15 kg']],
-  layersNote:'El traje pesaba 20 kg y la mochila 21,5 kg. Dentro de la nave podía conectarse al sistema de la Vosjod y proteger hasta 4 horas si la cabina perdía el aire.',
-  data:[['Fabricante','NPP Zvezda'],['Misión','Vosjod 2, 18 mar 1965 (Leonov afuera; Pável Beliáyev dentro)'],['Fuera de la nave','12 min 9 s (unos 23 min en total en el vacío)'],['Masa','20 kg el traje + 21,5 kg la mochila KP‑55'],['Presión','0,4 atm (≈ 5,8 psi) normal · 0,27 atm de emergencia'],['Autonomía','~45 min con la mochila']],
-  hist:`<p>Leonov salió por una esclusa inflable, la «Volga», de apenas 1 m de diámetro. Afuera, sin aire alrededor, el traje se infló como un globo: las manos se le salían de los guantes, los pies de las botas, y no cabía de vuelta en la esclusa.</p>
-   <p>Sin pedir permiso a Tierra, abrió la válvula y bajó la presión del traje de 0,4 a 0,27 atmósferas. Era peligroso (podía darle la enfermedad de los buzos), pero el traje se ablandó y pudo entrar, de cabeza y no de pie como estaba planeado. Tuvo que girarse dentro de la esclusa estrecha; sudaba tanto que el sudor le llegaba a las rodillas.</p>
-   <p>Al regresar, la nave aterrizó lejos de lo previsto, en un bosque nevado de los Urales. Leonov y Beliáyev pasaron dos noches en la taiga antes de que los rescataran. Cuatro años después, el traje Yastreb ya llevaba cables para no inflarse así.</p>`,
-  src:[['Zvezda en Google Arts & Culture · La primera caminata espacial','https://artsandculture.google.com/exhibit/the-first-spacewalk/owJyBQMvbQy2JQ'],['RussianSpaceWeb · El traje Berkut','https://www.russianspaceweb.com/voskhod2-berkut.html'],['NASA NTRS · Trajes rusos y Gemini (PDF)','https://ntrs.nasa.gov/api/citations/20160009368/downloads/20160009368.pdf']]},
  {id:'a7l',name:'Apollo A7L',year:1968,build:buildA7L,
   kick:'1968–1972 · ILC Dover (EE. UU.) · traje lunar',
   sum:'El traje con el que doce personas caminaron sobre la Luna. Es una nave espacial con forma de persona: dentro hay oxígeno puro a la presión justa para respirar, y por fuera 13 capas aislan del Sol a +120 °C, de la sombra a −150 °C y de los micrometeoritos.',
@@ -1331,48 +1361,50 @@ const SUITS=[
    <p>Para el Apollo 15, 16 y 17, que tenían el rover lunar, el A7LB agregó una articulación en la cintura y otra en el cuello para poder sentarse y mirar el camino, y la entrada pasó de la espalda al costado.</p>`,
   src:[['Smithsonian NASM · El traje de Armstrong','https://airandspace.si.edu/explore/stories/armstrong-suit'],['Smithsonian · Cómo se ponía un traje Apollo','https://airandspace.si.edu/stories/editorial/how-do-you-put-apollo-spacesuit'],['NASA ALSJ · El traje del Apollo 11','https://nasa.gov/wp-content/uploads/static/history/alsj/a11/A11BA-Flown-Suit.html'],['NASA ALSJ · La mochila PLSS','https://www.nasa.gov/wp-content/uploads/static/history/alsj/plss.html'],['NASA ALSJ · Las franjas del comandante','https://www.nasa.gov/wp-content/uploads/static/history/alsj/alsj-CDRStripes.html'],['ILC/NASA · Space Suit Evolution (PDF)','https://www.nasa.gov/wp-content/uploads/static/history/alsj/ILC-SpaceSuits-RevA.pdf'],['ASME · Hito de ingeniería: el traje Apollo','https://www.asme.org/About-ASME/Engineering-History/Landmarks/255-Apollo-Space-Suit'],['Smithsonian Magazine · Hecho por una fábrica de sostenes','https://www.smithsonianmag.com/history/neil-armstrongs-spacesuit-was-made-by-a-bra-manufacturer-3652414/']]},
  {id:'yastreb',name:'Yastreb',year:1969,build:buildYastreb,
-  kick:'1969 · Zvezda (URSS) · cambio de nave por fuera',
-  sum:'El traje del único cambio de nave por fuera de la historia. El 16 de enero de 1969, Yevgueni Jrunov y Alexéi Yeliséyev salieron de la Soyuz 5 y entraron caminando por el exterior en la Soyuz 4, acoplada a ella. Se diseñó a partir de 1965, aprendiendo de los problemas de Leonov.',
+  kick:'1967–1969 · Zvezda (URSS) · de la Soyuz 5 a la Soyuz 4',
+  sum:'El traje de la única vez que unos cosmonautas cambiaron de nave caminando por el espacio: el 16 de enero de 1969, Yevgueni Jrunov y Alexéi Yeliséyev salieron de la Soyuz 5 y volvieron a la Tierra en la Soyuz 4. Se diseñó con ayuda de Leonov, para que no se inflara como el suyo. «Yastreb» significa «gavilán».',
   parts:{
-   casco:['Casco','Fijo al traje, con las letras «СССР».'],
-   filtro:['Filtro solar','Visor contra el Sol. Prueba el botón <b>Filtro solar</b>.'],
-   soporte:['Caja de soporte vital','Una caja de metal blanca con el oxígeno y la limpieza del aire, para unas 2,5 horas. No iba en la espalda porque la escotilla de la Soyuz era estrecha: se llevaba en el pecho y el abdomen, y en este vuelo la sujetaron a las piernas, cerca de las rodillas.'],
-   poleas:['Cables y poleas','Un sistema de cables por dentro de brazos y piernas que impedía que el traje se inflara como un globo, como le pasó a Leonov.'],
-   cubierta:['Cubierta','Tela blanca sobre las capas de presión y aislamiento.'],
-   cuerdas:['Ganchos de seguridad','Para engancharse a los pasamanos de las dos naves.'],
-   guantes:['Guantes','Se traban en anillos de metal.'],
-   bandera:['Bandera','La bandera de la Unión Soviética.'],
-   botas:['Botas','Unidas al traje.'],
+   casco:['Casco','Fijo al traje, con un visor transparente.'],
+   filtro:['Filtro solar','Se baja encima del visor. Prueba el botón <b>Filtro solar</b>.'],
+   mochila:['Mochila RVR‑1P… en la pierna','Limpia y recicla el oxígeno, en vez de tirarlo como la del Berkut: por eso dura 2 horas y media. La escotilla de la Soyuz era tan estrecha que con una mochila en la espalda no cabían, así que se llevaba delante: en la pierna o en el pecho. Prueba el botón <b>Mochila al pecho</b>.'],
+   mangueras:['Mangueras','Llevan el oxígeno limpio al traje y traen el usado para que la mochila le quite el CO₂.'],
+   poleas:['Cables y poleas','La gran mejora. Cuando doblas el codo, un cable corre por las poleas y el espacio de adentro casi no cambia: así el traje inflado no te empuja de vuelta. (Su posición aquí es aproximada.)'],
+   cable:['Cable con la nave','Con los hilos de la radio y la energía. Al cambiar de nave había que desconectarse de una y conectarse a la otra.'],
+   cubierta:['Cubierta exterior','Aislante contra el calor y el frío. Se usaba solo para la caminata.'],
+   guantes:['Guantes','Con ellos se agarraban de los pasamanos entre las dos naves.'],
+   botas:['Botas','Blandas, para flotar, no para caminar sobre el suelo.'],
   },
-  layers:[['#55524c','Capa de presión','goma'],['#8b8f93','Capa de forma con cables','los cables evitan que se infle de más'],['#d9dde3','Aislamiento','contra el calor y el frío'],['#dcd9d1','Cubierta blanca','tela resistente']],
-  layersNote:'El traje pesaba 20 kg y la caja de soporte vital 21 kg. Solo se usó una vez: no servía para el despegue ni el regreso.',
-  data:[['Fabricante','NPP Zvezda'],['Misión','Soyuz 4 y Soyuz 5, 16 ene 1969'],['Caminata','37 min, Jrunov y Yeliséyev'],['Masa','20 kg + 21 kg la caja de soporte vital'],['Presión','0,4 atm (≈ 5,8 psi)'],['Autonomía','~2,5 h']],
-  hist:`<p>Fue la primera vez que dos naves con personas se acoplaron. Boris Volínov, que se quedó en la Soyuz 5, ayudó a sus compañeros a ponerse los trajes y les sujetó las cajas de soporte vital a las piernas.</p>
-   <p>Al salir, un cable de la nave se enredó en la caja de Jrunov y Yeliséyev tuvo que esperar. Pasaron a la Soyuz 4 de Vladímir Shatálov, cerraron la escotilla y volvieron a la Tierra en otra nave distinta de la que los llevó. Le llevaron periódicos del día y cartas.</p>`,
-  src:[['RussianSpaceWeb · La caminata de la Soyuz 4 y 5','https://www.russianspaceweb.com/soyuz4-soyuz5-eva.html'],['NASA NTRS · Trajes rusos y Gemini (PDF)','https://ntrs.nasa.gov/api/citations/20160009368/downloads/20160009368.pdf'],['Spacefacts · Soyuz 5','https://spacefacts.de/mission/english/soyuz-5.htm']]},
- {id:'krechet',name:'Krechet‑94',year:'1967–72',build:buildKrechet,
-  kick:'1967–1972 · Zvezda (URSS) · traje lunar que no voló',
-  sum:'El traje con el que un cosmonauta soviético iba a caminar sobre la Luna. Era semirrígido y se entraba por una puerta en la espalda, que llevaba el soporte vital: así un cosmonauta solo podía ponérselo sin ayuda. Estaba listo, pero el cohete lunar N1 falló cuatro veces y el programa se canceló. De su diseño nació el Orlan.',
+  layers:[['#7f9fc4','Ropa interior','con ventilación'],['#4a4d55','Capa hermética','retiene el oxígeno'],['#8e99a8','Capa de carga','con cables y poleas en las articulaciones'],['#d5d8d6','Cubierta exterior','aislante']],
+  layersNote:'Estructura general según las descripciones técnicas; los colores de adentro son aproximados.',
+  data:[['Fabricante','Zvezda, en Tomilino'],['Pruebas','1965–1967'],['Vuelo','Soyuz 4 y Soyuz 5, 16 ene 1969'],['Masa','20 kg el traje + 31,5 kg la mochila, según un documento de la NASA (otras fuentes dan 41 kg en total)'],['Presión','400 hPa (≈ 5,8 psi); 270 hPa de reserva'],['Autonomía','2,5 h'],['Caminata','37 min'],['Hechos','18 de prueba y entrenamiento, 6 de vuelo']],
+  hist:`<p>El plan soviético para la Luna tenía un problema: entre la nave y el módulo lunar no había un túnel. El cosmonauta tendría que cambiar de nave <b>por fuera</b>. La Soyuz 4 y la Soyuz 5 lo ensayaron alrededor de la Tierra.</p>
+   <p>La Soyuz 5 subió con tres personas y la Soyuz 4 con una. Después de acoplarse, Jrunov y Yeliséyev se pusieron los Yastreb en el módulo orbital, que hacía de esclusa. Volínov les sujetó las mochilas a las piernas. Al salir, un cable se enredó en la de Jrunov y Yeliséyev tuvo que esperar; después cruzaron agarrados de los pasamanos. Vladímir Shatálov los recibió con cartas y periódicos impresos después de su despegue: el primer correo espacial.</p>
+   <p>Borís Volínov volvió solo en la Soyuz 5, que entró en la atmósfera al revés porque un módulo no se soltó. Se salvó cuando el calor quemó las uniones y la cápsula se dio la vuelta. El Yastreb no volvió a usarse: nadie ha cambiado de nave así desde entonces.</p>`,
+  src:[['NASA NTRS · Trajes soviéticos y rusos (PDF)','https://ntrs.nasa.gov/api/citations/20160009368/downloads/20160009368.pdf'],['Resumen (Wikipedia)','https://en.wikipedia.org/wiki/Yastreb'],['RussianSpaceWeb · La caminata de la Soyuz 4 y 5','https://www.russianspaceweb.com/soyuz4-soyuz5-eva.html'],['Soyuz 5 (Wikipedia)','https://en.wikipedia.org/wiki/Soyuz_5']]},
+ {id:'krechet',name:'Krechet‑94',year:'1969',build:buildKrechet,
+  kick:'1967–1972 · Zvezda (URSS) · el traje lunar que nunca voló',
+  sum:'El traje con el que un cosmonauta iba a pisar la Luna. Estaba listo, pero su cohete, el N1, explotó en los cuatro lanzamientos que hizo y el viaje se canceló. No fue en vano: es el primer traje con torso rígido y puerta en la espalda, la idea que siguen usando el Orlan y el Feitian. «Krechet» significa «halcón gerifalte».',
   parts:{
-   casco:['Casco integrado','El casco forma una sola pieza con el torso rígido.'],
-   ventana:['Ventana','Amplia, para ver el suelo al caminar.'],
-   filtro:['Filtro solar','Prueba el botón <b>Filtro solar</b>.'],
-   torso:['Torso rígido','La carcasa de metal a la que se unen brazos, piernas, casco y la puerta. Por eso es «semirrígido».'],
-   aro:['Aro de la espalda','Si el cosmonauta, solo en la Luna, caía de espaldas, este aro le permitía rodar de lado y levantarse con brazos y piernas.'],
-   panel:['Panel del pecho','Controles del soporte vital.'],
-   mochila:['Mochila‑puerta','El soporte vital va dentro de la puerta trasera: oxígeno y enfriamiento para unas 10 horas. Prueba el botón <b>Entrar por la espalda</b>.'],
-   palanca:['Palanca del codo','Abría y cerraba la puerta: estaba junto al codo derecho, al alcance del cosmonauta.'],
-   entrada:['Escotilla trasera','Más fácil y segura que una cremallera. La idea se atribuye al ingeniero Anatoli Stoklitski.'],
-   guantes:['Guantes','Para recoger muestras.'],
-   bandera:['Bandera','La bandera de la Unión Soviética.'],
-   botas:['Botas lunares','Grandes y rígidas, para el suelo de la Luna.'],
+   casco:['Casco unido al torso','Casco y torso son una sola carcasa. Se gira la cabeza dentro.'],
+   visores:['Tres visores','Uno transparente y dos que se bajan contra el Sol; el de afuera tiene una capa de oro. Prueba el botón <b>Visor de oro</b>.'],
+   panel:['Panel plegable','Los mandos y relojes del traje. Se abre para leerlo y se pliega contra el pecho para poder agacharse. Prueba el botón <b>Panel</b>.'],
+   torso:['Torso rígido de aluminio','El primero de la historia. Al ser duro no se infla ni se deforma, y a él se unen los brazos, el casco y la mochila.'],
+   cojinetes:['Cojinetes de bolas','En hombros y muñecas: el brazo gira casi una vuelta entera sin pelear contra el aire.'],
+   cintura:['Cintura y cadera articuladas','Para caminar y agacharse a recoger rocas. El Orlan no las tiene, porque en órbita no se camina.'],
+   mochila:['Mochila‑puerta','Oxígeno, agua para enfriar, radio y baterías, todo dentro de la puerta. Daba para 10 horas seguidas. Prueba el botón <b>Entrar por la espalda</b>.'],
+   entrada:['La entrada','Se entra por detrás y se cierra con una palanca junto al codo derecho. Uno solo puede hacerlo: era importante, porque a la Luna bajaría una sola persona. La idea se atribuye al ingeniero Anatoli Stoklitski.'],
+   aro:['El aro','Un aro de metal en la espalda, como un hula‑hula. Un cosmonauta solo, caído boca arriba con 106 kg de traje, podía quedarse como una tortuga: el aro lo haría rodar de lado para levantarse. (Hay muy pocas imágenes: su forma aquí es aproximada.)'],
+   ribetes:['Ribetes naranjas','La cubierta es de satén casi blanco con adornos naranjas.'],
+   guantes:['Guantes','Como el codo y el hombro se movían poco en la cabina, el módulo lunar se pilotaba con mandos para los dedos.'],
+   botas:['Botas de cuero flexible','Con suela gruesa, para el polvo y las rocas de la Luna.'],
   },
-  layers:[['#55524c','Capa de presión','retiene el oxígeno'],['#a8a39a','Torso de metal','carcasa rígida'],['#ecebe6','Cubierta blanca','contra el calor y el polvo']],
-  layersNote:'Con su soporte vital pesaba 106 kg en la Tierra (unos 18 kg en la Luna). En un simulador se probó que un cosmonauta podía caminar 5 km con él.',
-  data:[['Fabricante','NPP Zvezda'],['Desarrollo','Krechet 1966–1967 · Krechet‑94 1967–1972'],['Para qué','Caminar en la Luna (programa N1‑L3)'],['Masa','106 kg con el soporte vital'],['Presión','0,4 atm (≈ 5,8 psi)'],['Autonomía','~10 h'],['Fabricados','22 para pruebas y entrenamiento'],['Voló','nunca']],
-  hist:`<p>El plan soviético era distinto del Apollo: un solo cosmonauta bajaría a la Luna en el módulo LK mientras otro esperaba en órbita. Como las dos naves no tenían un túnel entre sí, el cosmonauta debía pasar de una a otra por fuera, con este traje. El «94» del nombre viene del número de fábrica del módulo lunar, 11F94.</p>
-   <p>El cohete N1, necesario para ir a la Luna, explotó en sus cuatro lanzamientos de prueba entre 1969 y 1972, y el programa se canceló. La idea de la puerta trasera sobrevivió: es el Orlan que usan hoy los cosmonautas en la Estación Espacial.</p>`,
-  src:[['Nick Stevens · El traje lunar Krechet','https://graphicsnickstevens.substack.com/p/the-krechet-lunar-suit'],['Techinsider · Historia del Krechet‑94 (en ruso)','https://www.techinsider.ru/technologies/1733223-dobratsya-do-luny-istoriya-sozdaniya-sovetskogo-skafandra-krechet-94-kotoryi-tak-i-ne-sletal-v-kosmos/']]},
+  layers:[['#b8c4d4','Prenda de enfriamiento','con tubitos de agua'],['#6d7178','Interior','lona gris de nailon y la capa hermética'],['#c4c8cc','Torso rígido','aluminio; brazos y piernas son de tela'],['#d9dde2','Aislante','láminas metálicas con textura de barquillo'],['#f1eee4','Cubierta','satén casi blanco con ribetes naranjas']],
+  layersNote:'El agua del enfriamiento se cuidaba con iones de plata para que no se dañara.',
+  data:[['Fabricante','Zvezda, en Tomilino'],['Desarrollo','1967–1972, para el programa lunar N1‑L3'],['Masa','106 kg con todo; en la Luna se sentirían como unos 17,7 kg'],['Presión','400 hPa (5,8 psi)'],['Autonomía','10 h por salida; 48 h de vida total'],['Hechos','22, para pruebas y entrenamiento'],['Vuelos','ninguno'],['Dónde verlo','Museo Nacional del Aire y el Espacio (Washington) y Museo de la Cosmonáutica (Moscú)']],
+  hist:`<p>El plan se llamaba <b>N1‑L3</b>. Dos cosmonautas irían a la Luna y solo uno bajaría, en un módulo muy pequeño llamado LK. El «94» del traje viene del número de fábrica de ese módulo, 11F94. Alexéi Leonov se entrenaba para ser el primero. En la Tierra ensayaron caminatas de 5 km, colgados de cables sobre un piso inclinado que imitaba la gravedad de la Luna.</p>
+   <p>El cohete N1, casi tan alto como el Saturno V, tenía 30 motores en la primera etapa. Se lanzó cuatro veces entre 1969 y 1972, siempre sin tripulantes, y falló las cuatro. El 3 de julio de 1969, trece días antes de que despegara el Apollo 11, cayó sobre su plataforma en Baikonur y la destruyó.</p>
+   <p>La URSS se dedicó entonces a las estaciones espaciales. Del Krechet nació el <b>Orlan</b>, más sencillo, que salió por primera vez en 1977 desde la Saliut 6. Compáralo con él unos pasos más allá: la puerta de la espalda es la misma idea.</p>`,
+  src:[['Resumen (Wikipedia)','https://en.wikipedia.org/wiki/Krechet-94'],['Nick Stevens · El traje lunar Krechet','https://graphicsnickstevens.substack.com/p/the-krechet-lunar-suit'],['Techinsider · Historia del Krechet‑94 (en ruso)','https://www.techinsider.ru/technologies/1733223-dobratsya-do-luny-istoriya-sozdaniya-sovetskogo-skafandra-krechet-94-kotoryi-tak-i-ne-sletal-v-kosmos/'],['El Krechet del Smithsonian, con su panel','https://myspacemuseum.com/?p=3734'],['NASA NTRS · Trajes soviéticos y rusos (PDF)','https://ntrs.nasa.gov/api/citations/20160009368/downloads/20160009368.pdf']]},
  {id:'sokol',name:'Sokol KV‑2',year:1973,build:buildSokol,
   kick:'1973–hoy · NPP Zvezda (Rusia) · traje de rescate',
   sum:'El traje blanco que se ponen todos los que viajan en la Soyuz. No sirve para caminar en el espacio: es un salvavidas. Si la cápsula pierde el aire durante el despegue o el regreso, se infla y mantiene vivo al cosmonauta hasta aterrizar. «Sokol» significa «halcón».',
@@ -1576,15 +1608,15 @@ const SUITS=[
 ];
 
 /* ================= LA SALA ================= */
-const STEP=3.4, N=SUITS.length;
-const posOf=i=>{ const x=(i-(N-1)/2)*STEP; return V3(x,0,-.0075*x*x); };
-// la sala: 32 × 17 m, techo a 6,5 m; piso de baldosas grandes pulidas
-const ROOM={x0:-27,x1:27,z0:-6.6,z1:10.4,h:6.5};
+const STEP=3.4, N=SUITS.length, CURVA=.0065;
+const posOf=i=>{ const x=(i-(N-1)/2)*STEP; return V3(x,0,-CURVA*x*x); };
+// la sala: 56 × 17 m, techo a 6,5 m; piso de baldosas grandes pulidas
+const ROOM={x0:-28,x1:28,z0:-6.6,z1:10.4,h:6.5};
 const tileTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=512; const g=c.getContext('2d'), r=rng(9);
   g.fillStyle='#10141c'; g.fillRect(0,0,512,512);
   for(let i=0;i<5000;i++){ const v=14+r()*10|0; g.fillStyle=`rgba(${v+6},${v+9},${v+14},.35)`; g.fillRect(r()*512,r()*512,2,2); }
   g.strokeStyle='rgba(0,0,0,.65)'; g.lineWidth=3; g.strokeRect(0,0,512,512);
-  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(21,8.5); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; })();
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(28,8.5); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; })();
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(ROOM.x1-ROOM.x0,ROOM.z1-ROOM.z0),new THREE.MeshPhysicalMaterial({map:tileTex,color:0xb9c0cc,roughness:.28,metalness:.2,clearcoat:.55,clearcoatRoughness:.25}));
 floor.rotation.x=-Math.PI/2; floor.position.set(0,0,(ROOM.z0+ROOM.z1)/2); floor.receiveShadow=true; scene.add(floor);
 { const wallTex=(()=>{ const c=document.createElement('canvas'); c.width=512; c.height=512; const g=c.getContext('2d');
@@ -1615,10 +1647,10 @@ const plateTex=(s)=>{ const c=document.createElement('canvas'); c.width=512; c.h
 const pedMat=new THREE.MeshPhysicalMaterial({color:0x151a26,roughness:.35,metalness:.4,clearcoat:.6});
 /* Ficha comparable de cada traje. Solo cifras publicadas (las mismas de la pestaña «Datos», con sus fuentes); «no publicada» si no hay. */
 const COMP={
- sk1:{pais:'URSS',fl:'su',tipo:'iva',uso:'Dentro de la Vostok y para saltar en paracaídas',masa:'~20 kg con el casco',pres:'no publicada con certeza',aut:'—'},
- berkut:{pais:'URSS',fl:'su',tipo:'eva',uso:'La primera caminata espacial (Leonov, 1965)',masa:'20 kg + 21,5 kg de mochila',pres:'0,4 atm (≈ 5,8 psi) · 0,27 de emergencia',aut:'~45 min'},
- yastreb:{pais:'URSS',fl:'su',tipo:'eva',uso:'Pasar por fuera de la Soyuz 5 a la Soyuz 4',masa:'20 kg + 21 kg de soporte vital',pres:'0,4 atm (≈ 5,8 psi)',aut:'~2,5 h'},
- krechet:{pais:'URSS',fl:'su',tipo:'eva',uso:'Caminar en la Luna (nunca voló)',masa:'106 kg con soporte vital',pres:'0,4 atm (≈ 5,8 psi)',aut:'~10 h'},
+ sk1:{pais:'URSS',fl:'su',tipo:'iva',uso:'Vostok: protege si se pierde el aire y durante el salto en paracaídas',masa:'20 kg',pres:'270–300 hPa (3,9–4,4 psi), solo en emergencia',aut:'el aire lo da la nave'},
+ berkut:{pais:'URSS',fl:'su',tipo:'eva',uso:'La primera caminata espacial de la historia',masa:'20 kg + 21,5 kg de mochila',pres:'400 hPa (5,9 psi); se baja a 270',aut:'45 min'},
+ yastreb:{pais:'URSS',fl:'su',tipo:'eva',uso:'Cambiar de nave por fuera (Soyuz 4 y 5)',masa:'20 kg + 31,5 kg de mochila (NASA)',pres:'400 hPa (≈ 5,8 psi)',aut:'2,5 h'},
+ krechet:{pais:'URSS',fl:'su',tipo:'eva',uso:'Caminar sobre la Luna; nunca voló',masa:'106 kg',pres:'400 hPa (5,8 psi)',aut:'10 h por salida'},
  mercury:{pais:'EE. UU.',fl:'us',tipo:'iva',uso:'Dentro de la cápsula: protege si la cabina pierde presión',masa:'~9–10 kg',pres:'~3,7 psi, solo si la cabina se despresuriza',aut:'—'},
  gemini:{pais:'EE. UU.',fl:'us',tipo:'eva',uso:'Primeras caminatas de EE. UU., atado a la nave',masa:'~16 kg',pres:'~3,7 psi',aut:'oxígeno por un umbilical de ~7,6 m'},
  a7l:{pais:'EE. UU.',fl:'us',tipo:'eva',uso:'Caminar sobre la Luna',masa:'34,5 kg (~91 kg con la mochila)',pres:'3,7–3,8 psi (≈ 26 kPa)',aut:'4 h (Apollo 11–14) · 8 h (15–17)'},
@@ -1656,7 +1688,7 @@ function rulerTex(){ if(_ruler) return _ruler; const c=document.createElement('c
   _ruler=new THREE.CanvasTexture(c); _ruler.colorSpace=THREE.SRGBColorSpace; _ruler.anisotropy=8; return _ruler; }
 const FIG=[];
 SUITS.forEach((s,i)=>{
-  const p=posOf(i), root=new THREE.Group(); root.position.copy(p); root.rotation.y=-Math.atan(.024*p.x)*.9; scene.add(root);
+  const p=posOf(i), root=new THREE.Group(); root.position.copy(p); root.rotation.y=-Math.atan(2*CURVA*p.x)*.9; scene.add(root);
   const ped=mesh(new THREE.CylinderGeometry(.56,.6,.34,64),pedMat,root,{y:.17}); ped.castShadow=false;
   mesh(new THREE.TorusGeometry(.585,.006,8,96),new THREE.MeshBasicMaterial({color:s.soon?0x2e3b5a:0xffb547}),root,{y:.335,rx:Math.PI/2,cast:false});
   const plate=mesh(new THREE.PlaneGeometry(.62,.19),new THREE.MeshStandardMaterial({map:plateTex(s),roughness:.6,metalness:.1}),root,{y:.17,z:.6,rx:-.08,cast:false});
@@ -1669,9 +1701,13 @@ SUITS.forEach((s,i)=>{
     back.userData.noPick=true;
     const ruler=mesh(new THREE.PlaneGeometry(.12,2.12),new THREE.MeshBasicMaterial({map:rulerTex(),transparent:true,toneMapped:false}),root,{x:-.78,y:.34-.01+1.06,z:-.1,cast:false});   // el 0 de la regla queda en la cara de arriba del pedestal
     ruler.userData.noPick=true;
-    const sp=new THREE.SpotLight(0xfff1dc,26,8,.36,.7,1.6); sp.position.copy(root.localToWorld(V3(0,5.6,1.6))); sp.target.position.copy(root.localToWorld(V3(0,1.1,0))); scene.add(sp,sp.target);
   }
 });
+
+// siete focos que alumbran a los trajes más cercanos (con uno por traje, algunos teléfonos no alcanzan a dibujar la sala)
+const FOCOS=Array.from({length:7},()=>{ const sp=new THREE.SpotLight(0xfff1dc,26,8,.36,.7,1.6); scene.add(sp,sp.target); return sp; }); let focoDe=-1;
+function focos(){ let b=0, bd=1e9; const x=fly?fly.t1.x:WALK.on?WALK.x:controls.target.x; FIG.forEach((F,i)=>{ const d=Math.abs(F.root.position.x-x); if(d<bd){ bd=d; b=i; } }); if(b===focoDe) return; focoDe=b;
+  const a=Math.max(0,Math.min(N-FOCOS.length,b-3)); FOCOS.forEach((sp,k)=>{ const r=FIG[a+k].root; sp.position.copy(r.localToWorld(V3(0,5.6,1.6))); sp.target.position.copy(r.localToWorld(V3(0,1.1,0))); }); }
 
 /* ================= INTERFAZ ================= */
 let cur=-1, tab='partes', partSel=null;
@@ -1713,17 +1749,30 @@ function renderActs(){
     btn('Visor dorado',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
     btn('Comandante A7LB',b=>{ F.stripes=!F.stripes; F.f.anim.stripes.forEach(m=>m.visible=F.stripes); b.setAttribute('aria-pressed',F.stripes); if(F.stripes) pickPart('franjas'); },F.stripes);
   }
-  if(s.id==='sk1'||s.id==='yastreb') btn(s.id==='sk1'?'Visor':'Filtro solar',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
-  if(s.id==='yastreb') btn('Presurizar 0,4 atm',b=>{ const on=F.pT<.5; F.pT=on?1:0; b.setAttribute('aria-pressed',on); gaugeGen(on,'Yastreb',5.8,'0,4 atmósferas de oxígeno. Los cables y poleas de brazos y piernas no dejan que el traje se hinche como el de Leonov.'); },F.pT>.5);
+  if(s.id==='sk1'){
+    btn('Visor',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
+    btn('Quitar la cubierta',b=>{ F.sin=!F.sin; hl.forEach((m,x)=>{ x.material=m; }); hl.clear(); F.f.anim.naranja.forEach(m=>m.material=F.sin?M.sk1In:M.sk1); b.setAttribute('aria-pressed',F.sin); pickPart(F.sin?'presion':'cubierta'); },!!F.sin);
+    btn('Inflar el flotador',b=>{ F.flo=!F.flo; F.f.anim.floI.visible=F.flo; F.f.anim.flo.visible=!F.flo; b.setAttribute('aria-pressed',F.flo); if(F.flo) pickPart('flotador'); },!!F.flo);
+    btn('El vuelo de Gagarin',()=>stepsSim('12 de abril de 1961 · Vostok 1',GAGARIN)).classList.add('go');
+  }
   if(s.id==='berkut'){
-    btn('Inflar a 0,4 atm',b=>{ const on=F.pT<.5; F.pT=on?1.8:0; b.setAttribute('aria-pressed',on); gaugeGen(on,'Berkut',5.8,'Así quedó afuera: sin aire alrededor, el traje se hinchó como un globo y Leonov no cabía de vuelta en la esclusa de 1 m.'); },F.pT>.5);
-    btn('Bajar a 0,27 atm',b=>{ F.pT=.6; gaugeGen(true,'Berkut',3.9,'Lo que hizo Leonov sin pedir permiso: bajar la presión. El traje se ablandó y pudo entrar de cabeza en la esclusa.'); },undefined);
+    btn('En el vacío: 0,40 atm',b=>{ F.pT=F.pT>.9?0:1; gaugeGen(F.pT>0,'Berkut',5.9,'En el vacío el traje se hincha y se pone tieso. Los dedos ya no llegan a la punta de los guantes, y así Leonov no cabía por la esclusa.'); renderActs(); },F.pT>.9);
+    btn('Bajar la presión: 0,27 atm',b=>{ F.pT=F.pT>.5&&F.pT<.9?0:.675; gaugeGen(F.pT>0,'Berkut',5.9,'Con menos presión el traje se ablanda y se puede doblar. El riesgo: con tan poca presión pueden formarse burbujas de nitrógeno en la sangre, como a los buzos que suben muy rápido.'); renderActs(); if(F.pT>0) pickPart('regulador'); },F.pT>.5&&F.pT<.9);
     btn('Filtro solar',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
+    btn('Los 12 minutos de Leonov',()=>stepsSim('18 de marzo de 1965 · Vosjod 2',LEONOV)).classList.add('go');
+  }
+  if(s.id==='yastreb'){
+    btn('Mochila al pecho',b=>{ F.pecho=!F.pecho; F.f.anim.hoP.visible=!F.pecho; F.f.anim.hoC.visible=F.pecho; b.setAttribute('aria-pressed',F.pecho); pickPart('mochila'); },!!F.pecho);
+    btn('Filtro solar',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
+    btn('Presurizar 0,40 atm',b=>{ const on=F.pT<.5; F.pT=on?.6:0; b.setAttribute('aria-pressed',on); gaugeGen(on,'Yastreb',5.8/.6,'La misma presión que el Berkut, pero los cables y las poleas de las articulaciones dejan doblar los brazos y las piernas.'); if(on) pickPart('poleas'); },F.pT>.5);
+    btn('De una nave a otra',()=>stepsSim('16 de enero de 1969 · Soyuz 5 → Soyuz 4',TRASBORDO)).classList.add('go');
   }
   if(s.id==='krechet'){
     btn('Entrar por la espalda',b=>{ F.dT=F.dT>.5?0:1; b.setAttribute('aria-pressed',F.dT>.5); if(F.dT>.5){ pickPart('mochila'); flyBack(); } else flyTo(cur); },F.dT>.5);
-    btn('Filtro solar',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
-    btn('Presurizar 0,4 atm',b=>{ const on=F.pT<.5; F.pT=on?1:0; b.setAttribute('aria-pressed',on); gaugeGen(on,'Krechet‑94',5.8,'0,4 atmósferas, como el Orlan, su descendiente. El torso rígido no se infla: solo brazos y piernas.'); },F.pT>.5);
+    btn('Visor de oro',b=>{ F.vT=F.vT>.5?0:1; b.setAttribute('aria-pressed',F.vT>.5); },F.vT>.5);
+    btn('Panel',b=>{ F.panT=(F.panT||0)>.5?0:1; b.setAttribute('aria-pressed',F.panT>.5); pickPart('panel'); },(F.panT||0)>.5);
+    btn('Presurizar 0,40 atm',b=>{ const on=F.pT<.5; F.pT=on?.55:0; b.setAttribute('aria-pressed',on); gaugeGen(on,'Krechet‑94',5.8/.55,'El torso de aluminio no cambia de forma. Solo se tensan los brazos y las piernas, que son de tela.'); },F.pT>.5);
+    btn('El viaje que no fue',()=>stepsSim('El plan soviético para pisar la Luna',N1L3)).classList.add('go');
   }
   if(s.id==='sokol'){
     btn('Prueba de fugas',()=>leakTest(),undefined).classList.add('go');
@@ -1829,6 +1878,10 @@ function flyBack(){ const r=FIG[cur].root, target=r.localToWorld(V3(0,1.35,-.2))
   if(innerWidth<=860) pos.sub(target).multiplyScalar(1.4).add(target);
   fly={t:0,p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:target}; }
 const ESCAPE=[[0,'1. A unos 18.000 m (60.000 pies) el transbordador planea solo con el piloto automático, sin poder llegar a una pista.'],[3,'2. Se despresuriza la cabina y la escotilla sale disparada con explosivos.'],[6,'3. Por debajo de ~7.600 m sale por la escotilla una pértiga curva de casi 3 m.'],[9,'4. Cada astronauta engancha su arnés a la pértiga y salta: la pértiga curva lo aleja del ala izquierda.'],[12,'5. El paracaídas se abre solo a unos 4.300 m.'],[15,'6. Al tocar el agua, el paracaídas se suelta y el salvavidas se infla. A esperar el rescate en la balsa naranja.'],[19,null]];
+const GAGARIN=[[0,'1. 06:07 UTC · Despega de Baikonur. «¡Poyéjali!» El aire entra al traje por la manguera de la nave.'],[4,'2. Órbita: una vuelta a la Tierra con el visor listo para cerrarse solo si la cabina pierde el aire.'],[8,'3. 07:55 UTC, a unos 7 km de altura: salta la escotilla y dos segundos después sale disparado con su asiento.'],[12,'4. Baja en paracaídas, separado de la cápsula. El naranja del traje se ve de lejos.'],[16,'5. 08:05 UTC · Toca tierra en un campo cerca de Sarátov y pide un teléfono para llamar a Moscú. Del despegue al salto pasaron 108 minutos.'],[20,null]];
+const LEONOV=[[0,'1. Se infla la esclusa Volga, un tubo de tela pegado a la Vosjod 2. Leonov entra y Beliáyev cierra detrás.'],[4,'2. 08:34 UTC · Leonov se suelta y flota, atado por un cable de 7 m. Abajo ve pasar el mar Negro.'],[8,'3. El traje se infla en el vacío y se pone tieso. Las manos se le salen de los guantes.'],[12,'4. No puede entrar con los pies por delante, como estaba previsto. Baja la presión con el regulador.'],[16,'5. 08:47 UTC · Entra de cabeza. Dentro del tubo, de 1 m de ancho, tiene que darse la vuelta para cerrar la escotilla.'],[20,'6. Estuvo afuera unos 12 minutos. El regreso también se complicó: aterrizaron en un bosque nevado, lejos del lugar previsto.'],[25,null]];
+const TRASBORDO=[[0,'1. Soyuz 4 (Shatálov) y Soyuz 5 (Volínov, Jrunov y Yeliséyev) se acoplan. No hay túnel entre ellas.'],[4,'2. Jrunov y Yeliséyev se ponen los Yastreb en el módulo orbital de la Soyuz 5, que sirve de esclusa.'],[8,'3. Salen uno detrás del otro, con la mochila en la pierna para caber por la escotilla.'],[12,'4. Cruzan agarrados de los pasamanos. La caminata dura 37 minutos.'],[16,'5. Entran en la Soyuz 4 y vuelven a la Tierra en una nave distinta de la que los llevó.'],[20,null]];
+const N1L3=[[0,'1. Un cohete N1 saca de la Tierra a dos cosmonautas con dos naves: la LOK, para la órbita lunar, y la LK, para bajar.'],[4,'2. En órbita de la Luna, uno sale por fuera y se pasa a la LK con el Krechet puesto.'],[8,'3. Baja solo, planta la bandera y recoge rocas durante unas horas.'],[12,'4. Sube, vuelve a salir por fuera y regresa a la LOK con su compañero.'],[16,'5. Lo que pasó de verdad: el N1 falló en sus cuatro lanzamientos (1969–1972) y nadie llegó a hacerlo.'],[20,null]];
 const FEITIAN_EVA=[[0,'1. 27 sep 2008 · Shenzhou 7: Zhai Zhigang sale unos 20 minutos con el primer Feitian. Liu Boming lo ayuda desde la escotilla con un Orlan ruso.'],[4,'2. 4 jul 2021 · Liu Boming y Tang Hongbo estrenan el Feitian de nueva generación en la estación Tiangong: hasta 8 h de trabajo fuera.'],[8,'3. 28 may 2024 · Shenzhou 18: una caminata de 8 h 23 min.'],[12,'4. 17 dic 2024 · Cai Xuzhe y Song Lingdong: 9 h 6 min, la caminata más larga de la historia hasta entonces.'],[16,'5. 9 dic 2025 · Shenzhou 21 estrena dos trajes nuevos, hechos para 4 años o 20 caminatas.'],[20,null]];
 const BOEING_CFT=[[0,'1. 5 jun 2024 · Wilmore y Williams despegan en un Atlas V con el traje azul puesto y la capucha cerrada.'],[4,'2. 6 jun 2024 · Se acoplan a la Estación Espacial, con fallas en algunos propulsores y fugas de helio.'],[8,'3. 7 sep 2024 (UTC) · La Starliner vuelve vacía y aterriza en Nuevo México.'],[12,'4. Los dos se quedan en la Estación. El traje azul no se conecta a la Dragon: usarán trajes de SpaceX.'],[16,'5. 18 mar 2025 · Amerizan frente a Florida en la Crew Dragon de Crew‑9, después de 286 días en el espacio.'],[20,null]];
 const AXEMU_PLAN=[[0,'1. Sep 2022 · La NASA contrata a Axiom para hacer el traje lunar.'],[3,'2. 15 mar 2023 · Presentación del prototipo con cubierta oscura.'],[6,'3. 16 oct 2024 · Se muestra la cubierta final blanca, en Milán.'],[9,'4. 2025 · Pruebas en la piscina de la NASA y en una cámara de vacío.'],[12,'5. Feb 2026 · Más de 850 horas de pruebas con personas dentro.'],[15,'6. Nov 2026 · Plan nuevo de la NASA: Artemis III (2027) en órbita de la Tierra; primer alunizaje con Artemis IV, en 2028.'],[19,null]];
@@ -1947,8 +2000,9 @@ function tick(){
     F.f.P.legs.forEach((lg,k)=>{ lg.rotation.z=(k?1:-1)*.035*F.p; });
     if(F.s.id==='a7l') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.05;
     if(F.s.id==='sokol') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.15;
-    if(F.s.id==='sk1'||F.s.id==='berkut'||F.s.id==='yastreb') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.1;
-    if(F.s.id==='krechet'){ F.d=(F.d||0)+((F.dT||0)-(F.d||0))*Math.min(1,dt*2.2); F.f.anim.door.rotation.y=-1.5*F.d; F.f.anim.visorPivot.rotation.x=-(1-F.v)*.75; }
+    if(F.s.id==='sk1'||F.s.id==='berkut'||F.s.id==='yastreb') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.15;
+    if(F.s.id==='yastreb'){ F.h=(F.h||0)+((F.pecho?1:0)-(F.h||0))*Math.min(1,dt*2.5); F.f.anim.rvr.position.set(.02,.62+.63*F.h,.2+.05*Math.sin(Math.PI*F.h)+.03*F.h); }
+    if(F.s.id==='krechet'){ F.d=(F.d||0)+((F.dT||0)-(F.d||0))*Math.min(1,dt*2.2); F.f.anim.door.rotation.y=-1.5*F.d; F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.0; F.pan=(F.pan||0)+((F.panT||0)-(F.pan||0))*Math.min(1,dt*3); F.f.anim.pan.rotation.x=1.25*F.pan; }
     if(F.s.id==='emu') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.05;
     if(F.s.id==='aces'||F.s.id==='spacex') F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.1;
     if(F.s.id==='mercury'){ F.f.anim.visorPivot.rotation.x=-(1-F.v)*1.1; F.f.anim.lights.forEach(l=>l.material.emissiveIntensity=F.lights?5:0); }
@@ -1960,7 +2014,7 @@ function tick(){
     if(F.s.id==='orlan'){ F.d=(F.d||0)+((F.dT||0)-(F.d||0))*Math.min(1,dt*2.2); F.f.anim.door.rotation.y=-1.5*F.d; F.f.anim.filtVis.rotation.x=-(1-F.v)*.75; }
     if(F.f.anim.lampL) F.f.anim.lampL.forEach(l=>{ l.material.emissiveIntensity+=((F.lights?6:0)-l.material.emissiveIntensity)*Math.min(1,dt*6); });
   }
-  stepSim(dt);
+  focos(); stepSim(dt);
   hl.forEach((m,mesh_)=>{ mesh_.material.emissiveIntensity=.12+.1*Math.sin(now*4); });
   renderer.render(scene,camera);
   // números sobre las piezas
@@ -1977,6 +2031,7 @@ FIG.forEach(F=>{ if(F.f.anim.stripes&&F.s.id!=='orlan'&&F.s.id!=='feitian') F.f.
 // arranque: vista de toda la sala y luego vuela al traje del enlace (o al A7L)
 camera.position.set(0,3,11); controls.target.set(0,1.3,0);
 const hi=SUITS.findIndex(s=>'#'+s.id===location.hash); select(hi>=0?hi:SUITS.findIndex(s=>s.id==='a7l'));
+window.__sala={camera,controls,FIG,select,setWalk,get fly(){return fly;},set fly(v){fly=v;}};
 renderer.setAnimationLoop(tick);
 if(location.search.includes('recorrido')) setTimeout(()=>setWalk(true),900);
 addEventListener('keydown',e=>{ if(WALK.on) return; if(e.key==='ArrowRight') select(Math.min(N-1,cur+1)); if(e.key==='ArrowLeft') select(Math.max(0,cur-1)); });
