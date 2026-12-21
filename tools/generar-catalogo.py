@@ -131,6 +131,7 @@ def main():
             'tipo': tipo,
             'padre': padres[pid],
             'palabras': unicas,
+            **({'anclas': extra['anclas']} if extra.get('anclas') else {}),
         })
 
     orden_mundo = {m['id']: m['orden'] for m in MUNDOS}
@@ -165,7 +166,12 @@ def main():
         'nota': 'Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.',
         'mundos': MUNDOS,
         'paginas': paginas,
+        'parecidos': CURADO.get('parecidos', []),
     }
+    for par in salida['parecidos']:
+        for i in par['ids']:
+            if ':' not in i and i not in ids:
+                avisos.append(f"PARECIDO INEXISTENTE: {par['claves'][0]} -> {i}")
 
     print(f'{len(paginas)} páginas, {len({p["mundo"] for p in paginas})} mundos')
     por_mundo = {}
@@ -186,7 +192,10 @@ def main():
         with open('datos/catalogo.json', 'w', encoding='utf-8') as fh:
             json.dump(salida, fh, ensure_ascii=False, indent=1)
             fh.write('\n')
-        print('Escrito datos/catalogo.json')
+        # la misma información como script: nav.js la carga así para que también funcione al abrir el archivo local
+        with open('datos/catalogo.js', 'w', encoding='utf-8') as fh:
+            fh.write('window.ORBITA_CATALOGO=' + json.dumps(salida, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        print('Escrito datos/catalogo.json y datos/catalogo.js')
 
 
 if __name__ == '__main__':

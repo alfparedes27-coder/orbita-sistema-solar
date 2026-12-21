@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generado": "2026-12-20",
+ "generado": "2026-12-21",
  "nota": "Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.",
  "mundos": [
   {
@@ -60,7 +60,7 @@
   },
   {
    "id": "pluton",
-   "nombre": "Plutón",
+   "nombre": "Plutón y planetas enanos",
    "orden": 12
   },
   {
@@ -122,7 +122,30 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "sol"
+    "sol",
+    "manchas",
+    "tormenta solar",
+    "aurora",
+    "ciclo solar",
+    "parker",
+    "llamarada"
+   ],
+   "anclas": [
+    [
+     "El ciclo solar de 11 años",
+     "ciclo",
+     "manchas"
+    ],
+    [
+     "Una tormenta solar llega a la Tierra",
+     "tormenta",
+     "aurora carrington llamarada"
+    ],
+    [
+     "Parker roza el Sol",
+     "parker",
+     "sonda"
+    ]
    ]
   },
   {
@@ -135,7 +158,9 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "mercurio"
+    "mercurio",
+    "bepicolombo",
+    "messenger"
    ]
   },
   {
@@ -148,7 +173,10 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "venus"
+    "venus",
+    "venera",
+    "vega",
+    "sondas soviéticas"
    ]
   },
   {
@@ -162,7 +190,9 @@
    "palabras": [
     "simulaciones",
     "venus",
-    "dia"
+    "dia",
+    "día",
+    "rotación"
    ]
   },
   {
@@ -191,7 +221,16 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "baikonur"
+    "baikonur",
+    "cohete",
+    "lanzamiento",
+    "gagarin",
+    "vostok",
+    "kazajistán",
+    "buran",
+    "n1",
+    "cosmódromo",
+    "soyuz"
    ]
   },
   {
@@ -222,7 +261,17 @@
    "palabras": [
     "simulaciones",
     "cabo",
-    "canaveral"
+    "canaveral",
+    "cohete",
+    "lanzamiento",
+    "kennedy",
+    "florida",
+    "39a",
+    "sls",
+    "artemis",
+    "falcon 9",
+    "transbordador",
+    "plataformas"
    ]
   },
   {
@@ -254,7 +303,12 @@
     "simulaciones",
     "puerto",
     "espacial",
-    "guayaquil"
+    "guayaquil",
+    "falcon heavy",
+    "ecuador",
+    "cohete",
+    "lanzamiento",
+    "guayas"
    ]
   },
   {
@@ -285,7 +339,13 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "starbase"
+    "starbase",
+    "starship",
+    "cohete",
+    "spacex",
+    "falcon",
+    "tesla",
+    "raptor"
    ]
   },
   {
@@ -299,7 +359,25 @@
    "palabras": [
     "simulaciones",
     "starbase",
-    "ciudad"
+    "ciudad",
+    "starship",
+    "texas",
+    "cohete",
+    "lanzamiento",
+    "captura",
+    "palillos"
+   ],
+   "anclas": [
+    [
+     "Starship: despegue y captura del propulsor",
+     "despegue",
+     "lanzamiento palillos mechazilla super heavy"
+    ],
+    [
+     "Starship: captura de la nave",
+     "captura-nave",
+     "palillos"
+    ]
    ]
   },
   {
@@ -329,7 +407,10 @@
    "palabras": [
     "simulaciones",
     "starbase",
-    "megabay"
+    "megabay",
+    "fábrica",
+    "starship",
+    "soldadura"
    ]
   },
   {
@@ -342,7 +423,12 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "luna"
+    "luna",
+    "alunizajes",
+    "luna 9",
+    "surveyor",
+    "chang e",
+    "apollo"
    ]
   },
   {
@@ -356,7 +442,12 @@
    "palabras": [
     "simulaciones",
     "luna",
-    "apollo"
+    "apollo",
+    "apolo",
+    "saturno v",
+    "saturn v",
+    "cohete",
+    "alunizaje"
    ]
   },
   {
@@ -370,7 +461,12 @@
    "palabras": [
     "simulaciones",
     "luna",
-    "fases"
+    "fases",
+    "eclipse",
+    "eclipses",
+    "luna llena",
+    "luna nueva",
+    "cuarto creciente"
    ]
   },
   {
@@ -384,7 +480,9 @@
    "palabras": [
     "simulaciones",
     "luna",
-    "lunojod"
+    "lunojod",
+    "lunokhod",
+    "rover soviético"
    ]
   },
   {
@@ -400,7 +498,10 @@
     "luna",
     "paseo",
     "apolo 11",
-    "armstrong"
+    "armstrong",
+    "aldrin",
+    "alunizaje",
+    "caminar en la luna"
    ]
   },
   {
@@ -419,6 +520,18 @@
     "apolo 13",
     "artemis",
     "artemis ii"
+   ],
+   "anclas": [
+    [
+     "Artemis II: la vuelta a la Luna",
+     "a2",
+     "orion sls 2026"
+    ],
+    [
+     "Apolo 13: el regreso",
+     "a13",
+     "accidente lovell"
+    ]
    ]
   },
   {
@@ -433,7 +546,12 @@
     "simulaciones",
     "cabo",
     "canaveral",
-    "marte"
+    "marte",
+    "rover",
+    "viaje",
+    "aterrizaje",
+    "amartizaje",
+    "perseverance"
    ]
   },
   {
@@ -446,7 +564,15 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "marte"
+    "marte",
+    "rover",
+    "perseverance",
+    "curiosity",
+    "ingenuity",
+    "spirit",
+    "opportunity",
+    "viking",
+    "zhurong"
    ]
   },
   {
@@ -459,7 +585,28 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "apophis"
+    "apophis",
+    "asteroide",
+    "apofis",
+    "2029",
+    "99942"
+   ],
+   "anclas": [
+    [
+     "Apophis 2029: el paso junto a la Tierra",
+     "paso",
+     "asteroide 13 de abril"
+    ],
+    [
+     "Apophis 2029: ¿desde dónde se ve?",
+     "mapa",
+     "visibilidad"
+    ],
+    [
+     "Apophis: cómo cambia su órbita",
+     "orbita",
+     ""
+    ]
    ]
   },
   {
@@ -472,7 +619,12 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "asteroides"
+    "asteroides",
+    "dart",
+    "hera",
+    "dimorphos",
+    "didymos",
+    "defensa planetaria"
    ]
   },
   {
@@ -485,7 +637,10 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "cinturon"
+    "cinturon",
+    "cinturón de asteroides",
+    "resonancia",
+    "kirkwood"
    ]
   },
   {
@@ -499,7 +654,9 @@
    "palabras": [
     "simulaciones",
     "cinturon",
-    "dawn"
+    "dawn",
+    "vesta",
+    "ceres"
    ]
   },
   {
@@ -512,7 +669,13 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "meteoros"
+    "meteoros",
+    "gemínidas",
+    "perseidas",
+    "lluvia de meteoros",
+    "lluvia de estrellas",
+    "estrella fugaz",
+    "faetón"
    ]
   },
   {
@@ -525,7 +688,12 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "jupiter"
+    "jupiter",
+    "ío",
+    "europa",
+    "ganímedes",
+    "resonancia",
+    "laplace"
    ]
   },
   {
@@ -539,7 +707,9 @@
    "palabras": [
     "simulaciones",
     "jupiter",
-    "galileo"
+    "galileo",
+    "sonda",
+    "atmósfera"
    ]
   },
   {
@@ -552,7 +722,10 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "saturno"
+    "saturno",
+    "anillos",
+    "hexágono",
+    "cassini"
    ]
   },
   {
@@ -566,7 +739,11 @@
    "palabras": [
     "simulaciones",
     "saturno",
-    "encelado"
+    "encelado",
+    "géiser",
+    "océano",
+    "vida",
+    "cassini"
    ]
   },
   {
@@ -593,7 +770,11 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "titan"
+    "titan",
+    "huygens",
+    "titán",
+    "cassini",
+    "metano"
    ]
   },
   {
@@ -606,7 +787,9 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "urano"
+    "urano",
+    "estaciones del año",
+    "inclinación"
    ]
   },
   {
@@ -633,7 +816,10 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "neptuno"
+    "neptuno",
+    "le verrier",
+    "descubrimiento",
+    "planeta x"
    ]
   },
   {
@@ -661,7 +847,9 @@
    "palabras": [
     "simulaciones",
     "neptuno",
-    "triton"
+    "triton",
+    "voyager",
+    "géiseres"
    ]
   },
   {
@@ -674,7 +862,10 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "pluton"
+    "pluton",
+    "new horizons",
+    "caronte",
+    "corazón"
    ]
   },
   {
@@ -687,7 +878,9 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "estaciones"
+    "estaciones",
+    "estación espacial",
+    "vivir en el espacio"
    ]
   },
   {
@@ -703,7 +896,22 @@
     "estaciones",
     "iss",
     "eei",
-    "estación espacial internacional"
+    "estación espacial internacional",
+    "caminata espacial",
+    "quest",
+    "cúpula"
+   ],
+   "anclas": [
+    [
+     "La EEI por dentro",
+     "dentro",
+     "recorrido interior módulos"
+    ],
+    [
+     "Armado de la EEI pieza por pieza",
+     "armado",
+     "lanzamientos"
+    ]
    ]
   },
   {
@@ -721,6 +929,18 @@
     "rusia",
     "urss",
     "soviética"
+   ],
+   "anclas": [
+    [
+     "La Mir por dentro",
+     "dentro",
+     "recorrido interior"
+    ],
+    [
+     "Armado de la Mir",
+     "armado",
+     "protón"
+    ]
    ]
   },
   {
@@ -737,6 +957,18 @@
     "tiangong",
     "china",
     "shenzhou"
+   ],
+   "anclas": [
+    [
+     "Tiangong por dentro",
+     "dentro",
+     "recorrido interior"
+    ],
+    [
+     "Armado de Tiangong",
+     "armado",
+     "larga marcha"
+    ]
    ]
   },
   {
@@ -750,7 +982,10 @@
    "palabras": [
     "simulaciones",
     "europa",
-    "clipper"
+    "clipper",
+    "asistencia gravitatoria",
+    "honda gravitatoria",
+    "júpiter"
    ]
   },
   {
@@ -763,7 +998,10 @@
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
-    "jpl"
+    "jpl",
+    "nasa",
+    "pasadena",
+    "museo"
    ]
   },
   {
@@ -780,7 +1018,24 @@
     "trajes",
     "astronauta",
     "eva",
-    "museo"
+    "museo",
+    "traje espacial",
+    "apolo",
+    "orlan",
+    "sokol",
+    "feitian",
+    "mercury",
+    "gemini",
+    "spacex",
+    "axiom",
+    "escafandra"
+   ],
+   "anclas": [
+    [
+     "Recorrer la sala de trajes a pie (y en VR)",
+     "?recorrido#a7l",
+     "museo realidad virtual vr"
+    ]
    ]
   },
   {
@@ -793,7 +1048,39 @@
    "padre": "mas-alla",
    "palabras": [
     "grupo",
-    "local"
+    "local",
+    "galaxias",
+    "andrómeda",
+    "m31",
+    "m33",
+    "triángulo"
+   ],
+   "anclas": [
+    [
+     "Andrómeda (M31)",
+     "andromeda",
+     "galaxia"
+    ],
+    [
+     "Los satélites de Andrómeda",
+     "satelites",
+     "m32 m110"
+    ],
+    [
+     "Triángulo (M33) de cerca",
+     "triangulo",
+     "galaxia"
+    ],
+    [
+     "Las galaxias enanas solitarias",
+     "solitarias",
+     "leo p"
+    ],
+    [
+     "¿Chocarán la Vía Láctea y Andrómeda?",
+     "choque",
+     "colisión galaxias"
+    ]
    ]
   },
   {
@@ -805,7 +1092,22 @@
    "tipo": "simulacion",
    "padre": "grupo-local",
    "palabras": [
-    "laniakea"
+    "laniakea",
+    "supercúmulo",
+    "gran atractor",
+    "universo"
+   ],
+   "anclas": [
+    [
+     "El cúmulo de Virgo y M87",
+     "virgo",
+     "galaxia agujero negro"
+    ],
+    [
+     "Los grupos de galaxias vecinos",
+     "vecinos",
+     "m81 centauro a escultor"
+    ]
    ]
   },
   {
@@ -818,7 +1120,43 @@
    "padre": ".",
    "palabras": [
     "mas",
-    "alla"
+    "alla",
+    "galaxia",
+    "vía láctea",
+    "materia oscura",
+    "brazos espirales"
+   ],
+   "anclas": [
+    [
+     "Halo de materia oscura",
+     "halo",
+     ""
+    ],
+    [
+     "Galaxias satélite: las Nubes de Magallanes",
+     "satelites",
+     "magallanes sagitario"
+    ],
+    [
+     "Cúmulos globulares",
+     "globulares",
+     "omega centauri"
+    ],
+    [
+     "Brazos espirales de la Vía Láctea",
+     "disco",
+     ""
+    ],
+    [
+     "Burbujas de Fermi",
+     "burbujas",
+     "erosita"
+    ],
+    [
+     "Nuestro vecindario galáctico",
+     "vecindario",
+     "orion brazo"
+    ]
    ]
   },
   {
@@ -832,7 +1170,17 @@
    "palabras": [
     "simulaciones",
     "centro",
-    "galactico"
+    "galactico",
+    "agujero negro",
+    "sagitario a",
+    "s2"
+   ],
+   "anclas": [
+    [
+     "La sombra del agujero negro",
+     "sombra",
+     "event horizon telescope"
+    ]
    ]
   },
   {
@@ -864,7 +1212,365 @@
     "apophis",
     "impacto",
     "choque",
-    "asteroide"
+    "asteroide",
+    "dinosaurios",
+    "meteorito",
+    "extinción",
+    "cráter"
+   ]
+  }
+ ],
+ "parecidos": [
+  {
+   "claves": [
+    "sputnik",
+    "esputnik"
+   ],
+   "dato": "El primer satélite artificial de la historia: despegó de Baikonur el 4 de octubre de 1957.",
+   "ids": [
+    "simulaciones/baikonur",
+    "obj:iss",
+    "obj:goes19",
+    "simulaciones/estaciones"
+   ]
+  },
+  {
+   "claves": [
+    "laika",
+    "belka",
+    "strelka"
+   ],
+   "dato": "Laika viajó en el Sputnik 2, lanzado desde Baikonur el 3 de noviembre de 1957.",
+   "ids": [
+    "simulaciones/baikonur",
+    "simulaciones/estaciones/mir",
+    "obj:iss"
+   ]
+  },
+  {
+   "claves": [
+    "gagarin",
+    "vostok",
+    "tereshkova"
+   ],
+   "dato": "Yuri Gagarin fue la primera persona en el espacio, el 12 de abril de 1961.",
+   "ids": [
+    "simulaciones/baikonur",
+    "simulaciones/jpl/trajes",
+    "simulaciones/baikonur/soyuz"
+   ]
+  },
+  {
+   "claves": [
+    "leonov",
+    "voskhod",
+    "caminata espacial"
+   ],
+   "dato": "Alexéi Leonov hizo la primera caminata espacial, el 18 de marzo de 1965.",
+   "ids": [
+    "simulaciones/jpl/trajes",
+    "simulaciones/estaciones/iss",
+    "simulaciones/estaciones/mir"
+   ]
+  },
+  {
+   "claves": [
+    "bennu",
+    "osiris rex",
+    "ryugu",
+    "hayabusa",
+    "itokawa",
+    "eros",
+    "psyche",
+    "lucy",
+    "rosetta",
+    "philae"
+   ],
+   "dato": "Varias naves han visitado asteroides y cometas, y algunas trajeron muestras.",
+   "ids": [
+    "simulaciones/cinturon/dawn",
+    "simulaciones/asteroides",
+    "simulaciones/apophis",
+    "obj:67p",
+    "simulaciones/cinturon"
+   ]
+  },
+  {
+   "claves": [
+    "transbordador",
+    "shuttle",
+    "columbia",
+    "challenger",
+    "discovery",
+    "atlantis",
+    "endeavour"
+   ],
+   "dato": "El transbordador espacial voló 135 misiones entre 1981 y 2011, todas desde Florida.",
+   "ids": [
+    "simulaciones/cabo-canaveral",
+    "simulaciones/estaciones/mir",
+    "simulaciones/estaciones/iss",
+    "obj:hubble",
+    "simulaciones/jpl/trajes"
+   ]
+  },
+  {
+   "claves": [
+    "saturno v",
+    "saturn v",
+    "cohete lunar"
+   ],
+   "dato": "El Saturno V llevó a los astronautas del Apollo a la Luna.",
+   "ids": [
+    "simulaciones/luna/apollo",
+    "simulaciones/luna/paseo",
+    "simulaciones/cabo-canaveral",
+    "simulaciones/luna/regreso-libre"
+   ]
+  },
+  {
+   "claves": [
+    "agujero negro",
+    "agujeros negros",
+    "hoyo negro",
+    "interestelar",
+    "gargantua"
+   ],
+   "dato": "El agujero negro gigante más cercano está en el centro de nuestra galaxia.",
+   "ids": [
+    "simulaciones/centro-galactico",
+    "obj:sgra",
+    "obj:gaiabh1",
+    "obj:cygx1",
+    "laniakea"
+   ]
+  },
+  {
+   "claves": [
+    "planeta 9",
+    "planeta nueve",
+    "planeta x",
+    "nibiru"
+   ],
+   "dato": "Nadie ha visto un noveno planeta: se busca como se halló Neptuno, por los tirones de su gravedad.",
+   "ids": [
+    "simulaciones/neptuno",
+    "obj:eris",
+    "simulaciones/pluton"
+   ]
+  },
+  {
+   "claves": [
+    "extraterrestre",
+    "extraterrestres",
+    "alien",
+    "aliens",
+    "marciano",
+    "marcianos",
+    "vida",
+    "ovni",
+    "ufo"
+   ],
+   "dato": "Todavía no se ha encontrado vida fuera de la Tierra; estos son los lugares donde más se busca.",
+   "ids": [
+    "simulaciones/saturno/encelado",
+    "simulaciones/europa-clipper",
+    "simulaciones/marte",
+    "simulaciones/titan",
+    "obj:trappist1"
+   ]
+  },
+  {
+   "claves": [
+    "exoplaneta",
+    "exoplanetas",
+    "kepler",
+    "kepler 22b"
+   ],
+   "dato": "Los exoplanetas son planetas que giran alrededor de otras estrellas.",
+   "ids": [
+    "obj:trappist1",
+    "obj:proxima",
+    "obj:tauceti",
+    "mas-alla"
+   ]
+  },
+  {
+   "claves": [
+    "starlink",
+    "satelite",
+    "satelites artificiales"
+   ],
+   "dato": "En el mapa hay cinco satélites reales alrededor de la Tierra.",
+   "ids": [
+    "obj:iss",
+    "obj:gps",
+    "obj:goes19",
+    "obj:hubble",
+    "simulaciones/starbase"
+   ]
+  },
+  {
+   "claves": [
+    "supernova",
+    "nebulosa",
+    "nebulosa del cangrejo"
+   ],
+   "dato": "El Púlsar del Cangrejo es lo que quedó de una supernova vista en el año 1054.",
+   "ids": [
+    "obj:crab",
+    "obj:betelgeuse",
+    "obj:vela_psr",
+    "mas-alla"
+   ]
+  },
+  {
+   "claves": [
+    "big bang",
+    "universo",
+    "cosmos"
+   ],
+   "dato": "Lo más grande que hay en este mapa es Laniakea, nuestro supercúmulo de galaxias.",
+   "ids": [
+    "laniakea",
+    "grupo-local",
+    "mas-alla"
+   ]
+  },
+  {
+   "claves": [
+    "dinosaurios",
+    "chicxulub",
+    "meteorito",
+    "armageddon",
+    "fin del mundo"
+   ],
+   "dato": "El asteroide que acabó con los dinosaurios medía unos 10 km; Apophis mide unos 340 m.",
+   "ids": [
+    "simulaciones/y-si/apophis-impacto",
+    "simulaciones/apophis",
+    "simulaciones/asteroides",
+    "simulaciones/meteoros"
+   ]
+  },
+  {
+   "claves": [
+    "aurora",
+    "auroras",
+    "aurora boreal"
+   ],
+   "dato": "Las auroras aparecen cuando el viento solar choca con la atmósfera de la Tierra.",
+   "ids": [
+    "simulaciones/sol",
+    "obj:tierra",
+    "obj:parker"
+   ]
+  },
+  {
+   "claves": [
+    "star trek",
+    "star wars",
+    "enterprise",
+    "ciencia ficcion",
+    "halcon milenario"
+   ],
+   "dato": "El modo ciencia ficción está en la lista de pendientes. Mientras tanto, esto es lo más atrevido que hay:",
+   "ids": [
+    "simulaciones/y-si",
+    "grupo-local",
+    "simulaciones/centro-galactico",
+    "simulaciones/y-si/apophis-impacto"
+   ]
+  },
+  {
+   "claves": [
+    "gravedad",
+    "peso",
+    "kepler ley",
+    "orbita"
+   ],
+   "dato": "La gravedad mueve todo lo que ves en este mapa.",
+   "ids": [
+    "simulaciones/europa-clipper",
+    "simulaciones/jupiter",
+    "simulaciones/cinturon",
+    "simulaciones/luna/regreso-libre"
+   ]
+  },
+  {
+   "claves": [
+    "gateway",
+    "estacion lunar",
+    "base lunar"
+   ],
+   "dato": "",
+   "ids": [
+    "simulaciones/luna/regreso-libre",
+    "simulaciones/luna",
+    "simulaciones/estaciones"
+   ]
+  },
+  {
+   "claves": [
+    "skylab",
+    "salyut",
+    "saliut",
+    "salute"
+   ],
+   "dato": "",
+   "ids": [
+    "simulaciones/estaciones/mir",
+    "simulaciones/estaciones"
+   ]
+  },
+  {
+   "claves": [
+    "juice",
+    "magallanes",
+    "magellan",
+    "mariner",
+    "messenger",
+    "akatsuki",
+    "dragonfly",
+    "solar orbiter"
+   ],
+   "dato": "",
+   "ids": [
+    "simulaciones/mercurio",
+    "simulaciones/venus",
+    "simulaciones/europa-clipper",
+    "simulaciones/titan",
+    "obj:parker"
+   ]
+  },
+  {
+   "claves": [
+    "musk",
+    "elon musk",
+    "tesla",
+    "roadster"
+   ],
+   "dato": "",
+   "ids": [
+    "simulaciones/starbase",
+    "simulaciones/starbase/ciudad",
+    "simulaciones/starbase/dragon"
+   ]
+  },
+  {
+   "claves": [
+    "constelacion",
+    "constelaciones",
+    "orion",
+    "zodiaco",
+    "estrellas"
+   ],
+   "dato": "Las 88 constelaciones oficiales están en «Ver el cielo» y en «Capas».",
+   "ids": [
+    "accion:cielo",
+    "vista:capas",
+    "obj:betelgeuse",
+    "obj:sirio"
    ]
   }
  ]
