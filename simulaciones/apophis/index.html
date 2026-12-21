@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Apophis · 13 de abril de 2029</title>
-<meta name="description" content="El paso del asteroide Apophis junto a la Tierra el 13 de abril de 2029, calculado con los vectores de JPL Horizons: más cerca que los satélites geoestacionarios, desde dónde se verá a simple vista y cómo la gravedad de la Tierra le cambia la órbita.">
+<title>Apophis · 2029 y 2036</title>
+<meta name="description" content="El paso del asteroide Apophis junto a la Tierra el 13 de abril de 2029, calculado con los vectores de JPL Horizons: más cerca que los satélites geoestacionarios, desde dónde se verá a simple vista, cómo la gravedad de la Tierra le cambia la órbita y qué pasará en 2036, cuando vuelva a acercarse.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -55,9 +55,14 @@ button,a,select{font:inherit;color:inherit}
 #chart{width:100%;height:170px;display:block;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25)}
 .verd{padding:8px 10px;border-radius:10px;margin:0 0 10px;font-size:13px;line-height:1.45}
 .verd.ok{background:rgba(126,226,168,.12);border:1px solid rgba(126,226,168,.4)}.verd.bin{background:rgba(255,211,107,.1);border:1px solid rgba(255,211,107,.4)}.verd.no{background:rgba(255,143,143,.1);border:1px solid rgba(255,143,143,.35)}
+#dist,#ojo{width:100%;display:block;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25)}
+#dist{height:170px;cursor:pointer}#ojo{height:130px}
+.fechas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+#c-b input[type=range]{width:100%;accent-color:var(--apo);height:28px}
+.res{margin:6px 0 10px;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);font-size:13.5px;line-height:1.45}.res b{font:500 15px var(--f-data)}.res.mal{border-color:#ff8f8f;background:rgba(255,143,143,.12)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin:0 0 8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--void);z-index:9;font:600 14px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);transition:opacity .6s}
-@media (max-width:760px){#card{top:auto;bottom:196px;max-height:34vh}#bar .read{grid-template-columns:repeat(3,1fr)}.title h1{font-size:15px}}
+@media (max-width:760px){.tabs{flex-wrap:wrap}.tabs .pill{padding:8px 11px;letter-spacing:.04em;text-transform:none;font-size:12.5px}#card{top:auto;bottom:196px;max-height:34vh}#bar .read{grid-template-columns:repeat(3,1fr)}.title h1{font-size:15px}}
 </style>
 </head>
 <body>
@@ -70,11 +75,12 @@ button,a,select{font:inherit;color:inherit}
 <div class="top">
   <a class="pill" href="../../#ver=apophis">← Apophis</a>
   <a class="pill" href="../">Simulaciones</a>
-  <div class="title panel"><div class="k">Viernes 13 de abril de 2029</div><h1>Apophis pasa junto a la Tierra</h1></div>
+  <div class="title panel"><div class="k" id="tt-k">Viernes 13 de abril de 2029</div><h1 id="tt-h">Apophis pasa junto a la Tierra</h1></div>
   <div class="tabs">
     <button class="pill" type="button" data-tab="paso" aria-pressed="true">1 · El paso</button>
     <button class="pill" type="button" data-tab="mapa" aria-pressed="false">2 · ¿Dónde se ve?</button>
     <button class="pill" type="button" data-tab="orbita" aria-pressed="false">3 · Su órbita cambia</button>
+    <button class="pill" type="button" data-tab="2036" aria-pressed="false">4 · 2036</button>
   </div>
 </div>
 
@@ -86,7 +92,7 @@ button,a,select{font:inherit;color:inherit}
 <section id="bar" class="panel">
   <div class="read">
     <div><span id="r-l1">Hora (UTC)</span><b id="r-utc">–</b></div>
-    <div><span>En Ecuador</span><b id="r-ec">–</b></div>
+    <div><span id="r-l2">En Ecuador</span><b id="r-ec">–</b></div>
     <div><span id="r-l3">Sobre la superficie</span><b id="r-alt">–</b></div>
     <div><span id="r-l4">Velocidad</span><b id="r-v">–</b></div>
     <div><span id="r-l5">Hasta la Luna</span><b id="r-moon">–</b></div>
@@ -96,6 +102,7 @@ button,a,select{font:inherit;color:inherit}
     <button class="btn pri" id="play" type="button">▶ Reproducir</button>
     <input id="slider" type="range" min="-129600" max="129600" step="30" value="-21600" aria-label="Tiempo desde el máximo acercamiento">
     <button class="btn" id="speed" type="button">×600</button>
+    <span id="v36" class="row" style="gap:6px" hidden><button class="btn" type="button" data-g="0" aria-pressed="true">Desde arriba</button><button class="btn" type="button" data-g="1" aria-pressed="false">Con la Tierra quieta</button></span>
     <span id="views" class="row" style="gap:6px"><button class="btn" type="button" data-v="lejos">Con la Luna</button><button class="btn" type="button" data-v="cerca" aria-pressed="true">Satélites</button><button class="btn" type="button" data-v="apo">Desde Apophis</button></span>
   </div>
 </section>
@@ -105,6 +112,7 @@ button,a,select{font:inherit;color:inherit}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { JD0, PASO, P as P36, S as S36 } from './apophis2036.js';
 const $ = id => document.getElementById(id);
 const A = window.Astronomy;
 const DEG = Math.PI / 180, MU = 398600.4418, RE = 6371, AU = 149597870.7;
@@ -141,7 +149,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#020308');
 const camera = new THREE.PerspectiveCamera(45, 1, 0.005, 3e6);
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.02; controls.maxDistance = 1.2e6;
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); drawMap(); drawOrbit(); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); drawMap(); drawOrbit(); draw36(); }
 addEventListener('resize', resize);
 
 // estrellas de fondo
@@ -252,9 +260,8 @@ function setView(v){ view = v; document.querySelectorAll('#views [data-v]').forE
   const c = camFor(v); flight = { t0:performance.now(), a:camera.position.clone(), b:c.p, ta:controls.target.clone(), tb:c.t };
   controls.enabled = v !== 'apo'; }
 document.querySelectorAll('#views [data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
-$('play').onclick = () => { if (T >= T1 - 1) setT(-21600); playing = !playing; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+$('play').onclick = () => { if (tab === '2036'){ if (d36 > D1 - 5 || !playing && Math.abs(d36 - M36[0]) < 1) d36 = 0; } else if (T >= T1 - 1) setT(-21600); playing = !playing; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
 $('speed').onclick = () => { speed = speed === 60 ? 600 : speed === 600 ? 3600 : 60; $('speed').textContent = '×' + speed; };
-$('slider').oninput = e => { T = +e.target.value; };
 controls.addEventListener('start', () => { flight = null; });
 
 let moonMin = { d:1e12, t:0 };
@@ -403,12 +410,105 @@ function orbitCard(){
   $('c-b').innerHTML = `<p>Al pasar tan cerca, la Tierra le dobla el camino unos <b>27°</b>. Apophis no gana ni pierde velocidad respecto de nosotros, pero sí respecto del Sol, y su órbita alrededor del Sol se agranda.</p>
     ${kv({'Antes (línea punteada)':row(ORB.pre), 'Después (línea llena)':row(ORB.post), 'Tipo antes':'«Atón»: su año dura menos que el nuestro', 'Tipo después':'«Apolo»: su año dura más que el nuestro'})}
     <h4>El susto de 2004</h4><p>Cuando se descubrió, en diciembre de 2004, los primeros cálculos le daban hasta un <b>2,7 %</b> de chocar el 13 de abril de 2029, y llegó al nivel 4 de la escala de Turín, el más alto que ha tenido un asteroide. Con más observaciones se descartó el choque de 2029, y luego los de 2036 y 2068.</p>
-    <h4>El «ojo de cerradura»</h4><p>Como la Tierra le cambia tanto la órbita, un error pequeño en 2029 se convierte en uno enorme años después. Si hubiera pasado por una franja estrecha del espacio, un «ojo de cerradura» de menos de 1 km, habría vuelto a chocar en 2036. Las medidas con radar de 2021 cerraron esa puerta: no hay riesgo de choque en al menos los próximos 100 años.</p>
+    <h4>El «ojo de cerradura»</h4><p>Como la Tierra le cambia tanto la órbita, un error pequeño en 2029 se convierte en uno enorme años después. Si hubiera pasado por una franja estrecha del espacio, un «ojo de cerradura» de menos de 1 km, habría vuelto a chocar en 2036. Las medidas con radar de 2021 cerraron esa puerta: no hay riesgo de choque en al menos los próximos 100 años. En la pestaña 4 puedes buscarlo tú.</p>
     <p><a class="btn" href="../y-si/apophis-impacto/" style="display:inline-block;text-decoration:none;border-color:#c79bff;background:rgba(199,155,255,.15)">¿Y si chocara? Simulación hipotética →</a></p>
     <h4>Las naves que lo esperan</h4><p><b>Ramses</b> (ESA y JAXA) debe despegar en la primavera de 2028 para llegar en febrero de 2029 y acompañarlo durante el paso. <b>OSIRIS‑APEX</b> (NASA) lo empieza a fotografiar a principios de abril, pasa junto a la Tierra una hora detrás de él y lo alcanza en junio de 2029.</p>
     <div class="note">Órbitas de antes y después calculadas para esta página con «cónicas empalmadas»: la velocidad de la Tierra más la de salida de la hipérbola de JPL. Los elementos de antes coinciden con los de JPL; los de después son aproximados (no cuentan otros planetas).</div>
     <p class="src">Fuentes: <a href="https://science.nasa.gov/solar-system/asteroids/apophis-facts/" target="_blank" rel="noopener">NASA · Apophis</a> · <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a> · <a href="https://www.esa.int/Space_Safety/Planetary_Defence/RAMSES_ESA_s_mission_to_asteroid_Apophis" target="_blank" rel="noopener">ESA · Ramses</a> · <a href="https://en.wikipedia.org/wiki/99942_Apophis" target="_blank" rel="noopener">99942 Apophis</a></p>`;
 }
+/* ===================================================================
+   4. 2036: de vuelta, pero de lejos. Camino integrado (Sol, planetas y Luna) desde el vector de JPL Horizons del 14 abr 2029;
+   coincide con las distancias de JPL para 2036 con diferencias de menos de 6 000 km (0,01 %).
+   =================================================================== */
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const msDeJD = jd => (jd - 2440587.5) * 864e5, D0 = (msDeJD(JD0 + 2 * PASO) - TP) / 864e5, D1 = (Date.UTC(2037, 11, 31) - TP) / 864e5;
+const fecha = ms => { const d = new Date(ms); return `${d.getUTCDate()} ${MES[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function helio36(d){                                          // d: días desde el encuentro de 2029 → posición eclíptica (UA), interpolada con 4 puntos
+  if (d < D0) return kep(d < 0 ? ORB.pre : ORB.post, d);
+  const x = (TP + d * 864e5) / 864e5 + 2440587.5, q = (x - JD0) / PASO, k = Math.max(1, Math.min(P36.length / 3 - 3, Math.floor(q))), f = q - k;
+  const w = [-f * (f - 1) * (f - 2) / 6, (f + 1) * (f - 1) * (f - 2) / 2, -(f + 1) * f * (f - 2) / 2, (f + 1) * f * (f - 1) / 6], o = [0, 0, 0];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) o[j] += w[i] * P36[(k - 1 + i) * 3 + j]; return o;
+}
+const sep36 = d => { const a = helio36(d), e = earthEcl(TP + d * 864e5); return Math.hypot(a[0] - e[0], a[1] - e[1], a[2] - e[2]) * AU; };
+const mag36 = d => { const a = helio36(d), e = earthEcl(TP + d * 864e5), r = Math.hypot(...a), t = [a[0] - e[0], a[1] - e[1], a[2] - e[2]], D = Math.hypot(...t), ph = Math.acos((a[0] * t[0] + a[1] * t[1] + a[2] * t[2]) / (r * D)), g = Math.tan(ph / 2);
+  return 19.09 + 5 * Math.log10(r * D) - 2.5 * Math.log10((1 - .24) * Math.exp(-3.33 * Math.pow(g, 0.63)) + .24 * Math.exp(-1.87 * Math.pow(g, 1.22))); };
+const SEP = []; for (let d = 2; d <= D1; d += 6) SEP.push([d, sep36(d)]);
+const MINS = []; for (let i = 1; i < SEP.length - 1; i++) if (SEP[i][1] < SEP[i-1][1] && SEP[i][1] < SEP[i+1][1]){ let a = SEP[i-1][0], b = SEP[i+1][0]; for (let k = 0; k < 40; k++){ const u = a + (b - a) / 3, v = b - (b - a) / 3; sep36(u) < sep36(v) ? b = v : a = u; } MINS.push([a, sep36(a)]); }
+const M36 = MINS.filter(m => new Date(TP + m[0] * 864e5).getUTCFullYear() === 2036).sort((a, b) => a[1] - b[1])[0];
+let d36 = M36[0], giro = false;
+function draw36(){
+  if (tab !== '2036') return; const dpr = Math.min(devicePixelRatio, 2); orbCv.width = innerWidth * dpr; orbCv.height = innerHeight * dpr; const c = orbCx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = innerWidth, Hh = innerHeight, ancho = W > 900, top = document.querySelector('.top').offsetHeight + 24, pie = ancho ? $('bar').offsetTop : Math.min($('card').offsetTop, $('bar').offsetTop), cx = ancho ? (W - 400) / 2 : W / 2, cy = (top + pie) / 2, k = Math.min((ancho ? W - 440 : W - 24) / 2, (pie - top) / 2) / 1.36;
+  const lonT = ms => { const e = earthEcl(ms); return Math.atan2(e[1], e[0]); };
+  const rot = (v, ms) => { if (!giro) return v; const a = Math.PI / 2 - lonT(ms), co = Math.cos(a), se = Math.sin(a); return [v[0] * co - v[1] * se, v[0] * se + v[1] * co]; };   // la Tierra siempre arriba
+  const P = v => [cx + v[0] * k, cy - v[1] * k], ms = TP + d36 * 864e5;
+  c.fillStyle = '#04060c'; c.fillRect(0, 0, W, Hh); c.lineCap = 'round';
+  const halo = c.createRadialGradient(cx, cy, 2, cx, cy, 46); halo.addColorStop(0, 'rgba(255,220,130,.9)'); halo.addColorStop(.25, 'rgba(255,200,100,.35)'); halo.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = halo; c.beginPath(); c.arc(cx, cy, 46, 0, 7); c.fill(); c.fillStyle = '#ffe39a'; c.beginPath(); c.arc(cx, cy, 8, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(111,178,255,.55)'; c.lineWidth = 1.5; c.beginPath(); for (let d = 0; d <= 366; d += 2){ const q = P(earthEcl(TP + d * 864e5)); d ? c.lineTo(...q) : c.moveTo(...q); } c.stroke();
+  // camino: el último año y medio brilla; en la vista giratoria se ve todo lo recorrido desde 2029
+  const ini = giro ? 0 : Math.max(0, d36 - 425);
+  if (!giro){ c.strokeStyle = 'rgba(127,216,255,.28)'; c.lineWidth = 1.2; c.beginPath(); for (let d = Math.max(D0, d36 - 212), i = 0; d <= Math.max(D0, d36 - 212) + 425; d += 3, i++){ const q = P(helio36(Math.min(D1, d))); i ? c.lineTo(...q) : c.moveTo(...q); } c.stroke(); }
+  for (let d = ini; d < d36; d += 4){ const f = Math.min(1, (d - ini) / Math.max(1, d36 - ini)), q = P(rot(helio36(d), TP + d * 864e5)), q2 = P(rot(helio36(Math.min(d36, d + 4)), TP + Math.min(d36, d + 4) * 864e5));
+    c.strokeStyle = `rgba(255,179,107,${giro ? .22 + .6 * Math.pow(f, 6) : .08 + .85 * f * f})`; c.lineWidth = giro ? 1.3 : 2.2; c.beginPath(); c.moveTo(...q); c.lineTo(...q2); c.stroke(); }
+  const e = P(rot(earthEcl(ms), ms)), a = P(rot(helio36(d36), ms));
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.setLineDash([4, 5]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(...e); c.lineTo(...a); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#6fb2ff'; c.beginPath(); c.arc(...e, 7, 0, 7); c.fill(); c.fillStyle = '#ffb36b'; c.beginPath(); c.arc(...a, 5.5, 0, 7); c.fill();
+  c.font = '600 13px Jost, sans-serif'; const izq = a[0] > W - 90 || a[0] < e[0]; c.fillStyle = '#cfe4ff'; c.textAlign = izq ? 'left' : 'right'; c.fillText('Tierra', e[0] + (izq ? 12 : -12), e[1] + 4); c.fillStyle = '#ffd9b3'; c.textAlign = izq ? 'right' : 'left'; c.fillText('Apophis', a[0] + (izq ? -11 : 11), a[1] + 4); c.textAlign = 'left';
+  const D = sep36(d36); c.fillStyle = 'rgba(255,255,255,.92)'; c.font = '500 13px IBM Plex Mono, monospace'; const tx = nf(D / 1e6, 1) + ' millones de km', u = .5 * (e[0] + a[0]) - cx, w = .5 * (e[1] + a[1]) - cy, L = Math.hypot(u, w) || 1, f = Math.max(0, 1 - 34 / L), mx = cx + u * f, my = cy + w * f - 17; if (Math.hypot(e[0] - a[0], e[1] - a[1]) > 40){ c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#04060c'; c.strokeText(tx, mx, my + 22); c.fillText(tx, mx, my + 22); c.textAlign = 'left'; }
+  $('r-utc').textContent = fecha(ms); $('r-alt').textContent = nf(D / 1e6, 2) + ' M km'; $('r-v').textContent = '×' + nf(D / 38012); $('r-ec').textContent = nf(D / 299792.458 / 60, 1) + ' min'; $('r-moon').textContent = 'mag. ' + nf(mag36(d36), 1);
+  drawDist();
+}
+function drawDist(){
+  const cv = $('dist'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H2 = cv.height, x = d => 44 + d / D1 * (W - 56), y = v => H2 - 34 - v / 3.5e8 * (H2 - 52); cv._x = px => (px - 44) / (W - 56) * D1;
+  c.clearRect(0, 0, W, H2); c.font = '19px IBM Plex Sans, sans-serif'; c.lineWidth = 1;
+  for (const v of [0, 1e8, 2e8, 3e8]){ c.strokeStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(44, y(v)); c.lineTo(W - 12, y(v)); c.stroke(); c.fillStyle = '#9a9fb3'; c.textAlign = 'right'; c.fillText(v / 1e6, 40, y(v) + 6); }
+  c.textAlign = 'center'; for (let a = 2030; a <= 2037; a++){ const d = (Date.UTC(a, 0, 1) - TP) / 864e5; c.fillStyle = a === 2036 ? '#ffd36b' : '#9a9fb3'; c.fillText(a, x(d + 182), H2 - 8); c.strokeStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(x(d), 12); c.lineTo(x(d), H2 - 34); c.stroke(); }
+  { const a = (Date.UTC(2036, 0, 1) - TP) / 864e5; c.fillStyle = 'rgba(255,211,107,.09)'; c.fillRect(x(a), 12, x(a + 366) - x(a), H2 - 46); }
+  c.strokeStyle = '#ffb36b'; c.lineWidth = 3; c.beginPath(); c.moveTo(x(0), y(38012)); SEP.forEach(([d, v]) => c.lineTo(x(d), y(v))); c.stroke();
+  for (const [d, v] of [[0, 38012], ...MINS]){ c.fillStyle = '#fff'; c.beginPath(); c.arc(x(d), y(v), 5, 0, 7); c.fill(); }
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x(d36), 12); c.lineTo(x(d36), H2 - 34); c.stroke(); c.fillStyle = '#ffb36b'; c.beginPath(); c.arc(x(d36), y(sep36(d36)), 7, 0, 7); c.fill();
+}
+/* el «ojo de cerradura»: 100 trayectorias integradas cambiando la distancia del paso de 2029 */
+let corr = 0;
+function en2036(s){ let i = 1; while (i < S36.length - 1 && S36[i][0] < s) i++; const a = S36[i-1], b = S36[i], f = (s - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * f; }
+const OJO = S36.reduce((a, b) => b[1] < a[1] ? b : a)[0];
+function drawOjo(){
+  const cv = $('ojo'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H2 = cv.height, x = s => 14 + (s + 2000) / 4000 * (W - 28), y = v => 14 + (8.35 - Math.log10(v)) / 5.05 * (H2 - 46);
+  c.clearRect(0, 0, W, H2); c.fillStyle = 'rgba(255,90,90,.18)'; c.fillRect(14, y(6371), W - 28, H2 - 32 - y(6371)); c.font = '19px IBM Plex Sans, sans-serif'; c.fillStyle = '#ff9f9f'; c.textAlign = 'right'; c.fillText('choque', W - 20, y(6371) + 22);
+  c.fillStyle = '#9a9fb3'; for (const [v, t] of [[1e8, '100 M km'], [1e6, '1 M km'], [384400, 'la Luna']]){ c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1; c.beginPath(); c.moveTo(14, y(v)); c.lineTo(W - 14, y(v)); c.stroke(); if (v !== 1e6){ c.textAlign = v > 1e6 ? 'left' : 'right'; c.fillText(t, v > 1e6 ? 20 : W - 20, y(v) + (v > 1e6 ? -4 : -5)); } }
+  c.strokeStyle = '#7fd8ff'; c.lineWidth = 3; c.beginPath(); S36.forEach(([s, v], i) => i ? c.lineTo(x(s), y(v)) : c.moveTo(x(s), y(v))); c.stroke();
+  const v = en2036(corr); c.fillStyle = v < 6371 ? '#ff6b6b' : '#ffb36b'; c.beginPath(); c.arc(x(corr), y(v), 9, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#9a9fb3'; c.textAlign = 'left'; c.fillText('2 000 km más cerca', 14, H2 - 8); c.textAlign = 'right'; c.fillText('2 000 km más lejos', W - 14, H2 - 8); c.textAlign = 'left';
+}
+function pintaOjo(){
+  const v = en2036(corr), t = Math.abs(corr) < 1 ? 'Paso real de 2029 (38 012 km del centro de la Tierra)' : `Si en 2029 pasara ${nf(Math.abs(corr), Math.abs(corr - OJO) < 5 ? 1 : 0)} km más ${corr < 0 ? 'cerca' : 'lejos'}`;
+  $('ojo-r').className = 'res' + (v < 6371 ? ' mal' : ''); $('ojo-r').innerHTML = `${t}:<br>en 2036 quedaría a <b>${v < 6371 ? 'choca el 13 abr 2036' : v < 1e6 ? nf(Math.round(v / 1000) * 1000) + ' km' : nf(v / 1e6, 1) + ' millones de km'}</b>`.replace('en 2036 quedaría a <b>choca', '<b>choca'); drawOjo();
+}
+function card36(){
+  $('c-k').textContent = 'El regreso, visto con calma'; $('c-t').textContent = '2036: pasa, pero muy lejos';
+  $('c-b').innerHTML = `<p>El <b>${fecha(TP + M36[0] * 864e5)}</b> Apophis estará a <b>${nf(M36[1] / 1e6, 1)} millones de km</b>: unas ${nf(Math.round(M36[1] / 38012 / 10) * 10)} veces más lejos que en 2029. Si el paso de 2029 fuera de un centímetro, el de 2036 sería de ${nf(M36[1] / 38012 / 100)} metros. No se verá a simple vista ni con binoculares: magnitud ≈ ${nf(mag36(M36[0]), 0)}, solo con telescopios grandes.</p>
+    <canvas id="dist" width="700" height="340" aria-label="Distancia entre Apophis y la Tierra de 2029 a 2037"></canvas>
+    <div class="leg" style="margin-top:6px"><span><i style="background:#ffb36b"></i>millones de km hasta la Tierra</span><span><i style="background:#fff;border-radius:50%"></i>acercamientos</span></div>
+    <div class="fechas">${[[2, 'Abril de 2029'], ...MINS.filter(m => m[1] < 8e7).map(m => [m[0], fecha(TP + m[0] * 864e5)])].map(([d, t]) => `<button class="btn" type="button" data-d="${d}">${t}</button>`).join('')}</div>
+    <p>No es siquiera el siguiente acercamiento ni el más cercano: se aproxima un poco más en noviembre de 2029 y en septiembre de 2037. El año 2036 se hizo famoso por otra razón.</p>
+    <h4>¿Por qué se temía 2036?</h4><p>Antes de medirlo con radar, nadie sabía por qué punto exacto pasaría en 2029, y la Tierra convierte un error de pocos kilómetros en uno de millones. Mueve el paso de 2029 y mira qué pasa siete años después:</p>
+    <input type="range" id="corr" min="-2000" max="2000" step="1" value="0" aria-label="Cambiar la distancia del paso de 2029">
+    <div class="res" id="ojo-r"></div>
+    <canvas id="ojo" width="700" height="260" aria-label="Distancia en 2036 según la distancia del paso de 2029"></canvas>
+    <div class="fechas"><button class="btn" type="button" id="b-ojo">Buscar el ojo de cerradura</button><button class="btn" type="button" id="b-real">Volver al paso real</button></div>
+    <p>Hay una sola rendija, ${nf(Math.abs(OJO))} km más cerca y de unos 400 metros de ancho, por la que chocaría el 13 de abril de 2036, siete años justos después. Es el <b>«ojo de cerradura»</b>. Hoy se conoce el paso de 2029 con un error de unos pocos kilómetros: la rendija queda lejísimos.</p>
+    <h4>Las dos vistas</h4><p>«Desde arriba» muestra las órbitas como son. En «Con la Tierra quieta» giramos junto con nuestro planeta: se ven los lazos que dibuja Apophis y cómo cada vez que se acerca lo hace en otro lugar.</p>
+    <div class="note"><b>Qué es calculado aquí:</b> el camino de 2029 a 2037, sumando la gravedad del Sol, los planetas y la Luna desde un vector de JPL Horizons del 14 abr 2029. En las 9 fechas que comparamos con JPL difiere menos de 6 000 km (0,01 %). El ojo de cerradura sale de 104 trayectorias iguales, moviendo solo la distancia del paso de 2029; no se cuenta el leve empuje de la luz del Sol (efecto Yarkovsky).</div>
+    <p class="src">Fuentes: <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons (solución 220)</a> · <a href="https://www.nasa.gov/missions/asteroids/nasa-analysis-earth-is-safe-from-asteroid-apophis-for-100-plus-years/" target="_blank" rel="noopener">NASA · sin riesgo por 100 años</a> · <a href="https://www.esa.int/Space_Safety/Planetary_Defence/Apophis_impact_ruled_out_for_the_first_time" target="_blank" rel="noopener">ESA · impacto descartado</a></p>`;
+  $('dist').onclick = e => { const r = e.target.getBoundingClientRect(); ir36(e.target._x((e.clientX - r.left) / r.width * e.target.width)); };
+  document.querySelectorAll('#c-b [data-d]').forEach(b => b.onclick = () => ir36(+b.dataset.d));
+  $('corr').value = corr; $('corr').oninput = e => { corr = +e.target.value; pintaOjo(); };
+  $('b-ojo').onclick = () => { const a = corr, t0 = performance.now(); (function f(n){ const u = Math.min(1, (n - t0) / 1800), k = 1 - Math.pow(1 - u, 3); corr = a + (OJO - a) * k; $('corr') && ($('corr').value = corr, pintaOjo()); if (u < 1 && $('corr')) requestAnimationFrame(f); })(t0); };
+  $('b-real').onclick = () => { corr = 0; $('corr').value = 0; pintaOjo(); };
+  pintaOjo();
+}
+function ir36(d){ d36 = Math.max(0, Math.min(D1, d)); $('slider').value = d36; draw36(); }
+document.querySelectorAll('#v36 [data-g]').forEach(b => b.onclick = () => { giro = b.dataset.g === '1'; document.querySelectorAll('#v36 [data-g]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw36(); });
 const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
 function pasoCard(){
   $('c-k').textContent = '99942 Apophis'; $('c-t').textContent = 'Más cerca que los satélites';
@@ -419,22 +519,25 @@ function pasoCard(){
     <div class="note">Camino calculado aquí como una hipérbola alrededor de la Tierra ajustada a dos posiciones de JPL Horizons; queda a unos 10 km del valor publicado (38 012 km del centro). La Luna está en su lugar real (Astronomy Engine). La forma de la roca es aproximada y aquí se ve a su tamaño real solo en la vista «Desde Apophis».</div>
     <p class="src">Fuentes: <a href="https://science.nasa.gov/solar-system/asteroids/apophis-facts/" target="_blank" rel="noopener">NASA · Apophis</a> · <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a> · <a href="https://www.aanda.org/articles/aa/full_html/2026/05/aa58974-26/F5.html" target="_blank" rel="noopener">A&amp;A 2026 · parámetros del encuentro</a> · <a href="https://science.nasa.gov/solar-system/asteroids/apophis-exploration/" target="_blank" rel="noopener">NASA · OSIRIS‑APEX</a></p>`;
 }
-$('c-min').onclick = () => $('card').classList.toggle('min');
+$('c-min').onclick = () => { $('card').classList.toggle('min'); draw36(); };
 
 /* ---------- pestañas ---------- */
 function setTab(t){
   tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
-  $('gl').hidden = t !== 'paso'; $('map').hidden = t !== 'mapa'; $('orb').hidden = t !== 'orbita';
+  $('gl').hidden = t !== 'paso'; $('map').hidden = t !== 'mapa'; $('orb').hidden = t !== 'orbita' && t !== '2036'; $('v36').hidden = t !== '2036';
+  $('tt-k').textContent = t === '2036' ? 'De abril de 2029 a diciembre de 2037' : 'Viernes 13 de abril de 2029'; $('tt-h').textContent = t === '2036' ? 'Apophis vuelve en 2036' : 'Apophis pasa junto a la Tierra';
   $('views').hidden = t !== 'paso';
-  $('r-l3').textContent = t === 'orbita' ? 'Distancia Tierra–Apophis' : 'Sobre la superficie'; $('r-l1').textContent = t === 'orbita' ? 'Fecha' : 'Hora (UTC)';
+  const L = t === '2036' ? ['Fecha', 'Su luz tarda', 'Hasta la Tierra', 'Lejanía (2029 = 1)', 'Brillo'] : [t === 'orbita' ? 'Fecha' : 'Hora (UTC)', 'En Ecuador', t === 'orbita' ? 'Distancia Tierra–Apophis' : 'Sobre la superficie', 'Velocidad', 'Hasta la Luna'];
+  L.forEach((x, i) => $('r-l' + (i + 1)).textContent = x);
   for (const el of [$('r-ec'), $('r-v'), $('r-moon')]) el.parentElement.hidden = t === 'orbita';
-  $('ev').hidden = t === 'orbita';
-  if (t === 'orbita'){ $('slider').min = -400; $('slider').max = 800; $('slider').step = 1; $('slider').value = orbDays; orbitCard(); drawOrbit(); }
+  $('ev').hidden = t === 'orbita' || t === '2036'; $('speed').hidden = t === 'orbita' || t === '2036';
+  if (t === '2036'){ $('slider').min = 0; $('slider').max = Math.floor(D1); $('slider').step = 1; $('slider').value = d36; card36(); draw36(); }
+  else if (t === 'orbita'){ $('slider').min = -400; $('slider').max = 800; $('slider').step = 1; $('slider').value = orbDays; orbitCard(); drawOrbit(); }
   else { $('slider').min = T0; $('slider').max = T1; $('slider').step = 30; $('slider').value = T; if (t === 'mapa'){ cityCard(); drawMap(); } else pasoCard(); }
-  history.replaceState(null, '', '#' + t);
+  $('card').scrollTop = 0; history.replaceState(null, '', '#' + t);
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-$('slider').addEventListener('input', e => { if (tab === 'orbita'){ orbDays = +e.target.value; drawOrbit(); } else { T = +e.target.value; } });
+$('slider').addEventListener('input', e => { if (tab === 'orbita'){ orbDays = +e.target.value; drawOrbit(); } else if (tab === '2036'){ d36 = +e.target.value; draw36(); } else { T = +e.target.value; } });
 
 /* ---------- bucle ---------- */
 let last = performance.now(), lastMap = 0;
@@ -442,6 +545,7 @@ function frame(now){
   requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing){
     if (tab === 'orbita'){ orbDays += dt * 40; if (orbDays > 800) orbDays = -400; $('slider').value = orbDays; drawOrbit(); }
+    else if (tab === '2036'){ d36 += dt * 110; if (d36 >= D1){ d36 = D1; playing = false; $('play').textContent = '▶ Reproducir'; } $('slider').value = d36; draw36(); }
     else { setT(T + dt * speed); if (T >= T1){ playing = false; $('play').textContent = '▶ Reproducir'; } }
   }
   if (tab === 'paso'){
@@ -459,10 +563,10 @@ function frame(now){
 }
 { const c = camFor('cerca'); camera.position.copy(c.p); controls.target.copy(c.t); }
 resize();
-const h0 = location.hash.slice(1); setTab(['paso', 'mapa', 'orbita'].includes(h0) ? h0 : 'paso');
+const h0 = location.hash.slice(1); setTab(['paso', 'mapa', 'orbita', '2036'].includes(h0) ? h0 : 'paso');
 requestAnimationFrame(frame);
 $('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
-window.apophis = { apoState, seen, setT, setTab, setView, moonMin, get T(){ return T; } };
+window.apophis = { apoState, seen, setT, setTab, setView, moonMin, get T(){ return T; }, MINS, M36, sep36, mag36, ir36, en2036, OJO };
 </script>
 </body>
 </html>
