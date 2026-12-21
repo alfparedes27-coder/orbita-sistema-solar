@@ -85,7 +85,7 @@ details.g summary span{color:var(--faint);font:500 12px var(--f-data)}
 <body>
 <canvas id="gl" tabindex="0" aria-label="Globo 3D de Marte con los sitios de aterrizaje"></canvas>
 <div class="top">
-  <a class="back panel" href="../">← Simulaciones</a>
+  <a class="back panel" href="../../#marte">← Marte</a>
   <div class="title panel"><div class="kick">Mapa interactivo</div><h1>Robots en Marte</h1></div>
   <div class="legend panel">
     <span><i class="dot" style="background:var(--ok)"></i>Funcionando</span>
@@ -456,5 +456,11 @@ requestAnimationFrame(loop);
 const hs=location.hash.slice(1).split('/'), start=SITES.find(s=>s.id===hs[0]); if(start){ select(start); if(hs[1]==='rover') abrirRover(start.id); }
 window.__mm={select,SITES};
 </script>
+<script>/* Regreso al mapa: si se entró con #<sitio>, el mapa vuelve a ese sitio */
+(function(){var a=document.querySelector('a.back');if(!a)return;var d=a.getAttribute('href'),t=a.textContent;
+function act(){var id=location.hash.slice(1).split('/')[0];
+  if(/^[a-z0-9_-]+$/i.test(id)){a.setAttribute('href','../../#marte='+id);a.textContent='← Marte';}
+  else{a.setAttribute('href',d);a.textContent=t;}}
+act();addEventListener('hashchange',act);})();</script>
 </body>
 </html>

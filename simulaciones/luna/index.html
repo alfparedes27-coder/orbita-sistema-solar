@@ -95,7 +95,7 @@ details.g summary span{color:var(--faint);font:500 12px var(--f-data)}
 <body>
 <canvas id="gl" tabindex="0" aria-label="Globo 3D de la Luna con los sitios de alunizaje"></canvas>
 <div class="top">
-  <a class="back panel" href="../">← Simulaciones</a>
+  <a class="back panel" href="../../#luna">← La Luna</a>
   <div class="title panel"><div class="kick">Mapa interactivo · toda la Luna</div><h1>Misiones en la Luna</h1></div>
   <div class="legend panel">
     <span><i class="dot" style="background:#6fd3ff"></i>Con astronautas</span>
@@ -1238,5 +1238,11 @@ const [hId,hPart]=location.hash.slice(1).split('/'); const start=SITES.find(s=>s
 if(start){ select(start); if(hPart==='lrv' && LRVD[start.id]){ tab='lrv'; openCard(start); } if(hPart==='alunizaje' && INFO[start.id]){ tab='launch'; openCard(start); startAnim(INFO[start.id].prof); } if(hPart&&hPart.startsWith('3d-')) abrirRover(hPart.slice(3)); }
 window.__ml={select,SITES,startAnim:()=>startAnim(INFO.a11.prof),pose:(id,k,v)=>{ anim=null; const P=INFO[id].prof, r=setPose(P.td+k,P); if(v){ rcam.position.set(lm.position.x+14,lm.position.y+16,lm.position.z+26); rctl.target.copy(lm.position); rctl.autoRotate=false; } return r; }};
 </script>
+<script>/* Regreso al mapa: si se entró con #<sitio>, el mapa vuelve a ese sitio */
+(function(){var a=document.querySelector('a.back');if(!a)return;var d=a.getAttribute('href'),t=a.textContent;
+function act(){var id=location.hash.slice(1).split('/')[0];
+  if(/^[a-z0-9_-]+$/i.test(id)){a.setAttribute('href','../../#luna='+id);}
+  else{a.setAttribute('href',d);a.textContent=t;}}
+act();addEventListener('hashchange',act);})();</script>
 </body>
 </html>

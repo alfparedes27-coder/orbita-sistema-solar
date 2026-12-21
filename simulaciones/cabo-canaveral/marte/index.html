@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <canvas id="gl" tabindex="0" aria-label="Simulación 3D de la misión"></canvas>
 
 <div class="top">
-  <a class="back panel" href="../../">← Simulaciones</a>
+  <a class="back panel" href="../../../#sims=florida">← Florida</a>
   <div class="title panel"><div class="kick" id="kick">Cabo Cañaveral → Marte</div><h1>Rumbo a Marte</h1></div>
   <div class="missions panel" id="missions" role="group" aria-label="Misión"></div>
 </div>
@@ -758,5 +758,11 @@ selectMission(start); if(hPart==='llegada'){ jump(start.tEntry-600e3); setSpeed(
 requestAnimationFrame(loop);
 window.__mars={MISSIONS,get mis(){return mis;},jump,setSpeed,setView,get simT(){return simT;}};
 </script>
+<script>/* Regreso al mapa: si se entró con #<sitio>, el mapa vuelve a ese sitio */
+(function(){var a=document.querySelector('a.back');if(!a)return;var d=a.getAttribute('href'),t=a.textContent;
+function act(){var id=location.hash.slice(1).split('/')[0];
+  if(/^[a-z0-9_-]+$/i.test(id)){a.setAttribute('href','../../../#marte='+id);a.textContent='← Marte';}
+  else{a.setAttribute('href',d);a.textContent=t;}}
+act();addEventListener('hashchange',act);})();</script>
 </body>
 </html>

@@ -2392,7 +2392,7 @@ function pickCountry(key){
   const cx = (x0+x1)/2 + (key==='ecuador'?2:0), cy = (y0+y1)/2 + (key==='texas'?6:0), w = Math.max(x1-x0, y1-y0)*(key==='kazajistan'?1.12:1.35);
   animViewBox([cx-w/2, cy-w/2, w, w]);
   $('sm-svg').setAttribute('class', 'zoomed z-' + key); $('sm-hint').hidden = true;
-  $('sm-kind').textContent = c.area + ' · ' + list.length + ' simulación' + (list.length===1?'':'es');
+  $('sm-kind').textContent = c.area + ' · ' + list.length + (list.length===1 ? ' simulación' : ' simulaciones');
   $('sm-title').textContent = c.name;
   $('sm-list').innerHTML = `<p>${c.blurb}</p>` + list.map(x=>`
     <a class="vtile" href="${simHref(x)}" target="${SIM_TARGET}" rel="noopener" data-sim="${x.id}">
@@ -2575,6 +2575,17 @@ async function openMoonSims(){
 }
 // enlace directo a un objeto: …/#ver=jwst
 { const id = new URLSearchParams(location.hash.slice(1)).get('ver'); if (id && byId[id]) setTimeout(() => flyTo(byId[id]), 1200); }
+// enlaces de regreso desde las simulaciones: reabren el lugar desde el que se entró
+//   …/#sims  ·  …/#sims=florida (ecuador, florida, texas, kazajistan)  ·  …/#marte  ·  …/#marte=m2020  ·  …/#luna  ·  …/#luna=a11
+{ const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.has('sims') || hp.has('marte') || hp.has('luna')) setTimeout(async () => {
+    try {
+      if (hp.has('sims')) { await openSims(); const k = hp.get('sims'); if (k && COUNTRY[k]) pickCountry(k); }
+      else if (hp.has('marte')) { await openMarsSims(); const k = hp.get('marte'); if (k && MARS_SITES.some(x => x.id === k)) pickMars(k); }
+      else { await openMoonSims(); const k = hp.get('luna'); if (k && MOON_SITES.some(x => x.id === k)) pickMoon(k); }
+      history.replaceState(null, '', location.pathname + location.search);   // para que recargar no vuelva a abrirlo
+    } catch (e) { console.warn('No se pudo reabrir el lugar desde el enlace', e); }
+  }, 1200); }
 window.__orb = { flyTo:(id, d) => flyTo(byId[id], d), byId, camera, CU, st };
 window.__marsMap = { moon: openMoonSims, pickMoon, open: openMarsSims, pick: pickMars, earth: () => { closeSims(); openSims(); } };
 $('sm-close').onclick = closeSims;
