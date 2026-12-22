@@ -81,6 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="chip" data-v="estrella" aria-pressed="true">1 · Un magnetar</button>
     <button class="chip" data-v="destellos">2 · Los destellos gigantes</button>
     <button class="chip" data-v="fuerza">3 · ¿Qué tan fuerte?</button>
+    <a class="chip" href="../pulsares/#magnetares" style="text-decoration:none">4 · Los 30, uno por uno →</a>
   </div>
 </div>
 <div class="ctl panel" id="ctl"><div class="rowx"><button class="chip" id="quake">⚡ Provocar un sismo estelar</button><span class="t" id="hud" style="min-width:0">Gira una vez cada 7,5 s (como SGR 1806‑20)</span></div></div>
@@ -195,7 +196,7 @@ const CARD = {
   fuerza: ['¿Qué tan fuerte?', `<h3>Veinte billones de veces un imán de refrigeradora</h3><p>Un imán de refrigeradora tiene unos 0,005 teslas. El campo de un magnetar llega a unos <b>100 000 millones de teslas</b>: unos 2 000 millones de veces más que el imán más fuerte que hemos construido.</p>
     <p>Con un campo así, los átomos se estiran como agujas y la luz se comporta de forma extraña. Ningún laboratorio puede imitarlo.</p>
     <p>Lo bueno: el más cercano está a miles de años luz. Según la NASA, un destello como el de 2004 habría dañado seriamente nuestra atmósfera si hubiera ocurrido a menos de unos 10 años luz; no hay ningún magnetar conocido tan cerca.</p>
-    <a class="next" href="../mas-alla/">Siguiente: <b>la Vía Láctea desde afuera</b> →</a>`],
+    <a class="next" href="../pulsares/#magnetares">Siguiente: <b>los 30 magnetares, uno por uno</b> →</a>`],
 };
 const COMMON = `<p class="src">Fuentes: <a href="https://www.doi.org/10.1038/NATURE03525" target="_blank" rel="noopener">Palmer et al. 2005 (Nature)</a> y <a href="https://www.nature.com/nature/journal/v434/n7037/full/nature03519.html" target="_blank" rel="noopener">Hurley et al. 2005 (Nature)</a>: destello de 2004; <a href="https://www.cfa.harvard.edu/news/blast-affected-earth-halfway-across-milky-way" target="_blank" rel="noopener">CfA · el destello que afectó la Tierra</a>; <a href="https://ui.adsabs.harvard.edu/abs/2020arXiv200510828B/abstract" target="_blank" rel="noopener">Bochenek et al. 2020 (Nature)</a> y <a href="https://www.nasa.gov/missions/chandra/nasa-missions-help-pinpoint-the-source-of-a-unique-x-ray-radio-burst/" target="_blank" rel="noopener">NASA · ráfaga de 2020</a>; <a href="https://www.doi.org/10.1088/0067-0049/212/1/6" target="_blank" rel="noopener">Catálogo de magnetares de McGill</a>.</p>`;
 let view = 'estrella';

@@ -19,6 +19,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - Luna y eclipses: [Astronomy Engine](https://github.com/cosinekitty/astronomy) (Don Cross, MIT).
 - `otro-cielo/`: [HYG Database 4.1](https://github.com/astronexus/HYG-Database) (David Nash, CC BY-SA 4.0); `estrellas.bin` y `cielo3d.json` son derivados y conservan esa licencia. `centro.bin` es una simulación propia.
 - `otras-luces/`: Haslam et al. 1982 (radio), HI4PI 2016 (hidrógeno), WISE/NASA/JPL-Caltech/UCLA e IRAS/NASA, 2MASS/IPAC/Caltech/UMass, ESA/Gaia/DPAC, ROSAT/MPE y NASA/DOE/Fermi LAT.
+- `pulsares/`: catálogo ATNF de púlsares (Manchester et al. 2005, v2.9.0 a través de Stellarium y la copia de PRESTO); `pulsares.json` une los dos y corrige periodos con la unidad equivocada. Magnetares: arXiv 2603.09608 y Kaspi y Beloborodov 2017.
 - `agujeros-negros/`: Gaia Collaboration, Mazeh et al. 2026 (arXiv 2612.04279) y las fuentes citadas en la página; mapa de Ecuador de Natural Earth (dominio público).
 - Estrellas y constelaciones: [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD), catálogo Hipparcos.
 - Gráficos 3D: [three.js](https://threejs.org) (MIT).
