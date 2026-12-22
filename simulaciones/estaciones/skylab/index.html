@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Skylab · 1973 – 1979</title>
+<meta name="description" content="Skylab, la primera estación espacial de EE. UU., en 3D: el despegue en que perdió su escudo y un panel, el parasol, la caminata que liberó el panel atascado, cómo era por dentro, las tres tripulaciones y su caída sobre Australia en 1979.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Skylab: escena 3D a pantalla completa; barra de momentos arriba; ficha a la derecha (abajo en el teléfono). */
+:root{--void:#03050a;--panel:rgba(9,12,20,.88);--line:#232b3f;--line2:#34405c;--ink:#ecebf2;--dim:#9aa0b5;--acc:#ffb547;--acc-ink:#1d1204;
+  --f-display:"Jost",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-data:"IBM Plex Mono",ui-monospace,monospace;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink);font:14px/1.5 var(--f-body)}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}a{color:#a9c8ff}
+.top{position:fixed;top:calc(10px + var(--top));left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;z-index:6;pointer-events:none}.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12.5px;padding:9px 11px}.back:hover{color:var(--ink)}
+.title{padding:7px 12px}.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.acts{display:flex;gap:4px;padding:5px;flex-wrap:wrap;max-width:min(860px,calc(100vw - 24px))}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12.5px;min-height:34px}
+.chip:hover{border-color:var(--line2)}.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+#card{position:fixed;right:12px;top:calc(122px + var(--top));bottom:calc(12px + var(--bot));width:380px;z-index:5;display:flex;flex-direction:column;overflow:hidden}
+.chead{display:flex;gap:8px;padding:12px 14px 4px}.chead h3{margin:3px 0 0;font:600 19px/1.2 var(--f-display)}
+.chead .x{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:7px;width:32px;height:32px;flex:none}
+.cbody{padding:4px 14px 16px;overflow:auto;flex:1;font-size:13.2px;line-height:1.55}.cbody p{margin:7px 0}.cbody .lead{font-size:14px;color:#dcdbe6}
+.cbody h4{margin:14px 0 3px;font:600 13.5px var(--f-display);color:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
+.kv span{color:var(--dim)}.kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:10px 0}.src{font-size:12px;color:var(--dim)}
+table.m{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}table.m td,table.m th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}table.m th{color:var(--dim);font-weight:500}
+.spots{display:grid;gap:4px;margin:8px 0}.spots button{text-align:left;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:8px;padding:7px 10px}.spots button[aria-current=true]{border-color:var(--acc)}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font:500 11.5px var(--f-body);color:#e6e9f5;text-shadow:0 0 4px #000,0 0 8px #000;transform:translate(-50%,-50%)}
+.lb.n{width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:600 11.5px var(--f-display);display:grid;place-items:center;text-shadow:none;pointer-events:auto;cursor:pointer;border:2px solid #0008}
+#tl{position:fixed;left:12px;bottom:calc(12px + var(--bot));z-index:6;padding:8px 12px;max-width:min(560px,calc(100vw - 420px))}
+#tl b{font:600 13px var(--f-display);color:var(--acc)}#tl span{display:block;font-size:12.5px;color:#dcdbe6;margin-top:2px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:var(--void);font:600 14px var(--f-display);color:var(--dim);transition:opacity .6s}
+@media (max-width:860px){#card{top:auto;left:12px;right:12px;width:auto;max-height:42vh}#card.min .cbody{display:none}
+  #tl{max-width:none;right:12px;bottom:auto;top:calc(160px + var(--top))}.title h1{font-size:15px}.acts .chip{font-size:12px;padding:5px 8px}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Skylab en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
+<div id="labels"></div>
+<div id="loading">Armando Skylab…</div>
+<div class="top">
+  <a class="back panel" href="../">← Estaciones</a>
+  <div class="title panel"><div class="kick">Estación 04 · 1973 – 1979</div><h1>Skylab</h1></div>
+  <div class="acts panel" id="acts">
+    <button class="chip" data-m="fuera" aria-pressed="true">Por fuera</button>
+    <button class="chip" data-m="dentro">Por dentro</button>
+    <button class="chip" data-m="despegue">1 · Despegue dañado</button>
+    <button class="chip" data-m="parasol">2 · El parasol</button>
+    <button class="chip" data-m="caminata">3 · La caminata del panel</button>
+    <button class="chip" data-m="sombrilla">4 · La sombrilla doble</button>
+    <button class="chip" data-m="caida">5 · La caída (1979)</button>
+    <button class="chip" data-m="misiones">Tripulaciones</button>
+  </div>
+</div>
+<aside id="card" class="panel" aria-live="polite"><div class="chead"><div><div class="kick" id="c-kick"></div><h3 id="c-title"></h3></div><button class="x" id="c-min" type="button" aria-label="Minimizar la ficha">–</button></div><div class="cbody" id="c-body"></div></aside>
+<div id="tl" class="panel" hidden><b id="tl-t"></b><span id="tl-s"></span></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id), DEG = Math.PI/180, V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------- escena (1 unidad = 1 metro; eje de la estación = X; el Sol está hacia +Z) ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas:$('gl'), antialias:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#02040a');
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 5e7);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.minDistance = 2; controls.maxDistance = 3e7;
+scene.add(new THREE.HemisphereLight(0xbfd2ff, 0x1a1408, .55));
+const sun = new THREE.DirectionalLight(0xfff4e0, 3.2); sun.position.set(20, 30, 60); scene.add(sun);
+// estrellas de fondo
+{ const p = []; for (let i=0;i<4000;i++){ const u = Math.random()*2 - 1, t = Math.random()*Math.PI*2, r = 4e6; p.push(r*Math.sqrt(1 - u*u)*Math.cos(t), r*u, r*Math.sqrt(1 - u*u)*Math.sin(t)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0xffffff, size:1.4, sizeAttenuation:false }))); }
+// la Tierra, 435 km por debajo (radio real), para el fondo de las escenas en órbita
+const RE = 6371000, loader = new THREE.TextureLoader();
+const earthTex = loader.load('../../tex/tierra-dia.webp'); earthTex.colorSpace = THREE.SRGBColorSpace;
+const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 96), new THREE.MeshStandardMaterial({ map:earthTex, roughness:.9 }));
+earth.position.set(0, -(RE + 435000), 0); scene.add(earth);
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(RE*1.012, 96, 64), new THREE.MeshBasicMaterial({ color:0x6fa8ff, transparent:true, opacity:.12, side:THREE.BackSide })); atmo.position.copy(earth.position); scene.add(atmo);
+
+/* ---------- materiales ---------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const MT = { gold:std({ color:0xc9a24a, metalness:.85, roughness:.35 }), white:std({ color:0xe9e7e0, roughness:.6 }), alu:std({ color:0xc3c7cc, metalness:.8, roughness:.35 }),
+  dark:std({ color:0x2a2d31, roughness:.5, metalness:.3 }), black:std({ color:0x111214, roughness:.8 }), cells:std({ color:0x1d2c5a, metalness:.4, roughness:.3, side:THREE.DoubleSide, emissive:0x050a18 }),
+  orange:std({ color:0xd46a2a, roughness:.7, side:THREE.DoubleSide }), sail:std({ color:0xb8b2a2, roughness:.8, side:THREE.DoubleSide }), shield:std({ color:0xd9d8d2, roughness:.55, metalness:.2, side:THREE.DoubleSide }),
+  glass:new THREE.MeshPhysicalMaterial({ color:0x9fc7ff, transmission:.6, roughness:.1, transparent:true, opacity:.5 }), floor:std({ color:0x8a8f96, metalness:.6, roughness:.5, side:THREE.DoubleSide }),
+  inside:std({ color:0xd9d5c8, roughness:.8, side:THREE.BackSide }), fabric:std({ color:0xcfc6ad, roughness:.9, side:THREE.DoubleSide }), blue:std({ color:0x3a5c96, roughness:.7 }) };
+const mesh = (geo, mat, parent, p=[0,0,0], r=[0,0,0]) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); parent.add(m); return m; };
+const cylX = (r1, r2, L, mat, parent, x0, seg=48, open=false) => mesh(new THREE.CylinderGeometry(r2, r1, L, seg, 1, open), mat, parent, [x0 + L/2, 0, 0], [0, 0, -Math.PI/2]);
+// panel solar: rejilla de celdas sobre una placa
+function solarPanel(w, h){ const g = new THREE.Group(); mesh(new THREE.BoxGeometry(w, h, .04), MT.cells, g);
+  for (let i=1;i<6;i++) mesh(new THREE.BoxGeometry(.03, h, .05), MT.alu, g, [-w/2 + i*w/6, 0, 0]); mesh(new THREE.BoxGeometry(w, .05, .05), MT.alu, g); return g; }
+
+/* ---------- la estación (medidas de la NASA: taller orbital 14,6 m × 6,58 m; módulo de esclusa 5,36 m; adaptador 5,27 m × 3,05 m; ATM 3,35 m) ---------- */
+const S = new THREE.Group(); scene.add(S);
+const R = 3.29;
+const ows = cylX(R, R, 14.6, MT.gold, S, 0, 64);                     // taller orbital (la tercera etapa de un Saturno V)
+const domeA = mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI*2, 0, Math.PI/2), MT.gold, S, [0, 0, 0], [0, 0, Math.PI/2]); domeA.scale.set(.35, 1, 1);
+const iu = cylX(R, R, .91, MT.white, S, 14.6, 64);                    // anillo de instrumentos
+const amShroud = cylX(R, R, 1.6, MT.white, S, 15.51, 64);             // cubierta fija del módulo de esclusa
+const amTun = cylX(1.0, 1.0, 3.8, MT.gold, S, 17.1, 32);              // túnel de la esclusa
+const hatchEVA = mesh(new THREE.CylinderGeometry(.5, .5, .1, 24), MT.dark, S, [18.6, 0, -1.02], [Math.PI/2, 0, 0]);
+const mda = cylX(1.52, 1.52, 5.27, MT.white, S, 20.9, 48);            // adaptador de acoplamiento múltiple
+const port2 = mesh(new THREE.CylinderGeometry(.7, .7, .7, 24), MT.alu, S, [23.3, -1.85, 0]);
+// truss y montura del telescopio solar (ATM), encima del adaptador hacia el Sol
+const atm = new THREE.Group(); atm.position.set(23.4, 0, 3.6); S.add(atm);
+mesh(new THREE.CylinderGeometry(1.67, 1.67, 4.44, 8), MT.white, atm, [0, 0, 0], [Math.PI/2, 0, Math.PI/8]);
+mesh(new THREE.CylinderGeometry(1.0, 1.0, .3, 24), MT.dark, atm, [0, 0, 2.3], [Math.PI/2, 0, 0]);
+for (const s of [-1, 1]) for (const t of [-1, 1]) mesh(new THREE.CylinderGeometry(.06, .06, 2.6, 8), MT.alu, S, [23.4 + s*1.2, t*1.2, 2.0], [Math.PI/2 + t*.4, 0, s*.4]);
+const atmWings = new THREE.Group(); atmWings.position.set(23.4, 0, 6.0); S.add(atmWings);
+for (let k=0;k<4;k++){ const arm = new THREE.Group(); arm.rotation.z = Math.PI/4 + k*Math.PI/2; atmWings.add(arm);
+  mesh(new THREE.BoxGeometry(9.8, .08, .08), MT.alu, arm, [6.6, 0, 0]); const p = solarPanel(9.4, 2.4); p.position.set(6.8, 0, 0); arm.add(p); }
+// Apolo acoplada al puerto del frente
+const csm = new THREE.Group(); csm.position.set(26.17, 0, 0); S.add(csm);
+mesh(new THREE.ConeGeometry(1.95, 3.2, 48), MT.alu, csm, [1.6, 0, 0], [0, 0, Math.PI/2]);
+cylX(1.95, 1.95, 7.5, MT.white, csm, 3.2, 48); mesh(new THREE.ConeGeometry(1.25, 2.5, 32, 1, true), MT.dark, csm, [11.9, 0, 0], [0, 0, Math.PI/2]);
+// escudo contra micrometeoritos (solo en el despegue): ocho tiras alrededor del taller
+const shieldParts = [];
+for (let k=0;k<8;k++){ const sp = mesh(new THREE.CylinderGeometry(R + .12, R + .12, 13.6, 16, 1, true, k*Math.PI/4, Math.PI/4), MT.shield, S, [7.3, 0, 0], [0, 0, -Math.PI/2]); sp.userData.k = k; shieldParts.push(sp); }
+// paneles del taller: el 1 (+Y) quedó atascado; el 2 (−Y) se arrancó en el despegue
+function owsWing(side){ const w = new THREE.Group(); w.position.set(7.3, side*(R + .15), .3); S.add(w);
+  const beam = new THREE.Group(); w.add(beam); mesh(new THREE.BoxGeometry(9.8, .7, .5), MT.white, beam, [0, side*.35, 0]);
+  const panels = []; for (let i=0;i<3;i++){ const p = solarPanel(8.6, 3.4); p.position.set(0, side*(1.9 + i*3.45), 0); p.rotation.x = 0; beam.add(p); panels.push(p); }
+  return { w, beam, panels }; }
+const wing1 = owsWing(1), wing2 = owsWing(-1);
+// parasol (26 may 1973) y sombrilla de dos varas (6 ago 1973), del lado del Sol (+Z)
+const parasol = new THREE.Group(); parasol.position.set(7.0, 0, R + .25); S.add(parasol);
+const paraCloth = mesh(new THREE.PlaneGeometry(7.3, 6.7), MT.orange, parasol); const paraPole = mesh(new THREE.CylinderGeometry(.03, .03, 1, 8), MT.alu, parasol, [0, 0, -.5], [Math.PI/2, 0, 0]);
+const twin = new THREE.Group(); S.add(twin);
+const twinCloth = mesh(new THREE.PlaneGeometry(8.0, 7.3), MT.sail, twin, [6.6, 0, R + .7]);
+for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(.04, .04, 16.5, 8), MT.alu, twin, [10.5, s*2.3, R + .65], [0, 0, Math.PI/2 + s*.25]);
+// astronautas de la caminata
+function astro(){ const g = new THREE.Group(); mesh(new THREE.CapsuleGeometry(.28, .9, 6, 12), MT.white, g); mesh(new THREE.SphereGeometry(.24, 20, 14), MT.gold, g, [0, .78, .05]); mesh(new THREE.BoxGeometry(.5, .6, .25), MT.white, g, [0, .2, -.3]); return g; }
+const eva1 = astro(), eva2 = astro(); S.add(eva1, eva2); const evaPole = mesh(new THREE.CylinderGeometry(.03, .03, 7.6, 8), MT.alu, S, [0, 0, 0]);
+// ventanilla del comedor (para el exterior) y la «esclusa científica» del lado del Sol
+mesh(new THREE.CircleGeometry(.23, 24), MT.glass, S, [2.2, 0, -R - .01], [0, Math.PI, 0]);
+mesh(new THREE.BoxGeometry(.4, .4, .1), MT.dark, S, [7.0, 0, R + .06]);
+
+/* ---------- interior (corte): dos pisos dentro del taller ---------- */
+const IN = new THREE.Group(); S.add(IN); IN.visible = false;
+{ const wall = mesh(new THREE.CylinderGeometry(R - .08, R - .08, 14.4, 48, 1, true, -Math.PI/2, Math.PI), new THREE.MeshStandardMaterial({ color:0xd9d5c8, roughness:.8, side:THREE.DoubleSide }), IN, [7.3, 0, 0], [0, 0, -Math.PI/2]);
+  const grid = (x) => { const d = mesh(new THREE.CircleGeometry(R - .1, 48), MT.floor, IN, [x, 0, 0], [0, Math.PI/2, 0]); return d; };
+  grid(1.25); grid(3.3);                                                  // piso y techo de las cabinas (rejilla triangular)
+  mesh(new THREE.CylinderGeometry(.04, .04, 13, 8), MT.alu, IN, [7.8, 0, 0], [0, 0, Math.PI/2]);   // «poste de bombero» por el centro
+  // anillo de tanques de agua y casilleros en la parte de adelante
+  for (let k=0;k<10;k++){ const a = k/10*Math.PI*2; mesh(new THREE.CylinderGeometry(.33, .33, 1.4, 16), MT.alu, IN, [12.6, (R - .6)*Math.cos(a), (R - .6)*Math.sin(a)], [0, 0, Math.PI/2]); }
+  for (let k=0;k<24;k++){ const a = k/24*Math.PI*2; mesh(new THREE.BoxGeometry(1.6, .5, .4), MT.blue, IN, [10.6, (R - .35)*Math.cos(a), (R - .35)*Math.sin(a)], [a, 0, 0]); }
+  // ducha plegable (en el compartimento de adelante)
+  mesh(new THREE.CylinderGeometry(.5, .5, 1.9, 24, 1, true), MT.fabric, IN, [5.2, 1.6, -1.2], [0, 0, Math.PI/2]);
+  // cabinas: paredes radiales entre el piso y el techo
+  for (const a of [0, Math.PI/2, Math.PI, 1.5*Math.PI]) mesh(new THREE.PlaneGeometry(2.05, R - .1), MT.white, IN, [2.28, (R - .1)/2*Math.cos(a), (R - .1)/2*Math.sin(a)], [a, 0, 0]);
+  mesh(new THREE.BoxGeometry(.9, .7, .7), MT.white, IN, [1.7, -1.3, -1.3]);      // mesa del comedor
+  for (let k=0;k<3;k++) mesh(new THREE.BoxGeometry(1.8, .05, .8), MT.blue, IN, [2.2, .8 + k*.6, -1.5 + k*.2]);   // sacos de dormir
+  mesh(new THREE.TorusGeometry(.32, .04, 8, 24), MT.dark, IN, [1.9, 1.5, 1.5], [0, Math.PI/2, 0]);              // bicicleta
+  mesh(new THREE.CylinderGeometry(.35, .35, 1, 16), MT.alu, IN, [1.9, -1.5, 1.5], [0, 0, Math.PI/2]);         // baño
+}
+const SPOTS = [
+  ['El compartimento grande', V(8.5, 1.8, 1.4), 'Arriba, un espacio de unos 6,5 m de alto: allí hacían experimentos, se movían de un lado a otro y hasta corrían alrededor del anillo de casilleros. En total, el taller tenía 295 m³ habitables, más que una casa.'],
+  ['Tanques de agua y casilleros', V(12.6, -2.2, 1.2), 'Diez tanques de agua en anillo y decenas de casilleros: Skylab despegó con toda el agua, la comida y la ropa para las tres tripulaciones. No había naves de carga.'],
+  ['La ducha', V(5.2, 1.6, -1.2), 'Un tubo de tela que se subía desde el piso. El agua, sin gravedad, no caía: había que aspirarla con una manguera. Tardaba tanto en usarse que los astronautas la usaban poco.'],
+  ['El piso de rejilla', V(3.3, -2.4, .6), 'Una rejilla de triángulos de aluminio. Los zapatos tenían una pieza que encajaba en los triángulos para quedarse de pie sin flotar.'],
+  ['El comedor', V(1.8, -1.6, -1.2), 'Una mesa con apoyos para los pies y bandejas que calentaban la comida. Junto a ella, la única ventana grande para ver la Tierra.'],
+  ['Las cabinas para dormir', V(2.2, 1.4, -1.2), 'Tres cuartitos, uno por astronauta, con un saco de dormir sujeto a la pared. Como no hay arriba ni abajo, da igual cómo se pongan.'],
+  ['Bicicleta y experimentos médicos', V(1.9, 1.6, 1.6), 'Una bicicleta fija y una silla giratoria para estudiar cómo se adapta el cuerpo. Skylab demostró que con ejercicio se puede vivir meses en el espacio.'],
+  ['El baño', V(1.9, -1.6, 1.6), 'Funcionaba con corrientes de aire en lugar de agua. Las muestras se guardaban para que los médicos estudiaran el cuerpo de los astronautas.'],
+];
+
+/* ---------- etiquetas numeradas ---------- */
+const lbs = [];
+function lbl(text, pos, num, onClick){ const el = document.createElement('div'); el.className = 'lb' + (num ? ' n' : ''); el.textContent = num || text; if (num) el.title = text; if (onClick) el.onclick = onClick; $('labels').appendChild(el); const o = { el, pos, on:false }; lbs.push(o); return o; }
+const outsideLabels = [
+  ['Taller orbital', V(4, 0, -R - .3)], ['Módulo de esclusa', V(18.6, 0, -1.4)], ['Adaptador de acoplamiento', V(23.6, -1.7, -.6)],
+  ['Telescopio solar (ATM)', V(23.4, 0, 6.3)], ['Nave Apolo', V(30, 0, -2.1)], ['Panel 1 (el que se atascó)', V(7.3, 9, .5)],
+].map(([t, p]) => ({ ...lbl(t, p), group:'fuera' }));
+const insideLabels = SPOTS.map(([t, p], i) => ({ ...lbl(t, p, String(i + 1), () => spotCard(i)), group:'dentro' }));
+
+/* ---------- textos ---------- */
+const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+const src = a => `<p class="src">Fuentes: ${a.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</p>`;
+const NASA = [['NASA SP‑4012 · datos de Skylab','https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.48.htm'],['NASA · Skylab 2, la primera reparación','https://www.nasa.gov/history/skylab-2-first-repair-spacewalk/'],['NASA SP‑400 · Skylab, nuestra primera estación','https://www.nasa.gov/wp-content/uploads/static/history/SP-400/ch4.htm']];
+const CARDS = {
+ fuera:['La estación', 'Skylab', `<p class="lead">La primera estación espacial de Estados Unidos. Su cuerpo principal era la <b>tercera etapa de un cohete Saturno V</b> que ya no iba a ir a la Luna: en lugar de llenarla de combustible, la convirtieron en una casa de dos pisos y la lanzaron con el último Saturno V que voló.</p>
+   ${kv({'Despegue':'14 may 1973, Saturno V, plataforma 39A', 'Masa':'76 540 kg (90 610 kg con la Apolo)', 'Largo':'25,1 m (36 m con la Apolo)', 'Taller orbital':'14,6 m × 6,58 m · 295 m³ habitables', 'Órbita':'434 × 442 km · 50° · 93,4 min', 'Aire':'5 psi, 74 % oxígeno y 26 % nitrógeno', 'Ocupada':'171 días por 3 tripulaciones', 'En órbita':'2 249 días · 34 981 vueltas', 'Fin':'11 jul 1979, sobre el océano Índico y Australia'})}
+   <p>Partes: el <b>taller orbital</b> (la casa), el <b>módulo de esclusa</b> para salir a caminar, el <b>adaptador de acoplamiento</b> con dos puertos para la Apolo, y el <b>telescopio solar ATM</b> con sus cuatro paneles en forma de molino. El panel que ves a un lado es el único que le quedó al taller.</p>
+   <div class="note">Modelo a escala real con las medidas de la NASA; los detalles son simplificados. Prueba los momentos 1 a 5 en la barra de arriba.</div>${src(NASA)}`],
+ dentro:['Por dentro', 'La casa en el cohete', `<p class="lead">El taller tenía dos pisos. Arriba, un compartimento enorme para experimentos; abajo, las cabinas de la tripulación: comedor, dormitorios, baño y una zona de ejercicio. Por primera vez, los astronautas tenían espacio para moverse… y una ducha.</p>
+   <p>Toca los números o la lista:</p><div class="spots">${SPOTS.map(([t], i) => `<button type="button" data-spot="${i}">${i + 1} · ${t}</button>`).join('')}</div>
+   <div class="note">Corte simplificado: la distribución es la real (cabinas abajo, compartimento grande arriba, tanques de agua en anillo), los muebles son representaciones.</div>`],
+ despegue:['Momento 1 · 14 may 1973', 'El despegue dañado', `<p class="lead">A los 63 segundos del despegue, el aire que pasaba a toda velocidad arrancó el <b>escudo contra micrometeoritos</b>, que también servía de sombrilla. Al soltarse se llevó el panel solar 2 y una tira de metal dejó atascado el panel 1.</p>
+   ${kv({'Despegue':'14 may 1973, 17:30 UTC', 'Problema':'a los 63 s, en plena subida', 'Paneles del taller':'uno perdido y otro atascado', 'Temperatura adentro':'hasta 52 °C'})}
+   <p>Skylab llegó a la órbita con muy poca electricidad y recalentándose al Sol. La primera tripulación tuvo que esperar 10 días en Tierra mientras los ingenieros inventaban cómo salvarla.</p>${src(NASA)}`],
+ parasol:['Momento 2 · 26 may 1973', 'El parasol', `<p class="lead">La primera tripulación (Conrad, Kerwin y Weitz) llegó el 25 de mayo. Al día siguiente, desde adentro, sacaron por la pequeña <b>esclusa científica</b> del lado del Sol un parasol plegado con varas como de caña de pescar, y lo abrieron sobre la estación.</p>
+   ${kv({'Tamaño':'unos 7,3 × 6,7 m', 'Resultado':'la temperatura bajó a niveles cómodos'})}
+   <p>Así pudieron empezar a vivir y trabajar adentro.</p>${src(NASA)}`],
+ caminata:['Momento 3 · 7 jun 1973', 'La caminata que salvó el panel', `<p class="lead">El día 14 de su misión, Pete Conrad y Joe Kerwin salieron por el módulo de esclusa. Armaron una vara de 5 piezas, de unos 7,6 m, con unas tijeras de cortar metal en la punta, y cortaron la tira que sujetaba el panel 1.</p>
+   <p>El panel se abrió solo un poco: su bisagra se había congelado. Conrad se enganchó a una cuerda atada al panel, se puso de pie y tiró con la espalda: la bisagra cedió de golpe y el panel se abrió por completo. Skylab recuperó la electricidad que necesitaba.</p>${src(NASA)}`],
+ sombrilla:['Momento 4 · 6 ago 1973', 'La sombrilla de dos varas', `<p class="lead">El parasol se iba gastando con el Sol. La segunda tripulación (Bean, Garriott y Lousma) salió a caminar y armó encima una sombrilla más resistente, sujeta con dos varas largas desde la zona del telescopio.</p>${src(NASA)}`],
+ caida:['Momento 5 · 11 jul 1979', 'La caída', `<p class="lead">Skylab debía durar unos 10 años, pero el Sol tuvo una actividad muy alta, el aire de arriba se infló y la frenó. El transbordador espacial, que iba a subirla, no estaba listo. Al final la NASA la hizo girar para que cayera sobre todo en el mar.</p>
+   ${kv({'Fecha':'11 jul 1979, 16:37 UTC', 'Vuelta':'la n.º 34 981', 'Restos':'océano Índico y Australia Occidental', 'Daños':'ninguno a personas'})}
+   <p>Algunas piezas cayeron cerca del pueblo de <b>Esperance</b>, en Australia, que le puso a la NASA una multa de 400 dólares por tirar basura. Nadie la pagó hasta 2009, cuando un locutor de radio de California juntó el dinero con sus oyentes.</p>
+   <div class="note">En el globo, la línea es un trazo aproximado de la última pasada; el punto rojo es Esperance.</div>${src([['NASA · 40 años de la reentrada de Skylab','https://www.nasa.gov/history/40-years-ago-skylab-reenters-earths-atmosphere/'],['Space.com · La multa de Esperance','https://www.space.com/skylab-space-station-fall-40-years.html']])}`],
+ misiones:['Las tres tripulaciones', 'Quién vivió en Skylab', `<table class="m"><tr><th>Misión</th><th>Tripulación</th><th>Fechas</th><th>Días</th></tr>
+   <tr><td><b>Skylab 2</b></td><td>Pete Conrad, Joseph Kerwin, Paul Weitz</td><td>25 may – 22 jun 1973</td><td>28</td></tr>
+   <tr><td><b>Skylab 3</b></td><td>Alan Bean, Owen Garriott, Jack Lousma</td><td>28 jul – 25 sep 1973</td><td>59,5</td></tr>
+   <tr><td><b>Skylab 4</b></td><td>Gerald Carr, Edward Gibson, William Pogue</td><td>16 nov 1973 – 8 feb 1974</td><td>84</td></tr></table>
+   <p>Todos subieron en un cohete <b>Saturno IB</b> dentro de una nave Apolo. Skylab 2 reparó la estación; Skylab 3 llevó a las arañas <b>Anita y Arabella</b>, que aprendieron a tejer su telaraña sin gravedad (un experimento de una estudiante); Skylab 4 fotografió el <b>cometa Kohoutek</b> y estableció el récord de 84 días en el espacio.</p>
+   <p>Con el telescopio ATM estudiaron el Sol como nunca antes: sus fulguraciones y los «agujeros coronales», de donde sale el viento solar más rápido.</p>${src([['NASA SP‑4012','https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.48.htm']])}`],
+};
+function card(id){ const [k, t, h] = CARDS[id]; $('c-kick').textContent = k; $('c-title').textContent = t; $('c-body').innerHTML = h; $('c-body').scrollTop = 0; $('card').classList.remove('min'); }
+function spotCard(i){ const [t, p, txt] = SPOTS[i]; card('dentro'); $('c-title').textContent = t; $('c-body').querySelector('.lead').innerHTML = txt;
+  $('c-body').querySelectorAll('[data-spot]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.spot === i))); fly(p.clone().add(V(-1.5, 0, -6.5)), p, 1.2); }
+$('c-body').addEventListener('click', e => { const b = e.target.closest('[data-spot]'); if (b) spotCard(+b.dataset.spot); });
+$('c-min').onclick = () => $('card').classList.toggle('min');
+
+/* ---------- estados de la estación ---------- */
+function setConfig({ shield=false, w1=1, w2=false, para=true, twinS=false, csmOn=true, astros=false, inside=false }){
+  shieldParts.forEach(s => { s.visible = shield; s.position.set(7.3, 0, 0); s.rotation.set(0, 0, -Math.PI/2); });
+  wing1.panels.forEach((p, i) => p.position.set(0, (1.9 + i*3.45*w1), 0)); wing1.beam.rotation.x = (1 - Math.min(1, w1*1.6))*-1.45;
+  wing1.w.visible = true; wing2.w.visible = w2; wing2.w.position.set(7.3, -(R + .15), .3); wing2.w.rotation.set(0, 0, 0);
+  parasol.visible = para; parasol.scale.set(1, 1, 1); twin.visible = twinS; csm.visible = csmOn; eva1.visible = eva2.visible = evaPole.visible = astros;
+  IN.visible = inside; for (const m of [ows, domeA, iu, amShroud]) m.material = inside ? cut : MT.gold; iu.material = amShroud.material = inside ? cut : MT.white;
+  parasol.visible = para && !inside; twin.visible = twinS && !inside; wing1.w.visible = !inside; atmWings.visible = !inside;
+}
+const cut = new THREE.MeshStandardMaterial({ color:0xc9a24a, metalness:.6, roughness:.4, transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide });
+
+/* ---------- cámara ---------- */
+let flight = null;
+function fly(pos, target, secs=2.2){ flight = { t0:performance.now(), ms:secs*1000, p0:camera.position.clone(), p1:pos.clone(), a0:controls.target.clone(), a1:target.clone() }; }
+function stepFly(now){ if (!flight) return; const u = Math.min(1, (now - flight.t0)/flight.ms), e = u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+  camera.position.lerpVectors(flight.p0, flight.p1, e); controls.target.lerpVectors(flight.a0, flight.a1, e); if (u >= 1) flight = null; }
+
+/* ---------- escenas animadas ---------- */
+let scn = null, mode = 'fuera';
+const tl = (t, s) => { $('tl').hidden = false; $('tl-t').textContent = t; $('tl-s').textContent = s; };
+const debris = [];
+const SCENES = {
+  despegue(){ setConfig({ shield:true, w1:0, w2:true, para:false, csmOn:false }); fly(V(-14, -22, 18), V(9, 0, 0));
+    const v = shieldParts.map(() => V((Math.random() - .5)*2, (Math.random() - .5)*6, (Math.random() - .2)*6));
+    return (t) => {
+      if (t < 3) tl('T+60 s', 'El Saturno V acelera por la atmósfera a más de 1 500 km/h. El escudo va pegado al taller.');
+      else { const k = t - 3; tl('T+63 s', 'El aire mete presión bajo el escudo y lo arranca. Se lleva el panel 2; una tira de metal deja atascado el panel 1.');
+        shieldParts.forEach((s, i) => { if (i === 1 || i === 2) return; s.position.set(7.3 + v[i].x*k*2 - k*k*1.5, v[i].y*k, v[i].z*k); s.rotation.x = k*.8*(i % 2 ? 1 : -1); s.rotation.y = k*.3; });
+        if (k > .6){ const q = k - .6; wing2.w.position.set(7.3 - q*q*3, -(R + .15) - q*5, .3 + q*2); wing2.w.rotation.set(q*.9, q*.5, -q*.4); }
+        shieldParts[1].rotation.z = -Math.PI/2 + Math.min(.15, k*.05); }
+      return t < 11; }; },
+  parasol(){ setConfig({ w1:0, w2:false, para:true, csmOn:true }); fly(V(4, -16, 22), V(7, 0, 2));
+    return (t) => { const k = Math.min(1, Math.max(0, (t - 1)/5)); parasol.scale.set(Math.max(.02, k), Math.max(.02, Math.min(1, k*1.4)), 1); parasol.position.z = R + .25 + (1 - k)*1.2;
+      tl('26 may 1973', k < 1 ? 'Desde adentro empujan el parasol plegado por la esclusa científica y se abren sus varas.' : 'El parasol queda abierto sobre el taller. Adentro la temperatura empieza a bajar.'); return t < 9; }; },
+  caminata(){ setConfig({ w1:0, w2:false, para:true, astros:true }); fly(V(-4, 18, 12), V(8, 5, 0));
+    eva1.position.set(14.8, 2.6, 1.2); eva2.position.set(15.6, 1.4, .8); evaPole.position.set(11.0, 3.0, .9); evaPole.rotation.set(0, 0, Math.PI/2 - .25);
+    return (t) => { let w = 0;
+      if (t < 3) tl('7 jun 1973', 'Conrad y Kerwin salen por la esclusa y arman una vara de unos 7,6 m con tijeras para cortar metal en la punta.');
+      else if (t < 6){ tl('El corte', 'Kerwin cierra las tijeras y corta la tira de metal. El panel se mueve solo un poco: la bisagra está congelada.'); w = .08; eva1.position.lerp(V(9.5, 4.2, 1.2), .02); }
+      else { tl('¡Se abre!', 'Conrad tira de una cuerda con la espalda, la bisagra cede de golpe y el panel se despliega por completo.'); w = Math.min(1, .08 + (t - 6)/3); }
+      setConfigWing(w); return t < 12; }; },
+  sombrilla(){ setConfig({ w1:1, w2:false, para:true, twinS:true }); fly(V(-6, -14, 24), V(8, 0, 3));
+    return (t) => { const k = Math.min(1, t/5); twin.scale.set(1, Math.max(.02, k), 1); tl('6 ago 1973', 'Bean, Garriott y Lousma arman sobre el parasol una sombrilla nueva sujeta con dos varas largas.'); return t < 8; }; },
+};
+function setConfigWing(w){ wing1.panels.forEach((p, i) => p.position.set(0, 1.9 + i*3.45*w, 0)); wing1.beam.rotation.x = (1 - Math.min(1, w*1.6))*-1.45; }
+
+/* ---------- la caída: globo con la última pasada ---------- */
+const GL = new THREE.Group(); scene.add(GL); GL.visible = false; const GR = 1000;
+const globe = new THREE.Mesh(new THREE.SphereGeometry(GR, 96, 64), new THREE.MeshStandardMaterial({ map:earthTex, roughness:.9 })); GL.add(globe);
+const ll = (lat, lon, r=GR*1.004) => { const u = (lon + 180)/360, c = Math.cos(lat*DEG); return V(-Math.cos(2*Math.PI*u)*c*r, Math.sin(lat*DEG)*r, Math.sin(2*Math.PI*u)*c*r); };
+{ // trazo aproximado: órbita de 50° que pasa por Esperance subiendo hacia el noreste
+  const pts = []; const lat0 = -33.86, lon0 = 121.89, inc = 50*DEG, u0 = Math.asin(Math.sin(lat0*DEG)/Math.sin(inc));
+  const lonAsc = lon0*DEG - Math.atan2(Math.cos(inc)*Math.sin(u0), Math.cos(u0));
+  for (let k=-70;k<=8;k+=.5){ const u = u0 + k*DEG, lat = Math.asin(Math.sin(inc)*Math.sin(u)), lon = lonAsc + Math.atan2(Math.cos(inc)*Math.sin(u), Math.cos(u)); pts.push(ll(lat/DEG, lon/DEG)); }
+  GL.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0xffb547 })));
+  const esp = new THREE.Mesh(new THREE.SphereGeometry(10, 16, 12), new THREE.MeshBasicMaterial({ color:0xff3b30 })); esp.position.copy(ll(lat0, lon0)); GL.add(esp);
+  GL.userData.esp = esp.position.clone(); }
+const espLabel = lbl('Esperance (Australia)', V()); espLabel.group = 'caida';
+
+/* ---------- modos ---------- */
+function setMode(m){
+  mode = m; document.querySelectorAll('#acts [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  card(m); $('tl').hidden = true; scn = null;
+  S.visible = m !== 'caida'; GL.visible = m === 'caida'; earth.visible = atmo.visible = m !== 'caida';
+  if (m === 'caida'){ GL.position.set(0, 0, 0); const e = GL.userData.esp; espLabel.pos.copy(e); fly(e.clone().normalize().multiplyScalar(GR*2.6).add(V(0, 300, 0)), V(0, 0, 0), 2.5); controls.minDistance = GR*1.1; return; }
+  controls.minDistance = 2;
+  if (m === 'fuera' || m === 'misiones'){ setConfig({ w1:1, para:true, twinS:true }); fly(V(-18, -26, 30), V(13, 0, 2)); }
+  else if (m === 'dentro'){ setConfig({ w1:1, inside:true, csmOn:false }); fly(V(4, 0, -17), V(7.3, 0, 0)); }
+  else { const f = SCENES[m](); scn = { f, t0:performance.now() }; }
+}
+document.querySelectorAll('#acts [data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
+
+/* ---------- bucle ---------- */
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const v3 = V();
+function frame(now){
+  requestAnimationFrame(frame); stepFly(now); controls.update();
+  if (scn){ const go = scn.f((now - scn.t0)/1000); if (!go) scn = null; }
+  if (mode === 'caida') sun.position.copy(camera.position); else sun.position.set(20, 30, 60);
+  renderer.render(scene, camera);
+  for (const o of lbs){ const g = o.group, show = (g === 'fuera' && (mode === 'fuera' || mode === 'misiones')) || (g === 'dentro' && mode === 'dentro') || (g === 'caida' && mode === 'caida');
+    if (!show){ if (o.on){ o.el.style.display = 'none'; o.on = false; } continue; }
+    v3.copy(o.pos); if (g !== 'caida') S.localToWorld(v3); v3.project(camera);
+    if (v3.z > 1){ o.el.style.display = 'none'; o.on = false; continue; }
+    o.el.style.display = ''; o.on = true; o.el.style.transform = `translate(${((v3.x + 1)/2*innerWidth).toFixed(1)}px,${((1 - v3.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-50%)`; }
+}
+for (const o of lbs) o.el.style.display = 'none';
+camera.position.set(-30, -40, 45); controls.target.set(13, 0, 2);
+const start = location.hash.slice(1); setMode(CARDS[start] ? start : 'fuera');
+requestAnimationFrame(frame);
+$('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
+window.skylab = { setMode, camera, controls };
+</script>
+</body>
+</html>
