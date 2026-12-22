@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La vida de las estrellas · Más allá</title>
+<meta name="description" content="Cómo nace, vive y muere una estrella según su masa, en el diagrama de Hertzsprung‑Russell con 20 estrellas reales (el Sol, Betelgeuse, Sirio B, Rigel, Próxima…) y ejemplos de cada etapa: Orión, las Pléyades, la Nebulosa del Anillo, el Cangrejo y el agujero negro de Cygnus X‑1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffd678; --acc-ink:#1d1505; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+.ex{display:grid;gap:5px;margin:6px 0}
+.ex button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.45}
+.ex button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,214,120,.07)}
+.ex .n{font:600 11px var(--f-data);color:var(--acc);padding-top:2px}
+.ex b{font-family:var(--f-display);font-size:13.5px}
+.ex a{color:var(--eq);font-size:12px}
+.presets{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.presets .chip{padding:3px 8px;font-size:11.5px}
+.next{display:block;margin:10px 0 0;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none}
+@media (max-width:900px){.card{height:32vh}.ctl{bottom:calc(32vh + 22px + var(--bot))}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Vía Láctea</a>
+  <div class="title panel"><div class="kick">Más allá · las estrellas</div><h1>Cómo nace, vive y muere una estrella</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="vida" aria-pressed="true">1 · Elige una estrella</button>
+    <button class="chip" data-v="ejemplos">2 · Ejemplos reales</button>
+    <button class="chip" data-v="destinos">3 · ¿Cómo termina?</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx"><button class="chip" id="play">▶ Vivir</button><span>Masa</span><input type="range" id="mass" min="-1" max="1.6" step="0.01" value="0"><span class="t" id="ml">1 Sol</span></div>
+  <div class="presets" id="presets"><button class="chip" data-m="0.12">Próxima (0,12)</button><button class="chip" data-m="1">El Sol (1)</button><button class="chip" data-m="2.06">Sirio A (2)</button><button class="chip" data-m="18">Betelgeuse (~18)</button><button class="chip" data-m="40">Gigante (40)</button></div>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">Elige una estrella</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+// estrellas reales: temperatura (K), luminosidad (Soles), radio (Soles), masa (Soles), id en el mapa
+const STARS = [
+  ['Sol', 5772, 1, 1, 1, 'sol', 'vive: a mitad de su vida'],
+  ['Próxima Centauri', 3042, .0016, .15, .12, 'proxima', 'enana roja: vivirá billones de años'],
+  ['Alfa Centauri A', 5790, 1.52, 1.22, 1.1, 'alfacen'], ['Alfa Centauri B', 5260, .5, .86, .91],
+  ['Sirio A', 9940, 25.4, 1.71, 2.06, 'sirio'], ['Sirio B', 25000, .056, .0084, 1.02, 'sirio', 'enana blanca: el tamaño de la Tierra'],
+  ['Vega', 9602, 40, 2.36, 2.1, 'vega'], ['Procyon A', 6530, 6.9, 2.05, 1.5, 'procion'], ['Procyon B', 7740, .00049, .012, .6, 'procion', 'enana blanca'],
+  ['40 Eridani B', 16500, .013, .014, .57, null, 'enana blanca'],
+  ['Arturo', 4286, 170, 25, 1.1, 'arturo', 'gigante roja'], ['Aldebarán', 3900, 439, 45, 1.2, null, 'gigante roja'],
+  ['Polaris', 6015, 1260, 37.5, 5.4, 'polaris', 'supergigante amarilla'], ['Altair', 7700, 10.6, 1.8, 1.8, 'altair'],
+  ['Betelgeuse', 3600, 100000, 764, 18, 'betelgeuse', 'supergigante roja: explotará'], ['Antares', 3660, 75900, 680, 12],
+  ['Rigel', 12100, 120000, 79, 21, null, 'supergigante azul'], ['Deneb', 8500, 196000, 203, 19], ['Spica', 22400, 20500, 7.5, 11],
+  ['Estrella de Barnard', 3134, .0035, .19, .16, 'barnard', 'enana roja'] ];
+// ---------- modelo simplificado de la vida de una estrella según su masa ----------
+const tMS = M => 10 * Math.pow(M, -2.5);              // miles de millones de años en la secuencia principal (aprox.)
+const Lms = M => M < .43 ? .23 * Math.pow(M, 2.3) : M < 2 ? Math.pow(M, 4) : M < 55 ? 1.4 * Math.pow(M, 3.5) : 32000 * M;
+const Rms = M => M < 1 ? Math.pow(M, .8) : Math.pow(M, .57);
+const Teff = (L, R) => 5772 * Math.pow(L / (R * R), .25);
+function track(M){ // puntos (T, L, edad relativa, etapa)
+  const L0 = Lms(M), R0 = Rms(M), T0 = Teff(L0, R0), t = tMS(M), P = [];
+  if (M < .5){ P.push([T0, L0, 0, 'Secuencia principal: quema hidrógeno muy despacio']); P.push([T0 * 1.05, L0 * 1.6, t, 'Sigue en la secuencia principal (el universo aún no ha vivido tanto)']); return { P, end: 'roja', t }; }
+  P.push([T0, L0, 0, 'Nace: secuencia principal, quema hidrógeno en el centro']);
+  P.push([T0 * .93, L0 * 1.9, t * .9, 'Se acaba el hidrógeno del centro']);
+  if (M <= 8){
+    P.push([Math.min(T0 * .8, 5200), L0 * 2.2, t * .97, 'Subgigante: el núcleo se encoge, la envoltura se hincha']);
+    P.push([3800, 2500 * Math.pow(M, .4), t * 1.07, 'Gigante roja: quema hidrógeno alrededor del núcleo']);
+    P.push([5000, 50 * Math.pow(M, .5), t * 1.08, 'Quema helio en el centro (carbono y oxígeno)']);
+    P.push([3300, 5000 * Math.pow(M, .6), t * 1.1, 'Gigante de la rama asintótica: pierde sus capas']);
+    P.push([40000, 4000 * Math.pow(M, .6), t * 1.1001, 'Nebulosa planetaria: el núcleo caliente queda al descubierto']);
+    P.push([30000, .05, t * 1.11, 'Enana blanca: se enfría por miles de millones de años']);
+    P.push([6000, .0003, t * 1.11 + 8, 'Enana blanca fría']);
+    return { P, end: 'blanca', t };
+  }
+  P.push([Math.max(3500, T0 * .35), L0 * 2.2, t * 1.05, 'Supergigante: quema helio, carbono, neón, oxígeno, silicio…']);
+  P.push([3500, L0 * 2.4, t * 1.1, M > 25 ? 'El núcleo de hierro colapsa: agujero negro' : 'El núcleo de hierro colapsa: supernova']);
+  return { P, end: M > 25 ? 'negro' : 'neutrones', t };
+}
+// color aproximado de un cuerpo negro según su temperatura
+function tColor(T){ const t = Math.max(2500, Math.min(40000, T)) / 100; let r, g, b;
+  r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -.1332); g = t <= 66 ? 99.47 * Math.log(t) - 161.1 : 288.1 * Math.pow(t - 60, -.0755); b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5 * Math.log(t - 10) - 305;
+  const c = v => Math.max(0, Math.min(255, Math.round(v))); return `rgb(${c(r)},${c(g)},${c(b)})`; }
+
+// ---------- estado ----------
+let view = 'vida', M = 1, tr = track(1), u = 0, playing = false, sel = null;
+const fmt = (x, d = 0) => x.toLocaleString('es-EC', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtM = m => m < 1 ? fmt(m, 2) : m < 10 ? fmt(m, 1) : fmt(m, 0);
+function ageTxt(g){ return g >= 1000 ? `${fmt(g / 1000, 1)} billones de años` : g >= 1 ? `${fmt(g, g < 10 ? 1 : 0)} mil millones de años` : `${fmt(g * 1000, 0)} millones de años`; }
+// posición en la vida (u entre 0 y 1) → punto de la traza
+function at(u){ const P = tr.P, n = P.length - 1, x = u * n, i = Math.min(n - 1, Math.floor(x)), f = x - i, a = P[i], b = P[i + 1];
+  return { T: Math.exp(Math.log(a[0]) + (Math.log(b[0]) - Math.log(a[0])) * f), L: Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * f), age: a[2] + (b[2] - a[2]) * f, st: (f < .5 ? a : b)[3], i }; }
+
+// ---------- dibujo ----------
+const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0;
+function size(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+function box(){ const wide = W > 900, right = wide ? 452 : 16, top = document.querySelector('.top').getBoundingClientRect().bottom + 14;
+  const bot = $('ctl').hidden ? (wide ? H - 16 : $('card').getBoundingClientRect().top - 10) : $('ctl').getBoundingClientRect().top - 10; return { x0: 16, x1: W - right, y0: top, y1: bot }; }
+const T0 = 40000, T1 = 2500, LL0 = -4, LL1 = 6.3;
+function hrMap(B){ const x0 = B.x0 + 52, x1 = B.x1 - 16, y0 = B.y0 + 12, y1 = B.y1 - 34;
+  return { x0, x1, y0, y1, X: T => x0 + (x1 - x0) * (Math.log10(T0) - Math.log10(Math.max(T1, Math.min(T0, T)))) / (Math.log10(T0) - Math.log10(T1)), Y: L => y1 - (y1 - y0) * (Math.log10(L) - LL0) / (LL1 - LL0) }; }
+function drawHR(B, now){
+  const m = hrMap(B);
+  // fondo con el color de cada temperatura
+  for (let i = 0; i < 60; i++){ const T = Math.pow(10, Math.log10(T0) - (Math.log10(T0) - Math.log10(T1)) * i / 60); cx.fillStyle = tColor(T); cx.globalAlpha = .07; cx.fillRect(m.X(T), m.y0, (m.x1 - m.x0) / 60 + 1, m.y1 - m.y0); }
+  cx.globalAlpha = 1;
+  // ejes
+  cx.strokeStyle = 'rgba(255,255,255,.08)'; cx.fillStyle = '#646b82'; cx.font = '10.5px "IBM Plex Mono", monospace'; cx.lineWidth = 1;
+  for (let e = -4; e <= 6; e += 2){ const y = m.Y(10 ** e); cx.beginPath(); cx.moveTo(m.x0, y); cx.lineTo(m.x1, y); cx.stroke(); cx.textAlign = 'right'; cx.fillText(e >= 0 ? fmt(10 ** e) : '1/' + fmt(10 ** -e), m.x0 - 6, y + 3); }
+  for (const T of [40000, 20000, 10000, 6000, 4000, 2500]){ const x = m.X(T); cx.beginPath(); cx.moveTo(x, m.y0); cx.lineTo(x, m.y1); cx.stroke(); cx.textAlign = 'center'; cx.fillText(fmt(T) + ' K', x, m.y1 + 14); }
+  cx.fillStyle = '#9a9fb3'; cx.font = '11.5px "IBM Plex Sans", sans-serif'; cx.textAlign = 'center'; cx.fillText('← más caliente · temperatura de la superficie · más fría →', (m.x0 + m.x1) / 2, m.y1 + 30);
+  cx.save(); cx.translate(B.x0 + 12, (m.y0 + m.y1) / 2); cx.rotate(-Math.PI / 2); cx.fillText('brillo (Soles)', 0, 0); cx.restore();
+  // zonas
+  cx.strokeStyle = 'rgba(255,255,255,.16)'; cx.lineWidth = 22; cx.lineCap = 'round'; cx.beginPath();
+  for (let lm = -.9; lm <= 1.7; lm += .05){ const Mm = 10 ** lm, L = Lms(Mm), T = Teff(L, Rms(Mm)); lm === -.9 ? cx.moveTo(m.X(T), m.Y(L)) : cx.lineTo(m.X(T), m.Y(L)); } cx.stroke(); cx.lineCap = 'butt';
+  cx.font = '600 12px Jost, sans-serif'; cx.fillStyle = 'rgba(236,235,242,.55)'; cx.textAlign = 'center';
+  const zl = (t, T, L, rot = 0) => { cx.save(); cx.translate(m.X(T), m.Y(L)); cx.rotate(rot); cx.fillText(t, 0, 0); cx.restore(); };
+  zl('SECUENCIA PRINCIPAL', 9000, 4, .62); zl('GIGANTES', 4300, 1500); zl('SUPERGIGANTES', 7000, 400000); zl('ENANAS BLANCAS', 15000, .0004, .25);
+  // estrellas reales
+  for (const s of STARS){ const x = m.X(s[1]), y = m.Y(s[2]), r = Math.max(2.5, Math.min(14, 3 + Math.log10(s[3]) * 3.2));
+    cx.fillStyle = tColor(s[1]); cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+    if (sel === s){ cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r + 5, 0, 7); cx.stroke(); }
+    cx.fillStyle = sel === s ? '#fff' : 'rgba(236,235,242,.8)'; cx.font = (sel === s ? '600 12.5px' : '500 11px') + ' Jost, sans-serif'; cx.textAlign = 'left'; cx.fillText(s[0], x + r + 4, y + 4); }
+  if (view !== 'vida') return;
+  // la traza de la estrella elegida
+  cx.strokeStyle = 'rgba(255,214,120,.55)'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.beginPath();
+  tr.P.forEach((p, i) => i ? cx.lineTo(m.X(p[0]), m.Y(p[1])) : cx.moveTo(m.X(p[0]), m.Y(p[1]))); cx.stroke(); cx.setLineDash([]);
+  const p = at(u), x = m.X(p.T), y = m.Y(p.L);
+  const R = Math.sqrt(p.L) * Math.pow(5772 / p.T, 2), rr = Math.max(4, Math.min(30, 6 + Math.log10(R) * 6));
+  const g = cx.createRadialGradient(x, y, 0, x, y, rr * 2.2); g.addColorStop(0, tColor(p.T)); g.addColorStop(.45, tColor(p.T)); g.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, rr * 2.2, 0, 7); cx.fill();
+  if (u >= 1 && tr.end !== 'blanca' && tr.end !== 'roja'){ const k = (now / 600) % 1; cx.strokeStyle = `rgba(255,240,200,${1 - k})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, 10 + k * 90, 0, 7); cx.stroke(); }
+  // recuadro: tamaño de la estrella
+  const bx = m.x0 + 10, by = m.y0 + 8, bw = Math.min(260, (m.x1 - m.x0) * .42);
+  cx.fillStyle = 'rgba(4,6,12,.8)'; cx.fillRect(bx, by, bw, 64); cx.fillStyle = '#ecebf2'; cx.font = '600 13px Jost, sans-serif'; cx.textAlign = 'left';
+  cx.fillText(`${ageTxt(p.age)}`, bx + 10, by + 20); cx.font = '12px "IBM Plex Sans", sans-serif'; cx.fillStyle = '#c9cdda';
+  cx.fillText(`${fmt(p.T)} K · ${p.L < .01 ? p.L.toExponential(1).replace('.', ',') : fmt(p.L, p.L < 10 ? 2 : 0)} Soles · radio ${R < .05 ? fmt(R * 109, 1) + ' Tierras' : fmt(R, R < 10 ? 1 : 0) + ' Soles'}`, bx + 10, by + 38);
+  wrapText(p.st, bx + 10, by + 55, bw - 20);
+}
+function wrapText(t, x, y, w){ cx.fillStyle = '#ffd678'; cx.font = '600 11.5px "IBM Plex Sans", sans-serif'; const words = t.split(' '); let line = '';
+  for (const wd of words){ if (cx.measureText(line + wd).width > w){ cx.fillText(line, x, y); y += 14; line = ''; } line += wd + ' '; } cx.fillText(line, x, y); }
+function drawDestinos(B){
+  const cxm = (B.x0 + B.x1) / 2, w = B.x1 - B.x0, h = B.y1 - B.y0, rows = [
+    ['menos de 0,08 Soles', 'No enciende: enana marrón', '#a0684a', 'Luhman 16'],
+    ['0,08 a 0,5', 'Enana roja: vive billones de años; ninguna ha muerto todavía', '#ff6a4a', 'Próxima Centauri'],
+    ['0,5 a 8', 'Gigante roja → nebulosa planetaria → enana blanca', '#ffe0a0', 'El Sol · Sirio B · Nebulosa del Anillo'],
+    ['8 a ~25', 'Supergigante → supernova → estrella de neutrones (púlsar)', '#9fc4ff', 'Betelgeuse · Cangrejo'],
+    ['más de ~25', 'Supergigante → supernova o colapso directo → agujero negro', '#c9a7ff', 'Cygnus X‑1'] ];
+  const rh = Math.min(86, (h - 40) / rows.length), y0 = B.y0 + 30;
+  cx.fillStyle = '#ecebf2'; cx.font = '600 14px Jost, sans-serif'; cx.textAlign = 'center'; cx.fillText('Lo que decide cómo termina una estrella es su masa al nacer', cxm, B.y0 + 16);
+  rows.forEach(([m, d, col, ex], i) => { const y = y0 + i * rh, r = 6 + i * 5;
+    cx.fillStyle = 'rgba(255,255,255,.04)'; cx.fillRect(B.x0 + 8, y, w - 16, rh - 8);
+    const g = cx.createRadialGradient(B.x0 + 50, y + rh / 2 - 4, 0, B.x0 + 50, y + rh / 2 - 4, r * 2); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(B.x0 + 50, y + rh / 2 - 4, r * 2, 0, 7); cx.fill();
+    cx.textAlign = 'left'; cx.fillStyle = col; cx.font = '600 13px Jost, sans-serif'; cx.fillText(m, B.x0 + 100, y + 22);
+    cx.fillStyle = '#ecebf2'; cx.font = '13px "IBM Plex Sans", sans-serif'; cx.fillText(d, B.x0 + 100, y + 41);
+    cx.fillStyle = '#9a9fb3'; cx.font = '12px "IBM Plex Sans", sans-serif'; cx.fillText('Ejemplo: ' + ex, B.x0 + 100, y + 58); });
+  cx.fillStyle = '#646b82'; cx.font = '11px "IBM Plex Sans", sans-serif'; cx.textAlign = 'center'; cx.fillText('Los límites (8 y ~25 Soles) son aproximados: dependen del giro de la estrella, de su viento y de si tiene compañera.', cxm, B.y1 - 6);
+}
+let last = performance.now();
+function frame(now){ const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing){ u = Math.min(1, u + dt / 16); if (u >= 1){ playing = false; $('play').textContent = '▶ Vivir otra vez'; } }
+  cx.clearRect(0, 0, W, H); cx.lineJoin = 'round'; const B = box();
+  if (view === 'destinos') drawDestinos(B); else drawHR(B, now);
+  if (view === 'vida' && (playing || u > 0)) liveTxt();
+  requestAnimationFrame(frame); }
+// ---------- fichas ----------
+const EX = [
+  ['Nace', 'Nebulosa de Orión', 'Una nube de gas a 1 344 años luz donde están naciendo estrellas ahora mismo. Se ve a simple vista en la espada de Orión.', '../mas-alla/#vecindario'],
+  ['Joven', 'Las Pléyades', 'Un grupo de estrellas de unos 100 millones de años, azules y calientes, que todavía viajan juntas.', '../mas-alla/#vecindario'],
+  ['Adulta', 'El Sol', 'Tiene 4 600 millones de años: va por la mitad de su vida en la secuencia principal.', '../#ver=sol', 'Sol'],
+  ['Se hincha', 'Betelgeuse', 'Supergigante roja de unos 764 veces el radio del Sol. Si estuviera en lugar del Sol, se tragaría las órbitas de Mercurio, Venus, la Tierra y Marte. Tiene solo unos 10 millones de años y explotaría en unos 100 000 años.', '../#ver=betelgeuse', 'Betelgeuse'],
+  ['Suelta sus capas', 'Nebulosa del Anillo (M57)', 'Una estrella como el Sol que expulsó su envoltura: un anillo de gas iluminado por el núcleo que quedó.', null],
+  ['Muere tranquila', 'Sirio B', 'Una enana blanca: tanta masa como el Sol en una bola del tamaño de la Tierra. Gira alrededor de Sirio, la estrella más brillante del cielo.', '../#ver=sirio', 'Sirio B'],
+  ['Explota', 'Nebulosa del Cangrejo', 'Lo que quedó de la supernova que astrónomos chinos vieron de día en 1054. En el centro hay un púlsar que gira 30 veces por segundo.', '../#ver=crab'],
+  ['Desaparece', 'Cygnus X‑1', 'Un agujero negro de unas 21 veces la masa del Sol que le roba gas a una estrella compañera, a unos 7 200 años luz.', '../#ver=cygx1'] ];
+const CARD = {
+  vida: ['Elige una estrella', () => `<h3>La masa lo decide todo</h3><p>Mueve la masa y pulsa <b>Vivir</b>. El punto recorre el <b>diagrama de Hertzsprung‑Russell</b>: a la izquierda las estrellas más calientes, arriba las más brillantes. Los puntos de colores son <b>estrellas reales</b>.</p>
+    <p>Las estrellas pesadas viven <b>rápido</b>: queman su combustible miles de veces más deprisa. El Sol vivirá unos 10 000 millones de años; una de 20 Soles, solo unos 10 millones.</p>
+    <div class="live" id="live"></div>
+    <div class="note">Modelo simplificado: el brillo y el tamaño salen de reglas aproximadas (más masa → más brillo) y el camino de cada etapa está dibujado a mano siguiendo los modelos de evolución estelar; los tiempos son aproximados. Las estrellas reales sí están en su lugar medido.</div>`],
+  ejemplos: ['Ejemplos reales', () => `<h3>Cada etapa, en el cielo</h3><p>Toca un ejemplo para resaltarlo en el diagrama (si es una estrella) o abrirlo en el mapa.</p><div class="ex">${EX.map((e, i) => `<button data-i="${i}" aria-pressed="false"><span class="n">${i + 1}</span><span><b>${e[0]}: ${e[1]}</b><br>${e[2]}${e[3] ? `<br><a href="${e[3]}">ver en el mapa →</a>` : ''}</span></button>`).join('')}</div>`],
+  destinos: ['¿Cómo termina?', () => `<h3>Tres finales posibles</h3><p>Una estrella vive mientras puede quemar combustible en su centro. Cuando se le acaba, la gravedad la aprieta y lo que pasa depende de cuánta masa tiene:</p>
+    <p><b>Enana blanca</b>: el centro queda como una brasa del tamaño de la Tierra que se enfría despacio. Así terminará el Sol, dentro de unos 5 000 millones de años.</p>
+    <p><b>Estrella de neutrones</b>: después de una supernova queda una bola de unos 20 km, tan densa que una cucharadita pesaría miles de millones de toneladas. Si gira y apunta hacia nosotros, la vemos como un <b>púlsar</b>; si tiene un campo magnético enorme, es un <b>magnetar</b>.</p>
+    <p><b>Agujero negro</b>: si queda demasiada masa, nada lo detiene y ni la luz puede salir.</p>
+    <a class="next" href="../magnetares/">Siguiente: <b>los magnetares</b>, las estrellas de neutrones más magnéticas →</a>`],
+};
+const COMMON = `<p class="src">Datos de las estrellas: temperatura, brillo, radio y masa de catálogos publicados (valores aproximados). Betelgeuse: <a href="https://uhra.herts.ac.uk/handle/2299/23307" target="_blank" rel="noopener">Joyce et al. 2020</a>; Cygnus X‑1: <a href="https://ui.adsabs.harvard.edu/abs/2021Sci...371.1046M" target="_blank" rel="noopener">Miller‑Jones et al. 2021 (Science)</a>.</p>`;
+function liveTxt(){ const el = $('live'); if (!el) return; const p = at(u);
+  const fin = { roja: 'Final: ninguno todavía. Una enana roja vive más que la edad actual del universo (13 800 millones de años).', blanca: 'Final: enana blanca, rodeada por un momento de una nebulosa planetaria.', neutrones: 'Final: supernova y estrella de neutrones.', negro: 'Final: agujero negro.' }[tr.end];
+  el.innerHTML = `Masa: <b>${fmtM(M)} Soles</b> · vida en la secuencia principal ≈ <b>${ageTxt(tr.t)}</b><br>Ahora: ${p.st}<br>${u >= 1 ? '<b>' + fin + '</b>' : ''}`; }
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v);
+  $('ctl').hidden = v !== 'vida'; $('ckick').textContent = CARD[v][0]; $('body').innerHTML = CARD[v][1]() + COMMON; sel = null; liveTxt();
+  $('body').querySelectorAll('.ex button').forEach(b => b.onclick = e => { if (e.target.tagName === 'A') return; const ex = EX[+b.dataset.i];
+    $('body').querySelectorAll('.ex button').forEach(x => x.setAttribute('aria-pressed', x === b)); sel = ex[4] ? STARS.find(s => s[0] === ex[4]) : null; }); }
+function setMass(m){ M = m; tr = track(M); u = 0; playing = false; $('play').textContent = '▶ Vivir'; $('mass').value = Math.log10(M); $('ml').textContent = fmtM(M) + (M === 1 ? ' Sol' : ' Soles'); liveTxt(); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('mass').oninput = e => setMass(+(10 ** +e.target.value).toPrecision(2));
+$('presets').onclick = e => { const b = e.target.closest('[data-m]'); if (b){ setMass(+b.dataset.m); playing = true; $('play').textContent = '❚❚ Pausa'; } };
+$('play').onclick = () => { if (u >= 1) u = 0; playing = !playing; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Vivir'; };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+addEventListener('resize', size); size();
+{ const h = location.hash.slice(1); if (CARD[h]) view = h; }
+setView(view); setMass(1); requestAnimationFrame(frame);
+window.vida = { setView, setMass, set u(v){ u = v; } };
+</script>
+</body>
+</html>

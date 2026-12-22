@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generado": "2026-12-21",
+ "generado": "2026-12-22",
  "nota": "Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.",
  "mundos": [
   {
@@ -1543,6 +1543,38 @@
    ]
   },
   {
+   "id": "frontera",
+   "ruta": "frontera/",
+   "titulo": "La frontera del sistema solar · Más allá",
+   "resumen": "Dónde termina el sistema solar: la burbuja del viento solar (heliosfera), el choque de terminación y la heliopausa en 3D, con las Voyager, las Pioneer y New Horizons en sus trayectorias reales de JPL. Voyager 1 cruzó en 2012 y llegó a un…",
+   "mundo": "mas-alla",
+   "tipo": "simulacion",
+   "padre": "mas-alla",
+   "palabras": [
+    "frontera",
+    "heliosfera",
+    "heliopausa",
+    "choque de terminación",
+    "voyager",
+    "borde del sistema solar",
+    "nube de oort",
+    "espacio interestelar",
+    "día luz"
+   ],
+   "anclas": [
+    [
+     "Las naves que salieron del sistema solar",
+     "naves",
+     "voyager pioneer new horizons"
+    ],
+    [
+     "Las dos fronteras: heliopausa y nube de Oort",
+     "escala",
+     "nube de oort"
+    ]
+   ]
+  },
+  {
    "id": "grupo-local",
    "ruta": "grupo-local/",
    "titulo": "Más allá de la Vía Láctea · El Grupo Local",
@@ -1611,6 +1643,37 @@
      "Los grupos de galaxias vecinos",
      "vecinos",
      "m81 centauro a escultor"
+    ]
+   ]
+  },
+  {
+   "id": "magnetares",
+   "ruta": "magnetares/",
+   "titulo": "Magnetares: los imanes más fuertes del universo · Más allá",
+   "resumen": "Estrellas de neutrones de 20 km con el campo magnético más fuerte conocido. Sus tres destellos gigantes (1979, 1998 y 2004, que llegó a afectar la atmósfera de la Tierra desde el otro lado de la galaxia) y la primera ráfaga rápida de radio…",
+   "mundo": "mas-alla",
+   "tipo": "simulacion",
+   "padre": "vida-estrellas",
+   "palabras": [
+    "magnetares",
+    "magnetar",
+    "estrella de neutrones",
+    "destello gigante",
+    "sgr 1806-20",
+    "ráfaga rápida de radio",
+    "frb",
+    "campo magnético"
+   ],
+   "anclas": [
+    [
+     "Destellos gigantes de magnetares",
+     "destellos",
+     "1979 1998 2004 2020"
+    ],
+    [
+     "Qué tan fuerte es un magnetar",
+     "fuerza",
+     "teslas"
     ]
    ]
   },
@@ -1727,6 +1790,39 @@
      "Calculadora de corrimiento al rojo",
      "calc",
      "distancia z"
+    ]
+   ]
+  },
+  {
+   "id": "vida-estrellas",
+   "ruta": "vida-estrellas/",
+   "titulo": "La vida de las estrellas · Más allá",
+   "resumen": "Cómo nace, vive y muere una estrella según su masa, en el diagrama de Hertzsprung‑Russell con 20 estrellas reales (el Sol, Betelgeuse, Sirio B, Rigel, Próxima…) y ejemplos de cada etapa: Orión, las Pléyades, la Nebulosa del Anillo, el…",
+   "mundo": "mas-alla",
+   "tipo": "indice",
+   "padre": "mas-alla",
+   "palabras": [
+    "vida",
+    "estrellas",
+    "vida de las estrellas",
+    "diagrama hr",
+    "hertzsprung russell",
+    "enana blanca",
+    "gigante roja",
+    "supernova",
+    "estrella de neutrones",
+    "nebulosa planetaria"
+   ],
+   "anclas": [
+    [
+     "Ejemplos de cada etapa de una estrella",
+     "ejemplos",
+     "orión betelgeuse cangrejo"
+    ],
+    [
+     "Cómo termina una estrella",
+     "destinos",
+     "enana blanca agujero negro"
     ]
    ]
   },

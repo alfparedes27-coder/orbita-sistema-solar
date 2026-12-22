@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La frontera del sistema solar · Más allá</title>
+<meta name="description" content="Dónde termina el sistema solar: la burbuja del viento solar (heliosfera), el choque de terminación y la heliopausa en 3D, con las Voyager, las Pioneer y New Horizons en sus trayectorias reales de JPL. Voyager 1 cruzó en 2012 y llegó a un día‑luz el 18 nov 2026. Y la otra frontera: la nube de Oort.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffb36b; --acc-ink:#1d1005; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+#ov{position:fixed;inset:0;width:100vw;height:100vh;display:none;z-index:1}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none;display:none}
+.lbl i{font-style:normal;font-weight:500;font-size:10.5px;display:block;color:#b9c4dc}
+.next{display:block;margin:10px 0 0;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none}
+.next:hover{border-color:var(--acc)}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;margin:6px 0}
+.ev button{all:unset;cursor:pointer;font-family:var(--f-data);font-size:12px;color:var(--acc)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Mapa</a>
+  <div class="title panel"><div class="kick">Más allá · la frontera</div><h1>¿Dónde termina el sistema solar?</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="burbuja" aria-pressed="true">1 · La burbuja del Sol</button>
+    <button class="chip" data-v="naves">2 · Las naves que salieron</button>
+    <button class="chip" data-v="escala">3 · Las dos fronteras</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx"><button class="chip" id="play">▶ Reproducir</button><input type="range" id="slider" min="1977.6" max="2031" step="0.02" value="2026.97"><span class="t" id="yl">2026</span></div>
+  <small id="sub">Trayectorias de JPL Horizons. La forma de la burbuja es un modelo: nadie ha visto la cola.</small>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">La burbuja del Sol</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id), D2R = Math.PI / 180;
+// trayectorias (año, x, y, z en UA, eclíptica) muestreadas de datos/efemerides.json (JPL Horizons) y velocidad final (UA/año)
+const NAVES = {"voyager1":{"p":[[1977.68,0.97,-0.29,-0.0],[1977.95,0.61,1.64,0.03],[1978.21,-0.3,2.67,0.04],[1978.49,-1.23,3.33,0.05],[1978.75,-2.04,3.75,0.05],[1979.01,-2.78,4.04,0.06],[1979.27,-3.66,3.98,0.08],[1979.53,-4.75,3.34,0.13],[1979.8,-5.84,2.62,0.19],[1980.09,-6.9,1.83,0.24],[1980.39,-7.95,0.98,0.3],[1980.65,-8.81,0.25,0.34],[1980.91,-9.56,-0.52,0.5],[1981.18,-9.91,-1.48,1.19],[1981.44,-10.21,-2.39,1.85],[1981.72,-10.51,-3.34,2.54],[1982.01,-10.79,-4.33,3.26],[1982.29,-11.06,-5.31,3.97],[1982.61,-11.33,-6.38,4.74],[1982.94,-11.59,-7.48,5.54],[1983.31,-11.87,-8.71,6.42],[1983.66,-12.13,-9.88,7.27],[1984.03,-12.38,-11.09,8.14],[1984.4,-12.62,-12.28,9.01],[1984.77,-12.85,-13.47,9.87],[1985.17,-13.09,-14.74,10.78],[1985.43,-13.25,-15.57,11.38],[1985.8,-13.46,-16.73,12.23],[1986.17,-13.67,-17.9,13.07],[1986.55,-13.89,-19.1,13.93],[1986.92,-14.09,-20.25,14.76],[1987.22,-14.25,-21.18,15.44],[1987.59,-14.45,-22.32,16.27],[1987.96,-14.64,-23.46,17.09],[1988.36,-14.85,-24.68,17.97],[1988.63,-14.99,-25.52,18.58],[1989.0,-15.18,-26.65,19.4],[1989.26,-15.31,-27.44,19.97],[1989.66,-15.51,-28.65,20.84],[1989.92,-15.64,-29.44,21.41],[1990.29,-15.82,-30.56,22.22],[1990.59,-15.97,-31.47,22.88],[1990.99,-16.17,-32.67,23.75],[1991.26,-16.3,-33.5,24.34],[1991.66,-16.49,-34.69,25.21],[1991.94,-16.63,-35.56,25.83],[1992.34,-16.82,-36.75,26.69],[1993.45,-17.35,-40.07,29.08],[1994.57,-17.88,-43.41,31.5],[1995.64,-18.37,-46.58,33.79],[1996.67,-18.84,-49.62,35.98],[1997.79,-19.36,-52.93,38.38],[1998.9,-19.86,-56.19,40.73],[2000.01,-20.37,-59.44,43.09],[2001.12,-20.87,-62.69,45.44],[2002.24,-21.38,-65.97,47.81],[2003.36,-21.89,-69.25,50.18],[2004.37,-22.34,-72.21,52.31],[2005.41,-22.81,-75.24,54.5],[2006.44,-23.26,-78.23,56.66],[2007.48,-23.72,-81.26,58.84],[2008.52,-24.18,-84.28,61.02],[2009.56,-24.64,-87.3,63.2],[2010.6,-25.1,-90.31,65.38],[2011.62,-25.55,-93.24,67.5],[2012.66,-26.01,-96.25,69.68],[2013.68,-26.46,-99.21,71.82],[2014.72,-26.92,-102.22,73.99],[2015.78,-27.38,-105.26,76.19],[2016.8,-27.83,-108.23,78.33],[2017.86,-28.29,-111.27,80.52],[2018.99,-28.79,-114.55,82.89],[2020.1,-29.27,-117.74,85.2],[2021.23,-29.75,-120.97,87.53],[2022.33,-30.24,-124.15,89.83],[2023.44,-30.72,-127.34,92.14],[2024.55,-31.2,-130.52,94.44],[2025.58,-31.65,-133.47,96.57],[2026.71,-32.15,-136.73,98.93],[2027.81,-32.63,-139.87,101.2],[2028.9,-33.1,-143.02,103.47],[2030.03,-33.59,-146.24,105.79],[2031.0,-34.008,-149.026,107.807]],"v":[-0.4316,-2.8666,2.071]},"voyager2":{"p":[[1977.63,0.86,-0.54,-0.0],[1977.92,0.68,1.49,0.14],[1978.21,-0.32,2.57,0.17],[1978.47,-1.2,3.1,0.17],[1978.76,-2.08,3.42,0.15],[1979.02,-2.79,3.56,0.13],[1979.28,-3.41,3.6,0.1],[1979.53,-3.98,3.58,0.08],[1979.79,-4.86,2.98,0.12],[1980.05,-5.67,2.33,0.17],[1980.33,-6.47,1.58,0.22],[1980.62,-7.21,0.82,0.26],[1980.91,-7.88,0.04,0.3],[1981.17,-8.44,-0.66,0.34],[1981.43,-8.96,-1.36,0.38],[1981.69,-9.36,-2.12,0.4],[1981.95,-9.15,-3.21,0.38],[1982.24,-8.88,-4.41,0.36],[1982.51,-8.59,-5.53,0.33],[1982.78,-8.28,-6.64,0.31],[1983.11,-7.89,-7.95,0.28],[1983.4,-7.52,-9.07,0.25],[1983.69,-7.13,-10.18,0.22],[1983.97,-6.74,-11.27,0.19],[1984.26,-6.33,-12.34,0.16],[1984.58,-5.88,-13.5,0.13],[1984.96,-5.32,-14.88,0.09],[1985.33,-4.77,-16.2,0.05],[1985.73,-4.18,-17.59,0.01],[1985.99,-3.79,-18.49,-0.01],[1986.26,-3.14,-19.38,0.0],[1986.59,-2.26,-20.41,0.05],[1986.88,-1.48,-21.3,0.09],[1987.19,-0.63,-22.27,0.13],[1987.45,0.07,-23.07,0.17],[1987.82,1.07,-24.19,0.22],[1988.19,2.07,-25.3,0.27],[1988.46,2.81,-26.12,0.31],[1988.72,3.51,-26.89,0.35],[1989.09,4.51,-27.98,0.4],[1989.39,5.32,-28.87,0.44],[1989.65,6.0,-29.6,0.47],[1989.97,6.31,-30.34,-0.34],[1990.27,6.61,-31.03,-1.09],[1990.6,6.93,-31.77,-1.91],[1990.9,7.22,-32.45,-2.66],[1991.19,7.49,-33.09,-3.38],[1991.59,7.88,-33.97,-4.37],[1991.9,8.18,-34.67,-5.16],[1992.3,8.56,-35.54,-6.15],[1993.31,9.53,-37.76,-8.67],[1994.45,10.6,-40.21,-11.49],[1995.5,11.6,-42.46,-14.1],[1996.54,12.58,-44.66,-16.68],[1997.65,13.61,-46.99,-19.41],[1998.76,14.65,-49.3,-22.14],[1999.87,15.67,-51.6,-24.86],[2000.98,16.69,-53.89,-27.58],[2002.08,17.7,-56.17,-30.29],[2003.1,18.63,-58.24,-32.76],[2004.12,19.57,-60.34,-35.26],[2005.16,20.51,-62.46,-37.79],[2006.26,21.51,-64.68,-40.45],[2007.33,22.48,-66.84,-43.04],[2008.37,23.43,-68.94,-45.56],[2009.39,24.36,-71.0,-48.05],[2010.42,25.29,-73.06,-50.53],[2011.45,26.21,-75.12,-53.01],[2012.46,27.12,-77.15,-55.45],[2013.58,28.13,-79.39,-58.15],[2014.67,29.1,-81.55,-60.76],[2015.71,30.03,-83.62,-63.26],[2016.75,30.96,-85.69,-65.76],[2017.83,31.93,-87.84,-68.36],[2018.98,32.96,-90.13,-71.11],[2020.09,33.96,-92.32,-73.77],[2021.21,34.96,-94.54,-76.46],[2022.32,35.95,-96.73,-79.12],[2023.43,36.94,-98.92,-81.77],[2024.54,37.93,-101.11,-84.42],[2025.56,38.84,-103.13,-86.87],[2026.59,39.75,-105.15,-89.32],[2027.7,40.73,-107.34,-91.97],[2028.81,41.72,-109.52,-94.62],[2029.82,42.62,-111.51,-97.03],[2030.94,43.61,-113.72,-99.71],[2031.0,43.663,-113.827,-99.837]],"v":[0.8886,-1.9645,-2.3828]},"newhorizons":{"p":[[2006.05,-0.49,0.86,-0.0],[2007.15,-2.1,-4.89,0.06],[2009.05,0.18,-12.22,0.33],[2011.05,2.66,-18.71,0.58],[2013.05,5.07,-24.74,0.82],[2015.05,7.43,-30.52,1.04],[2017.04,9.77,-36.15,1.26],[2019.04,12.1,-41.66,1.48],[2021.04,14.4,-47.09,1.69],[2023.04,16.67,-52.45,1.9],[2025.04,18.93,-57.76,2.11],[2026.04,20.053,-60.406,2.217]],"v":[1.1214,-2.6402,0.1039]},"pioneer10":{"p":[[1972.17,-0.96,0.25,-0.0],[1973.0,1.38,-3.05,-0.09],[1973.67,3.22,-3.37,-0.08],[1973.92,3.78,-3.34,-0.07],[1975.0,6.36,0.76,0.2],[1980.0,10.36,17.7,1.13],[1990.0,13.97,45.92,2.59],[2000.0,16.9,72.2,3.94],[2010.0,19.64,97.73,5.24],[2020.0,22.3,122.85,6.53],[2025.89,23.85,137.55,7.28],[2028.63,24.56,144.34,7.63],[2028.63,24.558,144.336,7.631]],"v":[0.2602,2.4785,0.127]},"pioneer11":{"p":[[1973.27,-0.95,-0.33,-0.0],[1973.59,0.72,-1.73,-0.1],[1974.14,3.04,-1.69,-0.13],[1974.69,4.47,-1.05,-0.12],[1974.96,4.84,-0.61,-0.06],[1975.24,4.42,0.33,0.2],[1976.61,0.15,3.87,1.06],[1977.98,-4.82,3.86,0.93],[1979.07,-7.8,2.78,0.56],[1979.56,-8.92,2.19,0.37],[1980.71,-9.42,-1.6,1.39],[1984.0,-7.99,-12.26,4.25],[1990.0,-2.97,-28.5,8.31],[2000.0,5.91,-52.28,14.11],[2010.0,14.67,-74.64,19.52],[2020.0,23.31,-96.35,24.75],[2028.63,30.69,-114.77,29.19],[2028.63,30.687,-114.765,29.191]],"v":[0.8524,-2.1259,0.5116]}};
+const CRAFT = [
+  { k: 'voyager1', n: 'Voyager 1', c: '#6fd3ff' }, { k: 'voyager2', n: 'Voyager 2', c: '#ffb36b' },
+  { k: 'pioneer10', n: 'Pioneer 10', c: '#c9a7ff', mute: 'sin contacto desde 2003' }, { k: 'pioneer11', n: 'Pioneer 11', c: '#a7ffcf', mute: 'sin contacto desde 1995' },
+  { k: 'newhorizons', n: 'New Horizons', c: '#ff8ab0' } ];
+// eclíptica → escena (y = norte de la eclíptica)
+const S = (x, y, z) => new THREE.Vector3(x, z, -y);
+function posAt(k, yr){ const D = NAVES[k], P = D.p;
+  if (yr <= P[0][0]) return S(P[0][1], P[0][2], P[0][3]);
+  const L = P[P.length - 1]; if (yr >= L[0]){ const dt = yr - L[0]; return S(L[1] + D.v[0] * dt, L[2] + D.v[1] * dt, L[3] + D.v[2] * dt); }
+  let i = 1; while (P[i][0] < yr) i++; const a = P[i - 1], b = P[i], f = (yr - a[0]) / (b[0] - a[0]);
+  return S(a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f); }
+// dirección de donde viene el viento interestelar: longitud 255,7°, latitud 5,1° (eclíptica)
+const NOSE = S(Math.cos(5.1 * D2R) * Math.cos(255.7 * D2R), Math.cos(5.1 * D2R) * Math.sin(255.7 * D2R), Math.sin(5.1 * D2R)).normalize();
+const E1 = new THREE.Vector3().crossVectors(NOSE, new THREE.Vector3(0, 1, 0)).normalize(), E2 = new THREE.Vector3().crossVectors(NOSE, E1);
+const HP = 120, TS = th => 90 + 25 * (1 - Math.cos(th));       // UA, a lo largo del ángulo desde la nariz
+const hpR = th => HP / Math.cos(th / 2);                        // heliopausa de flujo ideal alrededor de una fuente (forma de Rankine)
+
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .5, 20000);
+const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.minDistance = 20; controls.maxDistance = 3000;
+camera.position.copy(NOSE.clone().multiplyScalar(-260).add(new THREE.Vector3(0, 380, 0)).add(E1.clone().multiplyScalar(420)));
+{ const n = 2500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++){ const v = new THREE.Vector3().randomDirection().multiplyScalar(9000); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9aa4c0, size: 1.6, sizeAttenuation: false }))); }
+// el Sol y las órbitas de los planetas
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(2.2, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffd27a })));
+const orbitMat = new THREE.LineBasicMaterial({ color: 0x4a5a80, transparent: true, opacity: .7 });
+for (const a of [1, 1.52, 5.2, 9.54, 19.2, 30.07]){ const pts = []; for (let i = 0; i <= 128; i++){ const t = i / 128 * Math.PI * 2; pts.push(new THREE.Vector3(a * Math.cos(t), 0, a * Math.sin(t))); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), orbitMat)); }
+{ const n = 1500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++){ const r = 39 + Math.random() * 9 + (Math.random() < .2 ? Math.random() * 20 : 0), t = Math.random() * 6.283, z = (Math.random() - .5) * r * .2; p.set([r * Math.cos(t), z, r * Math.sin(t)], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8090b0, size: 1.2, sizeAttenuation: false }))); }
+// superficies: choque de terminación y heliopausa (con brillo en el borde)
+function shell(rFn, thMax, color, op){
+  const NT = 60, NP = 72, pos = [], idx = [];
+  for (let i = 0; i <= NT; i++){ const th = i / NT * thMax, r = rFn(th);
+    for (let j = 0; j <= NP; j++){ const ph = j / NP * Math.PI * 2; const v = NOSE.clone().multiplyScalar(Math.cos(th)).add(E1.clone().multiplyScalar(Math.sin(th) * Math.cos(ph))).add(E2.clone().multiplyScalar(Math.sin(th) * Math.sin(ph))).multiplyScalar(r); pos.push(v.x, v.y, v.z); } }
+  for (let i = 0; i < NT; i++) for (let j = 0; j < NP; j++){ const a = i * (NP + 1) + j, b = a + NP + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { c: { value: new THREE.Color(color) }, o: { value: op } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 c; uniform float o; varying vec3 vN; varying vec3 vV; void main(){ float f = 1. - abs(dot(vN, vV)); gl_FragColor = vec4(c, o * (.25 + 1.6 * f * f * f)); }' });
+  const mesh = new THREE.Mesh(g, m); scene.add(mesh); return mesh; }
+const tsMesh = shell(TS, Math.PI, 0x7fd8ff, .22), hpMesh = shell(hpR, 150 * D2R, 0xffb36b, .2);
+// partículas: viento interestelar (flujo ideal alrededor de la heliopausa) y viento solar
+const NI = 1800, iPos = new Float32Array(NI * 3), iGeo = new THREE.BufferGeometry(); iGeo.setAttribute('position', new THREE.BufferAttribute(iPos, 3));
+scene.add(new THREE.Points(iGeo, new THREE.PointsMaterial({ color: 0xa9d4ff, size: 2.6, sizeAttenuation: false, transparent: true, opacity: .95 })));
+const NS = 900, sPos = new Float32Array(NS * 3), sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffd27a, size: 2, sizeAttenuation: false, transparent: true, opacity: .8 })));
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+const inside = v => { const r = v.length(), th = Math.acos(Math.max(-1, Math.min(1, v.dot(NOSE) / r))); return th < 150 * D2R ? r < hpR(th) : (v.clone().sub(NOSE.clone().multiplyScalar(v.dot(NOSE)))).length() < 2 * HP; };
+function spawnI(i){ const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * 520; const v = NOSE.clone().multiplyScalar(500 + Math.random() * 40).add(E1.clone().multiplyScalar(rr * Math.cos(a))).add(E2.clone().multiplyScalar(rr * Math.sin(a))); iPos.set([v.x, v.y, v.z], i * 3); }
+for (let i = 0; i < NI; i++){ spawnI(i); const k = Math.random() * 1000; for (let s = 0; s < 40; s++){ tmp.fromArray(iPos, i * 3); stepI(tmp, k / 40); tmp.toArray(iPos, i * 3); } }
+function stepI(v, dt){ // velocidad = U(−nariz) + U·b²·r̂/r²  (b = 120 UA)
+  const r = v.length(); tmp2.copy(NOSE).multiplyScalar(-1).addScaledVector(v, HP * HP / (r * r * r)); v.addScaledVector(tmp2, dt); }
+const sDat = Array.from({ length: NS }, () => ({ d: new THREE.Vector3().randomDirection(), r: Math.random() * 120, out: 0 }));
+// etiquetas
+const lblDiv = $('labels'); const L = [];
+function label(html, getPos, color){ const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = html; if (color) el.style.color = color; lblDiv.appendChild(el); const o = { el, getPos, show: true }; L.push(o); return o; }
+label('Sol', () => new THREE.Vector3(0, 3, 0));
+label('Neptuno<i>30 UA</i>', () => new THREE.Vector3(30, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), 2.4));
+label('Choque de terminación<i>≈ 84–94 UA</i>', () => NOSE.clone().multiplyScalar(TS(0)).add(E2.clone().multiplyScalar(-40)), '#9fe2ff');
+label('Heliopausa<i>≈ 120 UA: aquí empieza el espacio interestelar</i>', () => NOSE.clone().multiplyScalar(-60).add(E2.clone().multiplyScalar(-hpR(Math.PI * .6) * .95)), '#ffc994');
+label('Viento interestelar<i>26 km/s</i>', () => NOSE.clone().multiplyScalar(420).add(E1.clone().multiplyScalar(-150)), '#bcd4ff');
+label('Cola<i>forma desconocida</i>', () => NOSE.clone().multiplyScalar(-420).add(E2.clone().multiplyScalar(160)), '#ffc994');
+// naves: trayectorias completas y marcadores
+const markers = CRAFT.map(C => {
+  const pts = []; for (let y = 1977.7; y <= 2031; y += .1) pts.push(posAt(C.k, y));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: C.c, transparent: true, opacity: .55 })); scene.add(line);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 8), new THREE.MeshBasicMaterial({ color: C.c })); scene.add(m);
+  const lb = label('', () => m.position.clone().add(new THREE.Vector3(0, 4, 0)), C.c);
+  return { C, m, line, lb }; });
+
+// ---------- vista 3: las dos fronteras (regla logarítmica) ----------
+const ov = $('ov'), ox = ov.getContext('2d');
+function drawEscala(){
+  const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; ov.width = W * d; ov.height = H * d; ox.setTransform(d, 0, 0, d, 0, 0);
+  ox.fillStyle = '#04060c'; ox.fillRect(0, 0, W, H);
+  const wide = W > 900, x0 = 40, x1 = (wide ? W - 452 : W) - 90, top = document.querySelector('.top').getBoundingClientRect().bottom + 30, bot = wide ? H - 40 : $('card').getBoundingClientRect().top - 20;
+  const yA = top + (bot - top) * .5, lg0 = -0.3, lg1 = 5.75, X = au => x0 + (x1 - x0) * (Math.log10(au) - lg0) / (lg1 - lg0);
+  // bandas
+  const band = (a, b, col, txt) => { ox.fillStyle = col; ox.fillRect(X(a), yA - 26, X(b) - X(a), 52); if (txt){ ox.fillStyle = '#ecebf2'; ox.font = '600 12px Jost, sans-serif'; ox.textAlign = 'center'; ox.fillText(txt, (X(a) + X(b)) / 2, yA - 34); } };
+  band(1, 30.1, 'rgba(111,178,255,.15)', 'planetas');
+  band(30, 50, 'rgba(160,170,200,.18)', ''); ox.fillStyle = '#ecebf2'; ox.font = '600 12px Jost, sans-serif'; ox.textAlign = 'center'; ox.fillText('Kuiper', X(39), yA + 66);
+  band(84, 120, 'rgba(255,179,107,.25)', 'borde del viento solar');
+  band(2000, 100000, 'rgba(200,200,255,.12)', 'nube de Oort (bordes inciertos)');
+  ox.strokeStyle = '#646b82'; ox.lineWidth = 1; ox.beginPath(); ox.moveTo(x0, yA); ox.lineTo(x1, yA); ox.stroke();
+  ox.font = '10.5px "IBM Plex Mono", monospace'; ox.fillStyle = '#646b82'; ox.textAlign = 'center';
+  for (let e = 0; e <= 5; e++){ const x = X(10 ** e); ox.beginPath(); ox.moveTo(x, yA + 26); ox.lineTo(x, yA + 32); ox.stroke(); ox.fillText((10 ** e).toLocaleString('es-EC').replace(/\./g, ' ') + ' UA', x, yA + 46); }
+  const mk = (au, txt, col, up) => { const x = X(au); ox.fillStyle = col; ox.beginPath(); ox.arc(x, yA, 4.5, 0, 7); ox.fill(); ox.font = '600 11.5px Jost, sans-serif'; ox.textAlign = 'left';
+    ox.save(); ox.translate(x, yA + (up ? -60 : 62)); ox.rotate(-Math.PI / 5); ox.fillText(txt, 0, 0); ox.restore(); };
+  mk(1, 'Tierra', '#6fb2ff', 1); mk(30.07, 'Neptuno', '#5a8cff', 1); mk(94, 'Voyager 1 cruza el choque (2004)', '#7fd8ff', 0); mk(121.7, 'Voyager 1 sale (2012)', '#ffc994', 1);
+  mk(173.1, 'Voyager 1 hoy: 1 día‑luz', '#6fd3ff', 0); mk(2000, 'Voyager 1 llega a la nube de Oort: año ~2300', '#c9c9ff', 1); mk(100000, 'y la atraviesa en ~30 000 años', '#c9c9ff', 0);
+  mk(268770, 'Próxima Centauri (4,25 años luz)', '#ff9a8a', 1);
+  ox.fillStyle = '#9a9fb3'; ox.font = '11.5px "IBM Plex Sans", sans-serif'; ox.textAlign = 'center';
+  ox.fillText('Escala logarítmica: cada marca es 10 veces más lejos que la anterior.', (x0 + x1) / 2, bot - 4);
+}
+
+// ---------- fichas ----------
+const CARD = {
+  burbuja: ['La burbuja del Sol', `<h3>El Sol sopla una burbuja</h3><p>Del Sol sale todo el tiempo un viento de partículas, el <b>viento solar</b>, a más de un millón de km/h. Ese viento infla una burbuja enorme en el gas que hay entre las estrellas: la <b>heliosfera</b>. Todos los planetas viven adentro.</p>
+    <p>Lejos del Sol el viento se va debilitando. En el <b>choque de terminación</b> (celeste) frena de golpe por debajo de la velocidad del sonido. Más afuera, en la <b>heliopausa</b> (naranja), choca con el gas interestelar y ya no puede avanzar: ahí termina el reino del viento solar y empieza el <b>espacio interestelar</b>.</p>
+    <p>El Sol se mueve a <b>26 km/s</b> respecto a ese gas, así que la burbuja tiene «nariz» de un lado y probablemente una cola del otro.</p>
+    <div class="kv"><span>Choque de terminación</span><b>94 UA (V1, 2004) · 84 UA (V2, 2007)</b><span>Heliopausa</span><b>121,7 UA (V1, 2012) · 119 UA (V2, 2018)</b><span>Viento interestelar</span><b>26 km/s</b></div>
+    <p>La burbuja nos protege: frena <b>la mayor parte de los rayos cósmicos</b> de la galaxia antes de que lleguen a los planetas.</p>
+    <div class="note">Puntos celestes: gas interestelar desviado alrededor de la burbuja (flujo ideal, sin campo magnético). Puntos amarillos: viento solar. La cola real no se ha medido: hay modelos de cola larga, como un cometa, y otros de forma de «croissant». Aquí se dibuja abierta.</div>`],
+  naves: ['Las naves que salieron', () => `<h3>Cinco naves en camino a las estrellas</h3><p>Solo dos naves han medido la frontera: las <b>Voyager</b>, lanzadas en 1977. Las Pioneer ya no responden y New Horizons todavía está adentro. Mueve el año y mira por dónde salió cada una.</p>
+    <div class="live" id="live"></div>
+    <h4>Momentos</h4><div class="ev">${[[2004.96, 'dic 2004', 'Voyager 1 cruza el choque de terminación (94 UA)'], [2007.66, 'ago 2007', 'Voyager 2 cruza el choque (84 UA): la burbuja no es redonda'], [2012.65, '25 ago 2012', 'Voyager 1 sale: el gas a su alrededor se vuelve 40 veces más denso'], [2018.85, '5 nov 2018', 'Voyager 2 sale (119 UA)'], [2026.88, '18 nov 2026', 'Voyager 1 a un día‑luz de la Tierra: sus señales tardan 24 horas']].map(([y, d, t]) => `<button data-y="${y}">${d}</button><span>${t}</span>`).join('')}</div>
+    <p>Voyager 1 cruzó por el norte y Voyager 2 por el sur, casi 10 UA más cerca: la burbuja está <b>aplastada</b>, probablemente por el campo magnético de la galaxia.</p>
+    <div class="note">Trayectorias de JPL Horizons (las mismas del mapa principal). Pioneer 10 va hacia la cola de la burbuja, al lado opuesto de las demás.</div>`],
+  escala: ['Las dos fronteras', `<h3>¿Cuál es el borde?</h3><p>Hay dos respuestas, y las dos son correctas:</p>
+    <p><b>1. El borde del viento solar</b>, la heliopausa, a unas 120 UA. Voyager 1 la cruzó en 2012: por eso se dice que «salió del sistema solar».</p>
+    <p><b>2. El borde de la gravedad del Sol</b>: la <b>nube de Oort</b>, una esfera de billones de cometas helados que llegaría hasta unas 100 000 UA, casi a medio camino de la estrella más cercana. Nadie la ha visto directamente: se deduce por los cometas que caen de allí.</p>
+    <p>Según la NASA, Voyager 1 tardará unos <b>300 años</b> en llegar al borde interior de la nube de Oort y unos <b>30 000 años</b> en atravesarla. Hoy está a <b>un día‑luz</b>; Próxima Centauri está a más de 4 años‑luz.</p>
+    <div class="note">Los bordes de la nube de Oort (2 000 a 100 000 UA) son estimaciones teóricas.</div>`],
+};
+const COMMON = `<a class="next" href="../mas-alla/">Siguiente: <b>la Vía Láctea desde afuera</b> →</a><p class="src">Fuentes: <a href="https://science.nasa.gov/mission/voyager/interstellar-mission" target="_blank" rel="noopener">NASA · Misión interestelar Voyager</a>; <a href="https://www.jpl.nasa.gov/interstellarvoyager/" target="_blank" rel="noopener">JPL · Voyager interestelar</a>; <a href="https://link.springer.com/10.1007/s11214-022-00899-y" target="_blank" rel="noopener">Richardson et al. 2022 (Space Science Reviews)</a>; <a href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/" target="_blank" rel="noopener">NASA · Voyager 1 a un día‑luz</a>. Dirección del viento interestelar: IBEX/Ulysses (longitud eclíptica 255,7°).</p>`;
+let view = 'burbuja', yr = 2026.97, playing = false;
+const fmt = (x, d = 0) => x.toLocaleString('es-EC', { minimumFractionDigits: d, maximumFractionDigits: d });
+function live(){ const el = $('live'); if (!el) return;
+  el.innerHTML = CRAFT.map(C => { const p = posAt(C.k, yr), r = p.length(); const th = Math.acos(p.dot(NOSE) / r); const where = (r < TS(th) ? 'dentro de la burbuja' : r < hpR(th) ? 'en la capa exterior' : 'en el espacio interestelar') + (C.k.startsWith('pioneer') ? ' (según el modelo)' : '');
+    return `<span class="dot" style="background:${C.c}"></span>${C.n}: <b>${fmt(r)} UA</b> · ${where}${C.mute && yr > (C.k === 'pioneer10' ? 2003.1 : 1995.8) ? ` <span style="color:var(--faint)">(${C.mute})</span>` : ''}`; }).join('<br>'); }
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v);
+  const c = CARD[v]; $('ckick').textContent = c[0]; $('body').innerHTML = (typeof c[1] === 'function' ? c[1]() : c[1]) + COMMON;
+  $('ctl').hidden = v !== 'naves'; ov.style.display = v === 'escala' ? 'block' : 'none'; if (v === 'escala') drawEscala();
+  $('body').querySelectorAll('[data-y]').forEach(b => b.onclick = () => { yr = +b.dataset.y; $('slider').value = yr; playing = false; $('play').textContent = '▶ Reproducir'; });
+  if (v === 'naves'){ controls.target.set(0, 0, 0); camera.position.set(0, 520, 260); }
+  live(); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('slider').oninput = e => { yr = +e.target.value; playing = false; $('play').textContent = '▶ Reproducir'; };
+$('play').onclick = () => { playing = !playing; if (playing && yr > 2030.5) yr = 1977.7; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .22, w, h); camera.updateProjectionMatrix(); if (view === 'escala') drawEscala(); }
+addEventListener('resize', resize); resize();
+let last = performance.now(), lastLive = 0;
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (view === 'escala'){ requestAnimationFrame(loop); return; }
+  if (playing){ yr = Math.min(2031, yr + dt * 3); $('slider').value = yr; if (yr >= 2031){ playing = false; $('play').textContent = '▶ Reproducir'; } }
+  // viento interestelar
+  for (let i = 0; i < NI; i++){ tmp.fromArray(iPos, i * 3); stepI(tmp, dt * 60); if (tmp.dot(NOSE) < -560 || inside(tmp)) { spawnI(i); continue; } tmp.toArray(iPos, i * 3); }
+  iGeo.attributes.position.needsUpdate = true;
+  // viento solar: sale en línea recta, frena en el choque y se dobla hacia la cola
+  for (let i = 0; i < NS; i++){ const s = sDat[i], th = Math.acos(s.d.dot(NOSE));
+    if (!s.out){ s.r += dt * 160; tmp.copy(s.d).multiplyScalar(s.r); if (s.r > TS(th)){ s.out = 1; s.p = tmp.clone(); } }
+    else { s.p.addScaledVector(s.d, dt * 25).addScaledVector(NOSE, -dt * 45); tmp.copy(s.p); if (!inside(tmp) || tmp.dot(NOSE) < -480){ s.r = 2; s.out = 0; s.d.randomDirection(); tmp.set(0, 0, 0); } }
+    tmp.toArray(sPos, i * 3); }
+  sGeo.attributes.position.needsUpdate = true;
+  // naves
+  const showCraft = view === 'naves';
+  for (const M of markers){ M.m.visible = M.line.visible = true; M.m.position.copy(posAt(M.C.k, showCraft ? yr : 2026.97)); M.lb.el.innerHTML = `${M.C.n}<i>${fmt(M.m.position.length())} UA</i>`; }
+  controls.update(); renderer.render(scene, camera);
+  const w = innerWidth, h = innerHeight;
+  for (const o of L){ tmp.copy(o.getPos()).project(camera); if (tmp.z > 1){ o.el.style.display = 'none'; continue; } o.el.style.display = 'block'; o.el.style.transform = `translate(${(tmp.x + 1) / 2 * w + 6}px,${(1 - tmp.y) / 2 * h - 8}px)`; }
+  if (now - lastLive > 300){ live(); lastLive = now; $('yl').textContent = Math.floor(yr); }
+  requestAnimationFrame(loop);
+}
+{ const h = location.hash.slice(1); if (CARD[h]) view = h; }
+setView(view); requestAnimationFrame(loop);
+window.frontera = { setView, posAt };
+</script>
+</body>
+</html>

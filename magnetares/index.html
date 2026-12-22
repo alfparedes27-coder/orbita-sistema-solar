@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Magnetares: los imanes más fuertes del universo · Más allá</title>
+<meta name="description" content="Estrellas de neutrones de 20 km con el campo magnético más fuerte conocido. Sus tres destellos gigantes (1979, 1998 y 2004, que llegó a afectar la atmósfera de la Tierra desde el otro lado de la galaxia) y la primera ráfaga rápida de radio de la Vía Láctea, el 28 de abril de 2020.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#c9b0ff; --acc-ink:#140a24; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+#ov{position:fixed;inset:0;width:100vw;height:100vh;display:none;z-index:1}
+#flash{position:fixed;inset:0;background:radial-gradient(circle at 40% 50%,rgba(220,200,255,.95),rgba(160,120,255,.4) 40%,transparent 75%);opacity:0;pointer-events:none;z-index:3}
+.ev{display:grid;gap:5px;margin:6px 0}
+.ev button{all:unset;cursor:pointer;display:grid;grid-template-columns:86px 1fr;gap:8px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.45}
+.ev button[aria-pressed=true]{border-color:var(--acc);background:rgba(190,160,255,.08)}
+.ev .d{font:500 12px var(--f-data);color:var(--acc)}
+.next{display:block;margin:10px 0 0;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas><div id="flash"></div>
+<div class="top">
+  <a class="back panel" href="../vida-estrellas/#destinos">← Vida de las estrellas</a>
+  <div class="title panel"><div class="kick">Más allá · magnetares</div><h1>Los imanes más fuertes del universo</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="estrella" aria-pressed="true">1 · Un magnetar</button>
+    <button class="chip" data-v="destellos">2 · Los destellos gigantes</button>
+    <button class="chip" data-v="fuerza">3 · ¿Qué tan fuerte?</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl"><div class="rowx"><button class="chip" id="quake">⚡ Provocar un sismo estelar</button><span class="t" id="hud" style="min-width:0">Gira una vez cada 7,5 s (como SGR 1806‑20)</span></div></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">Un magnetar</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id), D2R = Math.PI / 180;
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .05, 500);
+camera.position.set(6, 3, 12.5); const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.minDistance = 2.5; controls.maxDistance = 40;
+{ const n = 2000, p = new Float32Array(n * 3); for (let i = 0; i < n; i++){ const v = new THREE.Vector3().randomDirection().multiplyScalar(200); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaab0c8, size: 1.4, sizeAttenuation: false }))); }
+// la estrella: 1 unidad = 10 km de radio
+const spin = new THREE.Group(); scene.add(spin); spin.rotation.z = 12 * D2R;
+const magAxis = new THREE.Group(); spin.add(magAxis); magAxis.rotation.z = 35 * D2R;   // el eje magnético está inclinado respecto al de giro
+const starMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, crack: { value: 0 } },
+  vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform float t; uniform float crack; varying vec3 vN; varying vec3 vP;
+    float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
+    float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+    void main(){ float rim = 1.-abs(vN.z); float n = n3(vP*6.)*.6 + n3(vP*14.)*.4;
+      vec3 c = mix(vec3(.55,.65,1.), vec3(.95,.97,1.), n) * (.75 + .5*rim);
+      float line = smoothstep(.04,.0,abs(n3(vP*5.+3.)-.5)) * crack;
+      c += vec3(1.,.7,1.)*line*2.;
+      gl_FragColor = vec4(c,1.); }` });
+spin.add(new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), starMat));
+// líneas de campo de un dipolo: r = L·sen²θ
+const fieldMat = new THREE.LineBasicMaterial({ color: 0xb59cff, transparent: true, opacity: .75 });
+const fieldLines = [];
+for (const L of [1.6, 2.4, 3.4, 4.6]) for (let k = 0; k < 10; k++){ const ph = k / 10 * Math.PI * 2, pts = [];
+  const th0 = Math.asin(Math.sqrt(1 / L));
+  for (let i = 0; i <= 80; i++){ const th = th0 + (Math.PI - 2 * th0) * i / 80, r = L * Math.sin(th) ** 2; pts.push(new THREE.Vector3(r * Math.sin(th) * Math.cos(ph), r * Math.cos(th), r * Math.sin(th) * Math.sin(ph))); }
+  const g = new THREE.BufferGeometry().setFromPoints(pts); const ln = new THREE.Line(g, fieldMat); ln.userData.base = pts.map(p => p.clone()); ln.userData.L = L; magAxis.add(ln); fieldLines.push(ln); }
+// polos magnéticos que brillan
+for (const s of [1, -1]){ const m = new THREE.Mesh(new THREE.SphereGeometry(.18, 16, 12), new THREE.MeshBasicMaterial({ color: 0xe9ddff })); m.position.y = s; magAxis.add(m); }
+// ejes
+const axMat = new THREE.LineDashedMaterial({ color: 0x9a9fb3, dashSize: .2, gapSize: .15 });
+{ const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -3, 0), new THREE.Vector3(0, 3, 0)]); const l = new THREE.Line(g, axMat); l.computeLineDistances(); spin.add(l); }
+// bola de fuego del destello
+const fire = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ color: 0xd9c8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(fire);
+// regla: 20 km
+const ruler = new THREE.Group(); scene.add(ruler); ruler.position.set(0, -2.1, 0);
+{ const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1, 0, 0), new THREE.Vector3(1, 0, 0)]); ruler.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffffff }))); }
+const rulerLbl = document.createElement('div'); rulerLbl.style.cssText = 'position:fixed;left:0;top:0;font:600 12px Jost,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:2'; rulerLbl.textContent = '≈ 20 km: como una ciudad'; document.body.appendChild(rulerLbl);
+
+// ---------- destello ----------
+let quakeT = -1;
+function quake(){ quakeT = 0; }
+$('quake').onclick = quake;
+
+// ---------- vistas 2D ----------
+const ov = $('ov'), ox = ov.getContext('2d');
+let selEv = 2;
+const EVENTS = [
+  { d: '5 mar 1979', who: 'SGR 0526‑66', where: 'Gran Nube de Magallanes', ly: 163000, l: 280.5, galaxy: 'lmc', t: 'El primer destello gigante. Golpeó a las naves soviéticas Venera 11 y 12, camino a Venus, y a otros satélites. Después del pico, el brillo latía cada 8 s: el giro de la estrella.' },
+  { d: '27 ago 1998', who: 'SGR 1900+14', where: 'Vía Láctea, en Aquila', ly: 41000, l: 43.0, t: 'Casi una copia del de 1979, desde nuestra propia galaxia. Latía cada 5,2 s.' },
+  { d: '27 dic 2004', who: 'SGR 1806‑20', where: 'Vía Láctea, en Sagitario', ly: 50000, l: 10.0, t: 'El más potente: unas 100 veces más energía que los otros dos. Por 0,2 s brilló en rayos gamma más que la Luna llena y alteró la capa alta de la atmósfera de la Tierra (la ionosfera), desde el otro lado de la galaxia.' },
+  { d: '28 abr 2020', who: 'SGR 1935+2154', where: 'Vía Láctea, en Vulpecula', ly: 30000, l: 57.2, t: 'No fue un destello gigante sino algo nuevo: la primera ráfaga rápida de radio vista dentro de la Vía Láctea, junto con un chispazo de rayos X. Así se supo que los magnetares pueden producir esas ráfagas, que antes solo se veían en otras galaxias.' } ];
+function drawMapa(){
+  const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; ov.width = W * d; ov.height = H * d; ox.setTransform(d, 0, 0, d, 0, 0);
+  ox.fillStyle = '#04060c'; ox.fillRect(0, 0, W, H);
+  const wide = W > 900, x0 = 16, x1 = wide ? W - 452 : W - 16, y0 = document.querySelector('.top').getBoundingClientRect().bottom + 10, y1 = wide ? H - 16 : $('card').getBoundingClientRect().top - 10;
+  const Cx = (x0 + x1) / 2, Cy = (y0 + y1) / 2 + 10, R = Math.min(x1 - x0, y1 - y0) * .42, k = R / 55000;   // años luz → px; disco de ~50 000 años luz de radio
+  // disco con brazos (dibujo)
+  const g = ox.createRadialGradient(Cx, Cy, 0, Cx, Cy, R); g.addColorStop(0, 'rgba(255,220,170,.55)'); g.addColorStop(.25, 'rgba(200,190,255,.18)'); g.addColorStop(1, 'rgba(120,140,220,0)');
+  ox.fillStyle = g; ox.beginPath(); ox.arc(Cx, Cy, R, 0, 7); ox.fill();
+  ox.strokeStyle = 'rgba(170,185,255,.18)'; ox.lineWidth = 10;
+  for (let a = 0; a < 4; a++){ ox.beginPath(); for (let t = 0; t < 4.2; t += .05){ const r = R * .15 * Math.exp(.33 * t), ang = t + a * Math.PI / 2; const X = Cx + r * Math.cos(ang), Y = Cy + r * Math.sin(ang); t ? ox.lineTo(X, Y) : ox.moveTo(X, Y); } ox.stroke(); }
+  // el Sol a 26 000 años luz del centro, abajo
+  const Sx = Cx, Sy = Cy + 26000 * k;
+  const P = (l, ly) => [Sx + Math.sin(l * D2R) * ly * k, Sy - Math.cos(l * D2R) * ly * k];
+  ox.font = '600 12px Jost, sans-serif'; ox.textAlign = 'left'; ox.lineJoin = 'round';
+  const lab = (t, x, y, c) => { ox.lineWidth = 3; ox.strokeStyle = 'rgba(4,6,12,.9)'; ox.strokeText(t, x, y); ox.fillStyle = c; ox.fillText(t, x, y); };
+  ox.fillStyle = '#ffd27a'; ox.beginPath(); ox.arc(Sx, Sy, 5, 0, 7); ox.fill(); lab('Sol (nosotros)', Sx + 8, Sy + 4, '#ffd27a');
+  ox.fillStyle = '#fff'; ox.beginPath(); ox.arc(Cx, Cy, 3, 0, 7); ox.fill(); lab('centro', Cx + 6, Cy - 6, '#c9cdda');
+  EVENTS.forEach((e, i) => { if (e.galaxy === 'lmc'){ const x = x0 + 40, y = y1 - 40; ox.fillStyle = i === selEv ? '#d9c8ff' : '#8a78c8'; ox.beginPath(); ox.arc(x, y, i === selEv ? 8 : 5, 0, 7); ox.fill(); lab(W < 600 ? `${e.who} · 1979 · Gran Nube de Magallanes` : `${e.who} · ${e.d} → Gran Nube de Magallanes (163 000 años luz, fuera del dibujo)`, x + 12, y + 4, i === selEv ? '#fff' : '#b9b0e0'); return; }
+    const [x, y] = P(e.l, e.ly); ox.strokeStyle = i === selEv ? 'rgba(217,200,255,.7)' : 'rgba(217,200,255,.18)'; ox.lineWidth = 1.5; ox.setLineDash([4, 4]); ox.beginPath(); ox.moveTo(Sx, Sy); ox.lineTo(x, y); ox.stroke(); ox.setLineDash([]);
+    ox.fillStyle = i === selEv ? '#d9c8ff' : '#8a78c8'; ox.beginPath(); ox.arc(x, y, i === selEv ? 8 : 5, 0, 7); ox.fill(); lab(W < 600 ? e.d.slice(-4) : `${e.who} · ${e.d}`, x + 10, y + 4, i === selEv ? '#fff' : '#b9b0e0'); });
+  ox.fillStyle = '#646b82'; ox.font = '11px "IBM Plex Sans", sans-serif'; ox.textAlign = 'center';
+  ox.fillText(W < 600 ? 'Vía Láctea desde arriba (dibujo). Distancias inciertas.' : 'Vía Láctea vista desde arriba (dibujo). Direcciones reales; las distancias de los magnetares son inciertas.', Cx, y1 - 4);
+}
+function drawFuerza(){
+  const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; ov.width = W * d; ov.height = H * d; ox.setTransform(d, 0, 0, d, 0, 0);
+  ox.fillStyle = '#04060c'; ox.fillRect(0, 0, W, H);
+  const wide = W > 900, x0 = 30, x1 = (wide ? W - 452 : W) - 30, y0 = document.querySelector('.top').getBoundingClientRect().bottom + 30, y1 = wide ? H - 30 : $('card').getBoundingClientRect().top - 16;
+  const items = [['Campo magnético de la Tierra', 5e-5, '#6fb2ff'], ['Imán de refrigeradora', 5e-3, '#9fe2ff'], ['Resonancia magnética de hospital', 3, '#7ee2a8'], ['Imán más fuerte de laboratorio', 45.5, '#ffd678'],
+    ['Púlsar típico', 1e8, '#ffb36b'], ['Magnetar SGR 1806‑20', 2e11, '#d9c8ff']];
+  const lg0 = -5, lg1 = 12, N = W < 600 ? 150 : 230, X = v => x0 + N + (x1 - x0 - N - 20) * (Math.log10(v) - lg0) / (lg1 - lg0), rh = Math.min(54, (y1 - y0 - 40) / items.length);
+  ox.font = '10.5px "IBM Plex Mono", monospace'; ox.fillStyle = '#646b82'; ox.textAlign = 'center'; ox.strokeStyle = 'rgba(255,255,255,.06)';
+  for (let e = -4; e <= 12; e += (W < 600 ? 8 : 2)){ const x = X(10 ** e); ox.beginPath(); ox.moveTo(x, y0); ox.lineTo(x, y0 + rh * items.length); ox.stroke(); ox.fillText('10' + String(e).replace('-', '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]) + ' T', x, y0 + rh * items.length + 16); }
+  items.forEach(([n, v, c], i) => { const y = y0 + i * rh; ox.fillStyle = c; ox.globalAlpha = .85; ox.fillRect(X(1e-5), y + 8, X(v) - X(1e-5), rh - 20); ox.globalAlpha = 1;
+    ox.fillStyle = '#ecebf2'; ox.font = (W < 600 ? '600 10.5px' : '600 12.5px') + ' Jost, sans-serif'; ox.textAlign = 'right'; ox.fillText(W < 600 ? n.replace('Resonancia magnética de hospital', 'Resonancia (hospital)').replace('Imán más fuerte de laboratorio', 'Récord de laboratorio').replace('Campo magnético de la Tierra', 'La Tierra') : n, x0 + N - 8, y + rh / 2 + 2); });
+  ox.fillStyle = '#9a9fb3'; ox.font = '11.5px "IBM Plex Sans", sans-serif'; ox.textAlign = 'center';
+  ox.fillText(W < 600 ? 'Escala logarítmica en teslas.' : 'Escala logarítmica en teslas: cada marca es 100 veces más que la anterior.', (x0 + x1) / 2, y0 + rh * items.length + 40);
+}
+// ---------- fichas ----------
+const CARD = {
+  estrella: ['Un magnetar', `<h3>Una estrella muerta con un imán gigante</h3><p>Cuando una estrella muy pesada explota como supernova, su centro se aprieta hasta formar una <b>estrella de neutrones</b>: más masa que el Sol en una bola de unos <b>20 km</b>, del tamaño de una ciudad. Algunas nacen con un campo magnético mil veces más fuerte que el de las demás: son los <b>magnetares</b>.</p>
+    <p>Ese campo es tan fuerte que deforma la corteza de la estrella. A veces la corteza se rompe: es un <b>sismo estelar</b>, y el campo se reacomoda soltando un chorro de rayos X y gamma. Pulsa el botón para provocar uno.</p>
+    <div class="kv"><span>Tamaño</span><b>≈ 20 km de diámetro</b><span>Giro</span><b>una vuelta cada 2 a 12 s</b><span>Campo magnético</span><b>10¹⁰ a 10¹¹ teslas</b><span>Conocidos</span><b>unos 30, en la Vía Láctea y la Gran Nube de Magallanes</b></div>
+    <p>Su campo es tan fuerte que, según el Centro de Astrofísica Harvard‑Smithsonian, borraría una tarjeta de crédito <b>a medio camino de la Luna</b>.</p>
+    <div class="note">Las líneas violetas son el campo de un imán simple (dipolo). El eje magnético está inclinado respecto al eje de giro (línea punteada), como en los púlsares. Los colores y el brillo son un dibujo.</div>`],
+  destellos: ['Los destellos gigantes', () => `<h3>Tres destellos en 50 años</h3><p>Cada magnetar suelta muchos destellos pequeños, pero un <b>destello gigante</b> es rarísimo: más o menos uno cada 50 años por estrella. Solo se han visto tres, más una ráfaga de radio en 2020. Toca cada uno:</p>
+    <div class="ev">${EVENTS.map((e, i) => `<button data-i="${i}" aria-pressed="${i === selEv}"><span class="d">${e.d}</span><span><b>${e.who}</b> · ${e.where}<br>${e.t}</span></button>`).join('')}</div>
+    <p>El de 2004 soltó en 0,2 segundos tanta energía como la que el Sol emite en <b>un cuarto de millón de años</b>.</p>
+    <div class="note">Las distancias son inciertas: para SGR 1806‑20 se publicaron unos 50 000 años luz y después cálculos más cercanos; para SGR 1935+2154 van de 14 000 a 41 000 años luz.</div>`],
+  fuerza: ['¿Qué tan fuerte?', `<h3>Veinte billones de veces un imán de refrigeradora</h3><p>Un imán de refrigeradora tiene unos 0,005 teslas. El campo de un magnetar llega a unos <b>100 000 millones de teslas</b>: unos 2 000 millones de veces más que el imán más fuerte que hemos construido.</p>
+    <p>Con un campo así, los átomos se estiran como agujas y la luz se comporta de forma extraña. Ningún laboratorio puede imitarlo.</p>
+    <p>Lo bueno: el más cercano está a miles de años luz. Según la NASA, un destello como el de 2004 habría dañado seriamente nuestra atmósfera si hubiera ocurrido a menos de unos 10 años luz; no hay ningún magnetar conocido tan cerca.</p>
+    <a class="next" href="../mas-alla/">Siguiente: <b>la Vía Láctea desde afuera</b> →</a>`],
+};
+const COMMON = `<p class="src">Fuentes: <a href="https://www.doi.org/10.1038/NATURE03525" target="_blank" rel="noopener">Palmer et al. 2005 (Nature)</a> y <a href="https://www.nature.com/nature/journal/v434/n7037/full/nature03519.html" target="_blank" rel="noopener">Hurley et al. 2005 (Nature)</a>: destello de 2004; <a href="https://www.cfa.harvard.edu/news/blast-affected-earth-halfway-across-milky-way" target="_blank" rel="noopener">CfA · el destello que afectó la Tierra</a>; <a href="https://ui.adsabs.harvard.edu/abs/2020arXiv200510828B/abstract" target="_blank" rel="noopener">Bochenek et al. 2020 (Nature)</a> y <a href="https://www.nasa.gov/missions/chandra/nasa-missions-help-pinpoint-the-source-of-a-unique-x-ray-radio-burst/" target="_blank" rel="noopener">NASA · ráfaga de 2020</a>; <a href="https://www.doi.org/10.1088/0067-0049/212/1/6" target="_blank" rel="noopener">Catálogo de magnetares de McGill</a>.</p>`;
+let view = 'estrella';
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v);
+  const c = CARD[v]; $('ckick').textContent = c[0]; $('body').innerHTML = (typeof c[1] === 'function' ? c[1]() : c[1]) + COMMON;
+  $('ctl').hidden = v !== 'estrella'; ov.style.display = v === 'estrella' ? 'none' : 'block'; rulerLbl.style.display = v === 'estrella' ? 'block' : 'none';
+  if (v === 'destellos') drawMapa(); if (v === 'fuerza') drawFuerza();
+  $('body').querySelectorAll('.ev button').forEach(b => b.onclick = () => { selEv = +b.dataset.i; $('body').querySelectorAll('.ev button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawMapa(); }); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .2, w, h); camera.updateProjectionMatrix(); if (view === 'destellos') drawMapa(); if (view === 'fuerza') drawFuerza(); }
+addEventListener('resize', resize); resize();
+let last = performance.now(); const tmp = new THREE.Vector3();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (view === 'estrella'){
+    spin.rotation.y += dt * 2 * Math.PI / 7.5; starMat.uniforms.t.value = now / 1000;
+    if (quakeT >= 0){ quakeT += dt; const q = quakeT;
+      starMat.uniforms.crack.value = q < .6 ? q / .6 : Math.max(0, 1 - (q - .6) / 2);
+      // las líneas se retuercen y se abren
+      const tw = q < .5 ? q * 2 : Math.max(0, 1 - (q - .5) / 3);
+      for (const ln of fieldLines){ const pos = ln.geometry.attributes.position, b = ln.userData.base;
+        for (let i = 0; i < b.length; i++){ const p = b[i], s = 1 + tw * .9 * Math.sin(i / b.length * Math.PI) * (ln.userData.L / 3); const a = tw * .8 * p.y; pos.setXYZ(i, (p.x * Math.cos(a) - p.z * Math.sin(a)) * s, p.y * (1 + tw * .3), (p.x * Math.sin(a) + p.z * Math.cos(a)) * s); }
+        pos.needsUpdate = true; }
+      const f = q < .15 ? q / .15 : Math.max(0, 1 - (q - .15) / .5); $('flash').style.opacity = (f * .85).toFixed(3);
+      fire.scale.setScalar(1 + q * 9); fire.material.opacity = Math.max(0, .5 - q * .12);
+      $('hud').textContent = q < .25 ? '¡Se rompe la corteza!' : q < 2 ? 'Destello de rayos gamma; el brillo late con el giro de la estrella' : 'El campo vuelve a calmarse';
+      if (q > 4){ quakeT = -1; fire.material.opacity = 0; $('hud').textContent = 'Gira una vez cada 7,5 s (como SGR 1806‑20)'; } }
+    controls.update(); renderer.render(scene, camera);
+    tmp.set(0, -2.1, 0).project(camera); rulerLbl.style.transform = `translate(${(tmp.x + 1) / 2 * innerWidth - 70}px,${(1 - tmp.y) / 2 * innerHeight + 8}px)`;
+  }
+  requestAnimationFrame(loop);
+}
+{ const h = location.hash.slice(1); if (CARD[h]) view = h; }
+setView(view); requestAnimationFrame(loop);
+window.magnetar = { setView, quake };
+</script>
+</body>
+</html>
