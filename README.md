@@ -57,6 +57,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   `fases/` (la Luna de cada noche desde Ecuador, por qué cambia y los próximos eclipses, todo calculado con Astronomy Engine) y
   `regreso-libre/` (Apolo 13 y Artemis II por detrás de la Luna, con trayectorias integradas por `tools/hornear_regreso_libre.py`
   y desafíos: encender el Aquarius, la «caja de correo», el encendido a mano y el pilotaje de Orión junto a su etapa).
+- `simulaciones/jpl/campus/`: el JPL en 3D con el motor de `sitio/` (`CFG.home.h` = altura del suelo en la vista general, para sitios que no están al nivel del mar).
+  `simulaciones/jpl/index.html`: plano SVG hecho con los edificios de OpenStreetMap y diagramas. `simulaciones/jpl/sagan/`: museo imaginario de Carl Sagan, 18 estaciones (lista `E`: una estación = una entrada).
 - `simulaciones/jpl/`: visita al JPL de la NASA. `trajes/` es la sala de trajes espaciales: línea del tiempo en 3D con modelos
   procedurales (tela con relieve de hilos, metal, visores con transparencia real), qué es cada pieza, capas, datos y fuentes.
   Están 15 trajes: SK‑1, Mercury, Berkut, Gemini G4C, Apollo A7L, Yastreb, Krechet‑94, Sokol KV‑2, Orlan‑MKS, EMU, ACES, Feitian, SpaceX, Boeing «azul» y AxEMU.

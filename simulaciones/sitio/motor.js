@@ -1008,7 +1008,7 @@ function placeLabels(cam) {
 // =====================================================================
 // 7. Cámara: órbita alrededor de un punto, desplazamiento y vuelos suaves
 // =====================================================================
-const CAM = { tgt: geoToLocal(CFG.home.lat, CFG.home.lon, 0), az: CFG.home.az, el: 0.5, dist: CFG.home.dist * 0.85, fly: null };
+const CAM = { tgt: geoToLocal(CFG.home.lat, CFG.home.lon, CFG.home.h || 0), az: CFG.home.az, el: 0.5, dist: CFG.home.dist * 0.85, fly: null };
 function camPos(c, out) {
   const ce = Math.cos(c.el);
   return out.set(c.tgt.x + c.dist * ce * Math.sin(c.az), c.tgt.y + c.dist * Math.sin(c.el), c.tgt.z + c.dist * ce * Math.cos(c.az));
@@ -1091,7 +1091,7 @@ PLACES.forEach(p => elevationAt(p.lat, p.lon).then(h => { groundH[p.id] = h; }).
 const groundAt = p => (groundH[p.id] || 0) + Math.min(40, p.lh * 0.25);
 $('#info-close').addEventListener('click', () => { $('#info').hidden = true; selId = null; PLACES.forEach(q => { q.el.classList.remove('sel'); if (q.item) q.item.setAttribute('aria-current', 'false'); }); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} });
 $('#i-near').addEventListener('click', () => { const p = PLACE[selId]; if (p) goPlace(p, 0.45); });
-$('#i-far').addEventListener('click', () => flyTo(CFG.home.lat, CFG.home.lon, 0, { az: CFG.home.az, el: CFG.home.el + 0.07, dist: CFG.home.dist }));
+$('#i-far').addEventListener('click', () => flyTo(CFG.home.lat, CFG.home.lon, CFG.home.h || 0, { az: CFG.home.az, el: CFG.home.el + 0.07, dist: CFG.home.dist }));
 function togglePlaces(open) { const pl = $('#places'); open = open ?? !pl.classList.contains('open'); pl.classList.toggle('open', open); $('#places-btn').setAttribute('aria-expanded', String(open)); }
 $('#places-btn').addEventListener('click', () => togglePlaces());
 const todSel = $('#tod');
@@ -1349,7 +1349,7 @@ requestAnimationFrame(t => { last = t; $('#loading').classList.add('done'); loop
 {
   const id = (location.hash || '').slice(1) || QS.get('lugar');
   if (PLACE[id]) setTimeout(() => select(id, true), 600);
-  else setTimeout(() => flyTo(CFG.home.lat, CFG.home.lon, 0, CFG.home, 2600), 300);
+  else setTimeout(() => flyTo(CFG.home.lat, CFG.home.lon, CFG.home.h || 0, CFG.home, 2600), 300);
 }
 window.__site = window.__cape = { SOLAR, solarFarm, WALK, enterWalk, exitWalk, tourGo, POIS, FOOT, blockedLL, PLACES, select, flyTo, CAM, TER, BLD, NET, MODELS, setTod: k => { todSel.value = k; todSel.dispatchEvent(new Event('change')); } };
 }

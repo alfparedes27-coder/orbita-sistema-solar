@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>JPL en 3D: el campus</title>
+<meta name="description" content="Recorrido 3D del Laboratorio de Propulsión a Chorro (JPL) de la NASA en Pasadena: los edificios reales donde se diseñan, arman, prueban y manejan las naves, con el Mars Yard, el simulador espacial, el centro de control y un pabellón imaginario dedicado a Carl Sagan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../sitio/sitio.css">
+<style>#i-link{order:-1;border-color:var(--sol);color:var(--sol)}</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D del campus del JPL"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>California · NASA</b><span>JPL, Pasadena</span></div>
+    <a class="hudbtn" id="back" href="../../../#sims=california" title="Volver a California">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Plano y diagramas del JPL">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Plano y diagramas</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mañana · 10:00</option><option value="tarde">Atardecer · 16:20</option><option value="noche">Noche · 19:00</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En carrito</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando el JPL…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio } from '../../sitio/motor.js';
+
+const SITE = { lat: 34.2003, lon: -118.1730 };
+// =====================================================================
+// 1. Lugares. Posición, número y altura de los edificios: OpenStreetMap (22 dic. 2026).
+//    Qué se hace en cada uno: JPL, NASA, NPS y la guía de visitantes de 2014 (fuentes en ../index.html).
+// =====================================================================
+const PLACES = [
+  { id: 'visitas', label: 'Entrada de visitas', name: 'Recepción de visitas (edificio 249)', short: 'Por aquí se entra', ops: ['visita'], lat: 34.19965, lon: -118.17509, lh: 14, view: { dist: 190, el: 0.42, az: 3.9 }, minor: true,
+    desc: 'La puerta de los visitantes. Al JPL no se entra libremente: las visitas se reservan y siempre va alguien del laboratorio acompañando. También hay un recorrido virtual gratis en la página del JPL.',
+    spec: [['Edificio', '249'], ['Dirección', '4800 Oak Grove Drive'], ['Visitas', 'con reserva y acompañante']] },
+  { id: 'vonkarman', label: 'Museo von Kármán', name: 'Museo y auditorio von Kármán (edificio 186)', short: 'Naves a tamaño real y la historia del JPL', ops: ['visita'], lat: 34.19886, lon: -118.17502, lh: 34, view: { dist: 260, el: 0.4, az: 3.7 }, major: true,
+    desc: 'El museo del laboratorio. Tiene modelos a tamaño real de la Voyager, la Galileo y los rovers Spirit y Opportunity, y cuenta los primeros años del JPL hasta el Explorer 1. Lleva el nombre de Theodore von Kármán, el profesor de Caltech que apoyó a los estudiantes de los cohetes.',
+    spec: [['Edificio', '186'], ['Altura', '≈ 26 m'], ['Modelos a escala real', 'Voyager, Galileo, Spirit y Opportunity']] },
+  { id: 'sagan', label: '★ Pabellón Carl Sagan', name: 'Pabellón Carl Sagan (imaginario)', short: 'Un museo que no existe: entra y recorre su vida', ops: ['idea'], link: { href: '../sagan/', label: 'Entrar al museo de Carl Sagan →' }, lat: 34.19984, lon: -118.17584, lh: 24, view: { dist: 105, el: 0.24, az: 0.55 }, major: true,
+    desc: 'Este edificio es inventado. No encontramos ningún museo dedicado a Carl Sagan, así que le hicimos uno aquí, junto a la entrada de visitas. El lugar tiene sentido: Sagan fue científico visitante del JPL y trabajó con los equipos de las Mariner, Viking, Voyager y Galileo.',
+    spec: [['¿Existe?', 'no: es una idea de este sitio'], ['Adentro', '18 estaciones, de 1934 a hoy']] },
+  { id: 'b180', label: 'Dirección (180)', name: 'Edificio 180: la dirección', short: 'Las oficinas de quienes dirigen el JPL', ops: ['pensar'], lat: 34.20043, lon: -118.17466, lh: 53, view: { dist: 280, el: 0.36, az: 3.6 }, major: true,
+    desc: 'El edificio de nueve pisos donde están la dirección y la administración. Su construcción empezó en julio de 1962, en plena carrera por llegar a la Luna y a los planetas. En la entrada hay una muestra sobre la Red del Espacio Profundo.',
+    spec: [['Edificio', '180'], ['Pisos', '9'], ['Altura', '≈ 45 m, el más alto del campus en el mapa'], ['Empezó', 'julio de 1962'], ['Costo', '3,25 millones de dólares, con la cafetería']] },
+  { id: 'b301', label: 'Diseño (301)', name: 'Edificio 301: aquí empiezan las ideas', short: 'Formulación de proyectos', ops: ['pensar'], lat: 34.19949, lon: -118.17288, lh: 28, view: { dist: 260, el: 0.42, az: 3.4 }, minor: true,
+    desc: 'En el mapa figura como «Project Formulation»: donde una pregunta («¿hay un océano bajo el hielo de Europa?») se convierte en un plan de misión. Afuera está la Universe Plaza.',
+    spec: [['Edificio', '301'], ['Altura', '≈ 20 m']] },
+  { id: 'b321', label: 'Proyectos de vuelo (321)', name: 'Edificio 321: Centro de Proyectos de Vuelo', short: 'Los equipos de cada misión', ops: ['pensar'], lat: 34.19964, lon: -118.17119, lh: 44, view: { dist: 300, el: 0.4, az: 3.1 }, minor: true,
+    desc: 'Aquí trabajan juntos los equipos de las misiones que se están preparando para volar.',
+    spec: [['Edificio', '321'], ['Altura', '≈ 36 m']] },
+  { id: 'b170', label: 'Taller (170)', name: 'Edificio 170: el taller', short: 'Cada pieza se hace una sola vez', ops: ['armar'], lat: 34.19898, lon: -118.17216, lh: 16, view: { dist: 230, el: 0.45, az: 3.3 }, minor: true,
+    desc: 'El taller donde se fabrican piezas de vuelo. No hay producción en serie: casi todo es único, porque nadie ha construido antes esa nave.',
+    spec: [['Edificio', '170'], ['Nombre', 'Spacecraft Fabrication Facility']] },
+  { id: 'saf', label: 'Sala blanca (179)', name: 'Edificio 179: donde se arman las naves', short: 'Voyager, Cassini, Spirit, Curiosity…', ops: ['armar'], link: { href: '../#armado', label: 'Ver el diagrama por dentro →' }, lat: 34.19886, lon: -118.17327, lh: 34, view: { dist: 270, el: 0.45, az: 0.2 }, major: true,
+    desc: 'La fábrica de exploradores. Se construyó en 1961 para las Ranger y las Mariner. En la sala 1 se armaron Spirit, Opportunity y Curiosity; en la sala 2, terminada en 1976 para el proyecto Voyager, nacieron las dos Voyager, la Galileo y la Cassini. El aire se filtra sin parar y todos usan traje: una mota de polvo puede arruinar un instrumento.',
+    spec: [['Edificio', '179'], ['Sala 1', '≈ 24 × 36 m (1961)'], ['Sala 2', '≈ 21 × 21 m (1976)'], ['Limpieza', 'clase 10 000: menos de 10 000 motas de 0,5 µm por pie cúbico'], ['Altura', '≈ 26 m']] },
+  { id: 'b302', label: 'Microdispositivos (302)', name: 'Edificio 302: Laboratorio de Microdispositivos', short: 'Ojos y narices diminutos para las naves', ops: ['armar'], lat: 34.20091, lon: -118.16888, lh: 20, view: { dist: 240, el: 0.45, az: 3.4 }, minor: true,
+    desc: 'Desde 1990 se fabrican aquí sensores y láseres microscópicos. De este trabajo salieron tecnologías con las que Perseverance busca minerales y moléculas orgánicas en Marte.',
+    spec: [['Edificio', '302'], ['Funciona desde', '1990']] },
+  { id: 'simulador', label: 'Simulador espacial', name: 'Simulador espacial de 25 pies (edificio 150)', short: 'Un pedazo de espacio dentro de una torre', ops: ['probar'], link: { href: '../#simulador', label: 'Ver el diagrama por dentro →' }, lat: 34.20258, lon: -118.17378, lh: 36, view: { dist: 170, el: 0.42, az: 3.5 }, major: true,
+    desc: 'Una cámara de acero de 7,6 m de diámetro y 26 m de alto, construida en 1961. Le sacan el aire, la enfrían con nitrógeno líquido y le encienden un «Sol» de lámparas de xenón. Aquí se probaron las Ranger, Surveyor, Mariner y Voyager, y el helicóptero Ingenuity. Es Monumento Histórico Nacional.',
+    spec: [['Edificio', '150'], ['Año', '1961'], ['Diámetro interior', '25 pies (7,6 m)'], ['Alto', '85 pies (26 m)'], ['Frío', 'hasta −185 °C'], ['Sol artificial', '37 lámparas de xenón']] },
+  { id: 'marsyard', label: 'Mars Yard', name: 'Mars Yard: un pedazo de Marte', short: 'Donde practican los rovers gemelos', ops: ['probar'], lat: 34.20237, lon: -118.17003, lh: 18, view: { dist: 120, el: 0.42, az: 3.4 }, major: true,
+    desc: 'Un patio de tierra roja y rocas para ensayar antes de mover un rover en Marte. Aquí viven dos gemelos que nunca van a despegar: el de Curiosity y OPTIMISM, el de Perseverance. Si el rover se atasca allá, primero se busca la salida aquí.',
+    spec: [['Área de prueba', '66 × 36 m'], ['Pendientes', '7, de distinto ángulo y suelo'], ['Gemelos', 'Curiosity y Perseverance'], ['El modelo', 'orientación y rocas aproximadas']] },
+  { id: 'b317', label: 'Marte bajo techo (317)', name: 'Edificio 317: Laboratorio de Instrumentos In Situ', short: 'Un Marte simulado, puertas adentro', ops: ['probar'], lat: 34.20113, lon: -118.16949, lh: 27, view: { dist: 220, el: 0.42, az: 3.5 }, minor: true,
+    desc: 'Tiene un ambiente que imita el de Marte para probar módulos de aterrizaje e instrumentos.',
+    spec: [['Edificio', '317'], ['Altura', '≈ 19 m']] },
+  { id: 'sfof', label: 'Centro de control (230)', name: 'Edificio 230: el «Centro del Universo»', short: 'Desde aquí se habla con las naves lejanas', ops: ['operar'], link: { href: '../#control', label: 'Ver cómo viaja una orden →' }, lat: 34.20088, lon: -118.17440, lh: 33, view: { dist: 270, el: 0.38, az: 3.6 }, major: true,
+    desc: 'El centro de operaciones, construido en 1963 e inaugurado en mayo de 1964. Aquí llegan las señales de la Red del Espacio Profundo: la voz de las Voyager, Juno, Perseverance y las demás. En el piso hay una placa que lo llama «el Centro del Universo». Es Monumento Histórico Nacional.',
+    spec: [['Edificio', '230'], ['Construido', '1963'], ['Inaugurado', 'mayo de 1964'], ['Tradición', 'los «maníes de la suerte» en cada llegada'], ['Red', 'Espacio Profundo (DSN)']] },
+  { id: 'b111', label: 'The Hub (111)', name: 'Edificio 111: biblioteca y taller de ideas', short: 'Biblioteca, café e impresoras 3D', ops: ['visita'], lat: 34.20113, lon: -118.17325, lh: 16, view: { dist: 240, el: 0.45, az: 3.4 }, minor: true,
+    desc: 'La biblioteca del laboratorio, con café e impresoras 3D. En este edificio estuvo la oficina de William Pickering, el director que llevó al JPL al espacio.',
+    spec: [['Edificio', '111']] },
+  { id: 'arroyo', label: 'Arroyo Seco, 1936', name: 'Arroyo Seco: donde todo empezó', short: 'Unos estudiantes y un motor de 3 segundos', ops: ['historia'], lat: 34.2010, lon: -118.1655, lh: 20, view: { dist: 420, el: 0.4, az: 2.4 }, major: true,
+    desc: 'El 31 de octubre de 1936, Frank Malina, Jack Parsons, Ed Forman y sus amigos probaron un motor de cohete en este cauce seco. Usaba alcohol y oxígeno, y funcionó unos 3 segundos. En enero de 1937 ya ardía 44. De ese grupo de estudiantes nació el JPL.',
+    spec: [['Primera prueba', '31 oct. 1936'], ['Combustible', 'alcohol y oxígeno gaseoso'], ['Duró', '≈ 3 s'], ['Lugar exacto', 'aproximado en el mapa']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+const CFG = {
+  short: 'el JPL',
+  decl: -23.4, eot: 1.6, tzMer: -120,            // 22 de diciembre; hora del Pacífico
+  tod: { dia: { hour: 10 }, tarde: { hour: 16.33 }, noche: { hour: 19 } },
+  osmBoxes: ['34.193,-118.183,34.208,-118.162'],
+  modelClear: [],
+  home: { lat: 34.2003, lon: -118.1727, h: 380, az: 3.5, el: 0.55, dist: 1150 },
+  ops: { visita: { name: 'Visita', color: '#7ee2a8' }, pensar: { name: 'Pensar', color: '#8fb6ff' }, armar: { name: 'Armar', color: '#ffb547' }, probar: { name: 'Probar', color: '#ff8a5c' }, operar: { name: 'Manejar', color: '#d79bff' }, historia: { name: 'Historia', color: '#e8c27a' }, idea: { name: 'Imaginario', color: '#7fe0ff' } },
+  groups: [['idea', 'Museo imaginario'], ['visita', 'Para visitar'], ['pensar', '1 · Pensar la misión'], ['armar', '2 · Fabricar y armar'], ['probar', '3 · Probar'], ['operar', '4 · Manejarla desde aquí'], ['historia', 'Historia']],
+  opMain: p => p.ops[0],
+  heightHint: null,
+  tours: [
+    { id: 'nave', title: 'Cómo nace una nave, de la idea a la señal', steps: [
+      { p: 'b301', t: 'Todo empieza con una pregunta. En el edificio 301 los equipos de formulación la convierten en un plan: a dónde ir, con qué instrumentos, cuánto pesa y cuánto cuesta.' },
+      { p: 'b321', t: 'Si la misión se aprueba, el equipo crece. En el Centro de Proyectos de Vuelo trabajan juntos quienes diseñan la nave, los instrumentos y el viaje.' },
+      { p: 'b170', t: 'En el taller se fabrican las piezas. Aquí casi nada se hace en serie: cada pieza es única.' },
+      { p: 'saf', t: 'Las piezas llegan a la sala blanca. Con traje, guantes y mascarilla, la gente arma la nave durante meses. De aquí salieron las Voyager, que hoy están más lejos que cualquier otra cosa hecha por humanos.' },
+      { p: 'simulador', t: 'Antes de viajar hay que sufrir. En esta torre la nave pasa días sin aire, con un frío de hasta −185 °C y un Sol artificial encima. Si algo va a fallar, mejor que falle aquí.' },
+      { p: 'marsyard', t: 'Si es un rover, su gemelo practica en este patio: rocas, arena y cuestas.' },
+      { p: 'sfof', t: 'La nave viaja en avión o camión hasta el puerto de lanzamiento, porque desde el JPL no despega nada. Después del lanzamiento, vuelve a casa solo su voz: las señales llegan a este edificio.' } ] },
+    { id: 'historia', title: 'De un cauce seco a los planetas', steps: [
+      { p: 'arroyo', t: '31 de octubre de 1936: unos estudiantes de Caltech prueban su motor en el Arroyo Seco. Theodore von Kármán, su profesor, los apoya. Luego el Ejército paga su trabajo y ayuda a conseguir el terreno.' },
+      { p: 'b111', t: '31 de enero de 1958: vuela el Explorer 1, el primer satélite de Estados Unidos, hecho por el JPL con William Pickering como director. Su contador Geiger descubre los cinturones de radiación. Ese mismo año el laboratorio pasa a la NASA.' },
+      { p: 'saf', t: '1961: se construye la sala de armado para las Ranger, que iban a la Luna, y las Mariner, que fueron a Venus, Marte y Mercurio.' },
+      { p: 'sfof', t: '1964: abre el centro de operaciones. Desde entonces aquí siempre hay alguien escuchando.' },
+      { p: 'sagan', t: 'Desde los años 60, Carl Sagan trabaja con los equipos de estas naves como científico visitante. Este pabellón es imaginario: es nuestra manera de contar su vida.' } ] },
+  ],
+};
+
+// =====================================================================
+// 2. Modelos propios: simulador, Mars Yard y pabellón imaginario
+// =====================================================================
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
+function rover(M) { // gemelo de Perseverance, muy simplificado (≈ 3 m de largo)
+  const g = new THREE.Group(), add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  add(new THREE.BoxGeometry(2.0, .45, 1.3), M.w, 0, 1.05, 0); add(new THREE.BoxGeometry(.7, .4, .7), M.d, -1.25, 1.2, 0).rotation.z = .5;
+  add(new THREE.CylinderGeometry(.06, .06, 1.1, 10), M.w, .75, 1.8, .35); add(new THREE.BoxGeometry(.3, .25, .5), M.w, .75, 2.4, .35);
+  for (const x of [-1.05, 0, 1.05]) for (const z of [-1.05, 1.05]) add(new THREE.CylinderGeometry(.27, .27, .32, 20), M.d, x, .27, z).rotation.x = Math.PI / 2;
+  for (const z of [-.85, .85]) { add(new THREE.BoxGeometry(1.5, .08, .08), M.d, .4, .8, z).rotation.z = -.2; add(new THREE.BoxGeometry(1.2, .08, .08), M.d, -.6, .6, z).rotation.z = .2; }
+  const arm = add(new THREE.BoxGeometry(1.0, .1, .1), M.w, 1.4, 1.0, -.3); arm.rotation.z = -.4; add(new THREE.CylinderGeometry(.18, .18, .35, 12), M.d, 1.9, .75, -.3);
+  return g;
+}
+CFG.models = function ({ M_STEEL, M_DARK, M_CONC, lattice, placeAt, flood, redLight, canvasTex }) {
+  { // Simulador de 25 pies: 26 m de alto; por fuera, algo más ancho que los 7,6 m de adentro
+    const g = new THREE.Group(), inox = std(0xdfe4e8, { roughness: .28, metalness: .75 }), add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    add(new THREE.CylinderGeometry(4.2, 4.2, 23, 48), inox, 11.5); add(new THREE.SphereGeometry(4.2, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), inox, 23).scale.y = .72;
+    for (let y = 2; y < 23; y += 3) add(new THREE.TorusGeometry(4.25, .13, 8, 48), M_STEEL, y).rotation.x = Math.PI / 2;
+    const st = new THREE.Mesh(lattice(2.4, 25, 3, .3, .14), M_STEEL); st.position.set(5.8, 0, 0); st.castShadow = true; g.add(st);
+    add(new THREE.CylinderGeometry(4.9, 4.9, .25, 40, 1, true), M_DARK, 19.6);
+    redLight(g, 0, 26.6, 0); flood(g, 12, 6, 12, 0, 14, 0, 2500); placeAt(g, PLACE.simulador.lat, PLACE.simulador.lon);
+  }
+  { // Mars Yard: 66 × 36 m
+    const g = new THREE.Group(); let s = 5; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const tex = canvasTex(512, 280, (x, w, h) => { x = x.getContext ? x.getContext('2d') : x; x.fillStyle = '#9c5a38'; x.fillRect(0, 0, 512, 280); for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(${R() > .5 ? '205,130,85' : '85,40,25'},${R() * .3})`; x.fillRect(R() * 512, R() * 280, 1 + R() * 4, 1 + R() * 3); } });
+    const suelo = std(0xffffff, { map: tex, roughness: 1 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(66, 5, 36), suelo); base.position.y = -1.7; base.receiveShadow = true; g.add(base);
+    const roca = [std(0x7a4a34, { roughness: 1 }), std(0x5d3a2b, { roughness: 1 }), std(0x8d6650, { roughness: 1 })];
+    for (let i = 0; i < 170; i++) { const k = .15 + R() ** 3 * 1.1, m = new THREE.Mesh(new THREE.DodecahedronGeometry(k, 0), roca[i % 3]); m.position.set((R() - .5) * 62, .8 + k * .3, (R() - .5) * 32); if (Math.abs(m.position.x + 6) < 3.4 && Math.abs(m.position.z) < 3) continue; m.scale.set(1, .6 + R() * .4, .8 + R() * .5); m.rotation.y = R() * 6; m.castShadow = m.receiveShadow = true; g.add(m); }
+    for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 5.5, 1.6 + i * .5, 24), suelo); c.position.set(18 + i * 5, 1.4, -9 + i * 8); c.receiveShadow = c.castShadow = true; g.add(c); }
+    const M = { w: std(0xf0efe9, { roughness: .5 }), d: std(0x2b2d31) }; const a = rover(M); a.position.set(-6, .85, 0); a.rotation.y = .4; g.add(a); const b = rover(M); b.position.set(9, .85, 10); b.rotation.y = -2; g.add(b);
+    flood(g, -30, 9, 16, 0, 0, 0, 3000); flood(g, 30, 9, 16, 0, 0, 0, 3000); placeAt(g, PLACE.marsyard.lat, PLACE.marsyard.lon, 90);
+  }
+  { // Pabellón Carl Sagan (imaginario): tambor de vidrio, cúpula de estrellas y un disco dorado en la puerta
+    const g = new THREE.Group(), add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    add(new THREE.CylinderGeometry(21, 22, 3, 64), M_CONC, 0, -.7, 0);
+    add(new THREE.CylinderGeometry(15, 15, 6, 64, 1, true), new THREE.MeshPhysicalMaterial({ color: 0x9fd6ff, transparent: true, opacity: .35, roughness: .08, metalness: .1, side: THREE.DoubleSide, emissive: 0x2a5b88, emissiveIntensity: .35 }), 0, 3.8, 0);
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; add(new THREE.CylinderGeometry(.22, .22, 6, 10), std(0xf4f1ea), Math.cos(a) * 15.2, 3.8, Math.sin(a) * 15.2); }
+    add(new THREE.TorusGeometry(15.4, .5, 12, 80), std(0xf4f1ea), 0, 6.9, 0).rotation.x = Math.PI / 2;
+    const cielo = canvasTex(1024, 512, x => { x = x.getContext ? x.getContext('2d') : x; const q = x.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, '#060a1c'); q.addColorStop(1, '#16305c'); x.fillStyle = q; x.fillRect(0, 0, 1024, 512); for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(255,${235 + Math.random() * 20 | 0},${200 + Math.random() * 55 | 0},${.3 + Math.random() * .7})`; const r = Math.random() ** 4 * 2.4 + .5; x.fillRect(Math.random() * 1024, Math.random() * 512, r, r); } });
+    const dome = add(new THREE.SphereGeometry(15, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), std(0xffffff, { map: cielo, emissive: 0xffffff, emissiveMap: cielo, emissiveIntensity: .55, roughness: .35 }), 0, 7, 0); dome.scale.y = .72;
+    const oro = std(0xe0ad4a, { metalness: .9, roughness: .28 }), disco = add(new THREE.CylinderGeometry(3, 3, .18, 64), oro, 0, 5, 19); disco.rotation.x = Math.PI / 2;
+    for (let i = 1; i < 6; i++) { const t = add(new THREE.TorusGeometry(i * .5, .015, 6, 64), std(0x8a5f1c, { metalness: .8 }), 0, 5, 19.12); t.castShadow = false; }
+    add(new THREE.CylinderGeometry(.2, .3, 3, 12), M_STEEL, 0, 1.6, 18.9); add(new THREE.BoxGeometry(5, .3, 14), M_CONC, 0, .75, 24);
+    flood(g, 9, 2.5, 24, 0, 5, 18, 1500); flood(g, -9, 2.5, 24, 0, 5, 18, 1500); placeAt(g, PLACE.sagan.lat, PLACE.sagan.lon, 0);
+  }
+};
+iniciarSitio({ SITE, PLACES, CFG });
+</script>
+</body>
+</html>

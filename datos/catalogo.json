@@ -1663,8 +1663,8 @@
   {
    "id": "simulaciones/jpl",
    "ruta": "simulaciones/jpl/",
-   "titulo": "JPL · NASA",
-   "resumen": "Visita al Laboratorio de Propulsión a Chorro (JPL) de la NASA en Pasadena: salas con exhibiciones en 3D, empezando por la línea del tiempo de los trajes espaciales.",
+   "titulo": "JPL · NASA: plano, diagramas y salas",
+   "resumen": "El Laboratorio de Propulsión a Chorro (JPL) de la NASA en Pasadena: plano con sus edificios reales, campus en 3D, diagramas de la sala blanca, el simulador espacial y el centro de control, el museo imaginario de Carl Sagan y la sala de…",
    "mundo": "naves",
    "tipo": "indice",
    "padre": "simulaciones",
@@ -1674,6 +1674,50 @@
     "nasa",
     "pasadena",
     "museo"
+   ]
+  },
+  {
+   "id": "simulaciones/jpl/campus",
+   "ruta": "simulaciones/jpl/campus/",
+   "titulo": "JPL en 3D: el campus",
+   "resumen": "Recorrido 3D del Laboratorio de Propulsión a Chorro (JPL) de la NASA en Pasadena: los edificios reales donde se diseñan, arman, prueban y manejan las naves, con el Mars Yard, el simulador espacial, el centro de control y un pabellón…",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jpl",
+   "palabras": [
+    "simulaciones",
+    "jpl",
+    "campus",
+    "pasadena",
+    "california",
+    "laboratorio",
+    "mars yard",
+    "sala blanca",
+    "centro de control",
+    "simulador espacial"
+   ]
+  },
+  {
+   "id": "simulaciones/jpl/sagan",
+   "ruta": "simulaciones/jpl/sagan/",
+   "titulo": "Museo de Carl Sagan",
+   "resumen": "Biografía animada de Carl Sagan en 3D: 18 estaciones de 1934 a hoy, con Venus, Marte, la placa de las Pioneer, las Viking, el Disco de Oro, Cosmos y el punto azul pálido. Museo imaginario con datos reales y experimentos para tocar.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jpl",
+   "palabras": [
+    "simulaciones",
+    "jpl",
+    "sagan",
+    "carl sagan",
+    "cosmos",
+    "punto azul",
+    "pale blue dot",
+    "disco de oro",
+    "biografía",
+    "museo",
+    "arecibo",
+    "contacto"
    ]
   },
   {
