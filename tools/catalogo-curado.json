@@ -118,7 +118,8 @@
     "mas-alla": "mas-alla",
     "grupo-local": "mas-alla",
     "laniakea": "mas-alla",
-    "universo": "mas-alla"
+    "universo": "mas-alla",
+    "simulaciones/peso": "inicio"
   },
   "paginas": {
     "simulaciones": {
@@ -893,6 +894,71 @@
           "skylab 2"
         ]
       ]
+    },
+    "simulaciones/mercurio/transitos": {
+      "palabras": [
+        "tránsito",
+        "transito",
+        "venus",
+        "sol",
+        "2032",
+        "mayo",
+        "noviembre"
+      ],
+      "anclas": [
+        [
+          "Todos los tránsitos de Mercurio",
+          "todos",
+          "1990 2130"
+        ],
+        [
+          "Por qué mayo y noviembre",
+          "nodos",
+          "nodos"
+        ],
+        [
+          "Tránsitos de Venus",
+          "venus",
+          "2004 2012 2117"
+        ]
+      ]
+    },
+    "simulaciones/pluton/resonancia": {
+      "palabras": [
+        "resonancia",
+        "3:2",
+        "neptuno",
+        "plutinos",
+        "órbita"
+      ],
+      "anclas": [
+        [
+          "Girando con Neptuno",
+          "girando",
+          "marco giratorio"
+        ],
+        [
+          "Distancias de Plutón a Neptuno y Urano",
+          "distancia",
+          "distancia"
+        ],
+        [
+          "Plutón sin resonancia",
+          "sin",
+          "qué pasaría"
+        ]
+      ]
+    },
+    "simulaciones/peso": {
+      "palabras": [
+        "peso",
+        "gravedad",
+        "balanza",
+        "salto",
+        "masa",
+        "cuánto pesaría"
+      ],
+      "anclas": []
     }
   },
   "_nota_anclas": "'anclas' son enlaces directos dentro de una página: [título, ancla, palabras]. Si el ancla empieza por '?' se usa tal cual. 'parecidos' alimenta el buscador cuando piden algo que el sitio todavía no tiene: 'claves' (cómo lo escribiría alguien), 'dato' (una frase con un hecho comprobado) e 'ids' (páginas, 'obj:<cuerpo del mapa>', 'vista:<eclipses|momentos>') en orden de cercanía.",

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La resonancia 3:2 de Plutón y Neptuno · Plutón</title>
+<meta name="description" content="Las órbitas de Plutón y Neptuno se cruzan, pero nunca chocan: por cada 3 vueltas de Neptuno, Plutón da 2. Posiciones reales de 1500 a 3000 calculadas con Astronomy Engine, vista girando con Neptuno, distancias y qué pasaría sin la resonancia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#e8b98a; --acc-ink:#1c1006; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=pluton">← Plutón</a>
+  <div class="title panel"><div class="kick">Plutón · resonancia 3:2</div><h1>El baile de Plutón y Neptuno</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="arriba" aria-pressed="true">Desde arriba</button>
+    <button class="chip" data-v="girando">Girando con Neptuno</button>
+    <button class="chip" data-v="distancia">Distancias</button>
+    <button class="chip" data-v="sin">¿Y sin resonancia?</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx"><button class="chip" id="play">▶ Reproducir</button><input type="range" id="slider" min="1500" max="3000" step="0.5" value="2026"><span class="t" id="year">2026</span></div>
+  <small id="sub">Posiciones reales calculadas con Astronomy Engine, años 1500 a 3000. Cada segundo pasan 25 años.</small>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">Desde arriba</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+'use strict';
+const A = Astronomy, $ = id => document.getElementById(id);
+const Y0 = 1500, Y1 = 3000, STEP = 0.5, N = Math.round((Y1 - Y0) / STEP) + 1;
+const yearToTime = y => A.MakeTime(new Date(Date.UTC(2000, 0, 1, 12) + (y - 2000) * 365.25 * 864e5));
+// muestras heliocéntricas (UA, eclíptica J2000) de Neptuno, Plutón y Urano
+const S = { N: [], P: [], U: [] };
+for (let i = 0; i < N; i++){
+  const t = yearToTime(Y0 + i * STEP);
+  for (const [k, b] of [['N', 'Neptune'], ['P', 'Pluto'], ['U', 'Uranus']]){ const e = A.Ecliptic(A.HelioVector(b, t)).vec; S[k].push([e.x, e.y, e.z]); }
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const r = a => Math.hypot(a[0], a[1], a[2]);
+const DN = S.P.map((p, i) => dist(p, S.N[i])), DU = S.P.map((p, i) => dist(p, S.U[i]));
+const argmin = arr => arr.reduce((m, v, i) => v < arr[m] ? i : m, 0);
+const iN = argmin(DN), iU = argmin(DU);
+// tramos en que Plutón está más cerca del Sol que Neptuno
+const inside = []; let st = null;
+for (let i = 0; i < N; i++){ const ins = r(S.P[i]) < r(S.N[i]); if (ins && st === null) st = i; if (!ins && st !== null){ inside.push([st, i]); st = null; } }
+// fantasma «sin resonancia»: el mismo Plutón, adelantado o atrasado en su órbita para que pase junto a Neptuno
+let best = { d: 1e9, k: 0, i: 0 };
+for (let k = 1; k < Math.round(248 / STEP); k++){ for (let i = 0; i + k < N && i < N - 1; i += 2){ const d = dist(S.P[i + k], S.N[i]); if (d < best.d) best = { d, k, i }; } }
+const G = i => S.P[Math.min(N - 1, i + best.k)];
+const ghostOK = i => i + best.k < N;
+
+// ---------- estado ----------
+let view = 'arriba', yr = 2026, playing = false;
+const idx = y => Math.max(0, Math.min(N - 1, Math.round((y - Y0) / STEP)));
+const fmt = (x, d = 1) => x.toLocaleString('es-EC', { minimumFractionDigits: d, maximumFractionDigits: d });
+const angle = p => Math.atan2(p[1], p[0]);
+
+// ---------- dibujo ----------
+const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0;
+function size(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); draw(); }
+const stars = Array.from({ length: 220 }, () => [Math.random(), Math.random(), Math.random()]);
+function box(){
+  const wide = W > 900, right = wide ? 452 : 16;
+  const top = document.querySelector('.top').getBoundingClientRect().bottom + 16, bot = $('ctl').getBoundingClientRect().top - 12;
+  return { x0: 16, x1: W - right, y0: top, y1: bot };
+}
+function frameXY(p, rot){ if (!rot) return [p[0], p[1]]; const c = Math.cos(rot), s = Math.sin(rot); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; }
+function path(arr, i0, i1, toS, col, wd, rotFn){
+  cx.strokeStyle = col; cx.lineWidth = wd; cx.beginPath();
+  for (let i = i0; i <= i1; i++){ const q = frameXY(arr(i), rotFn ? rotFn(i) : 0), s = toS(q); i === i0 ? cx.moveTo(s[0], s[1]) : cx.lineTo(s[0], s[1]); }
+  cx.stroke();
+}
+function body(s, rad, col, txt){ cx.fillStyle = col; cx.beginPath(); cx.arc(s[0], s[1], rad, 0, 7); cx.fill(); if (txt){ cx.font = '600 12px Jost, sans-serif'; cx.textAlign = 'left'; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(4,6,12,.9)'; cx.strokeText(txt, s[0] + rad + 5, s[1] - rad - 3); cx.fillStyle = '#ecebf2'; cx.fillText(txt, s[0] + rad + 5, s[1] - rad - 3); } }
+function draw(){
+  cx.clearRect(0, 0, W, H);
+  for (const [x, y, b] of stars){ cx.fillStyle = `rgba(220,225,255,${.12 + b * .45})`; cx.fillRect(x * W, y * H, 1.2, 1.2); }
+  const B = box(), i = idx(yr);
+  $('year').textContent = Math.floor(yr);
+  if (view === 'distancia') return drawChart(B, i);
+  const Cx = (B.x0 + B.x1) / 2, Cy = (B.y0 + B.y1) / 2, sc = Math.min(B.x1 - B.x0, B.y1 - B.y0) / 2 / 52;
+  const toS = q => [Cx + q[0] * sc, Cy - q[1] * sc];
+  const rot = view === 'arriba' ? null : (k => -angle(S.N[k]));
+  // anillos de distancia
+  cx.strokeStyle = 'rgba(255,255,255,.07)'; cx.lineWidth = 1; cx.font = '10.5px "IBM Plex Mono", monospace'; cx.fillStyle = '#646b82'; cx.textAlign = 'left';
+  for (const R of [10, 20, 30, 40, 50]){ cx.beginPath(); cx.arc(Cx, Cy, R * sc, 0, 7); cx.stroke(); cx.fillText(R + ' UA', Cx + 3, Cy - R * sc - 3); }
+  cx.fillStyle = '#ffc94a'; cx.beginPath(); cx.arc(Cx, Cy, 5, 0, 7); cx.fill();
+  const nN = Math.round(164.8 / STEP), nP = Math.round(247.9 / STEP);
+  if (view === 'arriba'){
+    // órbitas completas (una vuelta alrededor del año elegido)
+    const a = Math.max(0, i - nN / 2), b = Math.min(N - 1, a + nN);
+    path(k => S.U[k], Math.max(0, i - 84 / STEP / 2 | 0), Math.min(N - 1, i + 84 / STEP / 2 | 0), toS, 'rgba(159,216,224,.35)', 1);
+    path(k => S.N[k], a, b, toS, 'rgba(90,140,255,.6)', 1.5);
+    const pa = Math.max(0, i - nP / 2 | 0), pb = Math.min(N - 1, pa + nP);
+    path(k => S.P[k], pa, pb, toS, 'rgba(232,185,138,.45)', 1.5);
+    for (const [s0, s1] of inside) if (s1 >= pa && s0 <= pb) path(k => S.P[k], Math.max(s0, pa), Math.min(s1, pb), toS, '#ffdfb8', 3);
+    // estela reciente
+    path(k => S.P[k], Math.max(0, i - 40 / STEP), i, toS, 'rgba(232,185,138,.95)', 2.2);
+    path(k => S.N[k], Math.max(0, i - 25 / STEP), i, toS, 'rgba(90,140,255,.95)', 2.2);
+    body(toS(S.U[i]), 4, '#9fd8e0', 'Urano'); body(toS(S.N[i]), 6, '#5a8cff', 'Neptuno');
+    const zp = S.P[i][2]; body(toS(S.P[i]), 5, '#e8b98a', `Plutón (${zp >= 0 ? '+' : '−'}${fmt(Math.abs(zp), 1)} UA ${zp >= 0 ? 'arriba' : 'abajo'})`);
+  } else {
+    // marco que gira con Neptuno: Neptuno siempre a la derecha
+    cx.strokeStyle = 'rgba(90,140,255,.35)'; cx.setLineDash([4, 5]); cx.beginPath(); cx.arc(Cx, Cy, 30.1 * sc, 0, 7); cx.stroke(); cx.setLineDash([]);
+    const span = Math.round(500 / STEP);
+    if (view === 'sin'){
+      path(k => G(k), Math.max(0, i - span), Math.min(i, N - 1 - best.k), toS, 'rgba(255,122,184,.85)', 2, rot);
+      path(k => S.P[k], Math.max(0, i - span), i, toS, 'rgba(232,185,138,.35)', 1.4, rot);
+    } else {
+      path(k => S.P[k], 0, N - 1, toS, 'rgba(232,185,138,.18)', 1, rot);
+      path(k => S.P[k], Math.max(0, i - span), i, toS, 'rgba(232,185,138,.95)', 2.2, rot);
+    }
+    body(toS(frameXY(S.N[i], rot(i))), 7, '#5a8cff', 'Neptuno (siempre aquí)');
+    body(toS(frameXY(S.P[i], rot(i))), 5, '#e8b98a', view === 'sin' ? 'Plutón real' : 'Plutón');
+    if (view === 'sin' && ghostOK(i)) body(toS(frameXY(G(i), rot(i))), 5, '#ff7ab8', 'Plutón sin resonancia');
+    cx.fillStyle = '#9a9fb3'; cx.font = '11.5px "IBM Plex Sans", sans-serif'; cx.textAlign = 'center';
+    if (W > 600) cx.fillText('La cámara gira con Neptuno: el trazo es el camino de Plutón en los últimos 500 años visto así.', Cx, B.y1 - 4);
+  }
+  live(i);
+}
+function drawChart(B, i){
+  const x0 = B.x0 + 44, x1 = B.x1 - 12, y0 = B.y0 + 30, y1 = B.y1 - 30, max = Math.ceil(Math.max(...DN, ...DU) / 10) * 10;
+  const X = k => x0 + (x1 - x0) * k / (N - 1), Y = d => y1 - (y1 - y0) * d / max;
+  cx.font = '10.5px "IBM Plex Mono", monospace'; cx.fillStyle = '#646b82'; cx.textAlign = 'right'; cx.strokeStyle = 'rgba(255,255,255,.07)'; cx.lineWidth = 1;
+  for (let d = 0; d <= max; d += (max > 60 ? 20 : 10)){ cx.beginPath(); cx.moveTo(x0, Y(d)); cx.lineTo(x1, Y(d)); cx.stroke(); cx.fillText(d + ' UA', x0 - 6, Y(d) + 3); }
+  cx.textAlign = 'center'; for (let y = 1500; y <= 3000; y += 250){ const k = (y - Y0) / STEP; cx.fillText(y, X(k), y1 + 16); }
+  const line = (arr, col, w) => { cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); arr.forEach((d, k) => k ? cx.lineTo(X(k), Y(d)) : cx.moveTo(X(k), Y(d))); cx.stroke(); };
+  line(DU, '#9fd8e0', 1.6); line(DN, '#5a8cff', 2);
+  const mark = (k, d, col, txt) => { cx.fillStyle = col; cx.beginPath(); cx.arc(X(k), Y(d), 4, 0, 7); cx.fill(); cx.font = '600 11.5px Jost, sans-serif'; const right = X(k) > x1 - 260; cx.textAlign = right ? 'right' : 'left'; cx.fillText(txt, X(k) + (right ? -7 : 7), Y(d) + 16); };
+  mark(iN, DN[iN], '#5a8cff', `más cerca de Neptuno: ${fmt(DN[iN])} UA (${Math.round(Y0 + iN * STEP)})`);
+  mark(iU, DU[iU], '#9fd8e0', `más cerca de Urano: ${fmt(DU[iU])} UA (${Math.round(Y0 + iU * STEP)})`);
+  cx.strokeStyle = '#e8b98a'; cx.setLineDash([3, 4]); cx.beginPath(); cx.moveTo(X(i), y0); cx.lineTo(X(i), y1); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = '#ecebf2'; cx.font = '600 13px Jost, sans-serif'; cx.textAlign = 'left';
+  cx.fillText('Distancia de Plutón a Neptuno', x0, y0 - 12); cx.fillStyle = '#9fd8e0'; cx.fillText('y a Urano', x0 + 205, y0 - 12);
+  live(i);
+}
+function live(i){
+  const el = $('live'); if (!el) return;
+  const t = Math.floor(yr);
+  el.innerHTML = `<span class="dot" style="background:#e8b98a"></span>Plutón a ${fmt(r(S.P[i]))} UA del Sol<br><span class="dot" style="background:#5a8cff"></span>Neptuno a ${fmt(r(S.N[i]))} UA del Sol<br>Plutón–Neptuno: <b>${fmt(DN[i])} UA</b> · Plutón–Urano: ${fmt(DU[i])} UA${view === 'sin' && ghostOK(i) ? `<br><span class="dot" style="background:#ff7ab8"></span>Sin resonancia: ${fmt(dist(G(i), S.N[i]))} UA de Neptuno` : ''}<br>${r(S.P[i]) < r(S.N[i]) ? '<b style="color:#ffdfb8">Ahora Plutón está más cerca del Sol que Neptuno</b>' : ''}`;
+}
+
+// ---------- fichas ----------
+const sinYear = Math.round(Y0 + best.i * STEP);
+const TXT = {
+  arriba: ['Desde arriba', `<h3>Se cruzan, pero nunca chocan</h3><p>La órbita de Plutón es tan alargada que una parte queda <b>más cerca del Sol que la de Neptuno</b> (tramo claro). La última vez fue de <b>febrero de 1979 a febrero de 1999</b>: en esos 20 años Neptuno fue el planeta más lejano.</p><p>Aun así, nunca se acercan: por cada <b>3 vueltas de Neptuno</b> alrededor del Sol, Plutón da <b>exactamente 2</b>. Así, cada vez que Plutón pasa por la parte peligrosa, Neptuno está lejos, en otro lado del Sol. Esto se llama <b>resonancia 3:2</b>.</p><div class="live" id="live"></div><div class="kv"><span>Año de Neptuno</span><b>164,8 años</b><span>Año de Plutón</span><b>247,9 años</b><span>3 × 164,8</span><b>494,4 años</b><span>2 × 247,9</span><b>495,8 años</b><span>Inclinación de Plutón</span><b>17°</b></div><p>Además, la órbita de Plutón está <b>inclinada 17°</b>: cuando cruza la distancia de Neptuno, está muy por encima o por debajo de su plano. Por eso las dos órbitas, en realidad, ni siquiera se tocan.</p>`],
+  girando: ['Girando con Neptuno', `<h3>El truco: mirar girando</h3><p>Imagina que vas montado en Neptuno y la cámara gira contigo: Neptuno se queda quieto a la derecha. Vista así, Plutón dibuja una figura que se repite cada <b>unos 495 años</b> (3 años de Neptuno = 2 de Plutón).</p><p>Fíjate en los dos picos de la figura que quedan cerca de la órbita de Neptuno (línea punteada): son los momentos en que Plutón está más cerca del Sol. Siempre caen <b>arriba y abajo</b>, lejos de Neptuno, nunca encima de él.</p><div class="live" id="live"></div><p>En realidad la figura se mueve muy despacio de un lado a otro, como un columpio: <b>oscila alrededor de su posición</b> en unos 20 000 años sin llegar nunca hasta Neptuno. En 1 500 años casi no se nota.</p>`],
+  distancia: ['Distancias', `<h3>Más cerca de Urano que de Neptuno</h3><p>Aunque las órbitas de Plutón y Neptuno se cruzan, entre 1500 y 3000 Plutón nunca se acerca a Neptuno a menos de <b>${fmt(DN[iN])} UA</b> (año ${Math.round(Y0 + iN * STEP)}). En cambio, a <b>Urano</b>, cuya órbita no cruza, llega a estar a <b>${fmt(DU[iU])} UA</b> (año ${Math.round(Y0 + iU * STEP)}).</p><p>Una UA es la distancia de la Tierra al Sol, unos 150 millones de km.</p><div class="live" id="live"></div>`],
+  sin: ['¿Y sin resonancia?', `<h3>Un Plutón en el momento equivocado</h3><p>El trazo rosa es el <b>mismo Plutón, con la misma órbita</b>, pero adelantado ${fmt(best.k * STEP, 0)} años en su camino, como si no estuviera sincronizado con Neptuno. Así pasaría a solo <b>${fmt(best.d)} UA</b> de Neptuno (hacia el año ${sinYear}), unas ${Math.round(DN[iN] / best.d)} veces más cerca que el Plutón real.</p><p>Un encuentro así no lo destruiría, pero cada pasada cambiaría un poco su órbita, y en millones de años Neptuno lo habría lanzado a otra parte. La resonancia es lo que lo mantiene a salvo desde hace miles de millones de años.</p><div class="live" id="live"></div><div class="note">El Plutón rosa es un experimento: misma órbita real desplazada en el tiempo, sin calcular cómo lo desviaría Neptuno. Por eso es solo para comparar distancias.</div>`],
+};
+const COMMON = `<h4>¿Cómo terminó así?</h4><p>La idea más aceptada: hace miles de millones de años <b>Neptuno se fue alejando del Sol</b> poco a poco y, al moverse, «arrastró» a Plutón hasta esta resonancia, estirando su órbita. Muchos otros objetos del cinturón de Kuiper quedaron atrapados igual: se llaman <b>plutinos</b>, como Orco e Ixión.</p><p class="src">Posiciones: <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (Plutón por integración numérica; Neptuno y Urano con VSOP87), calculadas en esta página. Periodos: <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">NASA · Fichas de los planetas</a>. Resonancia: Cohen y Hubbard 1965 (Astronomical Journal 70, 10); origen: <a href="https://www.nature.com/articles/365819a0" target="_blank" rel="noopener">Malhotra 1993 (Nature)</a>. Fechas dentro de la órbita de Neptuno (1979–1999): <a href="https://science.nasa.gov/dwarf-planets/pluto/facts/" target="_blank" rel="noopener">NASA · Plutón</a>.</p>`;
+function card(){ $('ckick').textContent = TXT[view][0]; $('body').innerHTML = TXT[view][1] + COMMON; }
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v); if (v === 'sin' && !ghostOK(idx(yr))) setYear(sinYear); card(); draw(); }
+function setYear(y){ yr = Math.max(Y0, Math.min(Y1, y)); $('slider').value = yr; draw(); }
+$('views').onclick = e => { const v = e.target.closest('[data-v]'); if (v) setView(v.dataset.v); };
+$('slider').oninput = e => { yr = +e.target.value; playing = false; $('play').textContent = '▶ Reproducir'; draw(); };
+$('play').onclick = () => { playing = !playing; if (playing && yr >= Y1 - 1) yr = Y0; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+let last = performance.now();
+function loop(t){ const dt = Math.min(.1, (t - last) / 1000); last = t; if (playing){ setYear(yr + dt * 25); if (yr >= Y1){ playing = false; $('play').textContent = '▶ Reproducir'; } } requestAnimationFrame(loop); }
+addEventListener('resize', size);
+(function(){ const h = location.hash.slice(1); if (TXT[h]) view = h; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === view)); if (view === 'sin') yr = sinYear; $('slider').value = yr; card(); size(); requestAnimationFrame(loop); })();
+window.resonancia = { S, best, iN, iU, DN, DU, setView, setYear };
+</script>
+</body>
+</html>

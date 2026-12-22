@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>¿Cuánto pesarías? · Tu peso y tu salto en cada mundo</title>
+<meta name="description" content="Escribe tu masa y mira cuánto marcaría tu balanza y qué tan alto saltarías en 22 mundos del sistema solar, del Sol a Bennu. Gravedad calculada con la masa (GM) y el radio de JPL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#7ee2a8; --acc-ink:#04160b; --earth:#6fb2ff; --warn:#ffc94a; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.mass{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+.mass input[type=range]{flex:1;accent-color:var(--acc)}
+.mass input[type=number]{width:70px;background:#0d1220;border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font-family:var(--f-data)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+.tbl th{text-align:left;font:600 11px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:4px 4px;border-bottom:1px solid var(--line)}
+.tbl td{padding:5px 4px;border-bottom:1px solid #161c2b;font-family:var(--f-data);font-size:12px}
+.tbl td:first-child{font-family:var(--f-body);font-size:12.5px}
+.tbl tr{cursor:pointer}
+.tbl tr:hover td{background:rgba(255,255,255,.03)}
+.tbl tr.sel td{background:rgba(126,226,168,.1)}
+.tbl tr.sep td{font:600 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);cursor:default;background:none;padding-top:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));z-index:4;padding:8px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px}
+.chip:hover{border-color:var(--line2)}
+.ctl span{font:500 12px var(--f-data);color:var(--dim)}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:46vh}
+  .ctl{bottom:calc(46vh + 22px + var(--bot))}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <a class="back panel" href="../../">← Mapa</a>
+  <div class="title panel"><div class="kick">Gravedad</div><h1>¿Cuánto pesarías en cada mundo?</h1></div>
+</div>
+<div class="ctl panel"><button class="chip" id="jump">⤒ Saltar otra vez</button><span id="speed"></span></div>
+<div class="card panel" id="card"><div class="chead"><b>Tu peso en el sistema solar</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div>
+<div class="body">
+  <p>Tu <b>masa</b> (cuánta materia tienes) es la misma en todas partes. Lo que cambia es tu <b>peso</b>: la fuerza con que cada mundo te jala hacia abajo. Una balanza de baño mide esa fuerza y la convierte en «kilos» pensando que estás en la Tierra.</p>
+  <div class="mass"><span>Tu masa</span><input type="range" id="mr" min="10" max="120" value="30"><input type="number" id="mn" min="1" max="300" value="30"><span>kg</span></div>
+  <div id="sel"></div>
+  <h4>Todos los mundos <small style="color:var(--dim);font-weight:400">(toca uno)</small></h4>
+  <table class="tbl"><thead><tr><th>Mundo</th><th>Balanza</th><th>Salto</th><th>En el aire</th></tr></thead><tbody id="tb"></tbody></table>
+  <h4>¿Y en Ecuador?</h4>
+  <p>Aun en la Tierra la gravedad cambia un poco: la Tierra gira y está un poco aplastada, así que en el ecuador jala <b>9,780 m/s²</b> y en los polos <b>9,832 m/s²</b>. En Guayaquil tu balanza marcaría <b id="ecu">—</b> menos que en el Polo Norte.</p>
+  <h4>Cómo se calcula</h4>
+  <p>La gravedad en la superficie es <b>g = GM / R²</b>: la masa del mundo (multiplicada por la constante de gravitación, GM) dividida por su radio al cuadrado. El salto supone que te impulsas con la misma fuerza que en la Tierra, donde subes 40 cm, y usa la conservación de la energía (así funciona también cuando subes tan alto que la gravedad se debilita, como en Fobos).</p>
+  <div class="note">En los planetas gigantes y en el Sol no hay suelo: el número es la gravedad en las nubes, donde la presión es como la de la Tierra al nivel del mar (1 bar), o en la superficie brillante del Sol. No se cuenta el giro de cada mundo; en Fobos y Bennu, que son pequeños e irregulares y giran, la gravedad real cambia de un lugar a otro (valores aproximados).</div>
+  <p class="src">GM y radios: <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener">JPL · Parámetros físicos de los planetas</a>, <a href="https://ssd.jpl.nasa.gov/sats/phys_par/" target="_blank" rel="noopener">JPL · Parámetros físicos de las lunas</a>, <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">NASA · Fichas de los planetas</a>; Bennu: <a href="https://www.nature.com/articles/s41586-019-1033-6" target="_blank" rel="noopener">Lauretta et al. 2019 (Nature)</a>. Gravedad en el ecuador y en los polos: fórmula internacional de la gravedad (WGS 84).</p>
+</div></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const GE = 9.81, HJ = 0.40, V0 = Math.sqrt(2 * GE * HJ);
+// [nombre, grupo, GM km³/s², radio km, color, nota]
+const W = [
+  ['Tierra', 'Planetas', 398600.4, 6371.0, '#6fb2ff', 'Tu casa. La balanza está hecha para aquí.'],
+  ['Mercurio', 'Planetas', 22031.87, 2439.4, '#b9b2a6', 'Es pequeño pero muy denso (tiene un núcleo de hierro enorme): por eso jala casi igual que Marte, que es más grande.'],
+  ['Venus', 'Planetas', 324858.6, 6051.8, '#e8c37a', 'Casi igual que en la Tierra… pero el aire es 92 veces más denso y está a 465 °C.'],
+  ['Marte', 'Planetas', 42828.37, 3389.5, '#d0683f', 'Saltarías más de un metro. Los astronautas que vayan a Marte pesarán un poco más de un tercio.'],
+  ['Júpiter', 'Planetas', 126686534, 71492, '#d9b38c', 'Sin suelo: medido en las nubes. Pesarías 2,5 veces más y casi no podrías levantar los pies.'],
+  ['Saturno', 'Planetas', 37931207, 60268, '#e6cf96', 'Es 95 veces más pesado que la Tierra, pero tan grande que en sus nubes jala casi igual que aquí.'],
+  ['Urano', 'Planetas', 5793951, 25559, '#9fd8e0', 'Sin suelo: medido en las nubes. Un poco menos que en la Tierra.'],
+  ['Neptuno', 'Planetas', 6835100, 24764, '#5a7fe0', 'Sin suelo: medido en las nubes. Un 14 % más que en la Tierra.'],
+  ['Luna', 'Lunas', 4902.80, 1737.4, '#c9c6c0', 'Por eso los astronautas del Apolo avanzaban dando saltitos.'],
+  ['Fobos', 'Lunas', 0.0007087, 11.08, '#8a7a6a', 'Luna de Marte de 22 km. Un salto te subiría unos 700 m y tardarías más de un cuarto de hora en caer.'],
+  ['Ío', 'Lunas', 5959.92, 1821.5, '#e8d36a', 'Luna de Júpiter con volcanes.'],
+  ['Europa', 'Lunas', 3202.74, 1560.8, '#c8b89a', 'Luna de Júpiter con un océano bajo el hielo.'],
+  ['Ganímedes', 'Lunas', 9887.83, 2631.2, '#a89f94', 'La luna más grande del sistema solar.'],
+  ['Calisto', 'Lunas', 7179.29, 2410.3, '#7d7468', 'Luna de Júpiter llena de cráteres.'],
+  ['Titán', 'Lunas', 8978.14, 2574.7, '#d6a45a', 'Con gravedad baja y aire espeso, aquí podrías volar con alas en los brazos.'],
+  ['Encélado', 'Lunas', 7.211, 252.1, '#e8eef5', 'Luna de Saturno de 500 km. Subirías como un edificio de 10 pisos.'],
+  ['Tritón', 'Lunas', 1428.5, 1353.4, '#c9b9b0', 'Luna de Neptuno que gira al revés.'],
+  ['Caronte', 'Lunas', 106.1, 606.0, '#a39a92', 'La luna de Plutón.'],
+  ['Plutón', 'Planetas enanos y asteroides', 869.6, 1188.3, '#d8c3a5', 'Saltarías más de 6 metros: por encima de una canasta de básquet.'],
+  ['Ceres', 'Planetas enanos y asteroides', 62.63, 469.7, '#8f8b86', 'El objeto más grande del cinturón de asteroides.'],
+  ['Vesta', 'Planetas enanos y asteroides', 17.29, 262.7, '#9d9488', 'Asteroide visitado por la nave Dawn.'],
+  ['Bennu', 'Planetas enanos y asteroides', 4.892e-9, 0.24503, '#5d5752', '¡Cuidado! Un salto normal (2,8 m/s) es 14 veces más rápido que su velocidad de escape (0,2 m/s): te irías al espacio para siempre.'],
+  ['Sol', 'La estrella', 132712440041.9, 695700, '#ffc94a', 'No se puede estar ahí: la superficie brillante está a 5 500 °C. Solo es para comparar.'],
+].map(([n, grp, gm, r, col, note]) => {
+  const GM = gm * 1e9, R = r * 1e3, g = n === 'Tierra' ? GE : GM / (R * R), vesc = Math.sqrt(2 * GM / R);
+  const d = 1 / R - V0 * V0 / (2 * GM), h = d > 0 ? 1 / d - R : Infinity;
+  // tiempo en el aire: integración radial (energía) para que valga también con saltos altos
+  let T = Infinity;
+  if (isFinite(h)){ if (h < R * 1e-3) T = 2 * V0 / g; else { let t = 0, y = 0, v = V0; const dt = Math.max(1e-3, (2 * V0 / g) / 4000); while (y >= 0 && t < 1e6){ const a = -GM / ((R + y) ** 2); v += a * dt; y += v * dt; t += dt; } T = t; } }
+  return { n, grp, GM, R, g, vesc, h, T, col, note };
+});
+let mass = 30, sel = W.find(w => w.n === 'Luna'), t0 = performance.now();
+const fmt = (x, d = 1) => x.toLocaleString('es-EC', { minimumFractionDigits: d, maximumFractionDigits: d });
+function kg(w){ const k = mass * w.g / GE; return k >= 100 ? fmt(k, 0) + ' kg' : k >= 1 ? fmt(k, 1) + ' kg' : k >= .01 ? fmt(k * 1000, 0) + ' g' : fmt(k * 1000, 2) + ' g'; }
+function hTxt(w){ return !isFinite(w.h) ? 'te vas' : w.h >= 100 ? fmt(w.h, 0) + ' m' : w.h >= 1 ? fmt(w.h, 1) + ' m' : fmt(w.h * 100, 0) + ' cm'; }
+function tTxt(w){ if (!isFinite(w.T)) return 'para siempre'; const s = w.T; return s >= 60 ? `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s` : (s < .1 ? fmt(s, 2) : fmt(s, 1)) + ' s'; }
+function table(){
+  let g0 = '', html = '';
+  for (const w of W){ if (w.grp !== g0){ g0 = w.grp; html += `<tr class="sep"><td colspan="4">${g0}</td></tr>`; }
+    html += `<tr data-n="${w.n}" class="${w === sel ? 'sel' : ''}"><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${w.col};margin-right:7px"></span>${w.n}</td><td>${kg(w)}</td><td>${hTxt(w)}</td><td>${tTxt(w)}</td></tr>`; }
+  $('tb').innerHTML = html;
+  const e = W[0];
+  $('sel').innerHTML = `<h3>En ${({ Luna:'la Luna', Tierra:'la Tierra', Sol:'el Sol' })[sel.n] || sel.n}</h3><p>${sel.note}</p><div class="kv">
+    <span>Tu balanza marcaría</span><b>${kg(sel)} (en la Tierra: ${kg(e)})</b>
+    <span>Gravedad</span><b>${sel.g < .01 ? sel.g.toExponential(2).replace('.', ',') : fmt(sel.g, sel.g < 1 ? 3 : 2)} m/s² · ${sel.g / GE < .01 ? fmt(GE / sel.g, 0) + ' veces menos' : fmt(sel.g / GE, 2) + ' veces la de la Tierra'}</b>
+    <span>Tu peso</span><b>${fmt(mass * sel.g, mass * sel.g < 10 ? 2 : 0)} newtons</b>
+    <span>Salto de 40 cm en la Tierra</span><b>${hTxt(sel)} de alto · ${tTxt(sel)} en el aire</b>
+    <span>Velocidad de escape</span><b>${sel.vesc < 1000 ? fmt(sel.vesc, sel.vesc < 10 ? 2 : 0) + ' m/s' : fmt(sel.vesc / 1000, 1) + ' km/s'}</b></div>`;
+  $('ecu').textContent = (() => { const d = mass * (9.832 - 9.780) / GE * 1000; return fmt(d, 0) + ' gramos'; })();
+}
+$('tb').onclick = e => { const r = e.target.closest('tr[data-n]'); if (!r) return; sel = W.find(w => w.n === r.dataset.n); t0 = performance.now(); history.replaceState(null, '', '#' + encodeURIComponent(sel.n.toLowerCase())); table(); };
+const setMass = v => { mass = Math.max(1, Math.min(300, +v || 30)); $('mr').value = Math.min(120, mass); $('mn').value = mass; table(); };
+$('mr').oninput = e => setMass(e.target.value); $('mn').oninput = e => setMass(e.target.value);
+$('jump').onclick = () => { t0 = performance.now(); };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+
+// ---------- escenario: la Tierra a la izquierda, el mundo elegido a la derecha ----------
+const cv = $('cv'), cx = cv.getContext('2d'); let SW = 0, SH = 0;
+function size(){ const d = Math.min(2, devicePixelRatio || 1); SW = innerWidth; SH = innerHeight; cv.width = SW * d; cv.height = SH * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', size); size();
+const stars = Array.from({ length: 200 }, () => [Math.random(), Math.random(), Math.random()]);
+function speedFor(w){ if (!isFinite(w.T)) return 1; const s = w.T / 6; return s <= 1.5 ? 1 : [2, 5, 10, 20, 50, 100, 200, 500].find(x => x >= s) || 500; }
+// altura del niño en el instante t (s) con la gravedad del mundo
+function yAt(w, t){
+  if (!isFinite(w.T)) return V0 * t; // escapa: casi sin frenar
+  const T = w.T, tt = t % (T + 1.2); if (tt > T) return 0;
+  if (w.h < w.R * 1e-3) return V0 * tt - .5 * w.g * tt * tt;
+  // salto alto: forma simétrica aproximada a partir de la altura y el tiempo calculados
+  const u = tt / T; return w.h * (1 - (2 * u - 1) ** 2);
+}
+function kid(x, yb, s, col){ // s = píxeles por metro; niño de 1,30 m
+  const hh = 1.3 * s; cx.strokeStyle = col; cx.fillStyle = col; cx.lineWidth = Math.max(1.5, hh * .06); cx.lineCap = 'round';
+  cx.beginPath(); cx.arc(x, yb - hh * .9, hh * .1, 0, 7); cx.fill();
+  cx.beginPath(); cx.moveTo(x, yb - hh * .8); cx.lineTo(x, yb - hh * .45); cx.moveTo(x, yb - hh * .45); cx.lineTo(x - hh * .12, yb); cx.moveTo(x, yb - hh * .45); cx.lineTo(x + hh * .12, yb);
+  cx.moveTo(x - hh * .2, yb - hh * .82); cx.lineTo(x, yb - hh * .7); cx.lineTo(x + hh * .2, yb - hh * .82); cx.stroke();
+}
+function stage(x0, w, top, bot, world, t, maxH){
+  const H = bot - top, ground = bot - 30;
+  cx.save(); cx.beginPath(); cx.rect(x0, top - 10, w, H + 10); cx.clip(); cx.lineWidth = 1; cx.lineCap = 'butt';
+  const span = Math.max(4, maxH * 1.25), s = (ground - top - 26) / span;
+  // suelo con el color del mundo
+  cx.fillStyle = world.col; cx.globalAlpha = .85; cx.fillRect(x0, ground, w, 30); cx.globalAlpha = 1;
+  // regla
+  const step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(st => span / st <= 6);
+  cx.font = '10.5px "IBM Plex Mono", monospace'; cx.textAlign = 'left';
+  for (let m = step; m < span; m += step){ const Y = ground - m * s; cx.strokeStyle = 'rgba(255,255,255,.08)'; cx.beginPath(); cx.moveTo(x0, Y); cx.lineTo(x0 + w, Y); cx.stroke(); cx.fillStyle = '#646b82'; cx.fillText(m + ' m', x0 + 4, Y - 3); }
+  // canasta de básquet (3,05 m) como referencia
+  if (span < 40){ const Y = ground - 3.05 * s, X = x0 + w * .82; cx.strokeStyle = '#ff8a5a'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(X + 14, ground); cx.lineTo(X + 14, Y - 12); cx.moveTo(X + 14, Y); cx.lineTo(X - 6, Y); cx.stroke(); cx.fillStyle = '#9a9fb3'; cx.fillText(SW > 600 ? 'canasta 3,05 m' : '3,05 m', X - (SW > 600 ? 40 : 14), Y - 16); }
+  else { const Y = ground - 30 * s, X = x0 + w * .8; cx.fillStyle = 'rgba(160,170,190,.25)'; cx.fillRect(X, Y, 22, 30 * s); cx.fillStyle = '#9a9fb3'; cx.fillText('edificio de 10 pisos', X - 50, Y - 5); }
+  const y = Math.max(0, yAt(world, t)), X = x0 + w * .45, ks = Math.max(s, 10 / 1.3);
+  kid(X, ground - Math.min(y, span * 1.4) * s, ks, '#ecebf2');
+  // nombre y salto máximo
+  cx.fillStyle = '#ecebf2'; cx.font = '600 15px Jost, sans-serif'; cx.textAlign = 'left'; cx.fillText(world.n, x0 + 8, top + 16);
+  cx.font = '12px "IBM Plex Sans", sans-serif'; cx.fillStyle = '#9a9fb3'; cx.fillText(`${hTxt(world)} · ${kg(world)} en la balanza`, x0 + 8, top + 34);
+  if (y > span * 1.05){ cx.fillStyle = '#ffc94a'; cx.fillText(`↑ ${y < 1000 ? fmt(y, 0) + ' m' : fmt(y / 1000, 1) + ' km'}`, X + 10, top + 56); }
+  if (ks > s && SW > 600){ cx.fillStyle = '#646b82'; cx.font = '10.5px "IBM Plex Sans", sans-serif'; cx.fillText('(niño agrandado para que se vea)', X + 14, ground - 6); }
+  cx.restore();
+}
+function frame(now){
+  cx.clearRect(0, 0, SW, SH);
+  for (const [x, y, b] of stars){ cx.fillStyle = `rgba(220,225,255,${.12 + b * .45})`; cx.fillRect(x * SW, y * SH, 1.2, 1.2); }
+  const wide = SW > 900, right = wide ? 452 : 16, top = document.querySelector('.top').getBoundingClientRect().bottom + 18, bot = document.querySelector('.ctl').getBoundingClientRect().top - 8;
+  const w = (SW - right - 16 - 16) / 2, sp = speedFor(sel), t = (now - t0) / 1000 * sp;
+  const maxH = Math.max(HJ, isFinite(sel.h) ? sel.h : 30);
+  stage(16, w, top, bot, W[0], (now - t0) / 1000, maxH <= 8 ? maxH : HJ);
+  stage(32 + w, w, top, bot, sel, t, isFinite(sel.h) ? sel.h : 30);
+  $('speed').textContent = sp > 1 ? `${sel.n} acelerado ×${sp}` : 'tiempo real';
+  requestAnimationFrame(frame);
+}
+(function(){ const h = decodeURIComponent(location.hash.slice(1)); const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); const f = W.find(w => norm(w.n) === norm(h)); if (f) sel = f; table(); requestAnimationFrame(frame); })();
+window.peso = { W, select: n => { sel = W.find(w => w.n === n); t0 = performance.now(); table(); } };
+</script>
+</body>
+</html>

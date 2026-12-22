@@ -113,6 +113,24 @@
    ]
   },
   {
+   "id": "simulaciones/peso",
+   "ruta": "simulaciones/peso/",
+   "titulo": "¿Cuánto pesarías? · Tu peso y tu salto en cada mundo",
+   "resumen": "Escribe tu masa y mira cuánto marcaría tu balanza y qué tan alto saltarías en 22 mundos del sistema solar, del Sol a Bennu. Gravedad calculada con la masa (GM) y el radio de JPL.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "peso",
+    "gravedad",
+    "balanza",
+    "salto",
+    "masa",
+    "cuánto pesaría"
+   ]
+  },
+  {
    "id": "simulaciones/sol",
    "ruta": "simulaciones/sol/",
    "titulo": "El Sol activo · manchas, ciclo, tormentas y Parker",
@@ -154,13 +172,51 @@
    "titulo": "BepiColombo llega a Mercurio",
    "resumen": "La nave europea y japonesa BepiColombo: cómo está hecha, su viaje de 8 años con 9 sobrevuelos para frenar, la llegada a Mercurio el 21 de noviembre de 2026 y las órbitas polares de MPO y Mio.",
    "mundo": "mercurio",
-   "tipo": "simulacion",
+   "tipo": "indice",
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
     "mercurio",
     "bepicolombo",
     "messenger"
+   ]
+  },
+  {
+   "id": "simulaciones/mercurio/transitos",
+   "ruta": "simulaciones/mercurio/transitos/",
+   "titulo": "Tránsitos de Mercurio · Mercurio",
+   "resumen": "Mercurio pasando por delante del Sol: los tránsitos de 1990 a 2130 calculados con Astronomy Engine, su camino sobre el disco del Sol, desde dónde se ve en Guayaquil y por qué solo pasan en mayo y noviembre. También los de Venus.",
+   "mundo": "mercurio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/mercurio",
+   "palabras": [
+    "simulaciones",
+    "mercurio",
+    "transitos",
+    "tránsito",
+    "transito",
+    "venus",
+    "sol",
+    "2032",
+    "mayo",
+    "noviembre"
+   ],
+   "anclas": [
+    [
+     "Todos los tránsitos de Mercurio",
+     "todos",
+     "1990 2130"
+    ],
+    [
+     "Por qué mayo y noviembre",
+     "nodos",
+     "nodos"
+    ],
+    [
+     "Tránsitos de Venus",
+     "venus",
+     "2004 2012 2117"
+    ]
    ]
   },
   {
@@ -866,7 +922,7 @@
    "titulo": "Sobrevuelo de Plutón · New Horizons",
    "resumen": "Programa las fotos de New Horizons antes del sobrevuelo de Plutón y Caronte del 14 de julio de 2015 y mira si las consigues: la nave lo hace todo sola.",
    "mundo": "pluton",
-   "tipo": "simulacion",
+   "tipo": "indice",
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
@@ -874,6 +930,41 @@
     "new horizons",
     "caronte",
     "corazón"
+   ]
+  },
+  {
+   "id": "simulaciones/pluton/resonancia",
+   "ruta": "simulaciones/pluton/resonancia/",
+   "titulo": "La resonancia 3:2 de Plutón y Neptuno · Plutón",
+   "resumen": "Las órbitas de Plutón y Neptuno se cruzan, pero nunca chocan: por cada 3 vueltas de Neptuno, Plutón da 2. Posiciones reales de 1500 a 3000 calculadas con Astronomy Engine, vista girando con Neptuno, distancias y qué pasaría sin la…",
+   "mundo": "pluton",
+   "tipo": "simulacion",
+   "padre": "simulaciones/pluton",
+   "palabras": [
+    "simulaciones",
+    "pluton",
+    "resonancia",
+    "3:2",
+    "neptuno",
+    "plutinos",
+    "órbita"
+   ],
+   "anclas": [
+    [
+     "Girando con Neptuno",
+     "girando",
+     "marco giratorio"
+    ],
+    [
+     "Distancias de Plutón a Neptuno y Urano",
+     "distancia",
+     "distancia"
+    ],
+    [
+     "Plutón sin resonancia",
+     "sin",
+     "qué pasaría"
+    ]
    ]
   },
   {

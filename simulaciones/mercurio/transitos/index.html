@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Tránsitos de Mercurio · Mercurio</title>
+<meta name="description" content="Mercurio pasando por delante del Sol: los tránsitos de 1990 a 2130 calculados con Astronomy Engine, su camino sobre el disco del Sol, desde dónde se ve en Guayaquil y por qué solo pasan en mayo y noviembre. También los de Venus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffc94a; --acc-ink:#1d1405; --mer:#d9d2c6; --ven:#f2c76e; --ok:#7ee2a8; --no:#ff8a7a; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover{border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(560px,calc(100vw - 440px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data)}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:400px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.list{display:grid;gap:4px;margin:6px 0}
+.list button{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;text-align:left;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px}
+.list button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,201,74,.08)}
+.list .d{font-family:var(--f-data);font-size:12px}
+.tag{font-size:11px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.tag.si{background:rgba(126,226,168,.15);color:var(--ok)} .tag.parte{background:rgba(255,201,74,.15);color:var(--acc)} .tag.no{background:rgba(255,138,122,.12);color:var(--no)}
+.tag.pasado{color:var(--faint)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=mercurio">← Mercurio</a>
+  <div class="title panel"><div class="kick">Mercurio · tránsitos</div><h1>Mercurio delante del Sol</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="transito" aria-pressed="true">El tránsito</button>
+    <button class="chip" data-v="todos">Todos sobre el Sol</button>
+    <button class="chip" data-v="nodos">¿Por qué mayo y noviembre?</button>
+    <button class="chip" data-v="venus">Venus</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx"><button class="chip" id="play">▶ Reproducir</button><input type="range" id="slider" min="0" max="1000" value="0"><span class="t" id="tlabel">—</span></div>
+  <small id="tsub">Norte celeste arriba, este a la izquierda, como se ve en el cielo. Posiciones vistas desde el centro de la Tierra.</small>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">Tránsito</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+'use strict';
+const A = Astronomy;
+const GYE = new A.Observer(-2.19, -79.89, 5);           // Guayaquil
+const RSUN = 695700, RMER = 2439.7, RVEN = 6051.8, AU = 149597870.7;
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let W = 0, H = 0, DPR = 1;
+function size(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); draw(); }
+
+// ---------- cálculo ----------
+function radec(body, t){
+  const v = A.GeoVector(body, t, true);                  // con aberración, marco J2000
+  const e = A.EquatorFromVector(v);
+  return { ra: e.ra * 15, dec: e.dec, dist: e.dist };    // grados, UA
+}
+// posición del planeta respecto al centro del Sol, en segundos de arco (x hacia el oeste = derecha)
+function offset(body, t){
+  const s = radec('Sun', t), p = radec(body, t);
+  let dra = p.ra - s.ra; if (dra > 180) dra -= 360; if (dra < -180) dra += 360;
+  return { x: -dra * Math.cos(s.dec * Math.PI / 180) * 3600, y: (p.dec - s.dec) * 3600,
+           rs: Math.asin(RSUN / (s.dist * AU)) * 206264.8, rp: (body === 'Venus' ? RVEN : RMER) / (p.dist * AU) * 206264.8 };
+}
+function sunAlt(t){ const e = A.Equator('Sun', t, GYE, true, true); return A.Horizon(t, GYE, e.ra, e.dec, 'normal').altitude; }
+function list(body, from, to){
+  const out = []; let t = A.SearchTransit(body, new Date(from));
+  while (t.peak.date < new Date(to)){
+    const alts = [t.start, t.peak, t.finish].map(x => sunAlt(x));
+    // fracción del tránsito con el Sol sobre el horizonte en Guayaquil
+    let up = 0; const n = 40;
+    for (let i = 0; i <= n; i++){ const d = new Date(t.start.date.getTime() + (t.finish.date - t.start.date) * i / n); if (sunAlt(d) > 0) up++; }
+    const vis = up === n + 1 ? 'si' : up === 0 ? 'no' : 'parte';
+    out.push({ body, start: t.start.date, peak: t.peak.date, finish: t.finish.date, sep: t.separation, alts, vis, up: up / (n + 1) });
+    t = A.NextTransit(body, t.finish);
+  }
+  return out;
+}
+const MER = list('Mercury', '1990-01-01', '2130-01-01');
+const VEN = list('Venus', '1990-01-01', '2130-01-01');
+const now = new Date();
+for (const T of MER.concat(VEN)){
+  T.path = []; const n = 120;
+  for (let i = 0; i <= n; i++){ const d = new Date(T.start.getTime() + (T.finish - T.start) * i / n); T.path.push(offset(T.body, d)); }
+}
+
+// ---------- estado ----------
+let view = 'transito', cur = MER.find(T => T.peak > now) || MER[MER.length - 1], frac = 0.5, playing = false;
+const fmtUTC = d => d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const fmtGYE = d => { const l = new Date(d.getTime() - 5 * 3600e3); return l.toISOString().slice(11, 16); };
+const fecha = d => d.toLocaleDateString('es-EC', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
+const dur = T => { const m = Math.round((T.finish - T.start) / 60000); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
+const VISTXT = { si:'Visible entero desde Guayaquil', parte:'Visible en parte desde Guayaquil', no:'De noche en Guayaquil' };
+
+// ---------- dibujo ----------
+const stars = Array.from({ length: 260 }, () => [Math.random(), Math.random(), Math.random()]);
+function sunDisk(Cx, Cy, R){
+  const g = cx.createRadialGradient(Cx, Cy, 0, Cx, Cy, R);
+  g.addColorStop(0, '#fff6d8'); g.addColorStop(.7, '#ffd77a'); g.addColorStop(.93, '#f6a63c'); g.addColorStop(1, '#d9782a');
+  const glow = cx.createRadialGradient(Cx, Cy, R * .95, Cx, Cy, R * 1.35);
+  glow.addColorStop(0, 'rgba(255,190,90,.35)'); glow.addColorStop(1, 'rgba(255,190,90,0)');
+  cx.fillStyle = glow; cx.beginPath(); cx.arc(Cx, Cy, R * 1.35, 0, 7); cx.fill();
+  cx.fillStyle = g; cx.beginPath(); cx.arc(Cx, Cy, R, 0, 7); cx.fill();
+}
+function area(){
+  const wide = W > 900, right = wide ? 432 : 16;
+  const top = document.querySelector('.top').getBoundingClientRect().bottom + 30;
+  const cr = $('ctl').getBoundingClientRect(), bot = H - cr.top + 34;
+  const w = W - right - 16, h = H - top - bot;
+  return { Cx: 16 + w / 2, Cy: top + h / 2, R: Math.max(60, Math.min(w, h) * .42) };
+}
+function draw(){
+  cx.clearRect(0, 0, W, H);
+  for (const [x, y, b] of stars){ cx.fillStyle = `rgba(220,225,255,${.15 + b * .5})`; cx.fillRect(x * W, y * H, 1.2, 1.2); }
+  if (view === 'nodos') return drawNodes();
+  const { Cx, Cy, R } = area();
+  const T = cur, rs = T.path[0].rs, k = R / rs;
+  sunDisk(Cx, Cy, R);
+  // ejes: norte y este
+  cx.fillStyle = '#9a9fb3'; cx.font = '600 11px Jost, sans-serif'; cx.textAlign = 'center';
+  cx.fillText('N', Cx, Cy - R * 1.12); cx.fillText('E', Cx - R * 1.12, Cy + 4); cx.fillText('O', Cx + R * 1.12, Cy + 4);
+  const set = view === 'todos' ? MER : [T];
+  for (const S of set){
+    const kk = R / S.path[0].rs, sel = S === T;
+    cx.strokeStyle = sel ? 'rgba(20,14,6,.75)' : 'rgba(40,24,6,.35)'; cx.lineWidth = sel ? 2 : 1.2;
+    cx.setLineDash(sel ? [] : [4, 4]); cx.beginPath();
+    S.path.forEach((p, i) => { const X = Cx + p.x * kk, Y = Cy - p.y * kk; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }); cx.stroke(); cx.setLineDash([]);
+    if (view === 'todos'){ const p = S.path[S.path.length - 1]; cx.fillStyle = sel ? '#fff' : 'rgba(230,230,240,.8)'; cx.font = '500 10.5px "IBM Plex Mono", monospace'; cx.textAlign = 'left'; cx.fillText(S.peak.getUTCFullYear() + (S.peak.getUTCMonth() === 4 ? ' may' : ' nov'), Cx + p.x * kk + 6, Cy - p.y * kk + 3); }
+  }
+  // planeta en el instante elegido
+  const d = new Date(T.start.getTime() + (T.finish - T.start) * frac), p = offset(T.body, d);
+  const pr = Math.max(2.2, p.rp * k);
+  cx.fillStyle = '#05060a'; cx.beginPath(); cx.arc(Cx + p.x * k, Cy - p.y * k, pr, 0, 7); cx.fill();
+  if (pr < 5){ cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(Cx + p.x * k, Cy - p.y * k, pr + 6, 0, 7); cx.stroke(); }
+  cx.font = '600 12px Jost, sans-serif'; cx.textAlign = 'left'; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(30,18,4,.85)'; cx.fillStyle = '#fff';
+  cx.strokeText(T.body === 'Venus' ? 'Venus' : 'Mercurio', Cx + p.x * k + pr + 9, Cy - p.y * k - 8);
+  cx.fillText(T.body === 'Venus' ? 'Venus' : 'Mercurio', Cx + p.x * k + pr + 9, Cy - p.y * k - 8);
+  // escala: tamaño real
+  cx.fillStyle = '#9a9fb3'; cx.font = '11px "IBM Plex Sans", sans-serif'; cx.textAlign = 'center';
+  cx.fillText(`Sol ${(2 * rs / 60).toFixed(1)}′ de ancho · ${T.body === 'Venus' ? 'Venus' : 'Mercurio'} ${(2 * p.rp).toFixed(1)}″ ${W < 600 ? '' : `(tamaño real a escala${pr > p.rp * k + .1 ? '; el punto se agrandó para que se vea' : ''})`}`, Cx, Cy + R + 22);
+  $('tlabel').textContent = `${fmtUTC(d)} · Guayaquil ${fmtGYE(d)}`;
+}
+function drawNodes(){
+  // vista desde arriba: órbita de la Tierra y de Mercurio con la línea de nodos
+  const Cx = (W > 900 ? (W - 432) / 2 : W / 2), Cy = W > 900 ? H / 2 + 20 : 86 + (H * .56 - 120) / 2, S = Math.min(W > 900 ? W - 460 : W - 40, W > 900 ? H - 200 : H * .56 - 150) / 2.3;
+  cx.fillStyle = '#ffc94a'; cx.beginPath(); cx.arc(Cx, Cy, 7, 0, 7); cx.fill();
+  const t0 = new Date(view === 'nodos' ? cur.peak : now);
+  // órbitas reales: un año de Tierra y un año de Mercurio, proyectadas en la eclíptica
+  const orbit = (body, days, col) => { cx.strokeStyle = col; cx.lineWidth = 1.4; cx.beginPath();
+    for (let i = 0; i <= 200; i++){ const v = A.HelioVector(body, new Date(t0.getTime() + days * 864e5 * i / 200)); const e = A.Ecliptic(v);
+      const r = Math.hypot(e.vec.x, e.vec.y), a = Math.atan2(e.vec.y, e.vec.x), X = Cx + r * Math.cos(a) * S, Y = Cy - r * Math.sin(a) * S; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); } cx.stroke(); };
+  orbit('Earth', 365.25, 'rgba(111,178,255,.7)');
+  // Mercurio: tramo por encima de la eclíptica más claro
+  for (let i = 0; i < 200; i++){
+    const d1 = new Date(t0.getTime() + 87.97 * 864e5 * i / 200), d2 = new Date(t0.getTime() + 87.97 * 864e5 * (i + 1) / 200);
+    const e1 = A.Ecliptic(A.HelioVector('Mercury', d1)), e2 = A.Ecliptic(A.HelioVector('Mercury', d2));
+    cx.strokeStyle = e1.vec.z >= 0 ? 'rgba(217,210,198,.95)' : 'rgba(217,210,198,.3)'; cx.lineWidth = e1.vec.z >= 0 ? 2 : 1.4;
+    cx.beginPath(); cx.moveTo(Cx + e1.vec.x * S, Cy - e1.vec.y * S); cx.lineTo(Cx + e2.vec.x * S, Cy - e2.vec.y * S); cx.stroke();
+  }
+  // línea de nodos (Ω de Mercurio ≈ 48,3°): donde la órbita cruza el plano de la Tierra
+  const om = 48.33 * Math.PI / 180, L = 1.15 * S;
+  cx.strokeStyle = 'rgba(255,201,74,.8)'; cx.setLineDash([6, 5]); cx.beginPath(); cx.moveTo(Cx - L * Math.cos(om), Cy + L * Math.sin(om)); cx.lineTo(Cx + L * Math.cos(om), Cy - L * Math.sin(om)); cx.stroke(); cx.setLineDash([]);
+  // la Tierra en las fechas en que está alineada con cada nodo
+  const lbl = (r, a, txt, col) => { const X = Cx + r * Math.cos(a) * S, Y = Cy - r * Math.sin(a) * S; cx.fillStyle = col; cx.beginPath(); cx.arc(X, Y, 6, 0, 7); cx.fill(); cx.fillStyle = '#ecebf2'; cx.font = '600 12px Jost, sans-serif'; cx.textAlign = 'center'; cx.fillText(txt, X, Y - 12); };
+  // Nodo ascendente: la Tierra está a la misma longitud heliocéntrica (Ω) hacia el 10 nov; el descendente, hacia el 8 may
+  lbl(1, om + Math.PI, 'Tierra ~ 8–9 may', '#6fb2ff'); lbl(1, om, 'Tierra ~ 10–11 nov', '#6fb2ff');
+  cx.fillStyle = '#9a9fb3'; cx.font = '11.5px "IBM Plex Sans", sans-serif'; cx.textAlign = 'center';
+  cx.fillText('Vista desde arriba (norte de la eclíptica). Trazo claro: Mercurio por encima del plano de la Tierra; tenue: por debajo.', Cx, Cy + 1.35 * S);
+  $('tlabel').textContent = 'Órbitas reales (Astronomy Engine)';
+}
+
+// ---------- ficha ----------
+function rowBtn(T){
+  const past = T.peak < now, y = T.peak.getUTCFullYear();
+  return `<button data-i="${(T.body === 'Venus' ? VEN : MER).indexOf(T)}" data-b="${T.body}" aria-pressed="${T === cur}"><span class="d">${T.peak.toISOString().slice(0, 10)}</span><span>${past ? '<span class="tag pasado">ya pasó</span> ' : ''}${T.sep > 15.5 ? 'rozando el borde' : dur(T)}</span><span class="tag ${T.vis}">${T.vis === 'si' ? 'se ve' : T.vis === 'parte' ? 'en parte' : 'de noche'}</span></button>`;
+}
+function detail(T){
+  const nm = T.body === 'Venus' ? 'Venus' : 'Mercurio';
+  return `<h3>${nm}, ${fecha(T.peak)}</h3>
+  <div class="kv"><span>Empieza</span><b>${fmtUTC(T.start)} · ${fmtGYE(T.start)} en Guayaquil</b>
+  <span>Mitad</span><b>${fmtUTC(T.peak)} · ${fmtGYE(T.peak)}</b>
+  <span>Termina</span><b>${fmtUTC(T.finish)} · ${fmtGYE(T.finish)}</b>
+  <span>Duración</span><b>${dur(T)}</b>
+  <span>Más cerca del centro</span><b>${T.sep.toFixed(1)}′ (el Sol mide ${(T.path[0].rs / 60).toFixed(1)}′ de radio)</b>
+  <span>Guayaquil</span><b>${VISTXT[T.vis]}${T.vis === 'parte' ? ` (${Math.round(T.up * 100)} % del tiempo)` : ''}</b></div>`;
+}
+function card(){
+  const b = $('body'), k = $('ckick');
+  $('ctl').hidden = view === 'nodos';
+  if (view === 'transito' || view === 'todos'){
+    k.textContent = view === 'todos' ? 'Todos los tránsitos 1990 – 2130' : 'El tránsito';
+    const next = MER.find(T => T.peak > now);
+    b.innerHTML = (view === 'todos' ? `<h3>${MER.length} tránsitos en 140 años</h3><p>Cada raya es el camino de Mercurio sobre el Sol en un tránsito. Los de <b>noviembre</b> y los de <b>mayo</b> cruzan en direcciones distintas, porque Mercurio pasa por su nodo descendente o ascendente. Toca uno de la lista para verlo.</p>` :
+      `<p>Un <b>tránsito</b> es cuando Mercurio pasa justo entre la Tierra y el Sol: se ve como un puntito negro que cruza el disco durante unas horas. Pasa unas 13 veces por siglo. El próximo es el <b>${fecha(next.peak)}</b>.</p>`) +
+      detail(cur) + `<h4>Mercurio, 1990 – 2130</h4><div class="list">${MER.map(rowBtn).join('')}</div>
+      <div class="note">⚠ Nunca mires el Sol directamente ni con binoculares: un tránsito se ve proyectando la imagen de un telescopio sobre un papel o con un filtro solar certificado. Mercurio es tan pequeño (unos 10″) que a simple vista no se ve, ni con gafas de eclipse.</div>
+      <p class="src">Cálculo en esta página con <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (SearchTransit, posiciones vistas desde el centro de la Tierra). Comparar con <a href="https://eclipse.gsfc.nasa.gov/transit/catalog/MercuryCatalog.html" target="_blank" rel="noopener">NASA · Catálogo de tránsitos de Mercurio (F. Espenak)</a>. Los de 1999 rozan el borde: en algunos lugares fue solo parcial.</p>`;
+  } else if (view === 'venus'){
+    k.textContent = 'Venus';
+    b.innerHTML = `<h3>Los tránsitos de Venus</h3><p>Venus también pasa por delante del Sol, pero mucho menos: en <b>pares separados 8 años</b>, y después nada durante más de un siglo. Los últimos fueron en 2004 y 2012; los próximos, en <b>diciembre de 2117 y 2125</b>. Venus se ve mucho más grande que Mercurio (casi 1′), tanto que con un filtro solar se distingue sin telescopio.</p>` +
+      detail(cur) + `<div class="list">${VEN.map(rowBtn).join('')}</div>
+      <h4>Para qué sirvieron</h4><p>En 1761 y 1769 cientos de astrónomos viajaron por el mundo a cronometrar el tránsito de Venus desde lugares distantes. Comparando los tiempos calcularon por primera vez la <b>distancia de la Tierra al Sol</b> (la unidad astronómica). El famoso viaje del capitán Cook a Tahití en 1769 fue para eso.</p>
+      <p class="src">Cálculo con Astronomy Engine. Historia: <a href="https://eclipse.gsfc.nasa.gov/transit/venus0412.html" target="_blank" rel="noopener">NASA · Tránsitos de Venus 2004 y 2012</a>.</p>`;
+  } else {
+    k.textContent = '¿Por qué mayo y noviembre?';
+    b.innerHTML = `<h3>Dos puertas al año</h3><p>Mercurio pasa entre la Tierra y el Sol cada <b>116 días</b> (su «conjunción inferior»), pero casi siempre lo hace un poco por arriba o por abajo del Sol. Su órbita está <b>inclinada 7°</b> respecto a la de la Tierra.</p>
+      <p>Solo puede cruzar justo por delante del Sol si en ese momento está en uno de los dos puntos donde su órbita atraviesa el plano de la Tierra: los <b>nodos</b> (la línea amarilla). La Tierra queda alineada con esos nodos dos veces al año: hacia el <b>8 de mayo</b> y el <b>10 de noviembre</b>. Por eso todos los tránsitos caen cerca de esas fechas.</p>
+      <h4>¿Por qué hay más en noviembre?</h4><p>En noviembre Mercurio está cerca de su punto más cercano al Sol (perihelio): se ve más pequeño contra el Sol y la «puerta» es más ancha. En mayo está lejos del Sol y la ventana es más estrecha. De ${MER.length} tránsitos entre 1990 y 2130, <b>${MER.filter(T => T.peak.getUTCMonth() === 10).length} son en noviembre</b> y ${MER.filter(T => T.peak.getUTCMonth() === 4).length} en mayo.</p>
+      <h4>Cada cuánto</h4><p>Se repiten con ciclos de 7, 13 y 33 años, porque 13 años de la Tierra son casi exactamente 54 vueltas de Mercurio.</p>
+      <div class="kv"><span>Inclinación</span><b>7,00°</b><span>Nodo ascendente</span><b>48,3°</b><span>Año de Mercurio</span><b>87,97 días</b><span>Entre conjunciones</span><b>115,9 días</b></div>
+      <p class="src">Elementos orbitales: <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL · Elementos aproximados de los planetas</a>. Órbitas dibujadas con Astronomy Engine.</p>`;
+  }
+  b.querySelectorAll('.list button').forEach(x => x.onclick = () => { cur = (x.dataset.b === 'Venus' ? VEN : MER)[+x.dataset.i]; frac = .5; $('slider').value = 500; playing = false; $('play').textContent = '▶ Reproducir'; history.replaceState(null, '', '#' + (view === 'venus' ? 'venus-' : '') + cur.peak.toISOString().slice(0, 10)); card(); draw(); });
+}
+function setView(v){
+  view = v;
+  document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v));
+  if (v === 'venus' && cur.body !== 'Venus') cur = VEN.find(T => T.peak > now) || VEN[VEN.length - 1];
+  if (v !== 'venus' && cur.body === 'Venus') cur = MER.find(T => T.peak > now);
+  if (v === 'nodos') cur = cur.body === 'Venus' ? MER.find(T => T.peak > now) : cur;
+  history.replaceState(null, '', '#' + v); card(); draw();
+}
+$('views').onclick = e => { const v = e.target.closest('[data-v]'); if (v) setView(v.dataset.v); };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+$('slider').oninput = e => { frac = e.target.value / 1000; playing = false; $('play').textContent = '▶ Reproducir'; draw(); };
+$('play').onclick = () => { playing = !playing; if (playing && frac >= 1) frac = 0; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+let last = performance.now();
+function loop(t){ const dt = (t - last) / 1000; last = t;
+  if (playing && view !== 'nodos'){ frac = Math.min(1, frac + dt / 14); $('slider').value = frac * 1000; if (frac >= 1){ playing = false; $('play').textContent = '▶ Reproducir'; } draw(); }
+  requestAnimationFrame(loop); }
+// enlaces directos: #todos, #nodos, #venus, #2032-11-13, #venus-2012-06-06
+(function(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  const m = h.match(/^(venus-)?(\d{4})(?:-(\d\d))?/);
+  if (m){ const arr = m[1] ? VEN : MER; const f = arr.find(T => T.peak.toISOString().startsWith(m[2] + (m[3] ? '-' + m[3] : ''))); if (f){ cur = f; view = m[1] ? 'venus' : 'transito'; } }
+  else if (['todos', 'nodos', 'venus', 'transito'].includes(h)) { setView(h); }
+  document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === view));
+  $('slider').value = 500; card(); size(); requestAnimationFrame(loop);
+})();
+addEventListener('resize', size);
+window.transitos = { MER, VEN, setView };
+</script>
+</body>
+</html>
