@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Las 16 lunas de Neptuno · Neptuno</title>
+<meta name="description" content="Las 16 lunas de Neptuno con sus órbitas reales: las siete que corren entre los anillos, Tritón que gira al revés, las que tardan 27 años en dar una vuelta y cómo se fueron descubriendo de 1846 a 2024.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+
+</head>
+<body>
+<canvas id="cv" aria-label="Neptuno y sus lunas en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=neptuno">← Neptuno</a>
+  <div class="title panel"><div class="kick">Neptuno · 16 lunas</div><h1>La familia de Neptuno</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="dentro">1 · Las de adentro</button>
+    <button class="chip" data-v="triton">2 · Tritón al revés</button>
+    <button class="chip" data-v="lejos">3 · Las lejanas</button>
+    <button class="chip" data-v="cuando">4 · Descubrirlas</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { $, V, D2R, num, kv, fuentes, chico, motor, pestanas, ficha, etiqueta, estrellas, arranca } from '../../cometas/comun.js';
+
+/* ---------- Datos ----------
+   [nombre, semieje km, periodo d (negativo = al revés), inclinación °, excentricidad, diámetro km, año en que se vio, quién, anunciada]
+   Elementos: tabla «Moons of Neptune» (cita los elementos medios de JPL); la hoja de NSSDC da valores algo distintos para las lejanas.
+   Neptuno (NSSDC): radio 24 764 km, giro 16,11 h, eje inclinado 28,3°. Radio de Hill ≈ 116 millones de km (a·(m/3M)^(1/3)).
+   La orientación de cada órbita y el lugar de cada luna en ella son ilustrativos. */
+const RN = 24764, GIRO = 16.11/24, HILL = 116e6;
+const L = [
+ ['Náyade',48224,.2944,4.691,.0047,60.4,1989,'Voyager 2'],['Talasa',50074,.3115,.135,.0018,81.4,1989,'Voyager 2'],['Despina',52526,.3346,.068,.0004,156,1989,'Voyager 2'],['Galatea',61953,.4287,.034,.0001,174.8,1989,'Voyager 2'],
+ ['Larisa',73548,.5555,.205,.0012,194,1981,'Harold Reitsema y colegas'],['Hipocampo',105283,.95,.064,.0005,34.8,2013,'Mark Showalter y colegas'],['Proteo',117646,1.1223,.075,.0005,420,1989,'Voyager 2'],
+ ['Tritón',354759,-5.8769,156.865,0,2705.2,1846,'William Lassell'],['Nereida',5504000,360.14,5.8,.749,357,1949,'Gerard Kuiper'],
+ ['Halimede',16590500,-1879.78,119.6,.521,62,2002,'Matthew Holman y colegas',2003],['Sao',22239900,2919.43,50.2,.296,44,2002,'Matthew Holman y colegas',2003],['S/2002 N 5',23414700,3156.56,46.3,.433,38,2002,'Matthew Holman y colegas',2024],['Laomedeia',23499900,3176.13,36.9,.419,42,2002,'Matthew Holman y colegas',2003],
+ ['Psámate',47615100,-9149.51,127.8,.414,40,2003,'Scott Sheppard y colegas'],['Neso',49895300,-9794.99,128.4,.455,60,2002,'Matthew Holman y colegas',2003],['S/2021 N 1',50700200,-10036.65,135.2,.503,25,2021,'Scott Sheppard y colegas',2024],
+].map(([n, a, P, i, e, d, y, q, an], k) => ({ n, a, P:Math.abs(P), rev:P < 0, i, e, d, y, q, an, k, g:k < 7 ? 0 : k === 7 ? 1 : 2, node:k*2.4 + .6, w:k*1.7 + .3, M0:k*2.1 }));
+const COL = m => m.rev ? 0xff7a6b : m.g === 0 ? 0x9fd8ff : 0x7fe0a0, CSS = m => '#' + COL(m).toString(16);
+const DATO = { 'Náyade':'La más cercana. Gira tan pegada que da más de tres vueltas en un día de la Tierra.', 'Hipocampo':'Tan pequeña que la Voyager 2 no la vio. Apareció en 2013, en fotos del Hubble de 2009 que ya estaban guardadas.', 'Larisa':'Se descubrió en 1981 por casualidad: tapó una estrella unos segundos. La Voyager 2 la confirmó en 1989.', 'Proteo':'La segunda más grande. Es tan oscura y está tan cerca de Neptuno que no se vio hasta 1989.', 'Tritón':'Es la única luna grande del sistema solar que gira al revés que su planeta.', 'Nereida':'Su órbita es de las más estiradas que tiene una luna: se acerca a 1,4 millones de km y se aleja a 9,6 millones.', 'Halimede':'Su color se parece al de Nereida. Puede ser un pedazo que saltó de ella en un choque.', 'S/2021 N 1':'Tarda 27 años y medio en dar una vuelta. Es la luna con el «año» más largo que se conoce en Neptuno.', 'S/2002 N 5':'Se vio en 2002, se perdió, y se volvió a encontrar en 2021. Por eso se anunció recién en 2024.' };
+
+const { r:R, camara, orbita } = motor(); R.toneMapping = THREE.NoToneMapping;
+const S = new THREE.Scene(); S.background = new THREE.Color(0x04060c); S.add(estrellas(2200, 9e4)); const sol = new THREE.DirectionalLight(0xffffff, 2.8); sol.position.set(1, .35, .7); S.add(sol, new THREE.AmbientLight(0x6080b0, .35));
+const nm = new THREE.MeshStandardMaterial({ color:0x5f8dff, roughness:1 }); new THREE.TextureLoader().load('../../tex/neptuno.webp', t => { t.colorSpace = THREE.SRGBColorSpace; nm.map = t; nm.color.set(0xffffff); nm.needsUpdate = true; });
+const nep = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), nm); nep.scale.y = .983; S.add(nep);
+for (const [a, b, o] of [[41000,43000,.09],[53100,53300,.4],[53300,57100,.05],[62850,63010,.4]]){ const m = new THREE.Mesh(new THREE.RingGeometry(a/RN, b/RN, 200), new THREE.MeshBasicMaterial({ color:0xa8bce0, transparent:true, opacity:o, side:THREE.DoubleSide, depthWrite:false })); m.rotation.x = -Math.PI/2; S.add(m); }
+const ECL = new THREE.Quaternion().setFromAxisAngle(V(1,0,0), 28.3*D2R);      // las lejanas se miden respecto al plano de la órbita (aprox.)
+function pos(m, M, o){ const a = m.a/RN; let E = M; for (let k = 0; k < 14; k++) E -= (E - m.e*Math.sin(E) - M)/(1 - m.e*Math.cos(E)); const x = a*(Math.cos(E) - m.e), y = a*Math.sqrt(1 - m.e*m.e)*Math.sin(E), cw = Math.cos(m.w), sw = Math.sin(m.w), cO = Math.cos(m.node), sO = Math.sin(m.node), ci = Math.cos(m.i*D2R), si = Math.sin(m.i*D2R), u = x*cw - y*sw, v = x*sw + y*cw;
+  o.set(cO*u - sO*v*ci, v*si, -(sO*u + cO*v*ci)); return m.g === 2 ? o.applyQuaternion(ECL) : o; }
+for (const m of L){ const p = []; for (let k = 0; k <= 220; k++){ const E = k/220*2*Math.PI; p.push(pos(m, E - m.e*Math.sin(E), V(0,0,0))); } m.orb = new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color:COL(m), transparent:true, opacity:.4 })); S.add(m.orb);
+  m.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshStandardMaterial({ color:0xd8d2cc, roughness:1 })); if (m.n === 'Tritón') new THREE.TextureLoader().load('../../tex/triton.webp', t => { t.colorSpace = THREE.SRGBColorSpace; m.mesh.material.map = t; m.mesh.material.color.set(0xffffff); m.mesh.material.needsUpdate = true; }); S.add(m.mesh);
+  m.dot = new THREE.Points(new THREE.BufferGeometry().setFromPoints([V(0,0,0)]), new THREE.PointsMaterial({ color:COL(m), size:7, sizeAttenuation:false })); S.add(m.dot); m.lb = etiqueta(m.n); m.p = V(0,0,0); }
+const hill = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length:200 }, (_, k) => V(Math.cos(k/200*6.2832)*HILL/RN, 0, Math.sin(k/200*6.2832)*HILL/RN).applyQuaternion(ECL))), new THREE.LineBasicMaterial({ color:0xffd27a, transparent:true, opacity:.35 })); S.add(hill);
+const cam = camara(42, .02, 2e5), ob = orbita(cam, 1.4, 1.5e4); ob.enabled = true;
+
+/* ---------- estado ---------- */
+let t = 0, vel = .1, corre = true, sel = null, hasta = 2026;
+const VEL = { dentro:[[.02,'½ hora/s'],[.1,'2,4 h/s'],[.5,'½ día/s']], triton:[[.1,'2,4 h/s'],[.5,'½ día/s'],[2,'2 días/s']], lejos:[[30,'1 mes/s'],[365,'1 año/s'],[1826,'5 años/s']], cuando:[[30,'1 mes/s'],[365,'1 año/s'],[1826,'5 años/s']] };
+const visible = m => m.y <= hasta;
+function pinta(v){ const g = v === 'dentro' ? [0] : v === 'triton' ? [1] : v === 'lejos' ? [2] : [0,1,2];
+  $('ctl').innerHTML = (v === 'cuando' ? `<div class="rowx"><button class="chip" id="cr">▶ Ver los descubrimientos</button><span class="t" id="yy">${hasta}</span></div><input type="range" id="yr" min="1846" max="2026" value="${hasta}" aria-label="Año">` : '') + `<div class="ev"${v === 'cuando' ? '' : ' style="margin:0"'}>${L.filter(m => g.includes(m.g)).map(m => `<button class="chip" data-m="${m.k}"><span class="dot" style="background:${CSS(m)}"></span>${m.n}</button>`).join('')}</div><div class="ev"><button class="chip" id="pl">${corre ? '❚❚ Pausa' : '▶ Seguir'}</button>${VEL[v].map(([x, n]) => `<button class="chip" data-s="${x}" aria-pressed="${x === vel}">${n}</button>`).join('')}</div>`;
+  $('pl').onclick = () => { corre = !corre; $('pl').textContent = corre ? '❚❚ Pausa' : '▶ Seguir'; }; $('ctl').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { vel = +b.dataset.s; $('ctl').querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $('ctl').querySelectorAll('[data-m]').forEach(b => b.onclick = () => elige(+b.dataset.m)); if (v === 'cuando'){ $('yr').oninput = () => { creciendo = false; hasta = +$('yr').value; }; $('cr').onclick = () => { creciendo = true; hasta = 1846; yf = 1846; }; } }
+let creciendo = false, yf = 0;
+function elige(k){ sel = k == null ? null : L[k]; $('ctl').querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(!!sel && +b.dataset.m === sel.k))); L.forEach(m => { m.orb.material.opacity = m === sel ? 1 : .4; }); const d = $('fm'); if (!d) return;
+  if (!sel){ d.innerHTML = '<p style="color:var(--dim)">Toca una luna, aquí abajo o en el dibujo.</p>'; return; } const m = sel;
+  d.innerHTML = `<h4>${m.n}</h4>${DATO[m.n] ? `<p>${DATO[m.n]}</p>` : ''}${kv({ 'Tamaño':(m.g === 2 && m.n !== 'Nereida' ? '≈ ' : '') + num(m.d) + ' km', 'Distancia a Neptuno':m.a > 1e6 ? num(m.a/1e6, 1) + ' millones de km' : num(m.a) + ' km', 'Una vuelta':m.P < 2 ? num(m.P*24, 1) + ' horas' : m.P < 800 ? num(m.P, 1) + ' días' : num(m.P/365.25, 1) + ' años', 'Sentido':m.rev ? 'al revés que Neptuno' : 'como Neptuno', 'La vio':m.q + ', ' + m.y + (m.an ? ` (anunciada en ${m.an})` : '') })}`; }
+const F = [['Lunas de Neptuno (tabla con los elementos de JPL)','https://en.wikipedia.org/wiki/Moons_of_Neptune'],['NASA NSSDC · Hoja de las lunas de Neptuno','https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html']];
+const NOTA = '<div class="note">El tamaño y la forma de cada órbita son reales. Hacia dónde apunta y en qué punto está la luna hoy son ilustrativos. Neptuno y las lunas están a la misma escala; los puntos de color marcan las que son demasiado pequeñas para verse.</div>';
+const T = {
+ dentro:['Las siete de adentro', () => `<h3>Siete lunas entre los anillos</h3><p>Pegadas a Neptuno, dentro y al borde de sus anillos, giran siete lunas pequeñas. Las cinco primeras corren tanto que <b>dan una vuelta antes de que Neptuno termine su día</b>, de 16 horas. Desde las nubes de Neptuno las verías salir por el <b>oeste</b>.</p><div id="fm"></div>
+   <h4>Son lunas de segunda mano</h4><p>Se cree que Neptuno tuvo otras lunas. Cuando llegó Tritón, las desordenó, chocaron entre ellas y quedaron hechas escombros. Con esos pedazos se armaron las que ves hoy.</p>${NOTA}`],
+ triton:['Tritón al revés', () => `<h3>Una luna capturada</h3><p>Tritón mide 2 705 km: es la séptima luna más grande del sistema solar. Junta casi toda la masa de las lunas de Neptuno; las otras quince suman menos del <b>medio por ciento</b>.</p><p>Y gira <b>al revés</b>. Una luna que nace junto a su planeta gira como él. Tritón debió formarse lejos, como Plutón, y Neptuno la atrapó.</p><div id="fm"></div>
+   <h4>Su final</h4><p>Como va al revés, las mareas la frenan y cada vez está un poquito más cerca. En unos <b>3 600 millones de años</b> estará tan cerca que Neptuno la romperá.</p><p>La página <a href="../triton/" style="color:var(--eq)">Voyager 2 en Neptuno y Tritón</a> muestra la única visita que ha tenido.</p>${NOTA}`],
+ lejos:['Las lejanas', () => `<h3>Lunas que tardan décadas</h3><p>Aleja la cámara. Muy lejos de Neptuno giran ocho lunas en órbitas inclinadas y estiradas. Las <b style="color:#ff7a6b">rojas</b> van al revés; las <b style="color:#7fe0a0">verdes</b>, como Neptuno.</p><p>La más lejana está a <b>50 millones de km</b>: 130 veces la distancia de la Tierra a la Luna. Ningún planeta tiene lunas tan lejos. Puede hacerlo porque el Sol está tan distante que casi no las molesta: el círculo amarillo marca hasta dónde manda Neptuno, unos 116 millones de km.</p><div id="fm"></div>${NOTA}`],
+ cuando:['Cómo se descubrieron', () => `<h3>De una a dieciséis en 175 años</h3><p>Mueve el año. Tritón se encontró en <b>1846, solo 17 días después</b> que el propio Neptuno. La segunda tardó más de cien años.</p><div id="fm"></div>${kv({ 'En 1846':'Tritón (1)', 'En 1949':'Nereida (2)', '1981–1989':'cinco de la Voyager 2 y Larisa (8)', '2002–2003':'cinco lejanas (13) y una más, que se perdió', 'En 2013':'Hipocampo (14)', 'En 2024':'S/2002 N 5 y S/2021 N 1 (16)' })}
+   <h4>El caso de Hipocampo</h4><p>Mark Showalter no buscaba lunas: estudiaba los anillos en fotos del Hubble. Sumó varias imágenes, moviéndolas al ritmo del giro, miró un poco más afuera… y había un puntito que nadie había notado. Los datos viejos todavía guardan sorpresas.</p><p>Los nombres vienen de la mitología griega del mar: Tritón y Proteo son hijos de Poseidón, el Neptuno de los griegos, y varias son nereidas.</p>${NOTA}` ] };
+const P = pestanas(v => { vel = VEL[v][v === 'dentro' ? 1 : 1][0]; corre = true; creciendo = false; hasta = 2026; const [k, h] = T[v]; ficha(k, h() + fuentes(F)); pinta(v); const f = chico() ? 1.9 : 1; elige(v === 'triton' ? 7 : v === 'lejos' ? 15 : v === 'dentro' ? 5 : null);
+  ob.target.set(0,0,0); const [x, y, z] = v === 'dentro' ? [2.5, 5.2, 9] : v === 'triton' ? [8, 14, 34] : [900, 2300, 3900]; cam.position.set(x*f, y*f, z*f); });
+{ let d = null; const c = $('cv'); c.addEventListener('pointerdown', e => d = [e.clientX, e.clientY]); c.addEventListener('pointerup', e => { if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6) return; let b = null, bd = 26; const q = V(0,0,0); for (const m of L){ if (!visible(m)) continue; q.copy(m.p).project(cam); if (q.z > 1) continue; const k = Math.hypot((q.x*.5 + .5)*innerWidth - e.clientX, (.5 - q.y*.5)*innerHeight - e.clientY); if (k < bd){ bd = k; b = m; } } if (b) elige(b.k); }); }
+P.ir(P.deHash() || 'dentro');
+arranca(dt => { if (corre) t += dt*vel; if (creciendo){ yf += dt*(yf < 1940 ? 30 : yf < 1980 ? 14 : 5); hasta = Math.min(2026, Math.floor(yf)); if (yf >= 2026) creciendo = false; } if ($('yy')){ $('yy').textContent = hasta + ' · ' + L.filter(m => (m.an || m.y) <= hasta).length; $('yr').value = hasta; }
+  nep.rotation.y = 2*Math.PI*t/GIRO % 6.2832; const D = cam.position.length(), v = P.act;
+  for (const m of L){ const on = v === 'cuando' ? (m.an || m.y) <= hasta : true; pos(m, (m.M0 + 2*Math.PI*t/m.P) % 6.28318, m.p); m.mesh.position.copy(m.p); m.mesh.scale.setScalar(m.d/2/RN); m.dot.position.copy(m.p); m.orb.visible = on && !(m.g === 2 && (v === 'dentro' || v === 'triton')); m.mesh.visible = m.dot.visible = on; const px = m.d/RN/cam.position.distanceTo(m.p)*innerHeight*1.3; m.dot.material.size = (m === sel ? 10 : 6)*(px > 8 ? 0 : 1)*Math.min(2, devicePixelRatio); m.lb.pon(m.p, cam, on && (m === sel || m.a/RN > D*.13 && m.a/RN < D*3)); }
+  hill.visible = D > 1500; ob.update(); R.render(S, cam); });
+window.lunasN = { P, elige, L, set t(x){ t = x; }, set hasta(x){ hasta = x; creciendo = false; }, cam };
+</script>
+</body>
+</html>

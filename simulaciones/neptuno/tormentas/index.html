@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Tormentas y auroras de Neptuno · Neptuno</title>
+<meta name="description" content="La Gran Mancha Oscura que vio la Voyager 2 en 1989, la tormenta de 2018 que iba a morir y dio la vuelta, los vientos más rápidos del sistema solar y las auroras que fotografió el telescopio Webb.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+
+</head>
+<body>
+<canvas id="cv" aria-label="Neptuno con sus manchas oscuras en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=neptuno">← Neptuno</a>
+  <div class="title panel"><div class="kick">Neptuno · manchas, vientos y auroras</div><h1>El planeta de las tormentas que desaparecen</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="mancha">1 · La gran mancha</button>
+    <button class="chip" data-v="vuelta">2 · La que dio la vuelta</button>
+    <button class="chip" data-v="vientos">3 · Los vientos</button>
+    <button class="chip" data-v="auroras">4 · Las auroras</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { $, V, D2R, num, kv, fuentes, chico, motor, pestanas, ficha, etiqueta, estrellas, arranca } from '../../cometas/comun.js';
+
+/* ---------- Datos ----------
+   Vientos: ajuste a las medidas de la Voyager 2 (Sromovsky y colegas 1993): u = −398 + 0,188·φ² − 1,2·10⁻⁵·φ⁴ m/s, φ = latitud en grados; negativo = hacia el oeste.
+   Cerca de los polos (|φ| > 75°) se lleva a cero. Manchas: GDS‑1989 a ~20° S (~13 000 × 6 600 km, NASA; ~10 000 km según Irwin y colegas 2023);
+   DS2 a 55° S; NDS‑2018 a 23° N en 2018 y 15° N en octubre de 2019 (Irwin y colegas), 7 400 km; «Dark Spot Jr.», 6 300 km, enero de 2020.
+   Desde agosto de 2020 la NDS‑2018 volvió hacia el norte; no hay latitudes publicadas aquí para ese tramo: se dibuja aproximado. Desapareció a fines de 2022. */
+const RN = 24764, u = f => { const a = Math.abs(f), k = a > 75 ? Math.max(0, (90 - a)/15) : 1; return (-398 + .188*f*f - 1.2e-5*f**4)*k; };
+const { r:R, camara, orbita } = motor(); R.toneMapping = THREE.NoToneMapping;
+const S = new THREE.Scene(); S.background = new THREE.Color(0x04060c); S.add(estrellas(1800, 900));
+const cam = camara(36, .05, 2000), ob = orbita(cam, 1.5, 14); ob.enabled = true;
+/* Neptuno dibujado: bandas suaves, estrías que el viento arrastra y hasta 3 manchas (lat, lon, medio ancho lat, medio ancho lon en radianes) */
+const U = { sun:{ value:V(.45, .3, -1).normalize() }, tw:{ value:0 }, sp:{ value:[0,1,2].map(() => new THREE.Vector4(0,0,.01,.01)) }, ss:{ value:[0,0,0] }, au:{ value:0 }, mag:{ value:V(0,1,0) }, now:{ value:0 } };
+const mat = new THREE.ShaderMaterial({ uniforms:U, vertexShader:`varying vec3 n, w; void main(){ n = position; w = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }`,
+ fragmentShader:`varying vec3 n, w; uniform vec3 sun, mag; uniform float tw, au, now; uniform vec4 sp[3]; uniform float ss[3];
+ float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1)))*43758.5453); }
+ float ns(vec2 p, float per){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); float x0 = mod(i.x, per), x1 = mod(i.x + 1., per); return mix(mix(h(vec2(x0, i.y)), h(vec2(x1, i.y)), f.x), mix(h(vec2(x0, i.y + 1.)), h(vec2(x1, i.y + 1.)), f.x), f.y); }
+ void main(){ vec3 q = normalize(n); float la = asin(clamp(q.y, -1., 1.)), lo = atan(-q.z, q.x), d = degrees(la), a = abs(d);
+  float v = (-398. + .188*d*d - 1.2e-5*d*d*d*d)*(a > 75. ? max(0., (90. - a)/15.) : 1.); float adv = v*tw/max(.12, cos(la));
+  float x = (lo - adv)/6.28318; vec3 c = mix(vec3(.20,.40,.80), vec3(.33,.56,.93), .5 + .5*sin(la*9. + 1.)); c = mix(c, vec3(.16,.32,.68), smoothstep(50., 80., -d)*.55);
+  c += .05*(ns(vec2(fract(x)*24., la*26.), 24.) - .5) + .035*(ns(vec2(fract(x)*70., la*60.), 70.) - .5);
+  float cl = 0.;
+  for (int i = 0; i < 3; i++){ float dl = mod(lo - sp[i].y + 3.14159, 6.28318) - 3.14159; vec2 e = vec2(dl/sp[i].w, (la - sp[i].x)/sp[i].z); float r = length(e), sw = .06*sin(atan(e.y, e.x)*3. + r*7. - now*.6);
+    c = mix(c, vec3(.07,.13,.34), ss[i]*(1. - smoothstep(.55, 1.08, r + sw))*.86); c = mix(c, vec3(.40,.62,.96), ss[i]*smoothstep(1., 1.12, r)*(1. - smoothstep(1.12, 1.4, r))*.35);
+    float s = la > 0. ? 1. : -1.; vec2 k = vec2(e.x*.85, (e.y - (sp[i].x > 0. ? -1.25 : -1.25))*3.2); float st = ns(vec2(e.x*5. + 20., e.y*16.), 400.); cl += ss[i]*(1. - smoothstep(.4, 1., length(k)))*smoothstep(.35, .75, st); }
+  c = mix(c, vec3(1.), clamp(cl, 0., 1.)*.85);
+  float m = max(0., dot(w, sun)); vec3 o = c*(.05 + 1.1*pow(m, .8));
+  if (au > 0.){ float mg = degrees(asin(abs(dot(q, mag)))); float ov = exp(-pow((mg - 62.)/5., 2.))*(.65 + .5*ns(vec2(fract(lo/6.28318)*30., la*18. + now), 30.)); o = o*(1. - .55*au) + au*ov*vec3(.25, .95, .95); }
+  gl_FragColor = vec4(o, 1.);
+ }` });
+const nep = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 80), mat); nep.scale.y = .983; S.add(nep);
+{ const m = new THREE.Mesh(new THREE.SphereGeometry(1.025, 64, 32), new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.BackSide, blending:THREE.AdditiveBlending, vertexShader:`varying vec3 v; void main(){ v = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader:`varying vec3 v; void main(){ gl_FragColor = vec4(.25,.5,1., pow(1. - abs(v.z), 2.)*.0 + pow(abs(v.z), 1.2)*.55); }` })); S.add(m); }
+const pt = (la, lo, r = 1.002) => V(Math.cos(la*D2R)*Math.cos(lo*D2R), Math.sin(la*D2R)*.983, -Math.cos(la*D2R)*Math.sin(lo*D2R)).multiplyScalar(r);
+// la Tierra a la misma escala
+const tm = new THREE.MeshStandardMaterial({ roughness:1 }); new THREE.TextureLoader().load('../../tex/tierra-dia.webp', t => { t.colorSpace = THREE.SRGBColorSpace; tm.map = t; tm.needsUpdate = true; }); const tie = new THREE.Mesh(new THREE.SphereGeometry(6371/RN, 48, 24), tm); S.add(tie); { const l = new THREE.DirectionalLight(0xffffff, 3); l.position.copy(U.sun.value); S.add(l, new THREE.AmbientLight(0xffffff, .3)); }
+// partículas del viento
+const NV = 1500, VP = new Float32Array(NV*3), VL = Array.from({ length:NV }, () => [Math.asin(Math.random()*2 - 1)/D2R*.97, Math.random()*360]), vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.BufferAttribute(VP, 3)); const vc = new Float32Array(NV*3); VL.forEach(([f], i) => { const w = u(f), c = w < 0 ? [1, .62 + w/1400, .35] : [.5, 1, .75]; vc.set(c, i*3); }); vg.setAttribute('color', new THREE.BufferAttribute(vc, 3)); const vien = new THREE.Points(vg, new THREE.PointsMaterial({ size:2.6*Math.min(2, devicePixelRatio), sizeAttenuation:false, vertexColors:true })); vien.frustumCulled = false; S.add(vien);
+// ejes: giro y campo magnético
+const ej = (c, l) => { const o = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,-l,0), V(0,l,0)]), new THREE.LineBasicMaterial({ color:c })); S.add(o); return o; }, eG = ej(0xffffff, 1.45), eM = ej(0x6ff0f0, 1.45);
+const lin = (la, col) => { const o = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length:160 }, (_, k) => pt(la, k*2.25, 1.004))), new THREE.LineBasicMaterial({ color:col, transparent:true, opacity:.55 })); S.add(o); return o; }, ecu = lin(0, 0xffc94a);
+const E = { a:etiqueta('Gran Mancha Oscura', '≈ 13 000 km de largo'), b:etiqueta('La Tierra', 'a la misma escala'), c:etiqueta('NDS‑2018'), d:etiqueta('«Jr.»', '≈ 6 300 km'), e:etiqueta('ecuador', 'aquí se deshacen'), g:etiqueta('eje de giro'), m:etiqueta('eje magnético', 'inclinado 47°'), s:etiqueta('Mancha 2', '55° sur') };
+const pon = (i, la, lo, km, kmA, s) => { U.sp.value[i].set(la*D2R, lo*D2R, kmA/2/RN, km/2/RN/Math.cos(la*D2R)); U.ss.value[i] = s; };
+
+/* ---------- la historia de la NDS‑2018 ---------- */
+const LAT = [[2018.7,23],[2019.8,15],[2020.05,13.5],[2020.62,12.5],[2021.5,16],[2022.9,20]], latD = y => { if (y <= LAT[0][0]) return LAT[0][1]; for (let i = 1; i < LAT.length; i++) if (y <= LAT[i][0]){ const [a, p] = LAT[i-1], [b, q] = LAT[i], k = (y - a)/(b - a); return p + (q - p)*k; } return LAT.at(-1)[1]; };
+let y = 2018.7, corre = true, now = 0, lat = 0;
+const HITO = [[2018.7,'Nace','Septiembre de 2018. El Hubble descubre una mancha oscura en el norte, a unos 23° de latitud. En fotos anteriores ya se veían nubes blancas justo ahí: por primera vez se sabe cómo empieza una.'],[2019.2,'Va al ecuador','Baja poco a poco hacia el ecuador. Todas las que hicieron eso antes se deshicieron.'],[2019.8,'Vista desde la Tierra','Octubre de 2019. El telescopio VLT, en Chile, la ve desde el suelo, a 15° norte. Nunca se había logrado.'],[2020.05,'Aparece una hija','Enero de 2020. A su lado sale otra mancha, más pequeña. Quizá es un pedazo que soltó.'],[2020.62,'Da la vuelta','Agosto de 2020. Se detiene… y regresa hacia el norte. Nadie lo esperaba.'],[2021.5,'Sigue viva','Continúa lejos del ecuador (latitud aproximada en este dibujo).'],[2022.85,'Se apaga','Fines de 2022. Ya no se ve.']];
+function msg(a, b){ $('msg').hidden = !a; $('msg').innerHTML = a ? `<b>${a}</b>${b}` : ''; }
+function ctl(v){ const c = $('ctl'); c.hidden = false;
+ if (v === 'vuelta'){ c.innerHTML = `<div class="rowx"><button class="chip" id="pl">❚❚ Pausa</button><span class="t" id="yy"></span></div><input type="range" id="yr" min="2018.7" max="2022.9" step=".01" aria-label="Fecha"><div class="ev">${HITO.map((h, i) => `<button class="chip" data-h="${i}">${h[1]}</button>`).join('')}</div>`; $('pl').onclick = () => { corre = !corre; if (corre && y >= 2022.9) y = 2018.7; }; $('yr').oninput = () => { y = +$('yr').value; corre = false; }; c.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { y = HITO[+b.dataset.h][0]; corre = false; }); }
+ else if (v === 'vientos'){ c.innerHTML = `<div class="rowx"><span class="t" id="vt" style="min-width:0"></span></div><input type="range" id="la" min="-80" max="80" step="1" value="${lat}" aria-label="Latitud"><small>Mueve la latitud: de 80° sur a 80° norte</small>`; $('la').oninput = () => { lat = +$('la').value; }; }
+ else c.hidden = true; }
+const F = [['NASA · La tormenta que dio la vuelta (2020)','https://science.nasa.gov/missions/hubble/dark-storm-on-neptune-reverses-direction-possibly-shedding-a-fragment/'],['ESO · Una mancha vista desde la Tierra (2023)','https://www.eso.org/public/news/eso2314/'],['Irwin y colegas (2023)','https://www.eso.org/public/archives/releases/sciencepapers/eso2314/eso2314a.pdf'],['EarthSky · Tamaños y fechas','https://earthsky.org/space/large-dark-storm-change-direction-neptune/'],['Great Dark Spot','https://en.wikipedia.org/wiki/Great_Dark_Spot']];
+const T = {
+ mancha:['La Gran Mancha Oscura', `<h3>Una tormenta del tamaño de la Tierra</h3><p>En agosto de 1989 la <b>Voyager 2</b> pasó junto a Neptuno y encontró un remolino enorme y oscuro en el sur. Medía unos <b>13 000 km</b> de largo: la Tierra cabe justo.</p><p>Parecía la Gran Mancha Roja de Júpiter. Pero cuando el Hubble miró en <b>1994, ya no estaba</b>. Las manchas de Neptuno no duran siglos: duran unos pocos años.</p>
+  ${kv({'Tamaño':'≈ 13 000 × 6 600 km','Latitud':'≈ 20° sur','Viento en su borde':'hasta 2 100 km/h','Cambiaba de forma':'cada 8 días, más o menos','Vista':'1989. En 1994 ya no estaba'})}
+  <h4>¿Por qué es oscura?</h4><p>Durante años se pensó que era un agujero en las nubes. En 2023, con el telescopio VLT, se vio que no: allá abajo hay una capa de partículas que <b>se oscurecieron</b>. Todavía no se sabe por qué.</p><p>Las rayas blancas a su lado son nubes de metano congelado: el aire sube al pasar por la tormenta y se congela, como en la cima de una montaña.</p><div class="note">Neptuno está dibujado: sus colores se exageran un poco para que se vean las bandas. Las fuentes dan entre 10 000 y 13 000 km para la mancha.</div>`],
+ vuelta:['La que dio la vuelta', `<h3>La tormenta que escapó</h3><p>En el ecuador de Neptuno las manchas mueren. Lo que las hace girar es el propio giro del planeta, y en el ecuador ese efecto <b>desaparece</b>: la tormenta se deshace.</p><p>La mancha de 2018 iba directo para allá. Y en agosto de 2020 frenó y <b>se dio la vuelta</b>. Unos meses antes había aparecido otra mancha pequeña a su lado. Tal vez soltar ese pedazo fue lo que la salvó.</p>
+  ${kv({'Tamaño':'7 400 km','La pequeña':'≈ 6 300 km','Nace':'23° norte, sep 2018','Oct 2019':'15° norte','Vuelve al norte':'agosto de 2020','Se apaga':'fines de 2022'})}
+  <h4>Todas las que se conocen</h4>${kv({'En 1989':'Gran Mancha Oscura y Mancha 2, en el sur','En 1994':'una en el norte; duró hasta 1998–2000','En 1996':'otra en el norte; menos de 2 años','En 2015':'una en el sur; se fue en 2017','En 2018':'la que dio la vuelta','En 2020':'«Dark Spot Jr.»'})}<div class="note">Las latitudes de 2018 y 2019 están medidas. Las que siguen a agosto de 2020 son aproximadas: solo se sabe que fue hacia el norte.</div>`],
+ vientos:['Los vientos', `<h3>Los más rápidos del sistema solar</h3><p>En el ecuador, el aire de Neptuno corre a unos <b>400 metros por segundo, 1 430 km/h</b>, y va <b>al revés</b> del giro del planeta. Cerca de los polos sopla en el otro sentido.</p><p>Cada puntito se mueve con la velocidad que midió la Voyager 2 a esa latitud. Los <b style="color:#ffa060">naranjas</b> van hacia el oeste; los <b style="color:#7fffbf">verdes</b>, hacia el este.</p><canvas id="gr" style="width:100%;height:190px;display:block;border:1px solid var(--line);border-radius:8px"></canvas>
+  <h4>Lo raro</h4><p>Neptuno recibe 900 veces menos luz del Sol que la Tierra. ¿De dónde saca la energía para esos vientos? Una parte sale de adentro: Neptuno todavía guarda calor de cuando se formó.</p>${kv({'Vuelta al planeta en el ecuador':num(2*Math.PI*RN*1000/398/86400, 1) + ' días (cálculo)','Huracán más fuerte en la Tierra':'≈ 345 km/h'})}<div class="note">La curva es un ajuste a las medidas de 1989; desde 75° hacia los polos se dibuja bajando a cero. En las manchas se midieron vientos aún mayores: 2 100 km/h.</div>`],
+ auroras:['Las auroras', `<h3>Auroras donde no deberían estar</h3><p>En la Tierra las auroras salen cerca de los polos. En Neptuno salen <b>a media altura</b>, como si aquí se vieran en Sudamérica.</p><p>La culpa es de su imán. El campo magnético de Neptuno está inclinado <b>47 grados</b> respecto a su giro. Las partículas del Sol siguen ese imán, y caen lejos de los polos. Mientras Neptuno gira, la aurora da vueltas como un sombrero mal puesto.</p>
+  <h4>34 años para encontrarlas</h4><p>La Voyager 2 vio señales en 1989, pero nadie lograba fotografiarlas. El telescopio <b>Webb</b> lo consiguió en junio de 2023; se publicó en marzo de 2025. Encontró el brillo de una molécula, el <b>H₃⁺</b>, que aparece en las auroras.</p><p>También resolvió por qué costó tanto: la parte alta de la atmósfera se <b>enfrió cientos de grados</b>. Hoy está a poco más de la mitad de la temperatura de 1989, y una aurora fría brilla muy poquito.</p><div class="note">El color es inventado: esta aurora brilla en luz infrarroja, que el ojo no ve. Los anillos completos son un dibujo simplificado; el Webb vio manchas brillantes.</div>`] };
+function grafica(){ const c = $('gr'); if (!c) return; const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio); if (c.width !== Math.round(w*d)){ c.width = Math.round(w*d); c.height = Math.round(h*d); } const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h); const X = k => 14 + (k + 1700)/3000*(w - 24), Y = f => 10 + (90 - f)/180*(h - 30); g.font = '10px sans-serif'; g.strokeStyle = '#2a3348'; g.fillStyle = '#9a9fb3'; for (const k of [-1500,-1000,-500,0,500,1000]){ g.beginPath(); g.moveTo(X(k), 8); g.lineTo(X(k), h - 18); g.stroke(); g.fillText(k === 0 ? '0' : Math.abs(k), X(k) - 10, h - 5); } g.fillText('← oeste  km/h', X(-1690), 18); g.fillText('este →', X(700), 18);
+ g.lineWidth = 2; for (let f = -88; f < 88; f += 2){ g.strokeStyle = u(f) < 0 ? '#ffa060' : '#7fffbf'; g.beginPath(); g.moveTo(X(u(f)*3.6), Y(f)); g.lineTo(X(u(f + 2)*3.6), Y(f + 2)); g.stroke(); } g.lineWidth = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u(lat)*3.6), Y(lat), 4.5, 0, 7); g.fill(); }
+const P = pestanas(v => { const [k, h] = T[v]; ficha(k, h + fuentes(v === 'vientos' ? [['Soyuer y colegas (2022) · la fórmula del viento','https://arxiv.org/pdf/2210.17389'],['Carrión‑González y colegas (2023) · vientos con ALMA','https://www.aanda.org/10.1051/0004-6361/202346621'], F[4]] : v === 'auroras' ? [['NASA · El Webb capta las auroras de Neptuno','https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/'],['Universidad de Leicester','https://le.ac.uk/news/2025/march/neptune-auroras-first-time-jwst']] : F)); ctl(v); msg(''); corre = true; y = 2018.7; const f = chico() ? 1.75 : 1; ob.target.set(0,0,0); cam.position.copy(pt(v === 'mancha' ? -8 : v === 'vuelta' ? 12 : 6, 90, 4.4*f)); });
+P.ir(P.deHash() || 'mancha');
+const q = V(0,0,0);
+arranca(dt => { const v = P.act; now += dt; U.now.value = now; U.tw.value = now*(v === 'vientos' ? 0 : 6e-6); Object.values(E).forEach(x => x.e.style.display = 'none'); vien.visible = v === 'vientos'; eG.visible = eM.visible = v === 'auroras'; tie.visible = v === 'mancha'; ecu.visible = v === 'vuelta' || v === 'vientos'; U.au.value = v === 'auroras' ? 1 : 0; nep.rotation.y = 0;
+ if (v === 'mancha'){ const s = 1 + .1*Math.sin(now*2*Math.PI/8); pon(0, -20, 90, 13000*s, 6600/s, 1); pon(1, -55, 118, 5000, 3000, .85); pon(2, 0, 0, 10, 10, 0); tie.position.set(.66, .4, -1.0); tie.rotation.y += dt*.2; E.a.pon(pt(-20, 78), cam, true, 8, 26); E.b.pon(tie.position, cam, true, 34, -10); E.s.pon(pt(-55, 112), cam, true, 14, 8); }
+ if (v === 'vuelta'){ if (corre){ y = Math.min(2022.9, y + dt*.16); if (y >= 2022.9) corre = false; } $('pl').textContent = corre ? '❚❚ Pausa' : '▶ Seguir'; const la = latD(y), na = Math.min(1, (y - 2018.6)/.3), fin = Math.max(0, Math.min(1, (2022.88 - y)/.25)), jr = Math.max(0, Math.min(1, (y - 2020)/.12))*Math.max(0, Math.min(1, (2021 - y)/.3)); pon(0, la, 92, 7400, 4200, na*fin); pon(1, la - 9, 78, 6300*.8, 2600, jr*.8); pon(2, 0, 0, 10, 10, 0); const me = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Math.min(11, Math.floor((y % 1)*12))]; $('yy').textContent = me + ' ' + Math.floor(y); $('yr').value = y; let i = 0; HITO.forEach((h, k) => { if (y >= h[0] - .005) i = k; }); msg(HITO[i][1], HITO[i][2]); $('ctl').querySelectorAll('[data-h]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); E.c.pon(pt(la, 84), cam, fin > .3, 14, -26); E.d.pon(pt(la - 9, 74), cam, jr > .3, 12, 4); E.e.pon(pt(0, 104), cam, true, -60, 12); }
+ if (v === 'vientos' || v === 'auroras') [0,1,2].forEach(i => pon(i, 0, 0, 10, 10, 0));
+ if (v === 'vientos'){ for (let i = 0; i < NV; i++){ const l = VL[i]; l[1] += u(l[0])/(RN*1000*Math.max(.12, Math.cos(l[0]*D2R)))/D2R*dt*20000; const p = pt(l[0], l[1], 1.006); VP[i*3] = p.x; VP[i*3+1] = p.y; VP[i*3+2] = p.z; } vg.attributes.position.needsUpdate = true; ecu.scale.set(Math.cos(lat*D2R), 1, Math.cos(lat*D2R)); ecu.position.y = Math.sin(lat*D2R)*.983; const w = u(lat); $('vt').textContent = `${Math.abs(lat)}° ${lat < 0 ? 'sur' : lat > 0 ? 'norte' : '(ecuador)'}: ${num(Math.abs(w)*3.6)} km/h hacia el ${w < 0 ? 'oeste' : 'este'}`; grafica(); } else { ecu.scale.setScalar(1); ecu.position.y = 0; }
+ if (v === 'auroras'){ const a = now*.5; U.mag.value.set(Math.sin(47*D2R)*Math.cos(a), Math.cos(47*D2R), -Math.sin(47*D2R)*Math.sin(a)); eM.quaternion.setFromUnitVectors(V(0,1,0), U.mag.value); E.g.pon(V(0, 1.45, 0), cam); E.m.pon(q.copy(U.mag.value).multiplyScalar(1.45), cam); }
+ ob.update(); R.render(S, cam); });
+window.torm = { P, set y(x){ y = x; corre = false; }, set lat(x){ lat = x; $('la').value = x; }, u, cam };
+</script>
+</body>
+</html>

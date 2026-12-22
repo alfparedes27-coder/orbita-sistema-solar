@@ -1957,15 +1957,53 @@ function stepWalk(dt){
   // pitch positivo = mirar hacia arriba; un leve vaivén al caminar
   if(!renderer.xr.isPresenting){ camera.position.set(WALK.x,EYE+Math.sin(performance.now()/260)*.006*Math.min(1,Math.hypot(vx,vz)),WALK.z); camera.rotation.set(WALK.pitch,WALK.yaw,0,'YXZ'); }
 }
-// realidad virtual (gafas compatibles con WebXR): la persona camina con la cabeza; el gatillo lleva al traje siguiente
+// realidad virtual (gafas compatibles con WebXR): la persona camina con la cabeza; el gatillo elige una pieza, un botón del panel u otro traje
 const rig=new THREE.Group(); scene.add(rig);
 renderer.xr.enabled=true;
 if(navigator.xr&&navigator.xr.isSessionSupported){ navigator.xr.isSessionSupported('immersive-vr').then(ok=>{ if(!ok) return; const b=VRButton.createButton(renderer); b.textContent='🥽 Entrar en VR'; $('vrslot').appendChild(b); }).catch(()=>{}); }
 function xrGoto(i){ select(i); const v=viewOf(i); rig.position.set(v.x,0,v.z); rig.rotation.y=Math.atan2(-(v.look.x-v.x),-(v.look.z-v.z)); }
 renderer.xr.addEventListener('sessionstart',()=>{ setWalk(true); rig.add(camera); camera.position.set(0,0,0); camera.rotation.set(0,0,0); xrGoto(Math.max(0,cur)); });
 renderer.xr.addEventListener('sessionend',()=>{ scene.add(camera); setWalk(false); resize(); });
-for(const k of [0,1]){ const c=renderer.xr.getController(k); rig.add(c);
-  c.addEventListener('selectstart',()=>xrGoto((cur+1)%N)); c.addEventListener('squeezestart',()=>xrGoto((cur-1+N)%N)); }
+// fichas flotantes en VR: un número sobre cada pieza, un rayo en cada mano y un panel con el texto
+const XR=(()=>{
+  const W=1024,H=1100,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=8;
+  const G=new THREE.Group(), panel=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95*H/W),new THREE.MeshBasicMaterial({map:tx,transparent:true,toneMapped:false})), nums=new THREE.Group(); panel.userData.noPick=true; G.add(panel,nums); G.visible=false; scene.add(G);
+  const numTex=(n,on)=>{ const c=document.createElement('canvas'); c.width=c.height=96; const q=c.getContext('2d'); q.beginPath(); q.arc(48,48,42,0,7); q.fillStyle=on?'#ffb547':'#0d1220ee'; q.fill(); q.lineWidth=5; q.strokeStyle='#ffb547'; q.stroke(); q.fillStyle=on?'#14100a':'#fff'; q.font='600 50px Jost, sans-serif'; q.textAlign='center'; q.textBaseline='middle'; q.fillText(n,48,51); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
+  const cache=new Map(), nt=(n,on)=>{ const k=n+(on?'s':''); if(!cache.has(k)) cache.set(k,numTex(n,on)); return cache.get(k); };
+  const plano=h=>{ const d=document.createElement('div'); d.innerHTML=h; return d.textContent; };
+  let bot=[], firma='', hechoPara=-1; const encima=[null,null];
+  const visible=k=>{ const F=FIG[cur]; return !((k==='franjas'&&!F.stripes&&F.s.id!=='orlan'&&F.s.id!=='feitian')||(k==='eva'&&!F.eva)); };
+  const piezas=()=>SUITS[cur].soon?[]:FIG[cur].f.order.filter(k=>FIG[cur].f.parts[k]&&visible(k));
+  const pieza=d=>{ const L=piezas(); if(!L.length) return; const n=L.indexOf(partSel); pickPart(L[n<0?(d>0?0:L.length-1):(n+d+L.length)%L.length]); };
+  function dibuja(){ const s=SUITS[cur], F=FIG[cur], sim=!$('gauge').hidden, acts=[...$('acts').children].filter(b=>b.textContent!=='Vista general').slice(0,4);
+    const f=[cur,partSel,encima.join(),sim&&$('glog').textContent,sim&&$('gv').textContent,acts.map(b=>b.textContent+b.getAttribute('aria-pressed')).join()].join('|'); if(f===firma) return; firma=f; bot=[];
+    g.clearRect(0,0,W,H); g.fillStyle='#0c111cf2'; g.beginPath(); g.roundRect(4,4,W-8,H-8,34); g.fill(); g.strokeStyle='#ffb54799'; g.lineWidth=4; g.stroke();
+    g.fillStyle='#ffb547'; g.font='600 36px Jost, sans-serif'; g.fillText(`${s.name} · ${s.year}`,56,82); const L=s.soon?[]:F.f.order, n=L.indexOf(partSel);
+    g.fillStyle='#fff'; g.font='700 58px Jost, sans-serif'; let y=wrapText(g,n<0?'Apunta a un número':`${n+1}. ${plano(s.parts[partSel][0])}`,56,164,W-112,64,2)+6;
+    g.fillStyle='#d8deea'; let tam=38, t=n<0?(s.soon?s.desc:plano(s.sum)+' Apunta con el rayo a un número o a una pieza y aprieta el gatillo.'):plano(s.parts[partSel][1]); const cabe=(sim?610:760)-y;
+    for(;tam>26;tam-=2){ g.font=`400 ${tam}px "IBM Plex Sans", sans-serif`; let l=1,w=''; for(const p of t.split(' ')){ const z=w?w+' '+p:p; if(g.measureText(z).width>W-112&&w){ l++; w=p; } else w=z; } if(l*tam*1.34<=cabe) break; } wrapText(g,t,56,y,W-112,tam*1.34);
+    if(sim){ g.fillStyle='#1b2233'; g.fillRect(40,616,W-80,164); g.fillStyle='#ffb547'; g.font='600 28px Jost, sans-serif'; g.fillText($('gk').textContent+' · '+$('gv').textContent,60,654,W-120); g.fillStyle='#d8deea'; g.font='400 25px "IBM Plex Sans", sans-serif'; wrapText(g,$('glog').textContent,60,690,W-120,32,3); }
+    const b=(id,txt,x,yy,w,fn,on)=>{ const e=encima.includes(id); bot.push({id,x,y:yy,w,h:78,fn}); g.fillStyle=e?'#ffb547':on?'#5a4523':'#212a3d'; g.beginPath(); g.roundRect(x,yy,w,78,18); g.fill(); g.fillStyle=e?'#14100a':'#fff'; g.font='600 32px Jost, sans-serif'; g.textAlign='center'; g.fillText(txt,x+w/2,yy+50,w-20); g.textAlign='left'; };
+    const w2=(W-96)/2; acts.forEach((a,k)=>b('a'+k,a.textContent,40+(k%2)*(w2+16),800+Math.floor(k/2)*90,acts.length%2&&k===acts.length-1?w2*2+16:w2,()=>a.click(),a.getAttribute('aria-pressed')==='true'));
+    const w4=(W-128)/4; b('pa','◀ Pieza',40,994,w4,()=>pieza(-1)); b('ps','Pieza ▶',56+w4,994,w4,()=>pieza(1)); b('ta','◀ Traje',72+w4*2,994,w4,()=>xrGoto((cur-1+N)%N)); b('ts','Traje ▶',88+w4*3,994,w4,()=>xrGoto((cur+1)%N)); tx.needsUpdate=true; }
+  function coloca(){ hechoPara=cur; const r=FIG[cur].root, v=viewOf(cur); panel.position.copy(r.localToWorld(V3(.92,1.42,1.35))); panel.lookAt(v.x,1.5,v.z); nums.clear(); if(!SUITS[cur].soon) FIG[cur].f.order.forEach((k,n)=>{ if(!FIG[cur].f.parts[k]) return; const o=new THREE.Sprite(new THREE.SpriteMaterial({map:nt(n+1,false),depthTest:false,toneMapped:false})); o.scale.setScalar(.062); o.renderOrder=9; o.userData={k,n:n+1,noPick:true}; nums.add(o); }); }
+  const rc=new THREE.Raycaster(), a=V3(), m4=new THREE.Matrix4();
+  // qué toca el rayo: botón del panel, número, pieza u otro traje
+  function apunta(c,todo=true){ m4.extractRotation(c.matrixWorld); rc.ray.origin.setFromMatrixPosition(c.matrixWorld); rc.ray.direction.set(0,0,-1).applyMatrix4(m4); rc.camera=camera; const p=rc.intersectObject(panel)[0];
+    if(p){ const x=p.uv.x*W, y=(1-p.uv.y)*H; return {d:p.distance,b:bot.find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h)||null}; }
+    let me=null; for(const o of nums.children){ if(!o.visible) continue; const q=rc.ray.distanceToPoint(o.position); if(q<.042&&(!me||q<me.q)) me={q,k:o.userData.k,d:rc.ray.origin.distanceTo(o.position)}; } if(me) return me; if(!todo) return null;
+    // solo los trajes que el rayo roza (esfera de 1,3 m): revisar los 15 en cada disparo es caro en unas gafas
+    const h=rc.intersectObjects(FIG.filter(F=>rc.ray.distanceToPoint(a.copy(F.root.position).setY(1.2))<1.3).map(F=>F.root),true).find(h=>!h.object.userData.noPick&&h.object.visible); if(!h) return null; const i=h.object.userData.suit; if(i!==cur) return {d:h.distance,i};
+    const F=FIG[cur], k=SUITS[cur].soon?null:F.f.order.find(k=>F.f.parts[k]&&F.f.parts[k].meshes.includes(h.object)); return {d:h.distance,k}; }
+  const manos=[0,1].map(k=>{ const c=renderer.xr.getController(k); rig.add(c); const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(0,0,0),V3(0,0,-1)]),new THREE.LineBasicMaterial({color:0xffb547,transparent:true,opacity:.75})), pt=new THREE.Mesh(new THREE.SphereGeometry(.011,12,8),new THREE.MeshBasicMaterial({color:0xffe2ad,toneMapped:false})); l.frustumCulled=false; c.add(l,pt); l.visible=pt.visible=false; c.userData.on=false;
+    c.addEventListener('connected',e=>{ c.userData.on=e.data.targetRayMode!=='gaze'; }); c.addEventListener('disconnected',()=>{ c.userData.on=false; encima[k]=null; });
+    c.addEventListener('selectstart',()=>{ c.updateWorldMatrix(true,false); const q=apunta(c); if(!q) return; if(q.b) q.b.fn(); else if(q.k) pickPart(q.k); else if(q.i!==undefined) xrGoto(q.i); firma=''; });
+    c.addEventListener('squeezestart',()=>xrGoto((cur-1+N)%N)); return {c,l,pt}; });
+  return { paso(){ const on=renderer.xr.isPresenting; G.visible=on; if(!on){ manos.forEach(m=>m.l.visible=m.pt.visible=false); return; } if(hechoPara!==cur) coloca();
+      const F=FIG[cur]; if(!SUITS[cur].soon) for(const o of nums.children){ const pt=F.f.parts[o.userData.k]; o.visible=visible(o.userData.k); pt.obj.localToWorld(a.copy(pt.pos)); o.position.copy(a); if(F.root.worldToLocal(a).z<-.05) o.material.opacity=.45; else o.material.opacity=1; const s=partSel===o.userData.k; o.material.map=nt(o.userData.n,s); o.scale.setScalar(s?.085:.062); }
+      manos.forEach((m,k)=>{ const v=m.c.userData.on&&m.c.visible; m.l.visible=v; m.pt.visible=false; encima[k]=null; if(!v) return; const q=apunta(m.c,false); m.l.scale.z=q?q.d:2.4; if(q){ m.pt.visible=true; m.pt.position.z=-q.d; if(q.b) encima[k]=q.b.id; } }); dibuja(); },
+    get estado(){ return {cur,partSel,encima:[...encima],nums:nums.children.length}; }, panel, nums, bot:()=>bot, W, H };
+})();
 
 /* ================= BUCLE ================= */
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let down=null;
@@ -2017,6 +2055,7 @@ function tick(){
   }
   focos(); stepSim(dt);
   hl.forEach((m,mesh_)=>{ mesh_.material.emissiveIntensity=.12+.1*Math.sin(now*4); });
+  XR.paso();
   renderer.render(scene,camera);
   // números sobre las piezas
   if(cur>=0&&!SUITS[cur].soon&&tab==='partes'){ const F=FIG[cur], w=innerWidth, h=innerHeight; const cd=camera.getWorldDirection(V3());
@@ -2032,7 +2071,7 @@ FIG.forEach(F=>{ if(F.f.anim.stripes&&F.s.id!=='orlan'&&F.s.id!=='feitian') F.f.
 // arranque: vista de toda la sala y luego vuela al traje del enlace (o al A7L)
 camera.position.set(0,3,11); controls.target.set(0,1.3,0);
 const hi=SUITS.findIndex(s=>'#'+s.id===location.hash); select(hi>=0?hi:SUITS.findIndex(s=>s.id==='a7l'));
-window.__sala={camera,controls,FIG,select,setWalk,get fly(){return fly;},set fly(v){fly=v;}};
+window.__sala={XR,rig,renderer,camera,controls,FIG,select,setWalk,get fly(){return fly;},set fly(v){fly=v;}};
 renderer.setAnimationLoop(tick);
 if(location.search.includes('recorrido')) setTimeout(()=>setWalk(true),900);
 addEventListener('keydown',e=>{ if(WALK.on) return; if(e.key==='ArrowRight') select(Math.min(N-1,cur+1)); if(e.key==='ArrowLeft') select(Math.max(0,cur-1)); });

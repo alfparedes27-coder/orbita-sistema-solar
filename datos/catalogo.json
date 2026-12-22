@@ -136,7 +136,7 @@
    "titulo": "El Sol activo · manchas, ciclo, tormentas y Parker",
    "resumen": "El Sol con sus manchas y su rotación diferencial, el ciclo de 11 años con el número de manchas real desde 1700 (SILSO) una tormenta solar que viaja a la Tierra y enciende auroras, y el viaje real de la sonda Parker hasta rozar el Sol.",
    "mundo": "sol",
-   "tipo": "simulacion",
+   "tipo": "indice",
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
@@ -164,6 +164,27 @@
      "parker",
      "sonda"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/sol/orbiter",
+   "ruta": "simulaciones/sol/orbiter/",
+   "titulo": "Solar Orbiter: los polos del Sol · Sol",
+   "resumen": "La nave que se sale de la mesa de los planetas para mirar los polos del Sol: su órbita real de 2022 a 2030, el polo visto desde cada ángulo, el escudo que aguanta 500 °C y el paso por Venus del 24 de diciembre de 2026.",
+   "mundo": "sol",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sol",
+   "palabras": [
+    "simulaciones",
+    "sol",
+    "orbiter",
+    "solar orbiter",
+    "polo sur",
+    "polos del sol",
+    "escudo",
+    "campo magnetico",
+    "venus",
+    "esa"
    ]
   },
   {
@@ -823,7 +844,7 @@
    "titulo": "Desvía un asteroide · DART y Hera",
    "resumen": "Pilota la nave DART contra Dimorphos el 26 de septiembre de 2022, mira cómo su vuelta alrededor de Didymos se acorta 33 minutos, experimenta con la física del empujón y conoce a Hera, que llegó en noviembre de 2026.",
    "mundo": "asteroides",
-   "tipo": "simulacion",
+   "tipo": "indice",
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
@@ -833,6 +854,29 @@
     "dimorphos",
     "didymos",
     "defensa planetaria"
+   ]
+  },
+  {
+   "id": "simulaciones/asteroides/muestras",
+   "ruta": "simulaciones/asteroides/muestras/",
+   "titulo": "OSIRIS‑REx y Hayabusa2: polvo de asteroide · Asteroides",
+   "resumen": "OSIRIS‑REx se hundió medio metro en Bennu y Hayabusa2 le disparó a Ryugu dos veces y le abrió un cráter. Cómo se roba polvo de un asteroide, por qué casi se tragan la nave y qué ingredientes de la vida trajeron.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "muestras",
+    "osiris-rex",
+    "hayabusa2",
+    "bennu",
+    "ryugu",
+    "muestra",
+    "torifune",
+    "apex",
+    "aminoacidos",
+    "asteroide"
    ]
   },
   {
@@ -1217,6 +1261,46 @@
     "simulaciones",
     "neptuno",
     "arcos"
+   ]
+  },
+  {
+   "id": "simulaciones/neptuno/lunas",
+   "ruta": "simulaciones/neptuno/lunas/",
+   "titulo": "Las 16 lunas de Neptuno · Neptuno",
+   "resumen": "Las 16 lunas de Neptuno con sus órbitas reales: las siete que corren entre los anillos, Tritón que gira al revés, las que tardan 27 años en dar una vuelta y cómo se fueron descubriendo de 1846 a 2024.",
+   "mundo": "neptuno",
+   "tipo": "simulacion",
+   "padre": "simulaciones/neptuno",
+   "palabras": [
+    "simulaciones",
+    "neptuno",
+    "lunas",
+    "lunas de neptuno",
+    "nereida",
+    "hipocampo",
+    "proteo",
+    "irregulares",
+    "satelites"
+   ]
+  },
+  {
+   "id": "simulaciones/neptuno/tormentas",
+   "ruta": "simulaciones/neptuno/tormentas/",
+   "titulo": "Tormentas y auroras de Neptuno · Neptuno",
+   "resumen": "La Gran Mancha Oscura que vio la Voyager 2 en 1989, la tormenta de 2018 que iba a morir y dio la vuelta, los vientos más rápidos del sistema solar y las auroras que fotografió el telescopio Webb.",
+   "mundo": "neptuno",
+   "tipo": "simulacion",
+   "padre": "simulaciones/neptuno",
+   "palabras": [
+    "simulaciones",
+    "neptuno",
+    "tormentas",
+    "mancha oscura",
+    "tormenta",
+    "vientos",
+    "aurora",
+    "webb",
+    "hubble"
    ]
   },
   {
