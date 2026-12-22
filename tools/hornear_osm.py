@@ -15,6 +15,7 @@ Uso:  python3 tools/hornear_osm.py              → descarga de Overpass y guard
 import json, sys, time, urllib.request, urllib.parse, datetime, zlib, os
 
 SITES = {
+    'simulaciones/jpl/campus/edificios-osm.bin': ['34.193,-118.183,34.208,-118.162'],
     'simulaciones/cabo-canaveral/edificios-osm.bin': ['28.44,-80.72,28.65,-80.53', '28.398,-80.64,28.42,-80.595'],
     'simulaciones/baikonur/edificios-osm.bin': ['45.90,63.27,46.02,63.60', '46.02,62.95,46.09,63.07', '45.59,63.26,45.65,63.37'],
     'simulaciones/starbase/ciudad/edificios-osm.bin': ['25.955,-97.215,26.012,-97.14'],
@@ -91,7 +92,7 @@ if '--empaquetar' in sys.argv:
     sys.exit(0)
 MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter', 'https://z.overpass-api.de/api/interpreter',
            'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
-KEYS = ['name', 'name:en', 'name:es', 'operator', 'owner', 'brand', 'building', 'height', 'min_height', 'building:height', 'building:levels',
+KEYS = ['name', 'ref', 'name:en', 'name:es', 'operator', 'owner', 'brand', 'building', 'height', 'min_height', 'building:height', 'building:levels',
         'power', 'plant:source', 'generator:source', 'plant:output:electricity']
 
 def enc(geom):
