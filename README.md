@@ -35,6 +35,9 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/`: una carpeta por simulación. Las tres cabinas (Dragon, Soyuz, Starliner) comparten `simulaciones/cabina/comun.js`
   y los recorridos por sitios de lanzamiento (Baikonur, Cabo Cañaveral, Starbase) comparten el motor `simulaciones/sitio/motor.js` y `sitio.css`:
   cada página sólo contiene sus datos, su nave y su misión.
+- `simulaciones/comun/gpu.js`: ayudas para que las páginas 3D no gasten de más. `moverLinea` mueve una línea sin pedir memoria nueva en cada cuadro
+  (usarla en vez de `setFromPoints` dentro del bucle), `soltar` y `vaciar` liberan la memoria de los modelos que se quitan, y `sombraPerezosa` solo
+  rehace el mapa de sombras cuando algo que da sombra, o la luz, se movió.
 - `simulaciones/cabina/mandos.js`: mandos interactivos de las cabinas (interruptores, botones iluminados, teclados, perillas,
   manijas EJECT y de aborto), pantallas con encendido y páginas extra, y todos los sonidos sintetizados con Web Audio.
 - `simulaciones/marte/rovers.js`: «Explorar el rover»: modelo 3D detallado, despiece por piezas con explicación, recorrido animado

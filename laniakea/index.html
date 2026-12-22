@@ -185,7 +185,6 @@ const DEG = Math.PI/180, LY = 3261.56;                      // años luz por kil
 const R0 = 8.15, ZSUN = 0.0208;                             // Sol: distancia al centro (Reid 2019) y altura sobre el plano (kpc)
 const fmt = (n, d=0) => { const s = Math.abs(n) >= 1e4 ? Math.round(n).toString() : n.toFixed(d); const [a,b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ') + (b ? ','+b : ''); };
 const ly = kpc => kpc*LY >= 1e6 ? fmt(kpc*LY/1e6, 2) + ' millones de años luz' : fmt(Math.round(kpc*LY/100)*100) + ' años luz';
-const kpcs = kpc => fmt(kpc, kpc < 10 ? 1 : 0).replace(/,0$/,'') + ' kpc';
 
 /* ---------- coordenadas ----------
    Marco galactocéntrico: x del Sol hacia el centro, y hacia donde gira la galaxia (l = 90°), z hacia el polo norte galáctico.

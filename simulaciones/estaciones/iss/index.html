@@ -133,12 +133,13 @@ dl.who{margin:6px 0;font-size:13px}dl.who dt{color:var(--warm);font-size:12.5px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea, soltar, sombraPerezosa } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MODS, MOD, FLIGHTS, VEH, SITES, STATS, SPOTS, VISIT, VISIT_AL, TRIP, D, fdate } from './datos.js';
+import { MODS, MOD, FLIGHTS, VEH, SITES, STATS, VISIT, VISIT_AL, TRIP, D, fdate } from './datos.js';
 import { buildStation } from './modelo.js';
 import { buildInterior } from './interior.js';
-import { loadTLE, Orbit, sunECI, inShadow, passes, compass, makeSky, stationBasis } from './orbita.js';
+import { loadTLE, Orbit, sunECI, inShadow, passes, compass, makeSky } from './orbita.js';
 import { Launch } from './lanzamiento.js';
 
 const $ = (id) => document.getElementById(id);
@@ -161,7 +162,7 @@ const ext = new THREE.Scene(), inn = new THREE.Scene();
 inn.environment = pmrem.fromScene(new RoomEnvironment(renderer), .04).texture;
 const sun = new THREE.DirectionalLight(0xfff6ea, 3.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left:-70, right:70, top:70, bottom:-70, near:1, far:260 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
-ext.add(sun, sun.target);
+ext.add(sun, sun.target); sombraPerezosa(ext, sun, 3.5e-4);   // se rehace cada 0,02° de giro del Sol (menos de lo que mide un punto de la sombra)
 const earthShine = new THREE.HemisphereLight(0x000000, 0x5a7fb0, .5); ext.add(earthShine);
 ext.add(new THREE.AmbientLight(0xffffff, .03));
 const innAmb = new THREE.HemisphereLight(0xf4f2ea, 0x7a8088, .32); inn.add(innAmb);
@@ -178,7 +179,7 @@ cam.position.set(70, 32, 95);
 const gcam = sky.cam; const gctl = new OrbitControls(gcam, canvasEl); gctl.enableDamping = true; gctl.minDistance = 8000; gctl.maxDistance = 90000; gctl.enabled = false;
 
 // ---------- reloj y órbita ----------
-let orbit = null, tleSrc = null, simT = Date.now(), speed = 1, lastReal = performance.now();
+let orbit = null, tleSrc = null, simT = Date.now(), speed = 1;
 const sunE = new THREE.Vector3();
 let passList = [];
 async function initOrbit(){
@@ -198,7 +199,7 @@ const lblISS = mkLbl('Estación Espacial'), lblGYE = mkLbl('Guayaquil');
 const gyeDot = mkSprite('#7ee2a8', 500); globe.add(gyeDot);
 let orbitDrawnAt = 0;
 function drawOrbitGlobe(){
-  const pts = [], trk = [], P = orbit.periodMin()*60e3, M = new THREE.Matrix4();
+  const pts = [], trk = [], P = orbit.periodMin()*60e3;
   const toG = new THREE.Matrix4().makeBasis(V(1,0,0), V(0,0,-1), V(0,1,0));
   for (let k = -.5; k <= 1.0001; k += 1/240){
     const d = new Date(simT + k*P); if (!orbit.at(d)) continue;
@@ -262,6 +263,7 @@ function panelOrbit(){
     <div class="src">Fuentes:<ul><li>Elementos orbitales (TLE): ${tleSrc ? tleSrc + ', actualizados cada pocas horas' : '<b>sin conexión</b>: posición aproximada'}; propagación SGP4 con <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>.</li>
     <li><a href="https://www.nasa.gov/reference/international-space-station/">NASA · Estación Espacial Internacional</a></li><li>Naves y tripulación al ${fdate(VISIT_AL)}: <a href="https://www.nasa.gov/blogs/spacestation/">blog de la estación de la NASA</a>.</li></ul></div>`;
   $('bd').querySelectorAll('[data-ship]').forEach(b => b.onclick = () => flyShip(b.dataset.ship));
+  liveOrbit();   // los datos en vivo aparecen de una vez (antes el panel daba un salto hasta el siguiente refresco)
 }
 // acerca la cámara a una nave acoplada
 function flyShip(id){
@@ -523,7 +525,7 @@ function evaOK(p){ if (p.distanceTo(EVA.anchor) > 25) return false; for (const b
 function stepTether(){
   const a = EVA.anchor, b = cam.position.clone().add(V(0, -.35, 0).applyQuaternion(cam.quaternion)), pts = [], sag = Math.max(0, 25 - a.distanceTo(b))*.06;
   for (let i = 0; i < 16; i++){ const t = i/15, p = a.clone().lerp(b, t); p.y -= Math.sin(t*Math.PI)*sag; pts.push(p); }
-  tether.geometry.setFromPoints(pts);
+  moverLinea(tether.geometry, pts);
 }
 function suitHud(){
   if ($('suitHud').hidden) return;
@@ -547,7 +549,7 @@ function barArmado(){
 function pickFlight(i){
   flightIdx = i; const f = FLIGHTS[i], t = D(f.d) + 20*864e5; station.setDate(i === FLIGHTS.length - 1 ? Date.now() : t);
   if ($('tl')) $('tl').value = i;
-  hl.forEach(h => h.parent && h.parent.remove(h)); hl = [];
+  hl.forEach(h => { h.parent?.remove(h); soltar(h); }); hl = [];
   // encuadre: la cámara se aleja o se acerca según el tamaño de la estación en esa fecha
   const bb = new THREE.Box3(); station.root.children.forEach(o => { if (o.visible) bb.expandByObject(o); });
   if (!bb.isEmpty()){ const c = bb.getCenter(V(0,0,0)), rad = bb.getSize(V(0,0,0)).length()/2, d = Math.max(28, rad*2.1);
@@ -568,7 +570,7 @@ function pickFlight(i){
 let launch = null;
 function startLaunch(f){
   if (playing){ clearInterval(playing); playing = null; }
-  hl.forEach(h => h.parent && h.parent.remove(h)); hl = [];
+  hl.forEach(h => { h.parent?.remove(h); soltar(h); }); hl = [];
   launch = new Launch({ renderer, station, ext, cam, ctl, draw:drawStation, onOrbit:() => { $('hd').querySelector('h2') && ($('hd').querySelector('p').textContent = 'Arrastra para mirar la llegada desde cualquier lado.'); } }, f, VEH[f.veh], SITES[f.site], (s) => {
     $('l-t').textContent = s.t; $('l-ev').textContent = s.ev; $('l-h').textContent = s.h; $('l-v').textContent = s.v; });
   $('lnch').hidden = false; ctl.enabled = false;
@@ -604,7 +606,7 @@ function loop(now){
     gctl.update(); renderer.setClearColor(0x000000); renderer.clear(); renderer.render(sky.scene, gcam);
     for (const [el, p] of [[lblISS, issDot.position], [lblGYE, gyeDot.position]]){ const q = p.clone().project(gcam), occl = p.clone().normalize().dot(gcam.position.clone().sub(p)) < 0;
       el.hidden = q.z > 1 || occl; el.style.left = (q.x*.5+.5)*innerWidth + 'px'; el.style.top = (-q.y*.5+.5)*innerHeight + 'px'; }
-    if ((frames++ % 15) === 0) liveOrbit();
+    if (++frames % 15 === 0) liveOrbit();
     return;
   }
   for (let i = tasks.length - 1; i >= 0; i--){ const t = tasks[i]; t.t += dt; t.fn(Math.min(1, t.t/t.dur)); if (t.t >= t.dur){ tasks.splice(i, 1); t.done && t.done(); } }
@@ -612,8 +614,8 @@ function loop(now){
   else { if (fly) stepFly(dt); ctl.update(); }
   if (mode === 'dentro' && cine) drawStation(ext, cine.cam);
   else drawStation(mode === 'dentro' && !EVA.out ? inn : ext);
-  if ((frames++) % 10 === 0){ suitHud(); if (winOn && orbit){ const g = orbit.geo(); $('where').textContent = `Debajo de ti: ${Math.abs(g.lat).toFixed(1)}° ${g.lat >= 0 ? 'N' : 'S'}, ${Math.abs(g.lon).toFixed(1)}° ${g.lon >= 0 ? 'E' : 'O'} · ${lastLit ? 'de día' : 'de noche'}`; } }
-  if ((frames++ % 15) === 0 && mode === 'orbita') liveOrbit();
+  if (++frames % 5 === 0){ suitHud(); if (winOn && orbit){ const g = orbit.geo(); $('where').textContent = `Debajo de ti: ${Math.abs(g.lat).toFixed(1)}° ${g.lat >= 0 ? 'N' : 'S'}, ${Math.abs(g.lon).toFixed(1)}° ${g.lon >= 0 ? 'E' : 'O'} · ${lastLit ? 'de día' : 'de noche'}`; } }
+  if (frames % 15 === 0 && mode === 'orbita') liveOrbit();
 }
 // dibuja la Tierra de fondo y la estación (por fuera o por dentro) con la luz real del Sol
 let lastLit = true;

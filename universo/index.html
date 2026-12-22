@@ -184,14 +184,11 @@ const $ = id => document.getElementById(id);
 const DEG = Math.PI/180, LY = 3261.56;                      // años luz por kiloparsec
 const R0 = 8.15, ZSUN = 0.0208;                             // Sol: distancia al centro (Reid 2019) y altura sobre el plano (kpc)
 const fmt = (n, d=0) => { const s = Math.abs(n) >= 1e4 ? Math.round(n).toString() : n.toFixed(d); const [a,b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ') + (b ? ','+b : ''); };
-const ly = kpc => kpc*LY >= 1e6 ? fmt(kpc*LY/1e6, 2) + ' millones de años luz' : fmt(Math.round(kpc*LY/100)*100) + ' años luz';
-const kpcs = kpc => fmt(kpc, kpc < 10 ? 1 : 0).replace(/,0$/,'') + ' kpc';
 
 /* ---------- coordenadas ----------
    Marco galactocéntrico: x del Sol hacia el centro, y hacia donde gira la galaxia (l = 90°), z hacia el polo norte galáctico.
    En la escena: plano de la galaxia = XZ, Y = polo norte.  1 unidad = 1 kiloparsec (3 262 años luz). */
 const gc = (x, y, z) => new THREE.Vector3(x, z, -y);
-const helio = (l, b, d) => { const L = l*DEG, B = b*DEG; return gc(d*Math.cos(B)*Math.cos(L) - R0, d*Math.cos(B)*Math.sin(L), d*Math.sin(B) + ZSUN); };
 const SUN = gc(-R0, 0, ZSUN);
 
 /* ---------- escena ---------- */
@@ -233,7 +230,6 @@ function lineMat(color, opacity, dashed){
   m.userData.base = opacity; return m;
 }
 function polyline(pts, mat){ const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, mat); if (mat.isLineDashedMaterial) l.computeLineDistances(); l.frustumCulled = false; scene.add(l); return l; }
-function circle(r, y=0, n=256){ const a = []; for (let i=0;i<=n;i++){ const t = i/n*2*Math.PI; a.push(new THREE.Vector3(r*Math.cos(t), y, r*Math.sin(t))); } return a; }
 
 /* ---------- unidades de esta página: 1 unidad = 1 megapársec (3,26 millones de años luz); el observador está en el centro ---------- */
 const MLY = 3.26156;                                                   // millones de años luz por Mpc

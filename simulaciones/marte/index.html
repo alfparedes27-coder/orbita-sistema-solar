@@ -111,6 +111,7 @@ details.g summary span{color:var(--faint);font:500 12px var(--f-data)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { vaciar, sombraPerezosa } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { abrirRover, ROVER_IDS } from './rovers.js';
 const $=id=>document.getElementById(id);
@@ -340,7 +341,7 @@ const castAll=g=>g.traverse(o=>{ if(o.isMesh && !(o.material.blending===THREE.Ad
 const rs=new THREE.Scene(); rs.background=new THREE.Color(0xc79a74); rs.fog=new THREE.Fog(0xc79a74,9,22);
 const rcam=new THREE.PerspectiveCamera(35,1,0.05,100); rcam.position.set(5.2,2.6,5.2);
 const rctl=new OrbitControls(rcam,rc); rctl.enableDamping=true; rctl.target.set(0,0.9,0); rctl.autoRotate=true; rctl.autoRotateSpeed=1.2; rctl.minDistance=2.5; rctl.maxDistance=12; rctl.maxPolarAngle=1.5;
-rs.add(new THREE.HemisphereLight(0xffe6cc,0x6b3a22,1.3)); const rl=new THREE.DirectionalLight(0xfff0dd,2.4); rl.position.set(4,7,3); rs.add(rl); rl.castShadow=true; rl.shadow.mapSize.set(1024,1024); rl.shadow.camera.left=rl.shadow.camera.bottom=-7; rl.shadow.camera.right=rl.shadow.camera.top=7; rl.shadow.camera.far=60; rl.shadow.bias=-0.0008; rl.shadow.normalBias=0.03;
+rs.add(new THREE.HemisphereLight(0xffe6cc,0x6b3a22,1.3)); const rl=new THREE.DirectionalLight(0xfff0dd,2.4); rl.position.set(4,7,3); rs.add(rl); sombraPerezosa(rs,rl); rl.castShadow=true; rl.shadow.mapSize.set(1024,1024); rl.shadow.camera.left=rl.shadow.camera.bottom=-7; rl.shadow.camera.right=rl.shadow.camera.top=7; rl.shadow.camera.far=60; rl.shadow.bias=-0.0008; rl.shadow.normalBias=0.03;
 { const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#a8673f'; x.fillRect(0,0,256,256);
   for(let i=0;i<3000;i++){const r=Math.random();x.fillStyle=`rgba(${110+r*80|0},${55+r*45|0},${30+r*30|0},.4)`;x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*5,2+Math.random()*5);}
   const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(8,8); t.colorSpace=THREE.SRGBColorSpace;
@@ -352,7 +353,7 @@ const Mt=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:0.55,metaln
 const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m), cy=(r1,r2,h,m,s=20)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s),m);
 function rodBetween(a,b,r,m){ const d=b.clone().sub(a), c=cy(r,r,d.length(),m,8); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return c; }
 function buildRobot(kind){
-  robot.clear(); robot.userData.rot=null; robot.scale.setScalar(1); const P=kind==='perse', MER=kind==='mer';
+  vaciar(robot); robot.userData.rot=null; robot.scale.setScalar(1); const P=kind==='perse', MER=kind==='mer';
   if(kind==='phx'||kind==='insight'){ buildLander(kind==='insight'); return; }
   const body=Mt(P?0xe9e4d8:0xd9d2c0), alu=Mt(0xb9bcc2,{metalness:0.7,roughness:0.35}), dark=Mt(0x2a2a2c), gold=Mt(0xc9a34a,{metalness:0.8,roughness:0.3});
   // chasis (caja "WEB")

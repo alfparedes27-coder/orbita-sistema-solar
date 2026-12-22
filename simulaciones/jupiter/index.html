@@ -167,6 +167,7 @@ td.n{font-family:var(--f-data);text-align:right}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -483,7 +484,7 @@ function frame(now){
   if (view==='io'){ const p = IO.mesh.position; controls.target.lerp(p, .2); camera.position.lerp(v3.set(p.x*1.25, 6, p.z*1.25 + 0.001), .08); }
   if (beamT > 0 && beamFrom){ beamT = Math.max(0, beamT - dt*.8); const outer = beamFrom===IO ? EU : GA;
     const u = outer.mesh.position.clone().normalize().multiplyScalar(outer.a/RJ + 1.5);
-    beam.geometry.setFromPoints([new THREE.Vector3(), u]); beam.material.opacity = beamT; }
+    moverLinea(beam.geometry, [new THREE.Vector3(), u]); beam.material.opacity = beamT; }
   ticks.forEach(t => { t.l.material.opacity = Math.max(.25, 1 - (simJD - t.born)/90); });
   // reloj
   const d = simJD - startJD;

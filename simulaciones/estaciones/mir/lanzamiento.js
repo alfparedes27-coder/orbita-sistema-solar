@@ -1,8 +1,9 @@
 // Lanzamiento de cada módulo de la Mir desde su cohete original, y su llegada a la estación.
 // Cohetes procedurales a escala: Protón‑K/M, Transbordador espacial, Soyuz‑U / Soyuz‑2.1b y Falcon 9 con Dragon.
 import * as THREE from 'three';
+import { soltar } from '../../comun/gpu.js';
 import { MOD, PADS, D } from './datos.js';
-import { buildModule, buildVehicle, PORTS, orientQ } from './modelo.js';
+import { buildModule, buildVehicle, PORTS } from './modelo.js';
 import { makeSky, MESH_TO_ECEF } from '../iss/orbita.js';
 import { rng, canvas, tex, grain } from '../iss/tex.js';
 
@@ -387,7 +388,8 @@ export class Launch {
     else if (!this.done) this.hud({ t:'Acercamiento', ev:this.f.veh === 'shuttle' ? 'El brazo robótico coloca la pieza' : 'Acoplamiento automático (sistema Igla / Kurs)', h:'≈ 390 km', v:Math.max(0, (1 - u)*.3).toFixed(2).replace('.', ',') + ' m/s relativos' });
   }
   dispose(){
-    for (const o of this.extra || []) o.parent && o.parent.remove(o);
+    for (const o of this.extra || []) if (o.parent){ o.parent.remove(o); soltar(o); }
+    soltar(this.ground, true); soltar(this.scene); soltar(this.sky.scene);   // cohete, plataforma, humo y sombras de este despegue
     for (const a of this.anim || []){ a.o.position.copy(a.p); a.o.quaternion.copy(a.q); if (a.iro) a.o.scale.x = 1; }
     this.ctx.renderer.setClearColor(0x000000);
   }

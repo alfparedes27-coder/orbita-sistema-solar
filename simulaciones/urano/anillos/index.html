@@ -163,10 +163,10 @@ td.n{font-family:var(--f-data);white-space:nowrap}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
-const D2R = Math.PI/180;
 const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).toLocaleString('es-EC').replace(/[.,]/g,' ');
 
 /* ---------- Datos ----------
@@ -248,7 +248,6 @@ $('all').onclick = () => { showAll = !showAll; $('all').textContent = showAll ? 
 
 function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
   renderer.setSize(innerWidth, innerHeight, false); setCam(); for (const id of ['lc', 'zoom']){ const c = $(id); c.width = c.clientWidth*devicePixelRatio; c.height = c.clientHeight*devicePixelRatio; } drawLC(); }
-let zoomK = 1;
 function setCam(){ const a = innerWidth/innerHeight, mob = innerWidth < 980, h = (view === 'tres' ? 130000 : 75000)*(mob ? 1.35 : 1);
   camera.left = -h*a; camera.right = h*a; camera.top = h; camera.bottom = -h; camera.updateProjectionMatrix();
   // en el celular, el panel de abajo tapa parte: se sube un poco la escena
@@ -276,7 +275,7 @@ function drawLC(){ const c = $('lc'), g = c.getContext('2d'), w = c.width, h = c
   q.strokeStyle = 'rgba(127,224,208,.9)'; q.lineWidth = devicePixelRatio; q.beginPath();
   hist.forEach(([t, f], i) => { const x = zw - (T - t)/20*zw, y = 3 + (1 - f)*(zh - 6); i ? q.lineTo(x, y) : q.moveTo(x, y); }); q.stroke(); }
 const fmt = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `10 mar 1977 · ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UT`; };
-let lastDraw = 0, toastedPlanet = false;
+let lastDraw = 0;
 function step(){
   const now = performance.now(), rdt = Math.min(.1, (now - lastT)/1000); lastT = now;
   const prev = T; if (playing) T += rdt*spd; if (T > 75*60){ T = -75*60; hist.length = 0; }
@@ -292,7 +291,7 @@ function step(){
   $('tl').value = T/60;
   const P = star(T), f = flux(T);
   starS.position.copy(P).setZ(-4e5); const s = .014 + .03*f; starS.scale.set(s, s, 1); starS.material.opacity = .15 + .85*f;
-  beam.geometry.setFromPoints([P.clone().setZ(-4e5), P.clone().setZ(4e5)]); beam.visible = view === 'tres';
+  moverLinea(beam.geometry, [P.clone().setZ(-4e5), P.clone().setZ(4e5)]); beam.visible = view === 'tres';
   ringObjs.forEach(l => l.visible = revealed && (l.userData.seen || showAll)); laterObjs.forEach(m => m.visible = revealed && showAll);
   if (view !== lastView){ lastView = view; setCam(); controls.target.set(0, 0, 0);
     if (view === 'cielo'){ camera.position.set(0, 0, 1e6); camera.up.set(0, 1, 0); controls.enableRotate = false; }

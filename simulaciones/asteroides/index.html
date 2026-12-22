@@ -288,7 +288,7 @@ const nf = (x, d=0) => x.toLocaleString('es', { minimumFractionDigits:d, maximum
    Richardson et al. 2025 (arXiv 2502.14990): separación media 1,189 km antes y 1,152 km después; excentricidad 0,0274.
    Cheng et al. 2023 (Nature 616, 457): β = 3,61 (+0,19/−0,25) con densidad 2 400 kg/m³; Δv a lo largo de la órbita −2,70 ± 0,10 mm/s. */
 const IMPACT_MS = Date.UTC(2022, 8, 26, 23, 14, 24, 183);
-const V_IMP = 6.1449, M_SC = 579.4, M_DIM = 4.3e9;
+const V_IMP = 6.1449, M_DIM = 4.3e9;
 const P0 = 11.92148, P1 = 11.372;             // horas
 const A0 = 1.189, A1 = 1.152, E1 = 0.0274;     // km
 const DID_ROT = 2.2603891;                     // h (Naidu et al. 2026, preprint)
@@ -469,7 +469,6 @@ const pv = { on:false, view:'draco', t:-T_START, P:new THREE.Vector3(), V:new TH
 const U_IN = new THREE.Vector3(0, -Math.sin(20*D2R), Math.cos(20*D2R));   // dirección de llegada (aprox.)
 const FUEL_DV = 0.030, ACC = 0.003;                          // 30 m/s de correcciones, 3 m/s² (exagerado para que se note)
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), ray = new THREE.Raycaster();
-let prevStateBeforePilot = 'pre';
 function startPilot(){
   stopSpeak(); setStateUI('pre'); applyCrater(false);
   pv.on = true; pv.done = false; pv.result = null; pv.t = -T_START; pv.fuel = 1; pv.auto = false; pv.endT = 0;

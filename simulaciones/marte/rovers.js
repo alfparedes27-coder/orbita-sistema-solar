@@ -2,6 +2,7 @@
 // de cada una, panel del lanzamiento y la llegada, y un recorrido animado sobre el terreno (suspensión rocker‑bogie articulada).
 // Cada rover se describe en ROVERS con su constructor; la página de Marte llama a abrirRover(id). Rovers y, desde la tanda 4, módulos fijos (Phoenix, InSight) con su brazo en acción.
 import * as THREE from 'three';
+import { sombraPerezosa } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -621,7 +622,7 @@ function buildViking(hf, n) {
     ? [[0, ...S.toArray()], [2.5, ...H(DX + .35, -2.0, .3)], [3.5, ...H(DX + .3, -2.0, .02)], [6.5, ...H(DX - .35, -2.0, .02)], [7.5, ...H(DX - .35, -2.0, .3)], [8.5, ...H(DX, DZ0, .3)], [9.5, ...H(DX, DZ0, 0)], [13, ...H(DX, DZ1, 0)], [14, ...H(DX, DZ1, .45)], [17, ...BIO.toArray()], [20, ...BIO.toArray()], [22, ...S.toArray()], [25, ...H(DX + .15, DZ0 + .1, .3)], [26, ...H(DX + .15, DZ0 + .1, 0)], [28.5, ...H(DX + .15, DZ1 - .1, 0)], [29.5, ...H(DX + .15, DZ1, .4)], [32, ...GC.toArray()], [35, ...GC.toArray()], [37, ...S.toArray()], [46, ...S.toArray()]]
     : [[0, ...S.toArray()], [2.5, ...H(DX, DZ0, .3)], [3.5, ...H(DX, DZ0, 0)], [7.5, ...H(DX, DZ1, 0)], [8.5, ...H(DX, DZ1, .45)], [11.5, ...BIO.toArray()], [14.5, ...BIO.toArray()], [16.5, ...S.toArray()], [22, ...S.toArray()], [24.5, ...H(DX + .15, DZ0 + .1, .3)], [25.5, ...H(DX + .15, DZ0 + .1, 0)], [28, ...H(DX + .15, DZ1 - .1, 0)], [29, ...H(DX + .15, DZ1, .4)], [31.5, ...GC.toArray()], [34.5, ...GC.toArray()], [36.5, ...S.toArray()], [46, ...S.toArray()]];
   const T = 46, tmp = V3(), d = V3();
-  const pourBio = two ? [17.3, 19.8] : [11.8, 14.3], pourGC = two ? [32.3, 34.8] : [31.8, 34.3], dig1 = two ? [9.5, 13] : [3.5, 7.5], dig2 = two ? [26, 28.5] : [25.5, 28];
+  const pourBio = two ? [17.3, 19.8] : [11.8, 14.3], pourGC = two ? [32.3, 34.8] : [31.8, 34.3], dig1 = two ? [9.5, 13] : [3.5, 7.5];
   function act(time, env) {
     const t = time % T, k = track(keys, t); d.copy(k.p).sub(origin);
     yaw.rotation.y = Math.atan2(-d.x, -d.z); const L = Math.max(.3, d.length()), el = Math.atan2(d.y, Math.hypot(d.x, d.z)); pitch.rotation.x = el;
@@ -927,7 +928,7 @@ function buildSurveyor(hf) {
   frame.add(at(cyl(.06, .06, .3, M.dark, 12), 0, .5, 0)); for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + Math.PI / 6; frame.add(at(cyl(.035, .05, .14, M.dark, 10), Math.cos(a) * .45, .45, Math.sin(a) * .45)); kit.addFlame(Math.cos(a) * .45, .38, Math.sin(a) * .45, 1); }
   frame.add(at(box(.42, .3, .32, Mt(0xf4f2ec, { roughness: .4 })), .38, .82, .05)); frame.add(at(box(.36, .26, .3, Mt(0xf4f2ec, { roughness: .4 })), -.36, .8, .1));
   part('marco', 'Marco y compartimentos', frame, V3(0, -.3, 0), 'Un trípode de tubos de aluminio de solo 296 kg al llegar. Las dos cajas blancas guardan la electrónica y las baterías: el blanco refleja el Sol lunar, que calienta el suelo a más de 100 °C. Abajo, tres motores vernier pequeños para la bajada final.');
-  const legs = new THREE.Group(), feet = [];
+  const legs = new THREE.Group();
   for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), fx = c * 1.55, fz = s * 1.55, f = V3(fx, gy(fx, fz) + .08, fz);
     legs.add(rod(P[k], f, .03, M.alu)); legs.add(rod(V3(c * .3, .4, s * .3), f.clone().add(V3(0, .05, 0)), .02, M.aluDark)); legs.add(at(cyl(.15, .17, .07, M.alu, 16), fx, f.y - .05, fz)); }
   part('patas', 'Patas', legs, V3(0, -.2, 0), 'Tres patas con amortiguadores y platos que se aplastan. Al llegar, los motores no se apagaron a 4 m como debían: la Surveyor 3 rebotó dos veces, una hasta unos 11 m de alto, antes de quedarse quieta.');
@@ -1041,7 +1042,7 @@ function buildChangE56(hf, n) {
   const flag = new THREE.Group(); flag.position.set(.3, 1.73, .75); const fpole = at(cyl(.012, .012, .6, M.alu, 6), 0, .3, 0); flag.add(fpole); const cloth = at(box(.5, .33, .01, Mt(0xd62828, { roughness: .7 })), .25, .5, 0); flag.add(cloth); for (const [x, y] of [[.1, .58]]) flag.add(at(box(.07, .07, .012, Mt(0xffd400)), x, y, 0));
   part('bandera', 'Bandera', flag, V3(0, .4, .4), six ? 'Una bandera hecha de fibra de basalto, una roca volcánica hilada, para que aguante la radiación del Sol en la Luna.' : 'La primera bandera de tela desplegada por China en la Luna: un brazo la sacó como un cartel. Las banderas del Apolo, en cambio, ya están blancas por el Sol.');
   let rover = null; if (six) { rover = new THREE.Group(); rover.add(at(box(.25, .12, .2, M.white), 0, .1, 0)); for (const [x, z] of [[-.13, -.08], [.13, -.08], [-.13, .08], [.13, .08]]) rover.add(at(cyl(.04, .04, .03, M.dark, 10), x, .04, z, 0, 0, Math.PI / 2)); rover.add(at(cyl(.02, .02, .02, M.lens, 8), 0, .12, -.11, Math.PI / 2)); rover.position.set(1.0, 1.73, .4); g.add(rover); }
-  const T = 40, PTS = [[1.3, -2.2], [.2, -2.6], [2.0, -1.4]];
+  const T = 40;
   function act(time) {
     const t = time % T; kit.reset(); let step;
     const scoopPh = Math.floor(Math.min(2.99, Math.max(0, (t - 1) / 4))), sp = ((t - 1) / 4) % 1, inScoop = t > 1 && t < 13;
@@ -1103,7 +1104,7 @@ function buildSLIM(hf) {
   part('patas', 'Patas de panal impreso', legs, V3(0, -.3, 0), 'Las patas tienen pies de aluminio en forma de panal, hechos con impresora 3D, que se aplastan para absorber el golpe. Estaba diseñado para posarse inclinado en una ladera: primero una pata y luego caer suave sobre las demás.');
   const lev1 = new THREE.Group(); lev1.add(at(cyl(.1, .1, .14, M.alu, 14), 0, .07, 0)); lev1.add(at(cyl(.01, .01, .2, M.white, 6), 0, .2, 0)); lev1.position.set(.78, 1.0, .3); g.add(lev1);
   const sora = new THREE.Group(), sh1 = at(new THREE.Mesh(new THREE.SphereGeometry(.04, 14, 10, 0, Math.PI), Mt(0xd8d0c0, { metalness: .4 })), 0, .04, 0, 0, Math.PI / 2), sh2 = at(new THREE.Mesh(new THREE.SphereGeometry(.04, 14, 10, 0, Math.PI), Mt(0xd8d0c0, { metalness: .4 })), 0, .04, 0, 0, -Math.PI / 2); sora.add(sh1, sh2, at(cyl(.008, .008, .02, M.lens, 8), 0, .04, -.04, Math.PI / 2)); sora.position.set(.78, 1.0, -.3); g.add(sora);
-  const levInfo = ('Justo antes de tocar el suelo soltó dos robots. LEV‑1 avanza dando saltitos y hablaba directo con la Tierra. SORA‑Q es una pelota de 250 g, del tamaño de una de béisbol, hecha con la empresa de juguetes Tomy: se abre en dos ruedas y anda como una tortuga. Fue SORA‑Q quien sacó la foto de SLIM de cabeza.');  // (va en la ficha)
+   // (va en la ficha)
   const T = 34;
   function act(time) {
     const t = time % T; kit.reset(); let step;
@@ -1374,7 +1375,6 @@ function buildApollo11to17(hf, mis) {
   // caminos de los astronautas: [t, x, z]
   const p1 = [[0, 0, -3.3], [7, 0, -3.3], [8.5, LADDER.x - .3, -4.2], [12, FP.x + .7, FP.z + .6], [15, FP.x + .7, FP.z + .6], [18, SP.x - 1, SP.z + 1], [24, SP.x - 1, SP.z + 1]];
   const p2 = [[0, 0, -3.3], [9, 0, -3.3], [10.5, LADDER.x + .5, -4.3], [13, FP.x - .6, FP.z + .8], [15, FP.x - .6, FP.z + .8], [18.5, SP.x + 1, SP.z + 1], [24, SP.x + 1, SP.z + 1]];
-  const ext = [];
   if (mis === 11) { p1.push([30, 2, -9], [35, -1, -6], [38, 0, -3.3]); p2.push([30, -2, -9], [34, 1, -6], [39, 0, -3.3]); }
   if (mis === 12) { p1.push([30, 11, -12.5], [33, 11, -12.5], [38, 0, -3.3]); p2.push([30, 12, -11.5], [33, 12, -11.5], [39, 0, -3.3]); }
   if (mis === 14) { p1.push([28, 3, -15], [31, 3, -15], [36, 0, -3.3]); p2.push([28, 4, -14], [33, 4, -14], [38, 0, -3.3]); }
@@ -1698,7 +1698,7 @@ export function abrirRover(id, onClose) {
   const TY = VW.ty; cam.position.set(...VW.cam);
   const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.target.set(0, TY, 0); ctl.minDistance = 1.5; ctl.maxDistance = 30; ctl.maxPolarAngle = 1.52; ctl.autoRotate = true; ctl.autoRotateSpeed = .8;
   scene.add(LUNA ? new THREE.HemisphereLight(0x8a8f99, 0x4a4844, .45) : new THREE.HemisphereLight(0xffe2c8, 0x7a4426, 1.1));
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.position.set(6, 9, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.position.set(6, 9, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); sombraPerezosa(scene, sun);
   // cielo: un degradado marciano (butterscotch) en una esfera
   const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: {}, vertexShader: 'varying vec3 vp; void main(){ vp = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }', fragmentShader: 'varying vec3 vp; void main(){ float h = normalize(vp).y; vec3 c = mix(vec3(.86,.64,.47), vec3(.62,.46,.36), smoothstep(0.,.5,h)); c = mix(vec3(.93,.74,.55), c, smoothstep(-.02,.12,h)); gl_FragColor = vec4(c,1.); }' })); scene.add(sky);
   if (LUNA) { sky.visible = false; sun.intensity = 3.2; sun.position.set(...SUN0);
@@ -1708,7 +1708,7 @@ export function abrirRover(id, onClose) {
   if (id === 'merb') { const N = 1500, b = new THREE.InstancedMesh(new THREE.SphereGeometry(.012, 8, 6), Mt(0x56575c, { roughness: .45, metalness: .3 }), N), m = new THREE.Matrix4(); for (let i = 0; i < N; i++) { const x = (Math.random() - .5) * 36, z = (Math.random() - .5) * 36, sc = .6 + Math.random() * .8; m.compose(V3(x, hNoise(x, z) + .008, z), new THREE.Quaternion(), V3(sc, sc, sc)); b.setMatrixAt(i, m); } b.castShadow = true; terrain.add(b); }
   const MARKS = 1200, marks = new THREE.InstancedMesh(new THREE.BoxGeometry(.13, .006, .08), Mt(LUNA ? 0x4e4c48 : 0xf0e8da, { roughness: .9 }), MARKS), mm4 = new THREE.Matrix4(); marks.count = 0; let markN = 0, markAcc = 0; terrain.add(marks);
   const rover = R.build(hNoise); scene.add(rover.group); rover.group.rotation.order = 'YXZ'; for (const w of rover.wheels || []) w.obj.rotation.order = 'YXZ'; let actT = 0, actKv = '', actStep = -1;
-  const parts = rover.parts; let mode = 'modelo', explode = 0, selected = null, t0 = performance.now(), dist = 0, running = true;
+  const parts = rover.parts; let mode = 'modelo', explode = 0, selected = null, dist = 0, running = true;
   const drive = { s: 0, heading: 0, x: 0, z: 0, dust: [] };
   const dustGeo = new THREE.SphereGeometry(.06, 6, 5), dustMat = Mt(LUNA ? 0x8f8c86 : 0xc9865a, { transparent: true, opacity: .55, roughness: 1 });
 
@@ -1727,7 +1727,7 @@ export function abrirRover(id, onClose) {
   function setMode(m) {
     mode = m; root.querySelectorAll('.rv-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
     slider.hidden = m !== 'piezas'; labels.hidden = m !== 'piezas'; ctl.autoRotate = m === 'modelo';
-    if (m !== 'piezas') { explode = 0; range.value = 0; if (selected) { const q = selected; selected = null; parts.forEach(pp => pp.obj.traverse(o => { if (o.isMesh && o.userData.m0) { o.material = o.userData.m0; o.userData.m0 = null; } })); } tags.forEach(t => t.classList.remove('sel')); }
+    if (m !== 'piezas') { explode = 0; range.value = 0; if (selected) { selected = null; parts.forEach(pp => pp.obj.traverse(o => { if (o.isMesh && o.userData.m0) { o.material = o.userData.m0; o.userData.m0 = null; } })); } tags.forEach(t => t.classList.remove('sel')); }
     if (m === 'piezas' && explode === 0) { range.value = 60; explode = .6; }
     if (m !== 'recorrido') { rover.group.position.set(0, hNoise(0, 0), 0); rover.group.rotation.set(0, 0, 0); if (rover.susp) poseSuspension(0, 0, 0, 0, 0, 0); if (rover.reset) rover.reset(); sun.position.set(...SUN0); sun.intensity = LUNA ? 3.2 : 2.6; actT = 0; actKv = ''; actStep = -1; drive.s = 0; drive.x = drive.z = drive.heading = 0; dist = 0; ctl.target.set(0, TY, 0); marks.count = 0; markN = 0; terrain.visible = m !== 'piezas'; if (scene.fog) scene.fog.near = 14; }
     else { terrain.visible = true; cam.position.set(...VW.drv); }
@@ -1816,8 +1816,9 @@ export function abrirRover(id, onClose) {
     ctl.update(); renderer.render(scene, cam);
   }
   requestAnimationFrame(frame);
-  function close() { running = false; renderer.dispose(); root.remove(); UI = null; onClose && onClose(); }
-  root.querySelector('.rv-close').onclick = close; const onKey = e => { if (e.key === 'Escape') { removeEventListener('keydown', onKey); close(); } }; addEventListener('keydown', onKey);
+  // al cerrar se devuelve el contexto WebGL: el navegador solo permite unos 16 y, al pasarse, apaga el más viejo (el del mapa)
+  function close() { if (!running) return; running = false; removeEventListener('keydown', onKey); renderer.dispose(); renderer.forceContextLoss(); root.remove(); UI = null; window.__rv = null; onClose && onClose(); }
+  const onKey = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', onKey); root.querySelector('.rv-close').onclick = close;
   setMode('modelo');
   UI = { close };
   window.__rv = { rover, hNoise, THREE, marks, setAct: t => { actT = t; } };   // para pruebas

@@ -82,6 +82,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { sombraPerezosa } from '../../comun/gpu.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=id=>document.getElementById(id);
 const G=1.62, EYE=1.62;
@@ -140,7 +141,7 @@ if(A17){ const FS=34000, fg=new THREE.PlaneGeometry(FS,FS,260,260); fg.rotateX(-
   const farM=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:ft,roughness:1,color:0xd2d0cc})); farM.receiveShadow=false; scene.add(farM); }
 // Sol: al este, 14° sobre el horizonte durante la caminata (la luz rasante que se ve en todas las fotos del Apolo 11)
 const SUN_EL=MIS.sunEl*Math.PI/180, sunDir=new THREE.Vector3(Math.cos(SUN_EL),Math.sin(SUN_EL),0);
-const sun=new THREE.DirectionalLight(0xfff6ea,4.2); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:300}); sun.shadow.bias=-.0004; sun.shadow.normalBias=.05; scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xfff6ea,4.2); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:300}); sun.shadow.bias=-.0004; sun.shadow.normalBias=.05; scene.add(sun,sun.target); sombraPerezosa(scene,sun);
 scene.add(new THREE.HemisphereLight(0x0d0f14,0x5a5752,.32));   // casi sin luz ambiente: solo el reflejo del propio suelo
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(SKY*.0047,24,16),new THREE.MeshBasicMaterial({color:0xffffff})); scene.add(sunDisc);
 // Tierra: desde Tranquility Base está a 66° de altura hacia el oeste y no se mueve en el cielo. Mide unos 2° (cuatro veces la Luna llena vista desde aquí).
@@ -177,7 +178,7 @@ const lm=new THREE.Group(); scene.add(lm); lm.position.y=hgt(0,0);
     const pad=new THREE.Mesh(new THREE.CylinderGeometry(.47,.4,.18,24),M_SILV); pad.position.copy(foot); lm.add(pad);
     if(i!==2){ const probe=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.7,6),M_SILV); probe.position.set(foot.x,.95,foot.z); probe.rotation.z=.15*dx; lm.add(probe); } }   // sondas de contacto (la pata de la escalera no la llevaba)
   // escalera y porche en la pata oeste (hacia −x)
-  const ax=-1, lad=new THREE.Group(); lad.position.set(-2.3,0,0); lm.add(lad);
+  const lad=new THREE.Group(); lad.position.set(-2.3,0,0); lm.add(lad);
   for(const s of[-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(.04,2.6,.04),M_SILV); r.position.set(-.5,1.45,s*.3); r.rotation.z=-.33; lad.add(r); }
   for(let k=0;k<9;k++){ const y=.35+k*.25; const st=new THREE.Mesh(new THREE.BoxGeometry(.06,.025,.6),M_SILV); st.position.set(-.5-(y-1.45)*Math.tan(.33)*-1+0,y,0); lad.add(st); }
   const porch=new THREE.Mesh(new THREE.BoxGeometry(.8,.05,.9),M_SILV); porch.position.set(.1,2.8,0); lad.add(porch);

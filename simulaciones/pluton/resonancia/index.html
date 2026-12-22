@@ -120,6 +120,7 @@ const stars = Array.from({ length: 220 }, () => [Math.random(), Math.random(), M
 function box(){
   const wide = W > 900, right = wide ? 452 : 16;
   const top = document.querySelector('.top').getBoundingClientRect().bottom + 16, bot = $('ctl').getBoundingClientRect().top - 12;
+  if (bot - top < 140) return { x0: 16, x1: W - right, y0: 8, y1: H - 8 };   // teléfono acostado: no queda hueco entre los paneles, se dibuja detrás de ellos
   return { x0: 16, x1: W - right, y0: top, y1: bot };
 }
 function frameXY(p, rot){ if (!rot) return [p[0], p[1]]; const c = Math.cos(rot), s = Math.sin(rot); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; }
@@ -193,7 +194,6 @@ function drawChart(B, i){
 }
 function live(i){
   const el = $('live'); if (!el) return;
-  const t = Math.floor(yr);
   el.innerHTML = `<span class="dot" style="background:#e8b98a"></span>Plutón a ${fmt(r(S.P[i]))} UA del Sol<br><span class="dot" style="background:#5a8cff"></span>Neptuno a ${fmt(r(S.N[i]))} UA del Sol<br>Plutón–Neptuno: <b>${fmt(DN[i])} UA</b> · Plutón–Urano: ${fmt(DU[i])} UA${view === 'sin' && ghostOK(i) ? `<br><span class="dot" style="background:#ff7ab8"></span>Sin resonancia: ${fmt(dist(G(i), S.N[i]))} UA de Neptuno` : ''}<br>${r(S.P[i]) < r(S.N[i]) ? '<b style="color:#ffdfb8">Ahora Plutón está más cerca del Sol que Neptuno</b>' : ''}`;
 }
 

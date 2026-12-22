@@ -88,6 +88,7 @@ button,a{font:inherit;color:inherit}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { soltar, vaciar } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = id => document.getElementById(id);
 const DEG = Math.PI / 180, RE = 6371;   // km
@@ -161,7 +162,7 @@ function zones(){
 }
 function placeSite(la, lo, sea, name){
   site = { la, lo, sea, name }; marker.position.copy(ll2v(la, lo, RE * 1.001)); marker.visible = true;
-  ringGroup.clear(); RINGS.length = 0; clearTags(); hideBlast();
+  vaciar(ringGroup); RINGS.length = 0; clearTags(); hideBlast();
   document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.s === 'mar') === sea)));
   $('msg').textContent = `Lugar elegido: ${name} (${nf(Math.abs(la), 1)}° ${la >= 0 ? 'N' : 'S'}, ${nf(Math.abs(lo), 1)}° ${lo >= 0 ? 'E' : 'O'}). Pulsa «Ver el choque».`;
   card(false);
@@ -209,11 +210,11 @@ const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color:0xffb
 const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); scene.add(flash); flash.visible = false;
 const shockMat = new THREE.MeshBasicMaterial({ color:0xffd2a8, transparent:true, opacity:0.35, side:THREE.DoubleSide, depthWrite:false });
 let shock = null;
-function hideBlast(){ rock.visible = headGlow.visible = trail.visible = flash.visible = false; if (shock){ scene.remove(shock); shock = null; } $('clock').hidden = true; }
+function hideBlast(){ rock.visible = headGlow.visible = trail.visible = flash.visible = false; if (shock){ scene.remove(shock); soltar(shock); shock = null; } $('clock').hidden = true; }
 let anim = null;
 const START_KM = 1500;   // desde 1 500 km: a 12,6 km/s son unos 2 minutos reales
 function startImpact(){
-  hideBlast(); ringGroup.clear(); RINGS.length = 0; clearTags();
+  hideBlast(); vaciar(ringGroup); RINGS.length = 0; clearTags();
   const n = ll2v(site.la, site.lo).normalize(), east = new THREE.Vector3(0, 1, 0).cross(n).normalize(), P = n.clone().multiplyScalar(RE);
   const dir = n.clone().multiplyScalar(Math.sin(ANG)).addScaledVector(east, -Math.cos(ANG)).normalize();   // hacia arriba y hacia el oeste
   anim = { t:0, P, n, east, dir, phase:'in' };

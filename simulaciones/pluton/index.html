@@ -208,6 +208,7 @@ input[type=range]{width:100%;accent-color:var(--plu)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -536,7 +537,7 @@ $('sugg').onclick = () => {
 };
 
 /* ---------- Vuelo ---------- */
-let flyEnd = 0, linkOn = false;
+let flyEnd = 0;
 $('go').onclick = () => {
   mode = 'fly'; shots.length = 0; plan.forEach(p => delete p.res);
   simT = Math.max(TMIN, plan[0].t - 600); flyEnd = Math.max(plan[plan.length-1].t + 600, SH_C[1] + 300);
@@ -698,13 +699,13 @@ function aimShip(t){
   // la antena es +Z del modelo; las cámaras miran a −Y: al fotografiar se gira la nave
   if (goal && !TGT[goal.tg].sun) qTmp.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -Math.PI/2));
   nh.quaternion.slerp(qTmp, mode==='plan' ? 1 : .08);
-  aimLine.geometry.setFromPoints([nh.position, target]); aimLine.visible = !!goal && view!=='cam';
+  moverLinea(aimLine.geometry, [nh.position, target]); aimLine.visible = !!goal && view!=='cam';
 }
 
 /* ---------- Bucle ---------- */
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
-let last = performance.now(), lastPrevT = null;
+let last = performance.now();
 const prevNH = new THREE.Vector3();
 function frame(now){
   const dt = Math.min(.1, (now - last)/1000); last = now;
@@ -713,7 +714,6 @@ function frame(now){
     for (const p of plan) if (!p.res && p.t > simT - 1e-6 && p.t <= t1) takePlanned(p);
     simT = t1;
     if (simT >= flyEnd && $('flyh').textContent.startsWith('2')){ $('flyh').textContent = '3 · Sobrevuelo terminado'; setTab('fotos'); startDownlink(); toast('Sobrevuelo terminado. Ahora la nave gira su antena hacia la Tierra.'); }
-    const ms = T0 + simT*1000;
     $('fclock').innerHTML = clockHTML(simT);
     $('dP').textContent = km(Math.max(0, nhPos(simT).length() - RP)) + ' (superficie)';
     $('dC').textContent = km(Math.max(0, nhPos(simT).distanceTo(charonPos(simT, new THREE.Vector3())) - RC));

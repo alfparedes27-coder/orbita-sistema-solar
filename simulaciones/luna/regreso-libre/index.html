@@ -271,7 +271,7 @@ const debris = new THREE.Points(new THREE.BufferGeometry().setAttribute('positio
 debris.frustumCulled = false; scene.add(debris); const debV = Array.from({ length: 240 }, () => new THREE.Vector3().randomDirection().multiplyScalar(2 + Math.random() * 8));
 
 /* ===================== trayectoria ===================== */
-let D = null, M = null, id = 'a13', met = 0, playing = false, speed = 5000, camMode = 'todo';
+let D = null, id = 'a13', met = 0, playing = false, speed = 5000, camMode = 'todo';
 const lines = {};
 function prep(k) {
   const d = D[k], n = d.t.length, pos = new Float32Array(n * 3); d.c.forEach((p, i) => pos.set(p, i * 3));

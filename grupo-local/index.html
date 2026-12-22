@@ -233,7 +233,6 @@ function lineMat(color, opacity, dashed){
   m.userData.base = opacity; return m;
 }
 function polyline(pts, mat){ const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, mat); if (mat.isLineDashedMaterial) l.computeLineDistances(); l.frustumCulled = false; scene.add(l); return l; }
-function circle(r, y=0, n=256){ const a = []; for (let i=0;i<=n;i++){ const t = i/n*2*Math.PI; a.push(new THREE.Vector3(r*Math.cos(t), y, r*Math.sin(t))); } return a; }
 
 /* ---------- capas: de afuera hacia adentro ---------- */
 const g2s = v => new THREE.Vector3(v[0], v[2], -v[1]);            // dirección galáctica (x, y, z) → escena
@@ -485,7 +484,7 @@ const SIM = (() => {
     const st = { t:0, x1:[0, 0, 0], x2:P.slice(), v1:vrel.map(v => -v*Ma/mt), v2:vrel.map(v => v*Mw/mt), merged:false, tm:null, peri:null, dmin:1e9, lastr:rP, dec:true };
     // partículas de prueba en órbitas circulares (método de Toomre y Toomre, 1972)
     const x = new Float64Array(NP*2*3), v = new Float64Array(NP*2*3);
-    const disk = (k0, c, vc, M, a, Rd, e1, e2) => { const nrm = [e1[1]*e2[2] - e1[2]*e2[1], e1[2]*e2[0] - e1[0]*e2[2], e1[0]*e2[1] - e1[1]*e2[0]];
+    const disk = (k0, c, vc, M, a, Rd, e1, e2) => {
       for (let i=0;i<NP;i++){ let R; do R = -Rd*Math.log(rnd()*rnd() + 1e-9); while (R < 1.5 || R > 25);
         const t = 2*Math.PI*rnd(), cs = Math.cos(t), sn = Math.sin(t), sp = Math.sqrt(Gc*M*R)/(R + a), j = (k0 + i)*3;
         for (let q=0;q<3;q++){ x[j + q] = c[q] + R*(cs*e1[q] + sn*e2[q]); v[j + q] = vc[q] + sp*(-sn*e1[q] + cs*e2[q]); } } };

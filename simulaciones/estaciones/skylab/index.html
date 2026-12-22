@@ -245,7 +245,6 @@ function stepFly(now){ if (!flight) return; const u = Math.min(1, (now - flight.
 /* ---------- escenas animadas ---------- */
 let scn = null, mode = 'fuera';
 const tl = (t, s) => { $('tl').hidden = false; $('tl-t').textContent = t; $('tl-s').textContent = s; };
-const debris = [];
 const SCENES = {
   despegue(){ setConfig({ shield:true, w1:0, w2:true, para:false, csmOn:false }); fly(V(-14, -22, 18), V(9, 0, 0));
     const v = shieldParts.map(() => V((Math.random() - .5)*2, (Math.random() - .5)*6, (Math.random() - .2)*6));

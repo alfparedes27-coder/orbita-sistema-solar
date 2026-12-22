@@ -125,6 +125,7 @@ details.g summary span{color:var(--faint);font:500 12px var(--f-data)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { vaciar, sombraPerezosa } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { abrirRover } from '../marte/rovers.js';
 const $=id=>document.getElementById(id);
@@ -741,7 +742,7 @@ const castAll=g=>g.traverse(o=>{ if(o.isMesh && !(o.material.blending===THREE.Ad
 const rs=new THREE.Scene(); rs.background=new THREE.Color(0x000000);
 const rcam=new THREE.PerspectiveCamera(35,1,0.05,60000); rcam.position.set(9,4,9);
 const rctl=new OrbitControls(rcam,rc); rctl.enableDamping=true; rctl.target.set(0,2,0); rctl.autoRotate=true; rctl.autoRotateSpeed=1.0; rctl.minDistance=2.5; rctl.maxDistance=40; rctl.maxPolarAngle=1.5;
-rs.add(new THREE.AmbientLight(0x404650,1.0)); const rl=new THREE.DirectionalLight(0xffffff,3.2); rl.position.set(-8,5,3); rs.add(rl); rl.castShadow=true; rl.shadow.mapSize.set(1024,1024); rl.shadow.camera.left=rl.shadow.camera.bottom=-12; rl.shadow.camera.right=rl.shadow.camera.top=12; rl.shadow.camera.far=60; rl.shadow.bias=-0.0008; rl.shadow.normalBias=0.03;
+rs.add(new THREE.AmbientLight(0x404650,1.0)); const rl=new THREE.DirectionalLight(0xffffff,3.2); rl.position.set(-8,5,3); rs.add(rl); sombraPerezosa(rs,rl); rl.castShadow=true; rl.shadow.mapSize.set(1024,1024); rl.shadow.camera.left=rl.shadow.camera.bottom=-12; rl.shadow.camera.right=rl.shadow.camera.top=12; rl.shadow.camera.far=60; rl.shadow.bias=-0.0008; rl.shadow.normalBias=0.03;
 { const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'); x.fillStyle='#8d8b86'; x.fillRect(0,0,512,512);
   for(let i=0;i<5000;i++){const r=Math.random();x.fillStyle=`rgba(${110+r*80|0},${108+r*78|0},${104+r*74|0},.35)`;x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*4,1+Math.random()*4);}
   for(let i=0;i<60;i++){const cx=Math.random()*512,cy=Math.random()*512,r=3+Math.pow(Math.random(),3)*60,g=x.createRadialGradient(cx,cy,r*.2,cx,cy,r);g.addColorStop(0,'rgba(60,60,60,.35)');g.addColorStop(.85,'rgba(80,80,80,.15)');g.addColorStop(.95,'rgba(190,190,185,.4)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();}
@@ -757,7 +758,7 @@ const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m), cy=(r1,r2,h
 function rod(a,b,r,m){ const d=b.clone().sub(a), c=cy(r,r,d.length(),m,8); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return c; }
 let plume=null;
 function buildProbe(kind,I={}){
-  lm.clear(); stay.clear(); lm.visible=true; lm.rotation.set(0,0,0); rl.intensity=3.2; rl.color.set(0xffffff); rl.position.set(-8,5,3); const alu=Mt(0xcfd2d6,{metalness:0.8,roughness:0.3}), wht=Mt(0xe6e4dc,{metalness:0.4}), dk=Mt(0x2a2a2a), gold=Mt(0xc9a03a,{metalness:0.85,roughness:0.35});
+  vaciar(lm); vaciar(stay); lm.visible=true; lm.rotation.set(0,0,0); rl.intensity=3.2; rl.color.set(0xffffff); rl.position.set(-8,5,3); const alu=Mt(0xcfd2d6,{metalness:0.8,roughness:0.3}), wht=Mt(0xe6e4dc,{metalness:0.4}), dk=Mt(0x2a2a2a), gold=Mt(0xc9a03a,{metalness:0.85,roughness:0.35});
   plume=new THREE.Mesh(new THREE.ConeGeometry(0.7,4,16,1,true),new THREE.MeshBasicMaterial({color:0xffc78a,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false})); plume.rotation.x=Math.PI;
   if(kind==='luna9'||kind==='luna13'){ // nave de descenso: tanque esférico, motor abajo, compartimentos laterales y la cápsula arriba
     const tank=new THREE.Mesh(new THREE.SphereGeometry(0.9,24,16),alu); tank.position.y=1.6; lm.add(tank);
@@ -1017,7 +1018,7 @@ function buildProbe(kind,I={}){
   }
 }
 function buildLM(lrv,sv){ lm.visible=true; rl.intensity=3.2; rl.color.set(0xffffff); rl.position.set(-8,5,3);
-  lm.clear(); stay.clear();
+  vaciar(lm); vaciar(stay);
   const gold=Mt(0xc9a03a,{metalness:0.85,roughness:0.35}), blk=Mt(0x2a2a2a), gray=Mt(0xb8b8b2,{metalness:0.5}), alu=Mt(0xcfd2d6,{metalness:0.8,roughness:0.3});
   const ds=cy(2.1,2.1,1.6,gold,8); ds.rotation.y=Math.PI/8; ds.position.y=2.0; lm.add(ds);
   for(let i=0;i<4;i++){ const a=i*Math.PI/2+Math.PI/4, f=new THREE.Vector3(Math.cos(a)*4.1,0.1,Math.sin(a)*4.1);
@@ -1075,7 +1076,7 @@ function lrvHTML(s){ const d=LRVD[s.id];
    ${s.id==='a17'?`<a class="go" href="paseo/?m=a17">🚙 Manejarlo por el valle Taurus‑Littrow →</a>`:''}
    <p style="font-size:11.5px;color:var(--faint)">Fuentes: NASA NSSDCA (LRV), NASA Marshall (Morea, «LRV: Historical Perspective»), NASA SP‑350, Smithsonian, NASA ALSJ y LROC.</p>`; }
 function buildLRVDetail(repair){
-  lm.clear(); stay.clear(); lm.visible=true; lm.position.set(0,0,0); lm.rotation.set(0,0,0); plume=null;
+  vaciar(lm); vaciar(stay); lm.visible=true; lm.position.set(0,0,0); lm.rotation.set(0,0,0); plume=null;
   const alu=Mt(0xc9ccd1,{metalness:.85,roughness:.32}), dark=Mt(0x2b2d31,{roughness:.6}), fen=Mt(0xd9d6cf,{roughness:.55,metalness:.1}), net=Mt(0x8f99a8,{roughness:.8}), gold=Mt(0xc9a03a,{metalness:.85,roughness:.35}), blk=Mt(0x18191c);
   // malla de alambre (textura con huecos) y chevrones de titanio
   const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.strokeStyle='#d8dbe0'; x.lineWidth=2.2;

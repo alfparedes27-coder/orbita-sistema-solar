@@ -120,6 +120,7 @@ button{font-family:var(--f-body)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { sombraPerezosa } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -268,7 +269,7 @@ const pmrem=new THREE.PMREMGenerator(renderer);
 { const es=new THREE.Scene(); const s2=new Sky(); s2.scale.setScalar(15000); s2.material.uniforms.sunPosition.value.copy(sunDir); for(const k of['turbidity','rayleigh','mieCoefficient','mieDirectionalG']) s2.material.uniforms[k].value=su[k].value; es.add(s2); scene.environment=pmrem.fromScene(es).texture; }
 const sun=new THREE.DirectionalLight(0xfff1dc,3.2); sun.position.copy(sunDir).multiplyScalar(400); sun.castShadow=true;
 sun.shadow.mapSize.set(4096,4096); const sc=sun.shadow.camera; sc.left=-230; sc.right=230; sc.top=230; sc.bottom=-230; sc.near=50; sc.far=1200; sun.shadow.bias=-.0003; sun.shadow.normalBias=.4;
-sun.target.position.set(-20,0,-60); scene.add(sun,sun.target);
+sun.target.position.set(-20,0,-60); scene.add(sun,sun.target); sombraPerezosa(scene,sun);
 scene.add(new THREE.HemisphereLight(0xbfd8ff,0x8a7a5e,.35));
 scene.fog=new THREE.Fog(0xd6dde6,700,4500);
 
@@ -587,7 +588,6 @@ function stand1(x,z,key){ return pedestal(x,z,3.4,3.4,key,.8); }
   LBL.push({key:'tesla0',pos:V3(x0+18,7.5,z0-3.5),text:'Estacionamiento · Tesla'}); }
 
 /* ================= INTERFAZ ================= */
-const NAME=k=>k.startsWith('tesla')?'Tesla '+TESLA[+k.slice(5)][0]:k==='hall'?'Galería Starfactory':INFO[k].name;
 const idx=$('idx'); const groups=[['Cohetes (de izquierda a derecha)',['f1','v10','grass','v11','b5','fh','hop','sn15','ss']],['Starbase',['tower','mb','barge']],['Galería · entra caminando',['dragon','dragon1','merlin','mvac','raptor','grid','sdraco','tiles','fairing','starlink','suits','asds','timeline']],['Estacionamiento · Tesla',TESLA.map((_,i)=>'tesla'+i)]];
 idx.innerHTML=groups.map(([t,ks])=>`<h3>${t}</h3>`+ks.map(k=>`<button data-k="${k}"><span>${k.startsWith('tesla')?TESLA[+k.slice(5)][0]:INFO[k].name}</span><small>${k.startsWith('tesla')?TESLA[+k.slice(5)][1]:INFO[k].yrs.split(' ')[0]}</small></button>`).join('')).join('');
 idx.onclick=e=>{ const b=e.target.closest('button'); if(b){ goTo(b.dataset.k); if(innerWidth<=900) idx.classList.remove('open'); } };

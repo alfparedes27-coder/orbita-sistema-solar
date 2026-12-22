@@ -291,7 +291,7 @@ function drawSunView(A, G){
 }
 function drawVec(G){
   const w = vec.clientWidth, h = vec.clientHeight; if (!w) return;
-  if (vec.width !== w*DPR){ vec.width = w*DPR; vec.height = h*DPR; }
+  if (vec.width !== (w*DPR|0)){ vec.width = w*DPR; vec.height = h*DPR; }
   vg.setTransform(DPR,0,0,DPR,0,0); vg.clearRect(0,0,w,h);
   const sc = (w - 30)/45, ox = 12, oy = h*.56, P = v => [ox + v[0]*sc, oy - v[1]*sc];
   const S = relState(G, t), ev = [VEARTH, 0];

@@ -1,6 +1,6 @@
 // Modelos 3D de los prototipos (procedurales, a escala real en metros) y el interior de Genesis I y II.
 import * as THREE from 'three';
-import { rng, canvas, tex, grain, normalFrom, betaCloth, solar, orubox } from '../iss/tex.js';
+import { rng, canvas, tex, grain, betaCloth, solar, orubox } from '../iss/tex.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const std = (o) => new THREE.MeshStandardMaterial(o);

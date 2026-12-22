@@ -142,6 +142,7 @@ td.n{font-family:var(--f-data);white-space:nowrap}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { soltar, sombraPerezosa } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { materiales, makeMolniya, makeProton, makeVenera } from './naves.js';
 
@@ -302,12 +303,12 @@ const vs = new THREE.Scene(), vcam = new THREE.PerspectiveCamera(32, 1, 0.1, 200
 const vctl = new OrbitControls(vcam, vc); vctl.enableDamping = true; vctl.enablePan = false; vctl.autoRotate = true; vctl.autoRotateSpeed = 1.2;
 vs.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3226, 1.1));
 const vsun = new THREE.DirectionalLight(0xfff1dc, 2.4); vsun.position.set(30, 60, 40); vsun.castShadow = true; vsun.shadow.mapSize.set(1024,1024);
-Object.assign(vsun.shadow.camera, { left:-40, right:40, top:70, bottom:-10, near:1, far:200 }); vs.add(vsun);
+Object.assign(vsun.shadow.camera, { left:-40, right:40, top:70, bottom:-10, near:1, far:200 }); vs.add(vsun); sombraPerezosa(vs, vsun);
 const vfloor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshStandardMaterial({ color:0x55504a, roughness:1 })); vfloor.rotation.x = -Math.PI/2; vfloor.receiveShadow = true; vs.add(vfloor);
 const MAT = materiales(THREE);
 let vObj = null, vMode = 'rocket';
 function showVitrina(){
-  if (vObj) vs.remove(vObj);
+  if (vObj){ vs.remove(vObj); soltar(vObj); }
   const m = cur, fam = ROCKET[m.r].fam;
   if (vMode === 'rocket'){
     vObj = fam === 'mol' ? makeMolniya(THREE, MAT) : makeProton(THREE, MAT);
@@ -334,12 +335,12 @@ const nf = (x, d=0) => { const [i, f] = Math.abs(x).toFixed(d).split('.'); retur
 function select(id){
   cur = MID[id];
   document.querySelectorAll('.mis button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
-  if (pathDone) scene.remove(pathDone, pathTodo);
+  if (pathDone) for (const l of [pathDone, pathTodo]){ scene.remove(l); soltar(l); }
   const all = cur.pts.map(toV);
   pathDone = new THREE.Line(new THREE.BufferGeometry().setFromPoints(all), new THREE.LineBasicMaterial({ color:0xff8a5c }));
   pathTodo = new THREE.Line(new THREE.BufferGeometry().setFromPoints(all), new THREE.LineDashedMaterial({ color:0xff8a5c, dashSize:.25, gapSize:.18, transparent:true, opacity:.45 }));
   pathTodo.computeLineDistances(); scene.add(pathDone, pathTodo);
-  scene.remove(oE, oV); oE = orbitLine(EARTH, 0x6fa8ff, cur.t1); oV = orbitLine(VENUS, 0xf2c66d, cur.t1); scene.add(oE, oV);
+  for (const l of [oE, oV]){ scene.remove(l); soltar(l); } oE = orbitLine(EARTH, 0x6fa8ff, cur.t1); oV = orbitLine(VENUS, 0xf2c66d, cur.t1); scene.add(oE, oV);
   markL.position.copy(toV(helio(EARTH, cur.t1))); markA.position.copy(toV(helio(VENUS, cur.t2)));
   L.l.textContent = 'Despegue · ' + fmtD(cur.l); L.a.textContent = 'Llegada · ' + fmtD(cur.a); L.craft.textContent = cur.n;
   for (const m of MIS) m.faint.material.opacity = m === cur ? 0 : .35;

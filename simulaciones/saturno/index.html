@@ -571,7 +571,7 @@ function updateGeometry(){
 const P_SAT = 10.656/24, P_HEX = (10 + 39/60 + 23/3600)/24;
 function spinAt(jd, P){ return ((jd - 2451545)/P % 1) * Math.PI*2; }
 
-let last = performance.now(), lastConj = null, conjCount = 0;
+let last = performance.now(), conjCount = 0;
 const fmtD = new Intl.DateTimeFormat('es-EC', { dateStyle:'medium', timeStyle:'short', timeZone:'America/Guayaquil' });
 function frame(now){
   const dt = Math.min(.1, (now - last)/1000); last = now;

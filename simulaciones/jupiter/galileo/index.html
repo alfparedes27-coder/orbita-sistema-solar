@@ -336,7 +336,7 @@ function clock(x){ const s0 = 22*3600 + 4*60 + 44, s = s0 + x, dd = s >= 86400 ?
 /* ---------- Perfil de temperatura (2D, presión en escala logarítmica) ---------- */
 const prof = $('prof'), pg = prof.getContext('2d');
 function drawProf(p){
-  const w = prof.clientWidth, h = prof.clientHeight; if (!w) return; const dpr = Math.min(devicePixelRatio,2); if (prof.width !== w*dpr){ prof.width = w*dpr; prof.height = h*dpr; }
+  const w = prof.clientWidth, h = prof.clientHeight; if (!w) return; const dpr = Math.min(devicePixelRatio,2); if (prof.width !== (w*dpr|0)){ prof.width = w*dpr; prof.height = h*dpr; }
   pg.setTransform(dpr,0,0,dpr,0,0); pg.clearRect(0,0,w,h);
   const pMax = imaginary ? 3000 : 30, X = T => 34 + (T - 100)/((imaginary ? 2000 : 460) - 100)*(w - 44), Y = pp => 10 + (Math.log10(pp) + 4)/(Math.log10(pMax) + 4)*(h - 28);
   pg.strokeStyle = '#2f2a22'; pg.lineWidth = 1; pg.fillStyle = '#a89f92'; pg.font = '500 10px "IBM Plex Mono", monospace';

@@ -218,8 +218,7 @@ export function buildInterior(opts = {}){
     g.strokeStyle = '#2f7'; g.lineWidth = 1; for (let k = 0; k < 4; k++){ g.beginPath(); for (let x = 0; x < 256; x += 4) g.lineTo(x, 80 + Math.sin(x*.05 + k)*30*Math.sin(k+1)); g.stroke(); }
     g.fillStyle = '#9fd'; g.font = '600 11px monospace'; g.fillText('ISS ORBIT · GMT 326/14:05', 8, 14); const t = tex(c); return std({ map:t, emissiveMap:t, emissive:0xffffff, emissiveIntensity:1.1, roughness:.2 }); })();
 
-  const vols = [], openings = {}, info = {}, windows = [];
-  const add = (parent, o, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); parent.add(o); return o; };
+  const vols = [], openings = {}, info = {};
 
   // --- aberturas por módulo (para enlaces y escotillas cerradas) ---
   const local = {}; // matrices de cada módulo
@@ -227,7 +226,6 @@ export function buildInterior(opts = {}){
     const q = orientQ(modDir(m)), mat = new THREE.Matrix4().compose(V(...m.c), q, V(1,1,1));
     local[m.id] = { q, mat, inv:mat.clone().invert(), dir:modDir(m) }; openings[m.id] = [];
   }
-  const toLocal = (id, v) => v.clone().applyMatrix4(local[id].inv);
   const dirLocal = (id, d) => d.clone().applyQuaternion(local[id].q.clone().invert()).round();
   // largo interior útil
   const half = (m) => US.has(m.tipo) ? m.L/2 - .75 : m.tipo === 'cupula' ? .55 : m.tipo === 'inflable' ? m.L/2 - .25 : m.tipo === 'tunel' ? m.L/2 : m.tipo === 'esfera' ? m.R - .3 : m.L/2 - .4;

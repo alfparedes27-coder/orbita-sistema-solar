@@ -1,8 +1,8 @@
 // Modelo exterior de Tiangong (procedural, a escala real en metros): módulos chinos, alas, brazos y naves Shenzhou y Tianzhou.
 import * as THREE from 'three';
-import { MODS, MOD, MOVES, D } from './datos.js';
+import { MOD, MOVES, D } from './datos.js';
 import { orientQ, buildModule as issModule } from '../iss/modelo.js';
-import { betaCloth, solar, rng, canvas, tex } from '../iss/tex.js';
+import { betaCloth, solar, canvas, tex } from '../iss/tex.js';
 export { orientQ };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

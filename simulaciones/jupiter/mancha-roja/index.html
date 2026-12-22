@@ -112,7 +112,9 @@ const earthImg = new Image(); earthImg.src = '../../tex/tierra-dia.webp';
 const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0;
 function size(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
 function box(){ const wide = W > 900, right = wide ? 452 : 16, top = document.querySelector('.top').getBoundingClientRect().bottom + 14;
-  const bot = $('ctl').hidden ? (wide ? H - 16 : $('card').getBoundingClientRect().top - 10) : $('ctl').getBoundingClientRect().top - 10; return { x0: 16, x1: W - right, y0: top, y1: bot }; }
+  const bot = $('ctl').hidden ? (wide ? H - 16 : $('card').getBoundingClientRect().top - 10) : $('ctl').getBoundingClientRect().top - 10;
+  if (bot - top < 140) return { x0: 16, x1: W - right, y0: 8, y1: H - 8 };   // teléfono acostado: no queda hueco entre los paneles, se dibuja detrás de ellos
+  return { x0: 16, x1: W - right, y0: top, y1: bot }; }
 // fondo de bandas de Júpiter (dibujo)
 function bands(B, scroll){
   const cols = ['#c9a77f', '#e8d6b6', '#b98b62', '#efe2c8', '#a87754', '#e4cfaa', '#c49a6c'];

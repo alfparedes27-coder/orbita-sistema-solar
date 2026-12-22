@@ -120,7 +120,7 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { iniciarSitio, distM, lerp, DEG } from '../../sitio/motor.js';
+import { iniciarSitio, distM } from '../../sitio/motor.js';
 
 // centro de la escena: entre la fábrica (oeste) y las plataformas (este), sobre la carretera 4
 const SITE = { lat: 25.9915, lon: -97.1715 };
@@ -361,7 +361,7 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, M_WHITE_PLAIN, M_SOOT, 
 
   // ===== Plataforma 2: torre al norte, mesa sobre la fosa al sur, Starship V3 completo =====
   {
-    const p = PLACE.pad2, g = new THREE.Group();
+    const g = new THREE.Group();
     const towerG = tower(144.5, 30, 96, 0); g.add(towerG);                                // torre en la coordenada real de OpenStreetMap
     const mount = new THREE.Group(); mount.position.set(0, 0, 34); g.add(mount);         // mesa de lanzamiento, 34 m al sur
     mesh(new THREE.BoxGeometry(70, 1.2, 60), M_CONC, mount, 0, 0.3, 0).receiveShadow = true;

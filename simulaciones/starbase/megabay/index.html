@@ -73,6 +73,7 @@ button,a{font:inherit;color:inherit}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { sombraPerezosa } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const $ = id => document.getElementById(id);
@@ -136,7 +137,7 @@ const doorR = doorL.clone(); doorR.position.x = W / 4 - 1; scene.add(doorR);
 // luces
 scene.add(new THREE.HemisphereLight(0xe8eef8, 0x3a3630, 0.9));
 const key = new THREE.DirectionalLight(0xfff4e6, 1.6); key.position.set(-20, 90, 30); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, { left:-40, right:40, top:60, bottom:-30, near:10, far:200 }); key.shadow.bias = -0.0004; scene.add(key);
+Object.assign(key.shadow.camera, { left:-40, right:40, top:60, bottom:-30, near:10, far:200 }); key.shadow.bias = -0.0004; scene.add(key); sombraPerezosa(scene, key);
 for (const x of [-15, 15]) { const p = new THREE.PointLight(0xffe7c8, 900, 120, 1.6); p.position.set(x, 60, 0); scene.add(p); }
 
 /* ---------- piezas del propulsor (radio 4,5 m; anillos de ≈ 1,83 m) ---------- */
@@ -286,7 +287,7 @@ const lerp = (a, b, u) => a + (b - a) * u;
 function pose(t){
   // 1-3: la sección siguiente sube desde el piso, cruza y baja sobre la pila; luego se suelda
   const park = new THREE.Vector3(8, 0, 12), drop = CELL1.clone().setY(1.35 + topY);
-  let p = park.clone(), up = 0;
+  let p = park.clone();
   if (t < 10) p.y = 0;
   else if (t < 14) { p.y = sm((t - 10) / 4) * (topY + 4); }
   else if (t < 20) { const u = sm((t - 14) / 6); p.set(lerp(park.x, drop.x, u), topY + 4, lerp(park.z, drop.z, u)); }

@@ -132,6 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea, soltar, vaciar } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const AE = window.Astronomy;
 const $ = id => document.getElementById(id);
@@ -378,7 +379,7 @@ const padG=new THREE.Group(); S1.add(padG);
 let R1=null, launchFrame=null;
 
 function buildLaunch(m){
-  if(R1){ S1.remove(R1); } padG.clear();
+  if(R1){ S1.remove(R1); soltar(R1); } vaciar(padG);
   launchFrame=frame(m.lat,m.lon,llE);
   const {up,e,n}=launchFrame, az=m.az*Math.PI/180;
   launchFrame.dir=e.clone().multiplyScalar(Math.sin(az)).add(n.clone().multiplyScalar(Math.cos(az))).normalize();
@@ -468,14 +469,13 @@ const craft2=new THREE.Group(); S2.add(craft2); const craftDot=sprite(GLOW,5,0x9
 const ctl2=new OrbitControls(C2,canvas); ctl2.enableDamping=true; ctl2.minDistance=3; ctl2.maxDistance=2000;
 let follow2=false;
 function buildCruise(m){
-  const pts=n=>{const a=[];return a;};
   const eP=[],mP=[]; for(let i=0;i<=366;i++) eP.push(toV(helio(AE.Body.Earth,new Date(m.tSep+i*86400e3)).r));
   for(let i=0;i<=687;i+=2) mP.push(toV(helio(AE.Body.Mars,new Date(m.tEntry-(687-i)*86400e3)).r));
   orbE.geometry.setFromPoints(eP); orbM.geometry.setFromPoints(mP);
   const P=[]; for(let i=0;i<=600;i++) P.push(toV(kepler(m.r1,m.v1,m.cruiseDays*i/600).r));
   pathAll.geometry.setFromPoints(P); pathAll.computeLineDistances(); pathDone.geometry.setFromPoints(P); m._P=P;
   C2.position.set(0,300,220); ctl2.target.set(0,0,0); ctl2.update(); lab2[3].textContent=m.name;
-  craft2.clear(); craft2.add(craftDot); const sc=spacecraft(m); sc.scale.setScalar(0.25); craft2.add(sc);
+  vaciar(craft2,craftDot); const sc=spacecraft(m); sc.scale.setScalar(0.25); craft2.add(sc);
 }
 function cruiseState(m,t){
   const dd=Math.max(0,Math.min(m.cruiseDays,(t-m.tSep)/864e5)); const k=kepler(m.r1,m.v1,dd);
@@ -503,7 +503,7 @@ const sun3=new THREE.DirectionalLight(0xfff1e0,2.4); S3.add(sun3); S3.add(new TH
 const local3=new THREE.Group(); S3.add(local3);
 const veh=new THREE.Group(); S3.add(veh);
 const ctl3=new OrbitControls(C3,canvas); ctl3.enableDamping=true; ctl3.minDistance=0.006; let userZoomE=false;
-let marsFrame=null, VP={};
+let marsFrame=null;
 const siteMarkers=[]; MISSIONS.forEach(m=>{ const s=sprite(GLOW,120,0xffb070); s.position.copy(llM(m.slat,m.slon,RM*1.003)); s.userData.m=m; S3.add(s); siteMarkers.push(s); });
 const labels=MISSIONS.map(m=>{const d=document.createElement('div');d.className='lbl';d.textContent=m.name;document.body.appendChild(d);return d;});
 
@@ -575,8 +575,8 @@ function rover(m){
 }
 let V3=null;
 function buildMars(m){
-  if(V3) veh.remove(V3); V3=edlVehicle(m); veh.add(V3);
-  local3.clear();
+  if(V3){ veh.remove(V3); soltar(V3); } V3=edlVehicle(m); veh.add(V3);
+  vaciar(local3);
   marsFrame=frame(m.slat,m.slon,llM); const {up,e,n}=marsFrame;
   const az=(80+((m.slon*7)%40))*Math.PI/180; marsFrame.dir=e.clone().multiplyScalar(Math.sin(az)).add(n.clone().multiplyScalar(Math.cos(az))).normalize();
   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),up); marsFrame.q=q;
@@ -627,7 +627,7 @@ function updateEDL(m,tE){
     const away=tE>td+30; P.lander.children.forEach(c=>{ if(c!==P.rover) c.visible=!away; });
     P.plume.visible=!away && tE>=tBack+2 && tE<td+20; clr=0.0089;
     const cp=[]; if(tE>crane && tE<kv(m,'fly')){ const r=P.rover.position; for(const [x,z] of [[0.6,0.6],[-0.6,0.6],[0,-0.7]]) cp.push(x,-0.35,z, r.x+x,r.y+0.8,r.z+z); }
-    P.cables.geometry.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));
+    moverLinea(P.cables.geometry,cp);
   } else if(m.edl==='retro'){
     P.lander.visible=tE>=tShield; P.plume.visible=tE>=tBack && tE<td+1; clr=0.001;
     P.arrays.visible=tE>td+900; P.arm.visible=tE>td+1800;
@@ -639,7 +639,7 @@ function updateEDL(m,tE){
     else { P.lander.position.y=0; clr=0.0026; const y=20+(tE-tCut)*25; P.shell.position.y=y; P.chute.position.y=y; P.shell.visible=tE<tCut+15; P.chute.visible=tE<tCut+20; }
     P.bags.visible=tE>=tBags && tE<tPet; P.bags.scale.setScalar(Math.min(1,Math.max(0.05,(tE-tBags)/2)));
     P.radPlume.visible=tE>=tRad && tE<tRad+2.5;
-    const bl=[]; if(tE>=tBr && tE<tCut) bl.push(0,0,0, 0,-drop,0); P.bridle.geometry.setAttribute('position',new THREE.Float32BufferAttribute(bl,3));
+    const bl=[]; if(tE>=tBr && tE<tCut) bl.push(0,0,0, 0,-drop,0); moverLinea(P.bridle.geometry,bl);
     P.tet.visible=tE<tPet; P.petals.visible=tE>=tPet; P.rover.visible=tE>=tPet; P.rover.position.y=-1.25;
     if(tE>td){ const k=Math.min(tE,tStop)-td, T=tStop-td, u=k/T, ph=u*26, hb=tE<tStop?15*Math.pow(1-u,2.2)*Math.abs(Math.sin(Math.PI*ph)):0;
       extra=up.clone().multiplyScalar(RM+clr+hb/1000).add(dir.clone().multiplyScalar(0.35*(1-Math.pow(1-u,2)))); }
@@ -727,7 +727,7 @@ function loop(now){
     rows([['Día del viaje',fmt(st.day,1)+' de '+fmt(m.cruiseDays,0)],['Distancia a la Tierra',fmt(st.dE)+' km'],['Distancia a Marte',fmt(st.dM)+' km'],['Distancia al Sol',fmt(st.dSun/AU_KM,3)+' UA'],
       ['Velocidad (respecto al Sol)',fmt(st.v*3600)+' km/h'],['Retraso de la señal',fmt(st.dE/C_KMS/60,1)+' min'],['Camino total',fmt(m.pathKm/1e6)+' millones de km']]);
     setT('tnote',`Trayectoria calculada (Lambert) con las posiciones reales de la Tierra y Marte. Energía de lanzamiento calculada C3 = ${fmt(m.c3,1)} km²/s².`);
-  } else { const tEe=view==='mars'?Math.max(tE,m.prof.td+4000):tE;
+  } else { 
     if(view==='edl'){ const st=updateEDL(m,tE); scene=S3; cam=C3; ctl=ctl3;
       setT('teleH','Llegada · '+m.name+' → '+m.site);
       rows([['Altitud',st.alt>=1?fmt(st.alt,1)+' km':fmt(st.alt*1000,0)+' m'],['Velocidad',fmt(st.v*3600)+' km/h'],['Tiempo desde la entrada',(tE<0?'−':'+')+hms(tE)],

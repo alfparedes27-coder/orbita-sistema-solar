@@ -1,6 +1,7 @@
 // Lanzamiento de cada prototipo desde su cohete original. Cohetes procedurales a escala: Titan IIIC (MOL), Dnepr desde un silo (Genesis) y Falcon 9 (Haven Demo).
 // El motor del ascenso viene de las otras estaciones.
 import * as THREE from 'three';
+import { soltar } from '../../comun/gpu.js';
 import { PADS } from './datos.js';
 import { mol, gemini, genesis, haven } from './modelo.js';
 import { makeSky, MESH_TO_ECEF } from '../iss/orbita.js';
@@ -47,15 +48,6 @@ function addBurn(R, parent, x, y, z, r, len, kind, t0, t1){
   R.burns.push({ o:p, t0, t1, r, len, kind }); return p;
 }
 // cohetes laterales con nariz cónica alrededor de una etapa central
-function boosters(R, n, r, len, dist, nEng, kind, drop, mat){
-  const T = mats();
-  for (let i = 0; i < n; i++){ const a = i*Math.PI*2/n + Math.PI/4, b = new THREE.Group();
-    b.add(at(cyl(r, r, len, mat, 32), 0, len/2 + .6, 0)); b.add(at(M(new THREE.ConeGeometry(r, r*2.6, 32), mat), 0, len + .6 + r*1.3, 0));
-    b.add(at(cyl(r + .02, r + .02, .35, T.band, 32), 0, len*.55, 0));
-    for (let k = 0; k < nEng; k++){ const q = k*Math.PI*2/nEng, rr = nEng > 1 ? r*.45 : 0; b.add(at(bell(r*.18, r*.38, 1.2), Math.cos(q)*rr, .1, Math.sin(q)*rr)); addBurn(R, b, Math.cos(q)*rr, -.5, Math.sin(q)*rr, r*.36, 22, kind, 0, drop); }
-    b.position.set(Math.cos(a)*dist, 0, Math.sin(a)*dist); R.g.add(b);
-    R.parts.push({ o:b, drop, kick:V(Math.cos(a), -.3, Math.sin(a)).normalize(), spin:V(Math.sin(a)*.5, 0, -Math.cos(a)*.5), cross:true }); }
-}
 function fairing(R, r, y0, cylLen, noseLen, drop){
   const T = mats(), fair = new THREE.Group();
   for (const s of [-1, 1]){ const half = new THREE.Group();
@@ -290,5 +282,5 @@ export class Launch {
     r.clearDepth(); r.render(this.scene, this.cam);
   }
   toOrbit(){ if (this.phase === 'orb') return; this.phase = 'orb'; this.ctx.renderer.setClearColor(0x000000); this.ctx.onOrbit(); }
-  dispose(){ this.scene.traverse(o => { if (o.isMesh || o.isPoints) o.geometry.dispose(); }); }
+  dispose(){ soltar(this.ground, true); soltar(this.scene); soltar(this.sky.scene); }
 }

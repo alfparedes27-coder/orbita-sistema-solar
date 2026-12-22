@@ -2,6 +2,7 @@
 // Cada sitio aporta sus datos (SITE, PLACES, CFG, exclusiones) y sus modelos; todo lo demás —terreno real por teselas,
 // edificios de OpenStreetMap, luz del día, cámara, paseo a pie, recorridos guiados e interfaz— vive aquí una sola vez.
 import * as THREE from 'three';
+import { sombraPerezosa } from '../comun/gpu.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -157,7 +158,7 @@ const QS = new URLSearchParams(location.search);
   L.sun.castShadow = true;
   L.sun.shadow.mapSize.set(2048, 2048);
   Object.assign(L.sun.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 4000 });
-  L.sun.shadow.bias = -0.0004; L.sun.shadow.normalBias = 0.6;
+  L.sun.shadow.bias = -0.0004; L.sun.shadow.normalBias = 0.6; sombraPerezosa(sc, L.sun);
   L.plumeLight = new THREE.PointLight(0xff9a4a, 0, 0, 2); sc.add(L.plumeLight);
   L.flood = [];
 

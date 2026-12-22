@@ -2,6 +2,7 @@
 // llamas, dibujo de las pantallas, audio, cámara y controles. Cada cabina conserva sólo su nave, su interior, su misión y sus pasos.
 // Generado a partir de las tres páginas originales; las tres lo importan.
 import * as THREE from 'three';
+import { sombraPerezosa } from '../comun/gpu.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -138,6 +139,7 @@ Object.assign(sunG.shadow.camera,{left:-70,right:70,top:90,bottom:-30,near:10,fa
 sunG.shadow.mapSize.set(Q.high?2048:1024,Q.high?2048:1024);
 sunG.shadow.bias=-.0004;
 sunG.shadow.normalBias=.04;
+sombraPerezosa(ground,sunG);
 const steel=new THREE.MeshStandardMaterial({color:0x8a9097,roughness:.55,metalness:.75});
 const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:new THREE.Color(6,.6,.3),blending:THREE.AdditiveBlending,depthWrite:false}));
 ground.add(beacon);
@@ -241,6 +243,7 @@ sunLight.castShadow=true;
 sunLight.shadow.mapSize.set(Q.high?2048:1024,Q.high?2048:1024);
 sunLight.shadow.bias=-.0003;
 sunLight.shadow.normalBias=.012;
+sombraPerezosa(near,sunLight);
 function setSunFrustum(r,dist){const c=sunLight.shadow.camera;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=.1;c.far=dist*2;c.updateProjectionMatrix();sunLight.userData.dist=dist;}
 setSunFrustum(2.4,12);
 const cabin=new THREE.Group();

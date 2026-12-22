@@ -195,7 +195,7 @@ const rho = h => { const A = atm(h/1000); return A.P*100*MM/(RG*A.T); };
 const grav = h => GM/((RT + h)*(RT + h));
 // Horas (s desde las 09:00:00 SCET)
 const S = hms => { const [h,m,s] = hms.split(':').map(Number); return (h - 9)*3600 + m*60 + s; };
-const T_ENTRY = S('09:05:52.5'), T0 = S('09:10:20.8'), T_SHIELD = S('09:11:07'), T_STAB = T0 + 900, T_LAND = S('11:38:11'), T_LOS = S('12:50:24');
+const T_ENTRY = S('09:05:52.5'), T0 = S('09:10:20.8'), T_SHIELD = S('09:11:07'), T_LAND = S('11:38:11'), T_LOS = S('12:50:24');
 /* Física de la bajada. Se calibraron dos «coeficientes balísticos» (masa ÷ área efectiva) para que, con esta atmósfera,
    la sonda pase por 120 km a t0 + 15 min y toque el suelo 2 h 27 min 50 s después de t0. Con eso, la velocidad de
    llegada al suelo sale sola: 4,65 m/s (el acelerómetro de Huygens midió 4,63 m/s). */
@@ -215,7 +215,7 @@ function entry(){
 }
 const ENTRY = entry();
 let DESC = descent(900), userSwitch = 900, playerMode = false, decided = true;
-const PRE = [[T_ENTRY - 600, 1270e3 + 600*6000*Math.sin(65*D2R), 6000, 0]];   // los últimos 10 min antes de tocar la atmósfera
+  // los últimos 10 min antes de tocar la atmósfera
 function stateAt(t){
   const arr = t < T_ENTRY ? null : t < T0 ? ENTRY : DESC;
   if (!arr){ const h = 1270e3 + (T_ENTRY - t)*6000*Math.sin(65*D2R); return { h, v:6000, a:0 }; }
@@ -346,7 +346,7 @@ function clock(x){ const s = 9*3600 + x, h = Math.floor(s/3600), m = Math.floor(
 /* ---------- Perfil de temperatura (2D) ---------- */
 const prof = $('prof'), pg = prof.getContext('2d');
 function drawProf(hk){
-  const w = prof.clientWidth, h = prof.clientHeight; if (!w) return; const dpr = Math.min(devicePixelRatio,2); if (prof.width !== w*dpr){ prof.width = w*dpr; prof.height = h*dpr; }
+  const w = prof.clientWidth, h = prof.clientHeight; if (!w) return; const dpr = Math.min(devicePixelRatio,2); if (prof.width !== (w*dpr|0)){ prof.width = w*dpr; prof.height = h*dpr; }
   pg.setTransform(dpr,0,0,dpr,0,0); pg.clearRect(0,0,w,h);
   const X = T => 34 + (T - 60)/(200 - 60)*(w - 44), Y = z => h - 18 - Math.min(z, 300)/300*(h - 30);
   pg.strokeStyle = '#2f2a22'; pg.lineWidth = 1; pg.fillStyle = '#a89f92'; pg.font = '500 10px "IBM Plex Mono", monospace';

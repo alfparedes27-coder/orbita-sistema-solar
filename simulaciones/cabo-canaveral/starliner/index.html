@@ -130,17 +130,9 @@ body{font-family:var(--f-body);font-size:14px;padding-left:max(16px, env(safe-ar
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { Sky } from 'three/addons/objects/Sky.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { $, A, BORE, D2R, DM, FD, FM, G, MG, MU_E, RE, UI, WATER_URI, applyQuality, armPivot, atmo, beacon, black, bloom, buckle, buttons, cabin, callout, cam, camHome, canvas, canvasTex, capMeshes, clamp, clock, composer, coverMeshes, craftQ, cushMat, darkMetal, detached, duskCol, earth, earthMat, ecam, emit, engLight, envCabin, envSpace, ext, extModel, fabric, far, farRoot, fbm, fcam, fh, fmtClock, fmtNum, gLocal, gcam, glassMat, glowCol, grade, ground, hemiN, hemiSkyPad, hemiSkySpace, hullTex, img, lathe, lerp, metal, moon, ndc, near, normalTex, orbitE, panel, pick, plume, plush, ptrs, qTmp, quiltN, ray, renderer, resize, ringMesh, rpFar, rpGround, rpNear, scr, screenMeshes, setPadSky, setSunFrustum, setTag, shellMat, skyCol, skyLow, smoke, smooth, solarTex, spaceCol, stage1, stars, steel, strapMat, sun, sunDir, sunDirL, sunLight, tmpV, toast, uM, upper, vent, winCenters, worldToCabin, wrapText } from '../../cabina/comun.js';
-import { sfx, setSoundGate, toggle, push, knob, key, lamp, handle, thing, plate, tapCtrl, updateMandos, pick as ctrlPick, lampTest, registerCabinLights, setCabinLights, osInit, osDraw, osTap, osStep, osPower, osPage, pageMap, pageSystems, pageComm, pageADI } from '../../cabina/mandos.js';
+import { $, A, BORE, D2R, DM, FD, FM, G, MG, MU_E, RE, UI, WATER_URI, applyQuality, armPivot, atmo, beacon, black, bloom, buckle, buttons, cabin, callout, cam, camHome, canvas, canvasTex, capMeshes, clamp, clock, composer, coverMeshes, craftQ, detached, duskCol, earth, earthMat, ecam, emit, engLight, envCabin, envSpace, ext, extModel, fabric, far, farRoot, fbm, fcam, fh, fmtClock, fmtNum, gLocal, gcam, glassMat, glowCol, grade, ground, hemiN, hemiSkyPad, hemiSkySpace, hullTex, img, lathe, lerp, moon, ndc, near, normalTex, orbitE, panel, pick, plume, plush, ptrs, qTmp, ray, renderer, resize, ringMesh, rpFar, rpGround, rpNear, scr, screenMeshes, setPadSky, setSunFrustum, setTag, skyCol, skyLow, smoke, smooth, solarTex, spaceCol, stage1, stars, steel, strapMat, sun, sunDir, sunDirL, sunLight, tmpV, toast, uM, upper, vent, winCenters, worldToCabin, wrapText } from '../../cabina/comun.js';
+import { sfx, setSoundGate, toggle, push, knob, key, lamp, handle, thing, plate, tapCtrl, updateMandos, pick as ctrlPick, registerCabinLights, setCabinLights, osInit, osDraw, osTap, osStep, osPower, osPage, pageMap, pageSystems, pageComm, pageADI } from '../../cabina/mandos.js';
 setPadSky({elev:42,az:150,turbidity:3,rayleigh:1.1,mie:.005,sun:0xfff4e4,intensity:1.6,hemiSky:0x9fbdf0,hemiGround:0x4e6a3a,hemi:.3});   // Cabo Cañaveral: media mañana húmeda de Florida (el CFT despegó a las 10:52)
 const PAD_EXPOSURE=0.2, PAD_BLOOM=0.22;   // exposición y resplandor de la escena de la plataforma (hay luz de día: menos que en el ocaso de Guayaquil)
 const T={IGN:-3,MAXQ:61.7,SRB:140.4,BECO:268.9,SIDESEP:140.4,MECO:268.9,STAGESEP:274.9,SES1:284.9,CMECO:715.4,SEP:895.4,INS:1860,SECO1:1860,DOCK:96105,TLI:1e9,SECO2:1e9};
@@ -366,7 +358,6 @@ const M_SWITCH=new THREE.MeshStandardMaterial({color:0xe9ebee,roughness:.35,meta
 const M_KNOB=new THREE.MeshStandardMaterial({color:0x1c1f24,roughness:.5});
 const wall=new THREE.Mesh(lathe(IN_PROF,128),M_SL_WALL);
 wall.castShadow=true; wall.receiveShadow=true; cabin.add(wall);
-const topWin=new THREE.Vector3(0,1.62,0);
 // costillas estructurales verticales entre paneles, con tira LED azul en cada una (la luz «Boeing Sky» de la Starliner)
 for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8; const pts=[];for(let k=0;k<=10;k++){const y=-1.2+k*.25;const r=inR(y)-.03;pts.push(new THREE.Vector3(Math.sin(a)*r,y,Math.cos(a)*r));}
   const rib=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.03,8),M_RIB);rib.castShadow=rib.receiveShadow=true;cabin.add(rib);
@@ -455,7 +446,7 @@ const HC={flt:false,thc:false,rhc:false};
             ['COMUNIC.',[['BANDA S',1,0,'Radio de banda S, a través de los satélites TDRS de la NASA.'],['UHF',1,0,'Radio UHF para hablar con la Estación Espacial al acercarse.'],['AUDIO',1,0,'Sistema de audio de los cascos.']]],
             ['PROPULSIÓN',[['RCS A',0,0,'Propulsores de control de orientación, sistema A (28 en el módulo de servicio y 12 en la cápsula).'],['RCS B',0,0,'Propulsores de control, sistema B.'],['CALENT.',1,0,'Calentadores de las líneas de combustible: si el combustible se congela, los propulsores fallan.'],['PANTALLAS',1,0,'Encendido de las tres pantallas.']]]];
   let n=0; OV.forEach(([g,items])=>{ const x0=-.855+n*.09; plate(over,g,x0+(items.length-1)*.045,.135,.041,items.length*.09-.012,.02,{bg:'#232830',fg:'#9fb4d6',font:FD});
-    items.forEach(([l,on,lock,inf],i)=>{ const x=-.855+(n+i)*.09, y=i%2? -.07:.05;
+    items.forEach(([l,on,lock,inf],i)=>{ const x=-.855+(n+i)*.09;
       toggle(over,{x:x,y:.02,z:.04,label:l,on:!!on,lock:!!lock,lamp:on?0x7fe3b0:0x7fe3b0,info:l+': '+inf,plateOpts:{bg:'#3a3f49',fg:'#e6ebf5',font:FD},onChange:v=>{
         if(l==='CABINA') setCabinLights('main',v?1:.1); if(l==='AZUL') setCabinLights('accent',v?1:0);
         if(l==='VENT 1'||l==='VENT 2'){ fansL[l==='VENT 1'?0:1]=v; sfx.fans(fansL.some(Boolean),'fanL',800); }
@@ -713,7 +704,6 @@ let lookAnim=null;
 function lookAt(local){const [y,p]=yawPitchTo(local);lookAnim={y0:S.yaw,p0:S.pitch,y1:y,p1:clamp(p,-1.2,1.35),t:0};}
 const orbitG={th:.75,ph:1.36,d:120,tgt:new THREE.Vector3(0,27,0)};
 function issDirFromCraft(t){const s=mstate(t),a=clamp(s.range/300,0,1)*.07;return new THREE.Vector3(Math.cos(a),Math.sin(a),0).normalize();}
-function moonDirFromCraft(t){return issDirFromCraft(t);}
 function earthPos(t,out){
   const s=mstate(t); out.set(0,-1,0);
   return out.multiplyScalar(s.r*1000);

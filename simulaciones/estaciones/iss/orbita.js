@@ -155,7 +155,7 @@ export function makeSky(){
   gr.addColorStop(0,'rgba(255,255,250,1)'); gr.addColorStop(.08,'rgba(255,250,235,1)'); gr.addColorStop(.25,'rgba(255,220,170,.35)'); gr.addColorStop(1,'rgba(255,200,150,0)'); g.fillStyle = gr; g.fillRect(0,0,128,128);
   const sunS = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(sc), blending:THREE.AdditiveBlending, depthWrite:false, depthTest:true }));
   sunS.scale.setScalar(5e4); scene.add(sunS);
-  const M = new THREE.Matrix4(), toStation = new THREE.Matrix4(), tmp = new THREE.Vector3();
+  const M = new THREE.Matrix4(), toStation = new THREE.Matrix4();
   return {
     scene, cam, earth, U,
     // coloca todo en ejes de la estación: r, basis (estación→ECI), gmst, sol en ECI; extra: desplazamiento de la cámara en km

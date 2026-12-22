@@ -249,7 +249,7 @@ function freeRect(){ const w = innerWidth, h = innerHeight; if (w < 980){ const 
   const L = $('ctl').getBoundingClientRect().right + 16, R = document.querySelector('.card').getBoundingClientRect().left - 16, top = document.querySelector('.top').getBoundingClientRect().bottom + 16; return { x:L, y:top, w:R - L, h:h - top - 24 }; }
 let histStart = performance.now(), showMarks = true, hoverBin = -1, histGeom = null;
 function drawHist(now){
-  const dpr = Math.min(devicePixelRatio, 2), W = innerWidth, H = innerHeight; if (c2.width !== W*dpr || c2.height !== H*dpr){ c2.width = W*dpr; c2.height = H*dpr; }
+  const dpr = Math.min(devicePixelRatio, 2), W = innerWidth, H = innerHeight; if (c2.width !== (W*dpr|0) || c2.height !== (H*dpr|0)){ c2.width = W*dpr; c2.height = H*dpr; }
   g2.setTransform(dpr,0,0,dpr,0,0); g2.clearRect(0,0,W,H); g2.fillStyle = '#05060a'; g2.fillRect(0,0,W,H);
   if (!DATA) return; const F = freeRect(), C = DATA.counts, n = C.length, max = Math.max(...C);
   const k = Math.min(1, (now - histStart)/4500), ease = 1 - Math.pow(1 - k, 3);
@@ -282,7 +282,7 @@ function tugState(t){ const P = Math.pow(tugA, 1.5), M = 2*Math.PI*t/P, E = kepE
   const lj = 2*Math.PI*t/PJ + Math.PI*.6; return { r, lam:nu, lj, P }; }
 function resetTug(){ tugT = 0; conj = []; lastRel = null; $('tn').textContent = '0'; }
 function drawTug(dtYears){
-  const dpr = Math.min(devicePixelRatio, 2), W = innerWidth, H = innerHeight; if (c2.width !== W*dpr || c2.height !== H*dpr){ c2.width = W*dpr; c2.height = H*dpr; }
+  const dpr = Math.min(devicePixelRatio, 2), W = innerWidth, H = innerHeight; if (c2.width !== (W*dpr|0) || c2.height !== (H*dpr|0)){ c2.width = W*dpr; c2.height = H*dpr; }
   g2.setTransform(dpr,0,0,dpr,0,0); g2.fillStyle = '#05060a'; g2.fillRect(0,0,W,H);
   const F = freeRect(), cx = F.x + F.w/2, cy = F.y + F.h/2, S = Math.min(F.w, F.h)/2/(AJ*1.08);
   // integrar en pasos pequeños para no saltarse conjunciones

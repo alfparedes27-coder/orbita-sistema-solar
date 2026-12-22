@@ -179,6 +179,7 @@ tr.go{cursor:pointer} tr.go:hover td{background:rgba(255,255,255,.04)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -820,8 +821,8 @@ function frame(now){
     const pS = oS.at(2*Math.PI*hrs/oS.Ph); stackM.position.copy(pS);
     stackM.lookAt(0,0,0); stackM.rotateX(-Math.PI/2);
     MS.mio.visible = !sep; MS.mosif.visible = !mosifOff;
-    lineCur.visible = !sep; lineCur.geometry.setFromPoints(st.stackOrb.pts(200));
-    lineMpoNow.visible = sep && simT < MPOORB; if (lineMpoNow.visible) lineMpoNow.geometry.setFromPoints(st.mpoOrb.pts(200));
+    lineCur.visible = !sep; moverLinea(lineCur.geometry, st.stackOrb.pts(200));
+    lineMpoNow.visible = sep && simT < MPOORB; if (lineMpoNow.visible) moverLinea(lineMpoNow.geometry, st.mpoOrb.pts(200));
     lineMpo.material.opacity = sep && simT >= MPOORB ? .85 : .3; lineMpo.material.transparent = true;
     lineMio.material.opacity = sep ? .8 : .3;
     // Mio sola

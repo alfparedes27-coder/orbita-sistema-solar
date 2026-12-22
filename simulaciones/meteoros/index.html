@@ -175,7 +175,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
-const D2R = Math.PI/180, J2000 = 2451545.0, AUKM = 149597870.7;
+const D2R = Math.PI/180, J2000 = 2451545.0;
 const nf = (x, d=1) => x.toFixed(d).replace('.', ',');
 const jdOf = (y,m,d,h=0) => Date.UTC(y,m-1,d,h)/86400000 + 2440587.5;
 const dateOf = jd => new Date((jd - 2440587.5)*86400000);
@@ -320,10 +320,12 @@ function project(alt, az, cx, cy, R){
   // mirando al norte: horizonte abajo, de oeste (izq.) a este (der.) pasando por el norte
   let d = ((az + 540) % 360) - 180; return [cx + d/100*R*1.25, cy + R*.62 - alt/90*R*1.35];
 }
+// un solo bucle a la vez: tocar dos veces la misma vista sumaba otro bucle y todo se dibujaba doble
+let cuadro = 0; const pide = f => { cancelAnimationFrame(cuadro); cuadro = requestAnimationFrame(f); };
 function drawSky(){
   const now = performance.now(), dt = Math.min(.1, (now - lastSky)/1000); lastSky = now;
   if (splay){ hour += dt/60*4; if (hour > 30) hour = 18; hourSl.value = hour; }   // 4 minutos de reloj por segundo
-  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio, 2); if (sky.width !== W*dpr){ sky.width = W*dpr; sky.height = H*dpr; }
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio, 2); if (sky.width !== (W*dpr|0) || sky.height !== (H*dpr|0)){ sky.width = W*dpr; sky.height = H*dpr; }
   sg.setTransform(dpr,0,0,dpr,0,0);
   const mob = W < 980, ctlB = $('ctl').getBoundingClientRect(), cardB = document.querySelector('.card').getBoundingClientRect();
   const x0 = mob ? 0 : ctlB.right, x1 = mob ? W : cardB.left, y0 = mob ? ctlB.bottom : 60, y1 = mob ? cardB.top : H;
@@ -381,7 +383,7 @@ function drawSky(){
   $('rate').innerHTML = !dark ? `Todavía hay luz del Sol (está a ${nf(sunAlt,0)}°). Espera a que oscurezca.` :
     ral <= 0 ? `El radiante está bajo el horizonte (${nf(ral,0)}°): todavía no se ven Gemínidas.` :
     `Radiante a <b>${nf(ral,0)}°</b> de altura. Con un cielo perfecto verías unas <b>${Math.round(rateH)}</b> por hora${moon && moon.alt > 0 ? ', pero la Luna aclara el cielo' : ''}. En una ciudad, muchas menos.`;
-  if (view === 'sky') requestAnimationFrame(drawSky);
+  if (view === 'sky') pide(drawSky);
 }
 
 /* ---------- Bucle 3D ---------- */
@@ -400,11 +402,11 @@ function step(){
   updateStreams(jd); updateUI();
   place(LBL.sun, new THREE.Vector3(0,.05,0)); place(LBL.earth, ep);
   for (const k of ['swift','halley','encke']) place(LBL[k], STREAM[k].mark.position);
-  controls.update(); renderer.render(scene, camera); requestAnimationFrame(step);
+  controls.update(); renderer.render(scene, camera); pide(step);
 }
 function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view===v));
   document.body.classList.toggle('sky-mode', v==='sky'); $('sky').hidden = v!=='sky'; $('gl').hidden = v==='sky'; labels.hidden = v==='sky';
-  if (v==='sky'){ lastSky = performance.now(); requestAnimationFrame(drawSky); if (tab==='que') showTab('rad'); } else { lastT = performance.now(); requestAnimationFrame(step); } }
+  if (v==='sky'){ lastSky = performance.now(); pide(drawSky); if (tab==='que') showTab('rad'); } else { lastT = performance.now(); pide(step); } }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
 
 /* ---------- Textos ---------- */
@@ -466,7 +468,7 @@ let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.sty
 
 window.__mt = { setJD: j => { jd = j; }, setView, setHour: h => { hour = h; }, pause: () => { spd = 0; splay = false; }, altaz, lst, skyJD, moonAltaz, earthPos };
 updateUI();
-if (location.hash === '#cielo') setView('sky'); else requestAnimationFrame(step);
+if (location.hash === '#cielo') setView('sky'); else pide(step);
 </script>
 </body>
 </html>

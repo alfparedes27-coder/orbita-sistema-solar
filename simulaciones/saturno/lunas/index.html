@@ -251,7 +251,6 @@ document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => setCam(b.
 camera.position.copy(CAMS.cerca[0]).multiplyScalar(innerWidth < 980 ? 1.5 : 1);
 
 // selección
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let downXY = null; canvas.addEventListener('pointerdown', e => downXY = [e.clientX, e.clientY]);
 canvas.addEventListener('pointerup', e => { if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
   // la luna visible más cercana en pantalla (en píxeles)
@@ -364,7 +363,6 @@ datos: () => `<h3>Datos y fuentes</h3>
 function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===k)); $('body').innerHTML = TXT[k](); $('body').scrollTop = 0; }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 showTab('enjambre');
-let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5200); }
 paint();
 window.__sl = { setCam, select, L, set year(v){ year = v; $('year').value = v; paint(); }, setCol(c){ document.querySelector(`[data-col="${c}"]`).click(); } };
 requestAnimationFrame(step);

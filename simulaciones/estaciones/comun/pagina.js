@@ -1,6 +1,7 @@
 // Página de las estaciones de un solo módulo (Saliut 1–7, Tiangong‑1 y 2): órbita histórica, interior recorrible, despegue y momentos.
 // Cada página define en su importmap: estacion/datos, estacion/modelo, estacion/interior, estacion/lanzamiento y estacion/escenas.
 import * as THREE from 'three';
+import { moverLinea, sombraPerezosa } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EST, LISTA, MODS, MOD, FLIGHTS, VEH, SITES, D, fdate } from 'estacion/datos';
@@ -26,7 +27,7 @@ const sky = makeSky(), ext = new THREE.Scene(), inn = new THREE.Scene();
     fragmentShader:'varying vec3 p; void main(){ float y = normalize(p).y; vec3 c = mix(vec3(.32,.45,.62), vec3(.0), smoothstep(-.25,.15,y)); gl_FragColor = vec4(c,1.); }' })));
   ext.environment = pmrem.fromScene(es, .02).texture; inn.environment = pmrem.fromScene(new RoomEnvironment(renderer), .04).texture; }
 const sun = new THREE.DirectionalLight(0xfff6ea, 3.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left:-24, right:24, top:24, bottom:-24, near:1, far:260 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; ext.add(sun, sun.target);
+Object.assign(sun.shadow.camera, { left:-24, right:24, top:24, bottom:-24, near:1, far:260 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; ext.add(sun, sun.target); sombraPerezosa(ext, sun, 3.5e-4);
 const earthShine = new THREE.HemisphereLight(0x000000, 0x5a7fb0, .5); ext.add(earthShine, new THREE.AmbientLight(0xffffff, .03));
 const innAmb = new THREE.HemisphereLight(0xf4f2ea, 0x7a8088, .32), head = new THREE.PointLight(0xfff4e6, 1.6, 6, 1.6); inn.add(innAmb, head);
 const modLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xf2f5ff, 3.2, 8, 1.5); inn.add(l); return l; });
@@ -73,7 +74,7 @@ function drawOrbitGlobe(){
   const pts = [], trk = [], P = orbit.periodMin()*60e3, nowG = satellite.gstime(new Date(simT));
   for (let k = -.5; k <= 1.0001; k += 1/240){ if (!orbit.at(new Date(simT + k*P))) continue; pts.push(orbit.r.clone().applyMatrix4(toG));
     trk.push(orbit.r.clone().applyAxisAngle(V(0,0,1), nowG - orbit.gmst).normalize().multiplyScalar(6393).applyMatrix4(toG)); }
-  orbitLine.geometry.setFromPoints(pts); trackLine.geometry.setFromPoints(trk); trackLine.computeLineDistances(); orbit.at(new Date(simT)); drawnAt = simT;
+  moverLinea(orbitLine.geometry, pts); moverLinea(trackLine.geometry, trk, true); orbit.at(new Date(simT)); drawnAt = simT;
 }
 
 // ---------- modos ----------

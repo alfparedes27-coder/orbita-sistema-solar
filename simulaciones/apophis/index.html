@@ -331,7 +331,7 @@ function drawMap(){
   c.strokeStyle = 'rgba(255,255,255,.25)'; c.strokeRect(b.x, b.y, b.w, b.h);
 }
 function cityCard(){
-  const [nm, la, lo] = CITIES[city]; let best = null, firstUp = null;
+  const [nm, la, lo] = CITIES[city]; let best = null;
   const rows = [];
   for (let t = -10 * 3600; t <= 10 * 3600; t += 300){ const ms = TP + t * 1000, v = seen(ms, la, lo); rows.push([t, v]); if (v.alt > 5 && v.salt < -6 && (!best || v.mag < best.v.mag)) best = { t, v }; }
   let verd;

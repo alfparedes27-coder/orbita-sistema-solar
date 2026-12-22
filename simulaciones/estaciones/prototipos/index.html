@@ -125,6 +125,7 @@ body.cine .hud{display:none}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { sombraPerezosa } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { PROTOS, PROTO, VEH, SITES, fdate } from './datos.js';
@@ -144,7 +145,7 @@ const sky = makeSky(), ext = new THREE.Scene(), inn = new THREE.Scene();
 { const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side:THREE.BackSide, vertexShader:'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader:'varying vec3 p; void main(){ float y = normalize(p).y; vec3 c = mix(vec3(.32,.45,.62), vec3(.0), smoothstep(-.25,.15,y)); gl_FragColor = vec4(c,1.); }' }))); ext.environment = pmrem.fromScene(es, .02).texture; }
 inn.environment = pmrem.fromScene(new RoomEnvironment(renderer), .04).texture;
-const sun = new THREE.DirectionalLight(0xfff6ea, 3.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0003; sun.shadow.normalBias = .02; ext.add(sun, sun.target);
+const sun = new THREE.DirectionalLight(0xfff6ea, 3.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0003; sun.shadow.normalBias = .02; ext.add(sun, sun.target); sombraPerezosa(ext, sun, 3.5e-4);
 const earthShine = new THREE.HemisphereLight(0x000000, 0x5a7fb0, .5); ext.add(earthShine, new THREE.AmbientLight(0xffffff, .05));
 const cam = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, .05, 2000), ctl = new OrbitControls(cam, canvasEl); ctl.enableDamping = true; ctl.dampingFactor = .08;
 const gcam = sky.cam, gctl = new OrbitControls(gcam, canvasEl); gctl.enableDamping = true; gctl.minDistance = 8000; gctl.maxDistance = 90000; gctl.enabled = false;

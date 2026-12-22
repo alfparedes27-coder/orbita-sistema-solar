@@ -166,6 +166,7 @@ button{font-family:var(--f-body)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { sombraPerezosa } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -197,7 +198,7 @@ controls.target.set(0,1.2,0);
 scene.add(new THREE.HemisphereLight(0x9fb4d8,0x0b0d12,.35));
 const key=new THREE.SpotLight(0xfff3e2,70,12,.42,.65,1.6);
 key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-.0002; key.shadow.normalBias=.02; key.shadow.camera.near=1; key.shadow.camera.far=12;
-scene.add(key,key.target);
+scene.add(key,key.target); sombraPerezosa(scene,key);
 const rim=new THREE.SpotLight(0x9cc6ff,40,10,.5,.8,1.6); scene.add(rim,rim.target);
 const fill=new THREE.PointLight(0xffe0c0,3,6,2); scene.add(fill);
 

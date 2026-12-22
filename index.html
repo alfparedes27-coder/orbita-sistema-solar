@@ -10,6 +10,14 @@
 <body>
 <title>Órbita Sistema Solar 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<!-- three.js y los datos se piden a la vez que la página, no uno después de otro. El mapa de importación va ANTES de la precarga: sin él, «three» no se puede resolver -->
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js">
+<script>const pide = n => fetch('datos/' + n + '.json').then(r => { if (!r.ok) throw new Error('No se pudo cargar ' + n); return r.json(); });
+const PEDIDOS = location.protocol === 'file:' ? {} : { efemerides:pide('efemerides'), cielo:pide('cielo') };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -395,10 +403,6 @@ button{cursor:pointer}
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script>/* Abierto como archivo local (doble clic) no se pueden pedir archivos: se carga una copia incrustada de datos y texturas. */
 if (location.protocol === 'file:') document.write('<script src="datos/incrustado.js"><\/script>');</script>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
-
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -483,12 +487,7 @@ function orbitCurve(a, e, i, om, w, rmax = 1e9, n = 720){
   return pts;
 }
 
-// propagación de dos cuerpos con variables universales (válida para elipse e hipérbola)
-function stumpff(z){
-  if (z > 1e-8){ const s=Math.sqrt(z); return [(1-Math.cos(s))/z, (s-Math.sin(s))/(s*s*s)]; }
-  if (z < -1e-8){ const s=Math.sqrt(-z); return [(Math.cosh(s)-1)/(-z), (Math.sinh(s)-s)/(s*s*s)]; }
-  return [0.5 - z/24, 1/6 - z/120];
-}
+// propagación de dos cuerpos (elipse e hipérbola)
 function propagate(r0, v0, dt){
   // vector de estado → elementos orbitales → Kepler (robusto para órbitas muy excéntricas y varias vueltas)
   const R0 = V.len(r0), v2 = V.dot(v0, v0), h = V.cross(r0, v0);
@@ -536,7 +535,7 @@ function sampleState(d, t){
    ========================================================================= */
 // Datos externos: en la web se descargan aparte (y se guardan en caché); en local vienen de datos/incrustado.js
 const EMBED = window.ORBITA_EMBED || null;
-async function getJSON(name){ if (EMBED) return EMBED[name]; const r = await fetch('datos/' + name + '.json'); if (!r.ok) throw new Error('No se pudo cargar ' + name); return r.json(); }
+const getJSON = async name => EMBED ? EMBED[name] : PEDIDOS[name] || pide(name);
 const TEX_DIR = 'simulaciones/tex/';
 let EPH, SKY;
 try { [EPH, SKY] = await Promise.all([getJSON('efemerides'), getJSON('cielo')]); }
@@ -942,8 +941,9 @@ function orbitPhasePos(b, t){
   rel = V.mul(rel, (S.real ? rkm/AU_KM : dispR(P)*1.35*Math.sqrt(rkm/P.R))/rkm);
   return V.add(Pp, rel);
 }
+const L2_ARRIVE = jdISO('2022-01-24T19:00:00Z');   // el James Webb llega a L2
 function jwstState(b, t){
-  const E = earthPos(t), u = V.norm(E), arrive = jdISO('2022-01-24T19:00:00Z');
+  const E = earthPos(t), u = V.norm(E), arrive = L2_ARRIVE;
   const side = V.norm(V.cross([0,0,1], u)), ph = TAU*(t - arrive)/180;
   let rel = V.add(V.mul(u, 1.5e6), V.add(V.mul(side, Math.cos(ph)*8e5), [0,0,Math.sin(ph)*5e5]));     // km, halo ilustrativo
   const f = Math.min(1, Math.max(0, (t - b.launch)/(arrive - b.launch)));
@@ -1125,9 +1125,8 @@ void main(){
     float cl = smoothstep(.08,.62, fbm(P*2.6 + vec3(uTime*.0035,0.,uTime*.002)) + .18*sin(lat*6.));
     col = mix(col, vec3(.97), cl*.82);
     spec = (1.-land)*(1.-cl);
-    float city = land*(1.-cl)*smoothstep(.55,.95, snoise(P*90.)*.5+.5)*smoothstep(.15,.9, snoise(P*7.)*.5+.5)*(1.-smoothstep(1.05,1.3,abs(lat)));
-    night = city;
     if (uHasNight > .5) night = pow(texture2D(uNightMap, uv).r, 1.3)*(1. - cl*.75)*1.5;   // luces reales de las ciudades
+    else night = land*(1.-cl)*smoothstep(.55,.95, snoise(P*90.)*.5+.5)*smoothstep(.15,.9, snoise(P*7.)*.5+.5)*(1.-smoothstep(1.05,1.3,abs(lat)));
   } else if (uType == 2 && uHasSurf > .5){ // gigante gaseoso con mapa real
     vec2 uv = vec2(lon/6.2831853 + .5, lat/3.1415927 + .5);
     col = texture2D(uSurf, uv).rgb*1.06;
@@ -1143,7 +1142,12 @@ void main(){
     }
     if (uFeat == 10){ vec2 d = vec2((lon + .6)*cos(lat)/.12, (lat + .38)/.06); float s=1.-smoothstep(.5,1.,length(d)); col = mix(col, vec3(.06,.12,.35), s*.8); }
   } else { // rocoso / helado
-    float n = fbm(Q*uFreq); float n2 = snoise(Q*uFreq*5.)*.5+.5;
+    float n2 = snoise(Q*uFreq*5.)*.5+.5;
+    if (uHasSurf > .5){ // mapa real (Marte: 0° E en el borde izquierdo; Luna: cara visible al centro), con grano fino para que no se vea liso de cerca
+      vec2 uv = vec2(uFeat == 1 ? fract(lon/6.2831853) : lon/6.2831853 + .5, lat/3.1415927 + .5);
+      col = texture2D(uSurf, uv).rgb*(.93 + .14*n2)*(uFeat == 1 ? 1.08 : uFeat == 4 ? .92 : 1.12);
+    } else { // superficie procedural, mientras llega el mapa
+    float n = fbm(Q*uFreq);
     col = mix(uC1, uC2, smoothstep(-.45,.45,n));
     col = mix(col, uC3, smoothstep(.62,.95,n2)*.45);
     float cr = smoothstep(.72,.78, snoise(Q*uFreq*9.)*.5+.5); col *= 1. - cr*.18;
@@ -1157,9 +1161,6 @@ void main(){
     if (uFeat == 8){ col = mix(uC1, uC2, smoothstep(-.3,.3,P.y*.3 + n*.15)); }
     if (uFeat == 9){ col = mix(col, vec3(.45,.2,.12), smoothstep(1.,1.35,lat)*.8); }
     if (uFeat == 11){ vec2 d = vec2((lon-.9)*cos(lat), lat-.35); col = mix(col, vec3(1.), (1.-smoothstep(.015,.04,length(d)))*.9); }
-    if (uHasSurf > .5){ // mapa real (Marte: 0° E en el borde izquierdo; Luna: cara visible al centro), con grano fino para que no se vea liso de cerca
-      vec2 uv = vec2(uFeat == 1 ? fract(lon/6.2831853) : lon/6.2831853 + .5, lat/3.1415927 + .5);
-      col = texture2D(uSurf, uv).rgb*(.93 + .14*n2)*(uFeat == 1 ? 1.08 : uFeat == 4 ? .92 : 1.12);
     }
   }
   float dl = dot(N, Ld);
@@ -1524,7 +1525,7 @@ irrLegend.innerHTML = `<b>Las ${irr.length + 8} lunas de Júpiter</b><small>8 re
   Object.entries(IRR_FAM).map(([k, f]) => `<span title="${f.d}"><i style="background:${f.c}"></i>${f.name} <em>${irr.filter(m => m.fam === k).length}</em></span>`).join('') + `</div>`;
 document.body.appendChild(irrLegend);
 const irrTip = document.createElement('div'); irrTip.id = 'irr-tip'; document.body.appendChild(irrTip);
-const irrNear = () => st.mode !== 'sky' && S.moons && st.focus && (st.focus.id === 'jupiter' || (st.focus.parentBody && st.focus.parentBody.id === 'jupiter'));
+const irrNear = () => st.mode !== 'sky' && S.moons && (st.focus?.id === 'jupiter' || st.focus?.parentBody?.id === 'jupiter');   // siempre true/false: con undefined, classList.toggle alterna en cada cuadro
 function updateIrregulars(t, O){
   const on = !!(irrNear() && byId.jupiter.pos);
   irrGroup.visible = on; irrLegend.classList.toggle('on', on);
@@ -1617,7 +1618,6 @@ const consLines = (function(){
   const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:'#5f7fb8', transparent:true, opacity:.55, depthTest:false, depthWrite:false}));
   l.renderOrder = -9; l.frustumCulled = false; l.visible = false; skyGroup.add(l); return l;
 })();
-window.__stars = skyGroup;
 
 // cinturones con Kepler en la GPU
 const beltUniforms = { uT:{value:0}, uOrigin:{value:new THREE.Vector3()} };
@@ -1849,7 +1849,7 @@ const mkGeo = new THREE.BufferGeometry();
 mkGeo.setAttribute('position', new THREE.BufferAttribute(mkPos,3)); mkGeo.setAttribute('color', new THREE.BufferAttribute(mkCol,4)); mkGeo.setAttribute('size', new THREE.BufferAttribute(mkSize,1));
 const markers = new THREE.Points(mkGeo, new THREE.ShaderMaterial({ transparent:true, depthTest:false, depthWrite:false,
   vertexShader:`attribute vec4 color; attribute float size; varying vec4 vC; void main(){ vC=color; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_PointSize=size; }`,
-  fragmentShader:`varying vec4 vC; void main(){ float d=length(gl_PointCoord-.5); float core=smoothstep(.5,.28,d); float ring=smoothstep(.5,.42,d)-smoothstep(.36,.28,d); gl_FragColor=vec4(vC.rgb, (core*.85+ring*.0)*vC.a); }` }));
+  fragmentShader:`varying vec4 vC; void main(){ float d=length(gl_PointCoord-.5); float core=smoothstep(.5,.28,d); gl_FragColor=vec4(vC.rgb, core*.85*vC.a); }` }));
 markers.frustumCulled = false; markers.renderOrder = 10; scene.add(markers);
 const MK_SIZE = {star:16, planet:8, dwarf:6, moon:5, comet:6, interstellar:7, asteroid:5, craft:8, sat:5, nstar:9};
 bodies.forEach((b,i)=>{ const c = new THREE.Color(b.color); mkCol.set([c.r,c.g,c.b,1], i*4); mkSize[i] = (MK_SIZE[b.kind]||5)*DPR; });
@@ -1865,7 +1865,6 @@ const st = {
   jd: jdOf(new Date()), playing: !matchMedia('(prefers-reduced-motion: reduce)').matches, dir:1, speed:5,
   focus: byId.sol, sel: null, from:null, fromT:1, distFrom:0, distTo:0, origin:[0,0,0]
 };
-const originOf = () => st.origin;
 function focusPos(b){ return b.pos || [0,0,0]; }
 function viewDistFor(b){
   if (b.kind==='star') return S.real ? 0.05 : 1.2;
@@ -1995,11 +1994,50 @@ function animBinary(b){
     extraRAF = requestAnimationFrame(draw);
   })(t0);
 }
+// simulaciones que se abren desde la ficha: [cuerpos, carpeta, icono, categoría, título, descripción]. «@» = nombre del cuerpo
+const SIM_TILES = [
+  ['luna', 'simulaciones/puerto-espacial-guayaquil/', '<path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/>', 'Simulación · física real', 'Viaje a la Luna desde Guayaquil', 'Falcon Heavy desde Puerto Santa Ana hasta la órbita lunar'],
+  ['iss', 'simulaciones/estaciones/iss/', '<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/>', 'Simulación 3D · órbita real', 'La estación por dentro y por fuera', 'Dónde está ahora, recorrido por sus 18 módulos y el armado con el despegue de cada pieza'],
+  ['tiangong', 'simulaciones/estaciones/tiangong/', '<path d="M4 12h16M12 12v8M6 8v8M18 8v8"/><circle cx="12" cy="12" r="2"/>', 'Simulación 3D · órbita real', 'Tiangong por dentro y por fuera', 'Dónde está ahora, recorrido por sus módulos y el armado con cada Larga Marcha'],
+  ['sgra', 'simulaciones/centro-galactico/', '<circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="5" ry="9" transform="rotate(35 12 12)"/>', 'Simulación 3D · órbitas reales', 'Viaje al centro de la galaxia', 'El enjambre de agujeros negros, las estrellas S y la sombra que fotografió el EHT'],
+  ['sol', 'simulaciones/sol/', '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>', 'Simulación 3D · datos reales', 'El Sol activo', 'Manchas y rotación, el ciclo de 11 años desde 1700, una tormenta solar con auroras y el viaje de Parker'],
+  ['parker', 'simulaciones/sol/#parker', '<circle cx="12" cy="12" r="3.5"/><ellipse cx="13.5" cy="12" rx="9" ry="5"/><path d="M20.5 9.5l1.5-1.5"/>', 'Simulación 3D · trayectoria de JPL', 'El viaje de Parker al Sol', 'Los 7 sobrevuelos de Venus, el récord del 24 dic 2024 y el Sol visto desde la nave'],
+  ['venus', 'simulaciones/venus/', '<circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="2 3"/><path d="M18 6.5c-2 3.5-3.5 6-6.5 11.4"/>', 'Simulación 3D · órbitas reales', 'Rumbo a Venus: las Venera y las Vega', 'Los cohetes desde Baikonur, las naves en 3D y la órbita que siguió cada una'],
+  ['saturno', 'simulaciones/saturno/', '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-18 12 12)"/><path d="M10 9.6h4l1.2 2.4-1.2 2.4h-4L8.8 12z"/>', 'Simulación 3D · datos reales', 'Los anillos y el hexágono', 'Huecos y lunas pastoras, el hexágono del polo norte y cómo se ven los anillos desde la Tierra'],
+  ['mercurio', 'simulaciones/mercurio/', '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><path d="M12 7v-4"/>', 'Simulación 3D · nave real', 'BepiColombo llega a Mercurio', 'La nave de Europa y Japón, sus 9 sobrevuelos y por qué hay que frenar para llegar'],
+  ['mercurio sol', 'simulaciones/mercurio/transitos/', '<circle cx="12" cy="12" r="9"/><path d="M4 15l16-6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>', 'Simulación · posiciones reales', 'Mercurio delante del Sol', 'Los tránsitos de 1990 a 2130, cuáles se ven desde Guayaquil y por qué solo en mayo y noviembre'],
+  ['pluton neptuno', 'simulaciones/pluton/resonancia/', '<circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="7"/><ellipse cx="13.5" cy="12" rx="10" ry="7.5"/>', 'Simulación · posiciones reales', 'El baile de Plutón y Neptuno', 'Sus órbitas se cruzan pero nunca chocan: la resonancia 3:2 de 1500 a 3000'],
+  ['tierra luna marte mercurio venus jupiter saturno urano neptuno pluton ceres titan europa io ganimedes calisto encelado triton sol', 'simulaciones/peso/#@', '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/><path d="M12 13l2 2"/>', 'Simulación · gravedad real', '¿Cuánto pesarías aquí?', 'Tu peso y tu salto en 22 mundos, del Sol al asteroide Bennu'],
+  ['venus', 'simulaciones/venus/magellan/', '<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4"/><path d="M4 8l4 2"/>', 'Simulación 3D · mapa real', 'El radar que vio el suelo de Venus', 'Magellan pinta el mapa franja por franja (1990–1992), el primer aerofrenado y su modelo 3D'],
+  ['jupiter', 'simulaciones/jupiter/mancha-roja/', '<ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/>', 'Simulación · medidas reales', 'La Gran Mancha Roja se encoge', 'De 41 000 km a 14 000 km: su tamaño frente a la Tierra, sus vientos y su profundidad'],
+  ['titan saturno', 'simulaciones/titan/dragonfly/', '<path d="M5 5l14 14M19 5L5 19"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>', 'Simulación 3D · misión futura', 'Dragonfly, un dron en Titán', 'El octocóptero que llegará en 2034 y por qué volar allí cuesta 40 veces menos'],
+  ['urano', 'simulaciones/urano/', '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="3" ry="10"/><path d="M3 12h3"/>', 'Simulación 3D · física real', 'El planeta acostado', 'Las estaciones de Urano: 42 años de Sol y 42 a oscuras en cada polo'],
+  ['neptuno', 'simulaciones/neptuno/', '<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M19 5l-3 3"/>', 'Simulación · gravedad real', 'Encuentra Neptuno como Le Verrier', 'El error de Urano, el planeta X y el cielo de Berlín del 23 sep 1846'],
+  ['jupiter', 'simulaciones/jupiter/galileo/', '<circle cx="12" cy="9" r="3"/><path d="M12 12v9"/><path d="M5 21h14"/><path d="M8 17h8"/>', 'Simulación 3D · datos de la sonda', 'Caída en Júpiter con la sonda Galileo', 'Entrada a 47,4 km/s, paracaídas y 61 minutos entre nubes hasta 22 bar (7 dic 1995)'],
+  ['saturno', 'simulaciones/saturno/lunas/', '<circle cx="12" cy="12" r="3"/><circle cx="4" cy="8" r="1"/><circle cx="19" cy="6" r="1"/><circle cx="18" cy="18" r="1"/><circle cx="6" cy="19" r="1"/>', 'Simulación 3D · 293 órbitas', 'El enjambre de lunas de Saturno', 'Las regulares, las que giran al revés y cómo creció la cuenta desde 1655'],
+  ['encelado saturno', 'simulaciones/saturno/encelado/', '<circle cx="12" cy="8" r="5"/><path d="M9 14l-2 7M12 14v7M15 14l2 7"/>', 'Simulación 3D · física real', 'Los géiseres de Encélado', 'Chorros de agua del polo sur, mareas de Saturno y el paso de Cassini a 49 km'],
+  ['ceres jupiter', 'simulaciones/cinturon/', '<path d="M3 20V12M7 20V6M11 20v-4M15 20V8M19 20v-9"/>', 'Simulación · 870 000 asteroides reales', 'Los huecos de Kirkwood', 'Júpiter vacía franjas del cinturón de asteroides'],
+  ['titan', 'simulaciones/titan/', '<circle cx="12" cy="15" r="3"/><path d="M5 9a7 7 0 0 1 14 0z"/><path d="M5 9l7 6 7-6"/>', 'Simulación 3D · datos de la misión', 'Aterriza en Titán como Huygens', 'La entrada, los paracaídas y el suelo de guijarros de hielo (14 ene 2005)'],
+  ['venus', 'simulaciones/venus/dia/', '<circle cx="12" cy="12" r="6"/><path d="M18 6.5a8.5 8.5 0 0 0-12 0"/><path d="M6 4.5v2h2"/>', 'Simulación 3D · física real', 'El día más largo que el año', 'Venus gira al revés: el Sol sale por el oeste cada 116,75 días'],
+  ['neptuno triton voyager2', 'simulaciones/neptuno/triton/', '<circle cx="9" cy="14" r="6"/><circle cx="19" cy="6" r="2"/><path d="M13 9l4-2"/>', 'Simulación 3D · trayectoria real', 'Voyager 2 en Neptuno y Tritón', 'El paso a 4 950 km de las nubes y los géiseres de Tritón (25 ago 1989)'],
+  ['neptuno', 'simulaciones/neptuno/arcos/', '<circle cx="12" cy="12" r="4"/><path d="M3 12a9 4 0 0 0 6 3.8"/><path d="M15 15.8A9 4 0 0 0 21 12"/>', 'Simulación 3D · datos reales', 'Anillos que no son anillos', 'Los arcos del anillo Adams, el misterio de Galatea y el arco nuevo Sincerity (2026)'],
+  ['urano', 'simulaciones/urano/anillos/', '<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4"/>', 'Simulación · geometría real', 'Así se descubrieron los anillos de Urano', 'Una estrella parpadea antes de esconderse tras Urano (10 mar 1977)'],
+  ['ceres', 'simulaciones/cinturon/dawn/', '<circle cx="6" cy="16" r="3"/><circle cx="18" cy="8" r="4"/><path d="M8 13c2-4 5-6 7-6"/>', 'Simulación 3D · datos de la misión', 'Dawn en Vesta y Ceres', 'El motor de iones y las órbitas reales alrededor de dos asteroides'],
+  ['venus', 'simulaciones/venus/venera13/', '<circle cx="12" cy="10" r="4"/><path d="M5 20h14M7 20l2-6M17 20l-2-6"/>', 'Simulación 3D · datos de la misión', 'Venera 13: 127 minutos en Venus', 'Las primeras fotos en color del suelo de Venus y su taladro (1 mar 1982)'],
+  ['swifttuttle encke halley tierra', 'simulaciones/meteoros/', '<path d="M4 4l9 9"/><path d="M9 3l6 6"/><circle cx="17" cy="17" r="3"/>', 'Simulación 3D · lluvias de meteoros', '¿De dónde salen las estrellas fugaces?', 'Corrientes de polvo de los cometas y las Gemínidas desde Guayaquil'],
+  ['clipper', 'simulaciones/europa-clipper/', '<circle cx="9" cy="14" r="4"/><path d="M3 4c6 0 13 3 18 12"/><path d="M21 16l-3 .5M21 16l-.5-3"/>', 'Simulación · física real', 'Róbale velocidad a un planeta', 'El paso de Europa Clipper junto a la Tierra (3 dic 2026)'],
+  ['apophis', 'simulaciones/apophis/', '<circle cx="12" cy="12" r="4"/><path d="M3 20C8 15 9 9 20 4"/><circle cx="17" cy="6" r="1.6"/>', 'Simulación 3D · trayectoria de JPL', 'Apophis pasa junto a la Tierra', '13 abr 2029: más cerca que los satélites, desde dónde se verá, cómo cambia su órbita y su regreso en 2036'],
+  ['apophis', 'simulaciones/asteroides/', '<circle cx="14" cy="13" r="5"/><circle cx="6" cy="7" r="1.6"/><path d="M3 21l6-6"/>', 'Simulación 3D · defensa planetaria', 'Desvía un asteroide: DART y Hera', 'Pilota el choque contra Dimorphos y mira cómo su vuelta se acorta 33 minutos'],
+];
+const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+const simTile = (path, ico, k, t, d, css = ' style="margin:6px 0 0;text-decoration:none;color:inherit"') => `<a class="vtile" href="${SIM_BASE + path}" target="${SIM_TARGET}" rel="noopener"${css}>
+      <span class="vplay" aria-hidden="true">${ICO}${ico}</svg></span>
+      <span class="vtxt"><span class="vk">${k}</span><b>${t}</b><span>${d}</span></span></a>`;
 function select(b){
   st.sel = b; $('card').hidden = !b;
   bodies.forEach(x=>x.label.classList.toggle('sel', x===b));
   if (!b){ cancelAnimationFrame(extraRAF); return; }
-  $('c-kind').textContent = (b.id==='sgra' ? 'Centro galáctico' : b.tipo==='pulsar' ? 'Púlsar · estrella de neutrones' : b.tipo==='bh' ? 'Agujero negro' : KIND_LABEL[b.kind]) + (b.parentBody ? (b.parentBody.id==='tierra' ? ' de la Tierra' : ' de ' + b.parentBody.name) : '');
+  $('c-kind').textContent = (b.id==='sgra' ? 'Centro galáctico' : b.tipo==='pulsar' ? 'Púlsar · estrella de neutrones' : b.tipo==='bh' ? 'Agujero negro' : b.model==='l2' ? 'Telescopio espacial · posición aproximada' : KIND_LABEL[b.kind]) + (b.parentBody ? (b.parentBody.id==='tierra' ? ' de la Tierra' : ' de ' + b.parentBody.name) : '');
   $('c-name').textContent = b.name;
   $('c-fact').textContent = b.fact || '';
   cardExtra(b);
@@ -2014,102 +2052,7 @@ function select(b){
   if (b.id==='tierra') acts.push(`<button type="button" class="vtile" id="c-sims" style="margin:6px 0 0">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg></span>
       <span class="vtxt"><span class="vk">Simulaciones · física real</span><b>Simulaciones en la Tierra</b><span>Abre el mapa de América y elige un país · ${simCount()} disponible${simCount()===1?'':'s'}</span></span></button>`);
-  if (b.id==='luna') acts.push(`<a class="vtile" href="${simHref(SIMS.ecuador[0])}" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · física real</span><b>Viaje a la Luna desde Guayaquil</b><span>Falcon Heavy desde Puerto Santa Ana hasta la órbita lunar</span></span></a>`);
-  if (b.id==='iss') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/iss/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · órbita real</span><b>La estación por dentro y por fuera</b><span>Dónde está ahora, recorrido por sus 18 módulos y el armado con el despegue de cada pieza</span></span></a>`);
-  if (b.id==='tiangong') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/tiangong/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 12v8M6 8v8M18 8v8"/><circle cx="12" cy="12" r="2"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · órbita real</span><b>Tiangong por dentro y por fuera</b><span>Dónde está ahora, recorrido por sus módulos y el armado con cada Larga Marcha</span></span></a>`);
-  if (b.id==='sgra') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/centro-galactico/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="5" ry="9" transform="rotate(35 12 12)"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · órbitas reales</span><b>Viaje al centro de la galaxia</b><span>El enjambre de agujeros negros, las estrellas S y la sombra que fotografió el EHT</span></span></a>`);
-  if (b.id==='sol') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/sol/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · datos reales</span><b>El Sol activo</b><span>Manchas y rotación, el ciclo de 11 años desde 1700, una tormenta solar con auroras y el viaje de Parker</span></span></a>`);
-  if (b.id==='parker') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/sol/#parker" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><ellipse cx="13.5" cy="12" rx="9" ry="5"/><path d="M20.5 9.5l1.5-1.5"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · trayectoria de JPL</span><b>El viaje de Parker al Sol</b><span>Los 7 sobrevuelos de Venus, el récord del 24 dic 2024 y el Sol visto desde la nave</span></span></a>`);
-  if (b.id==='venus') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/venus/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="2 3"/><path d="M18 6.5c-2 3.5-3.5 6-6.5 11.4"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · órbitas reales</span><b>Rumbo a Venus: las Venera y las Vega</b><span>Los cohetes desde Baikonur, las naves en 3D y la órbita que siguió cada una</span></span></a>`);
-  if (b.id==='saturno') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/saturno/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-18 12 12)"/><path d="M10 9.6h4l1.2 2.4-1.2 2.4h-4L8.8 12z"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · datos reales</span><b>Los anillos y el hexágono</b><span>Huecos y lunas pastoras, el hexágono del polo norte y cómo se ven los anillos desde la Tierra</span></span></a>`);
-  if (b.id==='mercurio') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/mercurio/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><path d="M12 7v-4"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · nave real</span><b>BepiColombo llega a Mercurio</b><span>La nave de Europa y Japón, sus 9 sobrevuelos y por qué hay que frenar para llegar</span></span></a>`);
-  if (b.id==='mercurio' || b.id==='sol') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/mercurio/transitos/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M4 15l16-6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · posiciones reales</span><b>Mercurio delante del Sol</b><span>Los tránsitos de 1990 a 2130, cuáles se ven desde Guayaquil y por qué solo en mayo y noviembre</span></span></a>`);
-  if (b.id==='pluton' || b.id==='neptuno') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/pluton/resonancia/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="7"/><ellipse cx="13.5" cy="12" rx="10" ry="7.5"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · posiciones reales</span><b>El baile de Plutón y Neptuno</b><span>Sus órbitas se cruzan pero nunca chocan: la resonancia 3:2 de 1500 a 3000</span></span></a>`);
-  if (['tierra','luna','marte','mercurio','venus','jupiter','saturno','urano','neptuno','pluton','ceres','titan','europa','io','ganimedes','calisto','encelado','triton','sol'].includes(b.id)) acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/peso/#${encodeURIComponent(b.name.toLowerCase())}" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/><path d="M12 13l2 2"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · gravedad real</span><b>¿Cuánto pesarías aquí?</b><span>Tu peso y tu salto en 22 mundos, del Sol al asteroide Bennu</span></span></a>`);
-  if (b.id==='venus') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/venus/magellan/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4"/><path d="M4 8l4 2"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · mapa real</span><b>El radar que vio el suelo de Venus</b><span>Magellan pinta el mapa franja por franja (1990–1992), el primer aerofrenado y su modelo 3D</span></span></a>`);
-  if (b.id==='jupiter') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/jupiter/mancha-roja/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · medidas reales</span><b>La Gran Mancha Roja se encoge</b><span>De 41 000 km a 14 000 km: su tamaño frente a la Tierra, sus vientos y su profundidad</span></span></a>`);
-  if (b.id==='titan' || b.id==='saturno') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/titan/dragonfly/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · misión futura</span><b>Dragonfly, un dron en Titán</b><span>El octocóptero que llegará en 2034 y por qué volar allí cuesta 40 veces menos</span></span></a>`);
-  if (b.id==='urano') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/urano/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="3" ry="10"/><path d="M3 12h3"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · física real</span><b>El planeta acostado</b><span>Las estaciones de Urano: 42 años de Sol y 42 a oscuras en cada polo</span></span></a>`);
-  if (b.id==='neptuno') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/neptuno/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M19 5l-3 3"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · gravedad real</span><b>Encuentra Neptuno como Le Verrier</b><span>El error de Urano, el planeta X y el cielo de Berlín del 23 sep 1846</span></span></a>`);
-  if (b.id==='jupiter') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/jupiter/galileo/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3"/><path d="M12 12v9"/><path d="M5 21h14"/><path d="M8 17h8"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · datos de la sonda</span><b>Caída en Júpiter con la sonda Galileo</b><span>Entrada a 47,4 km/s, paracaídas y 61 minutos entre nubes hasta 22 bar (7 dic 1995)</span></span></a>`);
-  if (b.id==='saturno') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/saturno/lunas/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="8" r="1"/><circle cx="19" cy="6" r="1"/><circle cx="18" cy="18" r="1"/><circle cx="6" cy="19" r="1"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · 293 órbitas</span><b>El enjambre de lunas de Saturno</b><span>Las regulares, las que giran al revés y cómo creció la cuenta desde 1655</span></span></a>`);
-  if (b.id==='encelado' || b.id==='saturno') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/saturno/encelado/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M9 14l-2 7M12 14v7M15 14l2 7"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · física real</span><b>Los géiseres de Encélado</b><span>Chorros de agua del polo sur, mareas de Saturno y el paso de Cassini a 49 km</span></span></a>`);
-  if (b.id==='ceres' || b.id==='jupiter') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/cinturon/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V12M7 20V6M11 20v-4M15 20V8M19 20v-9"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · 870 000 asteroides reales</span><b>Los huecos de Kirkwood</b><span>Júpiter vacía franjas del cinturón de asteroides</span></span></a>`);
-  if (b.id==='titan') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/titan/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="3"/><path d="M5 9a7 7 0 0 1 14 0z"/><path d="M5 9l7 6 7-6"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · datos de la misión</span><b>Aterriza en Titán como Huygens</b><span>La entrada, los paracaídas y el suelo de guijarros de hielo (14 ene 2005)</span></span></a>`);
-  if (b.id==='venus') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/venus/dia/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M18 6.5a8.5 8.5 0 0 0-12 0"/><path d="M6 4.5v2h2"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · física real</span><b>El día más largo que el año</b><span>Venus gira al revés: el Sol sale por el oeste cada 116,75 días</span></span></a>`);
-  if (['neptuno','triton','voyager2'].includes(b.id)) acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/neptuno/triton/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14" r="6"/><circle cx="19" cy="6" r="2"/><path d="M13 9l4-2"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · trayectoria real</span><b>Voyager 2 en Neptuno y Tritón</b><span>El paso a 4 950 km de las nubes y los géiseres de Tritón (25 ago 1989)</span></span></a>`);
-  if (b.id==='neptuno') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/neptuno/arcos/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M3 12a9 4 0 0 0 6 3.8"/><path d="M15 15.8A9 4 0 0 0 21 12"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · datos reales</span><b>Anillos que no son anillos</b><span>Los arcos del anillo Adams, el misterio de Galatea y el arco nuevo Sincerity (2026)</span></span></a>`);
-  if (b.id==='urano') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/urano/anillos/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · geometría real</span><b>Así se descubrieron los anillos de Urano</b><span>Una estrella parpadea antes de esconderse tras Urano (10 mar 1977)</span></span></a>`);
-  if (b.id==='ceres') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/cinturon/dawn/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3"/><circle cx="18" cy="8" r="4"/><path d="M8 13c2-4 5-6 7-6"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · datos de la misión</span><b>Dawn en Vesta y Ceres</b><span>El motor de iones y las órbitas reales alrededor de dos asteroides</span></span></a>`);
-  if (b.id==='venus') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/venus/venera13/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="4"/><path d="M5 20h14M7 20l2-6M17 20l-2-6"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · datos de la misión</span><b>Venera 13: 127 minutos en Venus</b><span>Las primeras fotos en color del suelo de Venus y su taladro (1 mar 1982)</span></span></a>`);
-  if (['swifttuttle','encke','halley','tierra'].includes(b.id)) acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/meteoros/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9"/><path d="M9 3l6 6"/><circle cx="17" cy="17" r="3"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · lluvias de meteoros</span><b>¿De dónde salen las estrellas fugaces?</b><span>Corrientes de polvo de los cometas y las Gemínidas desde Guayaquil</span></span></a>`);
-  if (b.id==='clipper') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/europa-clipper/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14" r="4"/><path d="M3 4c6 0 13 3 18 12"/><path d="M21 16l-3 .5M21 16l-.5-3"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · física real</span><b>Róbale velocidad a un planeta</b><span>El paso de Europa Clipper junto a la Tierra (3 dic 2026)</span></span></a>`);
-  if (b.id==='apophis') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/apophis/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M3 20C8 15 9 9 20 4"/><circle cx="17" cy="6" r="1.6"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · trayectoria de JPL</span><b>Apophis pasa junto a la Tierra</b><span>13 abr 2029: más cerca que los satélites, desde dónde se verá, cómo cambia su órbita y su regreso en 2036</span></span></a>`);
-  if (b.id==='apophis') acts.push(`<a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/asteroides/" target="${SIM_TARGET}" rel="noopener" style="margin:6px 0 0;text-decoration:none;color:inherit">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="13" r="5"/><circle cx="6" cy="7" r="1.6"/><path d="M3 21l6-6"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación 3D · defensa planetaria</span><b>Desvía un asteroide: DART y Hera</b><span>Pilota el choque contra Dimorphos y mira cómo su vuelta se acorta 33 minutos</span></span></a>`);
+  for (const [ids, path, ...x] of SIM_TILES) if (ids.split(' ').includes(b.id)) acts.push(simTile(path.replace('@', encodeURIComponent(b.name.toLowerCase())), ...x));
   if (b.id==='marte') acts.push(`<button type="button" class="vtile" id="c-msims" style="margin:6px 0 0">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="14" r="1.6"/></svg></span>
       <span class="vtxt"><span class="vk">Mapa interactivo · misiones reales</span><b>Robots en Marte</b><span>Mapa de los ${MARS_SITES.length} lugares donde llegaron naves · aterrizajes simulados</span></span></button>`);
@@ -2124,19 +2067,16 @@ function select(b){
   if (VOICE) $('c-say').onclick = () => speaking ? stopSpeak() : speak(b);
   if ($('c-sky')) $('c-sky').onclick = () => enterSky();
   stopSpeak();
-  const src = b.kind==='craft' ? 'Trayectoria: vectores de estado de JPL Horizons. Tramo tenue: proyección con mecánica de dos cuerpos más allá de los datos.'
+  $('c-src').textContent = b.orbitPhase ? 'Trayectoria: vectores de estado de JPL Horizons hasta la llegada. La órbita alrededor del planeta es ilustrativa.'
+    : b.model==='l2' ? 'Posición aproximada: el punto L2 está a 1,5 millones de km de la Tierra, en dirección opuesta al Sol; la órbita de halo es ilustrativa.'
+    : b.kind==='craft' ? 'Trayectoria: vectores de estado de JPL Horizons. Tramo tenue: proyección con mecánica de dos cuerpos más allá de los datos.'
     : b.kind==='planet' ? 'Órbita: elementos keplerianos aproximados de JPL (válidos 1800–2050). Durante los sobrevuelos se usan posiciones exactas de JPL Horizons.'
-    : b.kind==='moon' ? (b.id==='luna' ? 'Posición: teoría lunar simplificada (Meeus).' : b.L ? 'Posición aproximada con longitudes medias de la teoría de Lieske.' : 'Período y distancia reales; la posición en la órbita es ilustrativa.')
+    : b.id==='luna' ? (ASTRO ? 'Posición: Astronomy Engine (precisión de segundos de arco). Sirve para ver eclipses reales.' : 'Posición: teoría lunar simplificada (Meeus).')
+    : b.kind==='moon' ? (b.L ? 'Posición aproximada con longitudes medias de la teoría de Lieske.' : 'Período y distancia reales; la posición en la órbita es ilustrativa.')
     : b.kind==='star' ? 'Datos: NASA / IAU.'
     : b.kind==='sat' ? 'Altura, inclinación y período reales; la posición dentro de la órbita es ilustrativa, salvo el geoestacionario, que está sobre su longitud real.'
     : b.kind==='nstar' ? 'Posición en 3D a partir de su ascensión recta, declinación y distancia (catálogos Hipparcos y Gaia).'
-    : b.model==='l2' ? 'Posición aproximada: el punto L2 está a 1,5 millones de km de la Tierra, en dirección opuesta al Sol; la órbita de halo es ilustrativa.'
     : b.data_ ? 'Trayectoria: JPL Horizons.' : 'Órbita: elementos osculantes de JPL Small-Body Database.';
-  if (b.orbitPhase) $('c-src').textContent = 'Trayectoria: vectores de estado de JPL Horizons hasta la llegada. La órbita alrededor del planeta es ilustrativa.';
-  else $('c-src').textContent = src;
-  if (b.id==='luna') $('c-src').textContent = 'Posición: Astronomy Engine (precisión de segundos de arco). Sirve para ver eclipses reales.';
-  return void updateCard(true);
-  $('c-src').textContent = src;
   updateCard(true);
 }
 let cardT = 0;
@@ -2148,7 +2088,7 @@ function updateCard(force){
     const d = V.len(b.pos); rows.push(['Distancia al Sol', fmt(d/LY, d/LY < 100 ? 2 : 0) + ' años luz']);
     rows.push(['En unidades astronómicas', fmt(d) + ' UA']); rows.push(['Su luz tarda en llegar', fmt(d/LY, d/LY < 100 ? 1 : 0) + ' años']);
   } else if (b.kind==='sat'){
-    const rel = V.sub(b.pos, byId.tierra.pos); rows.push(['Distancia a ti', fmt(b.alt) + ' km sobre la superficie']);
+    rows.push(['Distancia a ti', fmt(b.alt) + ' km sobre la superficie']);
     rows.push(['Velocidad orbital', fmt(Math.sqrt(398600.4418/(byId.tierra.R + b.alt)), 2) + ' km/s']);
   } else if (!b.pos){ rows.push(['Estado', b.launch && st.jd < b.launch ? 'Aún no lanzada' : 'Misión terminada']); }
   else {
@@ -2225,7 +2165,7 @@ function closeVideo(){
 // ---------- Simulaciones en la Tierra: mapa de América, países con simulaciones ----------
 const SIM_SITE = 'https://alfparedes27-coder.github.io/orbita-sistema-solar/';
 const SIM_LOCAL = /github\.io$/i.test(location.hostname);           // en GitHub Pages los enlaces son relativos
-const SIM_TARGET = SIM_LOCAL ? '_self' : '_blank';
+const SIM_TARGET = SIM_LOCAL ? '_self' : '_blank', SIM_BASE = SIM_LOCAL ? '' : SIM_SITE;
 const SIMS = {
   ecuador: [
     { id:'despegue-guayaquil', path:'simulaciones/puerto-espacial-guayaquil/', title:'Simulador despegue Guayaquil',
@@ -2272,7 +2212,7 @@ const COUNTRY = {
 };
 const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas'] }, asia:{ name:'Europa y Asia', regions:['kazajistan'] } };
 const simCount = () => Object.values(SIMS).reduce((n,a)=>n+a.length,0);
-const simHref = x => (SIM_LOCAL ? '' : SIM_SITE) + x.path;
+const simHref = x => SIM_BASE + x.path;
 let smReturn = null, smResume = false, smAnim = 0, smBuilt = false, smMap = null;
 let smView = 'america';
 let SIM_MAP = null, simMapReq = null;
@@ -2304,7 +2244,7 @@ function drawView(view){
     <g clip-path="url(#s-disc)"><path class="grat" d="${M.grat}"/><path class="cland" d="${M.land}"/><path class="cbord" d="${M.borders}"/>${M.nb ? `<path class="cland nbz" d="${M.nb}"/>` : ''}</g>`;
   let html;
   if (view === 'america') {
-    const [gx,gy] = M.gye, [px,py] = M.gal, [[x0,y0],[x1,y1]] = M.eb, L = M.lab;
+    const [gx,gy] = M.gye, [px,py] = M.gal, x0 = M.eb[0][0], L = M.lab;
     html = base + `
     <text class="mlbl" x="150" y="400">Océano Pacífico</text><text class="mlbl" x="420" y="250">Océano Atlántico</text>
     <text class="mlbl" x="185" y="128">Estados Unidos</text><text class="mlbl" x="345" y="430">América del Sur</text>
@@ -2358,20 +2298,12 @@ function showSimIntro(){
     ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. Toca el país que parpadea.</p>`
     : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b>, en <b style="color:var(--ink)">Florida</b> y en <b style="color:var(--ink)">Texas</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. Para Baikonur, gira el globo con la pestaña «Europa y Asia».</p>`) + `
     <h4>En órbita</h4>
-    <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/iss/" target="${SIM_TARGET}" rel="noopener">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/></svg></span>
-      <span class="vtxt"><span class="vk">Estaciones espaciales · órbita real</span><b>Estación Espacial Internacional</b><span>Dónde está ahora, recorrido por dentro de sus 18 módulos (cabinas, caminata espacial, laboratorios) y su armado con el despegue de cada pieza.</span></span></a>
-    <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/mir/" target="${SIM_TARGET}" rel="noopener">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/></svg></span>
-      <span class="vtxt"><span class="vk">Estaciones espaciales · 1986 – 2001</span><b>Mir</b><span>Su órbita año por año, por dentro con el traje Orlan, el incendio y el choque de 1997, la caída al Pacífico y su armado con cada Protón.</span></span></a>
-    <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/tiangong/" target="${SIM_TARGET}" rel="noopener">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 12v8M6 8v8M18 8v8"/><circle cx="12" cy="12" r="2"/></svg></span>
-      <span class="vtxt"><span class="vk">Estaciones espaciales · órbita real</span><b>Tiangong, la estación china</b><span>Dónde está ahora, por dentro con el traje Feitian y el arroz espacial, el giro de Mengtian, la ventana rota y su futuro.</span></span></a>
-    <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/estaciones/prototipos/" target="${SIM_TARGET}" rel="noopener">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="12" height="8" rx="4"/><path d="M6 10 3 6M6 14l-3 4M18 10l3-4M18 14l3 4"/></svg></span>
-      <span class="vtxt"><span class="vk">Estaciones espaciales · volaron vacías</span><b>Prototipos: MOL, Genesis I y II, Haven Demo</b><span>Las naves de prueba: una estación espía de 1966, dos que se inflaron en órbita y el ensayo de la primera estación privada.</span></span></a>
+    ${simTile('simulaciones/estaciones/iss/', '<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/>', 'Estaciones espaciales · órbita real', 'Estación Espacial Internacional', 'Dónde está ahora, recorrido por dentro de sus 18 módulos (cabinas, caminata espacial, laboratorios) y su armado con el despegue de cada pieza.', '')}
+    ${simTile('simulaciones/estaciones/mir/', '<circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>', 'Estaciones espaciales · 1986 – 2001', 'Mir', 'Su órbita año por año, por dentro con el traje Orlan, el incendio y el choque de 1997, la caída al Pacífico y su armado con cada Protón.', '')}
+    ${simTile('simulaciones/estaciones/tiangong/', '<path d="M4 12h16M12 12v8M6 8v8M18 8v8"/><circle cx="12" cy="12" r="2"/>', 'Estaciones espaciales · órbita real', 'Tiangong, la estación china', 'Dónde está ahora, por dentro con el traje Feitian y el arroz espacial, el giro de Mengtian, la ventana rota y su futuro.', '')}
+    ${simTile('simulaciones/estaciones/prototipos/', '<rect x="6" y="8" width="12" height="8" rx="4"/><path d="M6 10 3 6M6 14l-3 4M18 10l3-4M18 14l3 4"/>', 'Estaciones espaciales · volaron vacías', 'Prototipos: MOL, Genesis I y II, Haven Demo', 'Las naves de prueba: una estación espía de 1966, dos que se inflaron en órbita y el ensayo de la primera estación privada.', '')}
     <div class="sempty">Iremos sumando más países y más simulaciones.</div>
-    <a class="sall" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/" target="${SIM_TARGET}" rel="noopener">Ver la lista de todas las simulaciones ↗</a>`;
+    <a class="sall" href="${SIM_BASE}simulaciones/" target="${SIM_TARGET}" rel="noopener">Ver la lista de todas las simulaciones ↗</a>`;
 }
 function pickCountry(key){
   const c = COUNTRY[key], list = SIMS[key] || [];
@@ -2450,13 +2382,13 @@ function showMarsIntro(){
   $('sm-hint').hidden = false; $('sm-hint').innerHTML = 'Toca un <b style="color:var(--sol)">punto que parpadea</b> en el mapa';
   $('sm-list').innerHTML = `<h4>Dónde llegaron las naves de la Tierra</h4><p>Cada punto es un lugar real de aterrizaje (o de choque). Toca uno para ver su robot en 3D, cómo funciona, su historia y la animación de su despegue y su aterrizaje.</p>
     <p>${Object.values(MST).map(([c,t])=>`<span style="white-space:nowrap;margin-right:10px"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px"></i>${t}</span>`).join('')}</p>
-    <a class="sall" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/marte/" target="${SIM_TARGET}" rel="noopener">Abrir el mapa 3D con el catálogo de todas las misiones ↗</a>`;
+    <a class="sall" href="${SIM_BASE}simulaciones/marte/" target="${SIM_TARGET}" rel="noopener">Abrir el mapa 3D con el catálogo de todas las misiones ↗</a>`;
 }
 function pickMars(id){
   const s = MARS_SITES.find(x=>x.id===id), [x,y] = mxy(s), w = 150, h = 75;
   animViewBox([Math.max(0,Math.min(600-w,x-w/2)), Math.max(0,Math.min(300-h,y-h/2)), w, h]); $('sm-svg').setAttribute('class','mzoom'); $('sm-hint').hidden = true;
   $('sm-kind').textContent = MST[s.st][1] + ' · ' + s.place; $('sm-title').textContent = s.name;
-  const base = SIM_LOCAL ? '' : SIM_SITE, tile = (href, k, t, d) => `<a class="vtile" href="${href}" target="${SIM_TARGET}" rel="noopener">
+  const base = SIM_BASE, tile = (href, k, t, d) => `<a class="vtile" href="${href}" target="${SIM_TARGET}" rel="noopener">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/></svg></span>
       <span class="vtxt"><span class="vk">${k}</span><b>${t}</b><span>${d}</span></span></a>`;
   $('sm-list').innerHTML = `<p>Llegó el <b style="color:var(--ink)">${s.date}</b> · ${Math.abs(s.lat).toFixed(2)}° ${s.lat>=0?'N':'S'}, ${s.lon.toFixed(2)}° E<br>${s.launch}</p>` +
@@ -2511,7 +2443,7 @@ const MOON_SITES = [
   ['vikram2','Vikram (Chandrayaan‑2)',-70.88,22.78,'hit','6 sep 2019','Cerca del polo sur'],
   ['hakuto','Hakuto‑R M1',47.58,44.09,'hit','25 abr 2023','Cráter Atlas'],
   ['luna25','Luna 25',-57.86,61.36,'hit','19 ago 2023','Cerca del cráter Pontécoulant']
-].map(([id,name,lat,lon,g,date,place])=>({id,name,lat,lon,g,date,place,full:['a11','a12','a14','a15','a16','a17','luna9','surv1'].includes(id)}));
+].map(([id,name,lat,lon,g,date,place])=>({id,name,lat,lon,g,date,place}));
 const MOON_MARIA = [['Océano de las Tormentas',18,-57],['Mar de las Lluvias',33,-16],['Mar de la Serenidad',28,17],['Mar de la Tranquilidad',8.5,31],['Mar de las Crisis',17,59],['Mar de la Fecundidad',-8,51],['Mar del Néctar',-15,35],['Mar de las Nubes',-21,-17],['Mar de los Humores',-24,-39],['Mar del Frío',56,0],['Mar de los Vapores',13,4],['Mar Conocido',-10,-23],['Cráter Tycho',-43,-11],['Cráter Copérnico',9.6,-20]];
 const MG = { crew:['#6fd3ff','Con astronautas'], robot:['#ffcf6b','Alunizaje robótico'], hit:['#ff7a6b','Impacto o choque'] };
 const lxy = (lat,lon) => { const f=lat*Math.PI/180, l=lon*Math.PI/180; return [300+290*Math.cos(f)*Math.sin(l), 300-290*Math.sin(f)]; };
@@ -2534,22 +2466,20 @@ function showMoonIntro(){
   $('sm-hint').hidden = false; $('sm-hint').innerHTML = 'Toca un <b style="color:var(--sol)">punto que parpadea</b> en el mapa';
   $('sm-list').innerHTML = `<h4>La cara que siempre vemos</h4><p>Los "mares" son llanuras de lava oscura que rellenaron enormes cráteres hace 3.000 a 3.900 millones de años. Los puntos son los lugares reales donde llegaron naves de la Tierra.</p>
     <p>${Object.values(MG).map(([c,t])=>`<span style="white-space:nowrap;margin-right:10px"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px"></i>${t}</span>`).join('')}</p>
-    <a class="vtile" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/luna/apollo/" target="${SIM_TARGET}" rel="noopener">
-      <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/></svg></span>
-      <span class="vtxt"><span class="vk">Simulación · reloj real o acelerado</span><b>Programa Apollo: las misiones completas</b><span>Saturn V desde Cabo Cañaveral, viaje, vueltas a la Luna, alunizaje, la emergencia del 13 y el amerizaje</span></span></a>
-    <a class="sall" href="${SIM_LOCAL ? '' : SIM_SITE}simulaciones/luna/" target="${SIM_TARGET}" rel="noopener">Abrir la Luna en 3D con el catálogo completo ↗</a>`;
+    ${simTile('simulaciones/luna/apollo/', '<path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/>', 'Simulación · reloj real o acelerado', 'Programa Apollo: las misiones completas', 'Saturn V desde Cabo Cañaveral, viaje, vueltas a la Luna, alunizaje, la emergencia del 13 y el amerizaje', '')}
+    <a class="sall" href="${SIM_BASE}simulaciones/luna/" target="${SIM_TARGET}" rel="noopener">Abrir la Luna en 3D con el catálogo completo ↗</a>`;
 }
 function pickMoon(id){
-  const s = MOON_SITES.find(x=>x.id===id), [x,y] = lxy(s.lat,s.lon), w = 150;
+  const s = MOON_SITES.find(x=>x.id===id), [x,y] = lxy(s.lat,s.lon), w = 150, crew = s.g==='crew';
   animViewBox([Math.max(0,Math.min(600-w,x-w/2)), Math.max(0,Math.min(600-w,y-w/2)), w, w]); $('sm-svg').setAttribute('class','mzoom'); $('sm-hint').hidden = true;
   $('sm-kind').textContent = MG[s.g][1] + ' · ' + s.place; $('sm-title').textContent = s.name;
-  const base = (SIM_LOCAL ? '' : SIM_SITE) + 'simulaciones/luna/#' + s.id, tile = (href, k, t, d) => `<a class="vtile" href="${href}" target="${SIM_TARGET}" rel="noopener">
+  const base = SIM_BASE + 'simulaciones/luna/#' + s.id, tile = (href, k, t, d) => `<a class="vtile" href="${href}" target="${SIM_TARGET}" rel="noopener">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/></svg></span>
       <span class="vtxt"><span class="vk">${k}</span><b>${t}</b><span>${d}</span></span></a>`;
   $('sm-list').innerHTML = `<p>Llegó el <b style="color:var(--ink)">${s.date}</b> · ${Math.abs(s.lat).toFixed(2)}° ${s.lat>=0?'N':'S'}, ${Math.abs(s.lon).toFixed(2)}° ${s.lon>=0?'E':'O'}</p>` +
-    tile(base, s.full ? 'Modelo 3D · ficha' : 'Ficha', s.full ? 'Cómo funciona e historia' : 'Qué fue y qué hizo', s.full ? (s.id.startsWith('a') ? 'El módulo lunar en 3D, la tripulación, el cohete y lo que encontraron' : 'La sonda en 3D, cómo bajó sola y lo que descubrió') : 'Fecha, lugar, cohete y lo más importante de la misión') +
-    ({a11:30,a12:45,a14:34,a15:74,a16:64,a17:75}[s.id] ? tile((SIM_LOCAL ? '' : SIM_SITE) + 'simulaciones/luna/apollo/#' + s.id, 'Simulación · misión completa', 'Del despegue al amerizaje', 'Saturn V desde LC‑39A, viaje de 3 días, ' + {a11:30,a12:45,a14:34,a15:74,a16:64,a17:75}[s.id] + ' vueltas a la Luna y regreso') : '') +
-    (s.full ? tile(base + '/alunizaje', 'Animación · ×1 a ×50', 'Animación del alunizaje', (s.id.startsWith('a')?'Los 12 minutos del descenso, desde 15 km de altura hasta el contacto':'El frenado desde 75 km de altura hasta tocar el suelo')) : `<div class="sempty">El modelo 3D y la animación de ${s.name} llegarán en una próxima tanda.</div>`) +
+    tile(base, 'Modelo 3D · ficha', 'Cómo funciona e historia', crew ? 'El módulo lunar en 3D, la tripulación, el cohete y lo que encontraron' : s.g==='hit' ? 'La nave en 3D, para qué iba y qué pasó' : 'La sonda en 3D, cómo bajó sola y lo que descubrió') +
+    (crew ? tile(SIM_BASE + 'simulaciones/luna/apollo/#' + s.id, 'Simulación · misión completa', 'Del despegue al amerizaje', 'Saturn V desde LC‑39A, viaje de 3 días, ' + {a11:30,a12:45,a14:34,a15:74,a16:64,a17:75}[s.id] + ' vueltas a la Luna y regreso') : '') +
+    tile(base + '/alunizaje', 'Animación · ×1 a ×50', s.g==='hit' ? 'Animación del impacto' : 'Animación del alunizaje', crew ? 'Los 12 minutos del descenso, desde 15 km de altura hasta el contacto' : s.g==='hit' ? 'La caída, minuto a minuto, hasta el choque' : 'La bajada desde la órbita o el viaje hasta tocar el suelo') +
     `<button class="btn" type="button" id="sm-back">← Volver al mapa de la Luna</button>`;
   $('sm-back').onclick = () => { animViewBox([0,0,600,600]); $('sm-svg').setAttribute('class',''); showMoonIntro(); };
   $('sm-list').querySelector('.vtile')?.focus();
@@ -2707,7 +2637,7 @@ canvas.addEventListener('pointermove', e=>{
 canvas.addEventListener('wheel', e=>{ if (st.mode !== 'sky') return; e.preventDefault(); sky.fov = Math.max(6, Math.min(110, sky.fov*Math.exp(e.deltaY*0.0012))); }, {passive:false});
 addEventListener('pointerup', e=>{
   canvas.classList.remove('dragging');
-  if (!down) return; const moved = Math.hypot(e.clientX-down[0], e.clientY-down[1]); const d0 = down; down = null;
+  if (!down) return; const moved = Math.hypot(e.clientX-down[0], e.clientY-down[1]); down = null;
   if (moved > 6 || e.target !== canvas) return;
   const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   let best = null, bd = 18;
@@ -2881,7 +2811,6 @@ function runEclipse(x){
 /* =========================================================================
    12. BUCLE DE DIBUJO
    ========================================================================= */
-const tmpM = new THREE.Matrix4(), v3 = new THREE.Vector3();
 function bodyBasis(b, t){
   const p = POLE[b.id];
   if (b.kind==='moon'){ // acoplamiento de marea: misma cara hacia el planeta
@@ -3053,10 +2982,11 @@ function frame(now){
   sunGlow.position.set(sunRel[0], sunRel[1], sunRel[2]); sunGlow.scale.setScalar(sr*(S.real ? 14 : 5));
 
   // colas de cometas (física simple: iones antisolares, polvo curvado hacia atrás)
-  let ti = 0;
+  let ti = 0, anyTail = false;
   for (const c of COMETS){
     const r = V.len(c.pos), act = S.tails ? Math.pow(Math.max(0, Math.min(1, (5 - r)/4)), 1.5) : 0;
     if (act <= 0){ for (let k=0;k<TAILN;k++, ti++) tailCol[ti*4+3] = 0; continue; }   // lejos del Sol no hay cola: ni velocidad ni geometría que calcular
+    anyTail = true;
     const anti = V.norm(c.pos), vel = bodyVel(c, t) || [0,0,0], vdir = V.norm(vel);
     const Lion = act*0.55/Math.sqrt(Math.max(r,.25)), Ldust = act*0.32/Math.sqrt(Math.max(r,.25));
     const dustDir = V.norm(V.sub(anti, V.mul(vdir, 0.45)));
@@ -3076,7 +3006,8 @@ function frame(now){
       tailCol[i4+3] = act*(1 - s)*(ion ? .75 : .6);
     }
   }
-  tailGeo.attributes.position.needsUpdate = true; tailGeo.attributes.color.needsUpdate = true;
+  tails.visible = anyTail;
+  if (anyTail){ tailGeo.attributes.position.needsUpdate = true; tailGeo.attributes.color.needsUpdate = true; }   // sin colas no se sube nada a la GPU
 
   // marcadores y etiquetas
   camera.updateMatrixWorld();
@@ -3153,7 +3084,7 @@ function frame(now){
     if (!want || (sm && V.dot(L.d, F.Z) < 0.03)){ L.el.style.display = 'none'; continue; }
     proj.set(camP.x + L.d[0], camP.y + L.d[1], camP.z + L.d[2]).project(camera);
     if (!front(camP.x + L.d[0], camP.y + L.d[1], camP.z + L.d[2]) || Math.abs(proj.x) > 0.98 || Math.abs(proj.y) > 0.98){ L.el.style.display = 'none'; continue; }
-    putLbl(L.el, (proj.x*.5+.5)*W + (L.kind==='star' ? 0 : 0), (-proj.y*.5+.5)*H + (L.kind==='star' ? 12 : 0), L.el.textContent.length*6.6 + 10, false);
+    putLbl(L.el, (proj.x*.5+.5)*W , (-proj.y*.5+.5)*H + (L.kind==='star' ? 12 : 0), L.el.textContent.length*6.6 + 10, false);
   }
   for (const rl of ringLabels){
     if (!S.rings){ rl.el.style.display='none'; continue; }

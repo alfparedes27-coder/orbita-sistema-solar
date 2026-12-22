@@ -168,6 +168,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea } from '../../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -338,7 +339,7 @@ function placeCam(jump){
 const sky = $('sky'), sg = sky.getContext('2d');
 function drawSky(S){
   const w = sky.clientWidth, h = sky.clientHeight, dpr = Math.min(devicePixelRatio,2);
-  if (sky.width !== w*dpr){ sky.width = w*dpr; sky.height = h*dpr; }
+  if (sky.width !== (w*dpr|0)){ sky.width = w*dpr; sky.height = h*dpr; }
   sg.setTransform(dpr,0,0,dpr,0,0); sg.clearRect(0,0,w,h);
   const day = S.alt > 0, k = Math.max(0, Math.min(1, S.alt/20 + .2));
   const gr = sg.createLinearGradient(0,0,0,h*.78); gr.addColorStop(0, day ? `rgba(${200*k|0},${140*k|0},${60*k|0},1)` : '#06070d'); gr.addColorStop(1, day ? `rgba(${240*k|0},${170*k|0},${80*k|0},1)` : '#0b0d18');
@@ -392,7 +393,7 @@ function step(){
   const s = norm([-rv[0],-rv[1],-rv[2]]);
   const sl = toVd(s).applyQuaternion(venus.quaternion.clone().invert()).applyAxisAngle(new THREE.Vector3(0,0,1), -spin.rotation.z).multiplyScalar(1.006);
   subMark.position.copy(sl);
-  if (!trailPts.length || trailPts[trailPts.length-1].distanceTo(sl) > .01){ trailPts.push(sl.clone()); if (trailPts.length > 900) trailPts.shift(); trailGeo.setFromPoints(trailPts); }
+  if (!trailPts.length || trailPts[trailPts.length-1].distanceTo(sl) > .01){ trailPts.push(sl.clone()); if (trailPts.length > 900) trailPts.shift(); moverLinea(trailGeo, trailPts); }
   // etiquetas
   place(lbl.sun, new THREE.Vector3(0,6,0));
   place(lbl.ven, vp.clone().add(new THREE.Vector3(0,1.9*vs,0)));

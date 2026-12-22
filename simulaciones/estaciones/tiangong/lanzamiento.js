@@ -1,8 +1,9 @@
 // Lanzamiento de cada pieza de Tiangong desde su cohete original, y su llegada a la estación.
 // Cohetes procedurales a escala: Larga Marcha 5B (módulos), 2F (Shenzhou con tripulación) y 7 (carga Tianzhou).
 import * as THREE from 'three';
+import { soltar } from '../../comun/gpu.js';
 import { MOD, PADS, D } from './datos.js';
-import { buildModule, buildVehicle, PORTS, orientQ } from './modelo.js';
+import { buildModule, buildVehicle } from './modelo.js';
 import { makeSky, MESH_TO_ECEF } from '../iss/orbita.js';
 import { rng, canvas, tex, grain } from '../iss/tex.js';
 
@@ -27,7 +28,6 @@ function mats(){
 const M = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o; };
 const cyl = (r1, r2, h, m, seg = 40, open = false) => M(new THREE.CylinderGeometry(r2, r1, h, seg, 1, open), m); // r1 abajo, r2 arriba
 const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
-function ogive(r, h, m, base = 0){ const pts = []; for (let i = 0; i <= 16; i++){ const t = i/16; pts.push(new THREE.Vector2(r*Math.sqrt(1 - t*t*.98) + .001, base + h*t)); } return M(new THREE.LatheGeometry(pts, 40), m); }
 function bell(rt, rb, h, m = mats().bell){ const b = M(new THREE.CylinderGeometry(rt, rb, h, 24, 1, true), m); b.material.side = THREE.DoubleSide; return b; }
 // colorea por normal: panza negra (losetas) y lomo blanco
 function twoTone(geo, threshold = -.25){
@@ -358,7 +358,8 @@ export class Launch {
     else if (!this.done) this.hud({ t:'Acercamiento', ev:'Acoplamiento automático: la nave se guía sola con radar y láser', h:'≈ 385 km', v:Math.max(0, (1 - u)*.3).toFixed(2).replace('.', ',') + ' m/s relativos' });
   }
   dispose(){
-    for (const o of this.extra || []) o.parent && o.parent.remove(o);
+    for (const o of this.extra || []) if (o.parent){ o.parent.remove(o); soltar(o); }
+    soltar(this.ground, true); soltar(this.scene); soltar(this.sky.scene);   // cohete, plataforma, humo y sombras de este despegue
     for (const a of this.anim || []){ a.o.position.copy(a.p); a.o.quaternion.copy(a.q); if (a.iro) a.o.scale.x = 1; }
     this.ctx.renderer.setClearColor(0x000000);
   }

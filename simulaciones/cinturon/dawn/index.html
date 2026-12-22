@@ -174,7 +174,7 @@ const nf = (x, d=1) => x.toFixed(d).replace('.', ','), nk = x => Math.round(x).t
    Vesta (JPL SBDB): 569,24 × 554,48 × 452,66 km, GM = 17,288 km³/s², gira en 5,3421 h. Ceres: ~940 km, GM = 62,63 km³/s², gira en 9,074 h.
    Órbitas de Dawn (NASA/JPL): Vesta 2 750, 680 y 210 km; Ceres 13 500, 4 400, 1 470 y 385 km; al final bajó hasta ~35 km.
    ===================================================================== */
-const MU = 2.9591220828559115e-4, AU = 149597870.7, KMS = AU/86400;
+const MU = 2.9591220828559115e-4, AU = 149597870.7;
 const PL = {
   ear:{ el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0], rate:[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0.0] },
   mar:{ el:[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891], rate:[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343] },
@@ -193,7 +193,6 @@ function ppos(id, ms){
   let M = ((((L - wb) % 360) + 540) % 360 - 180)*D2R; return kep(a, e, I, O, wb - O, M); }
 function pstate(id, ms){ const h = 0.01*DAY, a = ppos(id, ms-h), b = ppos(id, ms+h); return { r:ppos(id, ms), v:b.map((x,i) => (x-a[i])/0.02) }; }
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>Math.sqrt(dot(a,a)), sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 const D = s => Date.parse(s + 'T12:00:00Z');
 const T_LAUNCH = Date.parse('2007-09-27T11:34:00Z'), T_MARS = D('2009-02-17'), T_VA = D('2011-07-16'), T_VD = D('2012-09-05'), T_CA = D('2015-03-06'), T_END = D('2018-11-01');
 // Cada tramo es una espiral suave (como la de un motor que empuja poco y siempre): la distancia al Sol cambia de a poco y el

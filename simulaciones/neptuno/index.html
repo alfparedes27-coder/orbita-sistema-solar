@@ -179,6 +179,7 @@ td.n{font-family:var(--f-data);text-align:right}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { moverLinea } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -320,7 +321,7 @@ bindSlider('sm','m', v => v + ' T');
 bindSlider('sl','lon', v => v + '°');
 
 /* ---------- Gráfica del error ---------- */
-const gc = $('graph'); let gx = null, GW = 0, GH = 0, hoverK = -1;
+const gc = $('graph'); let gx = null, GW = 0, GH = 0;
 function sizeGraph(){ const r=gc.getBoundingClientRect(), d=Math.min(devicePixelRatio,2); GW=r.width; GH=r.height;
   gc.width=Math.max(1,GW*d); gc.height=Math.max(1,GH*d); gx=gc.getContext('2d'); gx.setTransform(d,0,0,d,0,0); }
 const G = { l:34, r:6, t:6, b:16, y0:1780, y1:1847 };
@@ -648,7 +649,7 @@ function frame(now){
   const putGhost = (g, res) => { const a = -res*EXAG/AS, c=Math.cos(a), s=Math.sin(a); g.position.copy(V(uR.x*c-uR.y*s, uR.x*s+uR.y*c, uR.z)); };
   putGhost(gBase, BASE.res[k]); if (FIT) putGhost(gGX, FIT.res[k]);
   if (FIT){ posAt(FIT.P[3], year, tmp); xMesh.position.copy(V(tmp.x,tmp.y,tmp.z)); xMesh.scale.setScalar(0.7 + Math.cbrt(X.m)/4);
-    pull.geometry.setFromPoints([PL[2].mesh.position, xMesh.position]); pull.computeLineDistances(); }
+    moverLinea(pull.geometry, [PL[2].mesh.position, xMesh.position], true); }
   lvMesh.visible = lvOrbit.visible = showLV; if (showLV){ posAt(LVF.P[3], year, tmp); lvMesh.position.copy(V(tmp.x,tmp.y,tmp.z)); }
   PL.forEach((p,i) => place(p.lbl, p.mesh, i<3 || vis, i===2 ? -2.2 : 1.6));
   const far = (g, k) => g.position.distanceTo(PL[2].mesh.position) > k;
