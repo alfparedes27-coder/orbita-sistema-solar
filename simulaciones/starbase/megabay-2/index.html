@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Dentro de la Megabay 2 · Starbase</title>
+<meta name="description" content="Recorrido 3D por dentro de la Megabay 2 de Starbase, donde SpaceX arma las naves Starship V3: primero la nariz, y la nave crece hacia abajo sección por sección. Mesa giratoria, soportes de trabajo, 6 motores Raptor, aletas, losetas y salida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Interior 3D de la Megabay 2 de Starbase"></canvas>
+<div class="top">
+  <a class="back panel" href="../ciudad/#mb2">← Starbase en 3D</a>
+  <div class="title panel"><div class="kick">Starbase · Texas</div><h1>Dentro de la Megabay 2</h1></div>
+  <div class="views panel" id="views"></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"><div class="rowx"><button class="chip pri" id="pl">❚❚ Pausa</button><small>Así se arma una nave Starship</small></div><input type="range" id="ti" min="0" max="112" step=".1" value="0" aria-label="Avance del armado"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { $, V, kv, fuentes, chico, motor, ficha, arranca } from '../../cometas/comun.js';
+import { escenario, paredes, instancias, caja, cil, mesh, M, SEC, ALTO, R, seccion, nave, junta, aletaCola, raptor, MOTORES, grua, persona, transporte, soporte, vistas, toques, sm, lerp, tramo } from '../comun/fabrica.js';
+
+const { r:renderer, camara } = motor(), W = 50, D = 36, H = 96, S = escenario(renderer, { caja:[W, H, D] }), P = paredes(S, W, D, H), cam = camara(48, .3, 1500), ct = vistas(cam, renderer.domElement);
+/* ---------- edificio ---------- */
+{ const c = [], v = []; for (const x of [-W/2 + .6, W/2 - .6]) for (let z = -D/2 + .6; z <= D/2; z += 8.7) c.push([x, H/2, z, 1.1, H, 1.1]); for (let y = 12; y < H; y += 12) for (const x of [-W/2 + .7, W/2 - .7]) c.push([x, y, 0, .5, .5, D]); for (let x = -W/2 + 4; x < W/2; x += 6) c.push([x, H - 1, 0, .8, 1.6, D]); instancias(S, new THREE.BoxGeometry(1, 1, 1), M.viga, c); const l = []; for (let x = -18; x <= 18; x += 9) for (let z = -12; z <= 12; z += 8) l.push([x, H - 2.2, z, 2.4, .3, 1.2]); instancias(S, new THREE.BoxGeometry(1, 1, 1), M.luz, l);
+  for (let y = 58; y < H - 6; y += 5) for (let k = 0; k < 11; k++) v.push([-22.5 + k*4.5, y, -D/2 + .12, 3.9, 4.2, .1]); instancias(S, new THREE.BoxGeometry(1, 1, 1), M.vid, v); for (const x of [-15, 15]){ const p = new THREE.PointLight(0xffe7c8, 900, 130, 1.6); p.position.set(x, 62, 2); S.add(p); } }
+const hoja = () => mesh(new THREE.BoxGeometry(W/2 - 2, H - 8, .6), P.chapa, S, 0, (H - 8)/2, D/2 - .4, false), pI = hoja(), pD = hoja();
+// paso a la Starfactory: es el único edificio de armado que está pegado a la fábrica
+caja(.3, 24, 14, M.osc, S, W/2 - .15, 12, 9, false); for (const z of [1.6, 16.4]) caja(1, 25, .9, M.ama, S, W/2 - .5, 12.5, z, false); caja(1, 1, 15.6, M.ama, S, W/2 - .5, 25, 9, false);
+/* ---------- puestos: tres soportes y una mesa giratoria (atrás a la derecha) ---------- */
+const FL = [-15, 9], BL = [-16, -9.2], CB = [0, -9.2], TT = [16, -9], PT = [15, 8.6], YS = 6.4; soporte(S, ...FL, { niveles:[12, 21, 30], lado:1 }); soporte(S, ...BL); soporte(S, ...CB);
+const quieta = (p, o) => { const n = nave(o); n.position.set(p[0], YS + .3, p[1]); S.add(n); return n; }; quieta(BL, { cola:true, motores:true }); quieta(CB, { cola:false, motores:false, juntas:false });
+const mesa = new THREE.Group(); mesa.position.set(TT[0], 0, TT[1]); S.add(mesa); cil(6.2, 6, 1, M.azul, mesa); cil(5.4, 5.4, .3, M.osc, mesa, 0, 1); const sol = new THREE.Group(); sol.position.set(TT[0], 0, TT[1]); S.add(sol); for (const a of [2.4, 3.9]){ const b = new THREE.Group(); b.rotation.y = a; sol.add(b); caja(1.2, 12, 1.2, M.ama, b, R + 2.4, 6, 0); const br = caja(1.7, .5, .5, M.osc, b, R + 1, 0, 0); br.name = 'b'; } const chispa = new THREE.PointLight(0x9fd6ff, 0, 24, 2), pch = mesh(new THREE.SphereGeometry(.2, 8, 6), new THREE.MeshBasicMaterial({ color:0xe4f6ff }), S, 0, 0, 0, false); S.add(chispa);
+/* ---------- la nave que se arma ---------- */
+const N = new THREE.Group(); S.add(N); const secs = SEC.map((s, i) => { const g = seccion(i); S.add(g); return g; }), carro = transporte(S, 11, 9), juntas = SEC.slice(1).map(() => { const j = junta(); N.add(j); return j; }), cola = [-1, 1].map(k => { const f = aletaCola(k); f.userData.k = k; N.add(f); return f; }), mot = MOTORES.map(m => { const e = raptor(m.v); N.add(e); return e; }), spmt = transporte(S, 16, 11), gato = new THREE.Group(); S.add(gato); caja(2.2, .5, 3, M.ama, gato, 0, .3, 0); cil(.3, .3, 1, M.viga, gato, 0, .5, 0, 10).name = 'v';
+const GR = grua(S, { ancho:W - 3, y:H - 6 }); for (const x of [-W/2 + 1.4, W/2 - 1.4]) caja(1, 1.2, D, M.viga, S, x, H - 7.8, 0, false);
+[[-4, 12, .4], [-5.5, 13, 2], [8, -2, -1], [7.4, -3.4, 1], [21, 1, 2.4], [-8, 1, 1.2], [3, 14.5, .8]].forEach(p => persona(S, ...p)); persona(S, -15 + 5.8, 9 - 4, 1, 12.02);
+/* ---------- línea de tiempo ---------- */
+const T0 = 5, CY = 11.6, T1 = T0 + CY*5, HS = SEC.map(s => s.h), PASOS = [['nariz', 0, '1 · La nariz primero'], ['crece', T0, '2 · Crece hacia abajo'], ['soporte', T1, '3 · Al soporte'], ['motores', T1 + 11, '4 · Motores y aletas'], ['losetas', T1 + 28, '5 · Losetas'], ['salida', T1 + 36, '6 · A la plataforma']], FIN = 112; let t = 0, corre = true, sec = -1;
+const YN = R; const lar = (i) => HS.slice(0, i + 1).reduce((a, b) => a + b, 0);   // largo de lo ya unido, hasta la sección i
+function pose(){ // B = [x, y de abajo, z] de lo que cuelga de la grúa
+  let B, unidas = 0, giro = 0, suelda = false, i = 0, u = 0;
+  if (t < T0){ const k = tramo(t, 0, 3.2); carro.position.set(lerp(44, PT[0], k), 0, PT[1]); B = [carro.position.x, 1.75, PT[1]]; for (let k = 1; k < 6; k++) secs[k].visible = false; }
+  else if (t < T1){ i = Math.min(5, Math.floor((t - T0)/CY) + 1); u = t - T0 - (i - 1)*CY; const h = HS[i], arr = i === 1 ? 1.75 : 1.35, alto = h + 4.6, ob = 1.75 + h;
+    if (u < 3.4){ const k = tramo(u, 0, 1.5), z = i === 1 ? PT[1] : lerp(TT[1], PT[1], tramo(u, 1.2, 3.2)); B = [lerp(i === 1 ? PT[0] : TT[0], PT[0], tramo(u, 1.2, 3.2)), lerp(arr, alto, k), z]; } else if (u < 4.6) B = [PT[0], lerp(alto, ob + .5, tramo(u, 3.4, 4.6)), PT[1]]; else if (u < 5.6) B = [PT[0], ob + .5 + 2.4*tramo(u, 4.6, 5.6), PT[1]]; else if (u < 7.2){ const k = tramo(u, 5.6, 7.2); B = [lerp(PT[0], TT[0], k), ob + 2.9, lerp(PT[1], TT[1], k)]; } else { const k = tramo(u, 7.2, 8.1); B = [TT[0], lerp(ob + 2.9, 1.35 + h, k) + (1 - k)*0, TT[1]]; }
+    unidas = i - 1; suelda = u > 8.5; giro = suelda ? (u - 8.5)*.9 : 0; carro.position.set(u < 2.6 ? lerp(44, PT[0], tramo(u, .3, 2.6)) : lerp(PT[0], 44, tramo(u, 5.2, 7.4)), 0, PT[1]); for (let k = 1; k < 6; k++) secs[k].visible = k <= i; secs[i].visible = true; const s = secs[i], pega = u > 4.6; s.position.set(pega ? B[0] : carro.position.x, pega ? B[1] - h - (u < 7.6 ? .5 : .5*(1 - tramo(u, 7.6, 8.2))) : 1.75, pega ? B[2] : PT[1]); if (u > 8.2) s.position.y = 1.35; }
+  else { unidas = 5; const q = t - T1, y0 = 1.35, y1 = YS + .3; let x = FL[0], y = y1, z = FL[1]; if (q < 10){ const a = tramo(q, 0, 2.4), b = tramo(q, 2.2, 5), c = tramo(q, 4.8, 8), d = tramo(q, 7.8, 10); x = lerp(TT[0], FL[0], c); z = lerp(TT[1], FL[1], b); y = lerp(lerp(y0, y1 + 5, a), y1, d); } const s = t - PASOS[5][1]; if (s > 3){ const a = tramo(s, 3, 5), b = tramo(s, 5, 8), c = tramo(s, 8, 9.6); x = lerp(FL[0], 0, b); z = lerp(FL[1], 11, b); y = lerp(lerp(y1, y1 + 4, a), 3.6, c); z += Math.max(0, tramo(s, 11, 18))*64; } B = [x, y, z]; carro.position.set(46, 0, PT[1]); secs.forEach(o => o.visible = true); }
+  const top = t < T1 ? B[1] + lar(unidas) : B[1] + ALTO; let y = top; for (let k = 0; k <= (t < T1 ? unidas : 5); k++){ y -= HS[k]; secs[k].position.set(B[0], y, B[2]); }
+  const gy = t < T1 ? giro : 0; secs.forEach((o, k) => { o.rotation.y = k <= unidas || (suelda && k === i) ? gy : 0; }); mesa.rotation.y = gy; N.visible = true; N.position.set(B[0], t < T1 ? top - ALTO : B[1], B[2]); N.rotation.y = gy;
+  const agarre = top - SEC[0].punta - 1.2, sale = t - PASOS[5][1], suelta = t < T0 - 1.4 || (t > T1 + 10.5 && sale < 2.6) || sale > 10.4; GR.pon(suelta ? lerp(GR.c.position.x, 4, .08) : B[0], suelta ? 74 : agarre, suelta ? lerp(GR.p.position.z, 0, .08) : B[2]);
+  sol.visible = true; sol.traverse(o => { if (o.name === 'b') o.position.y = Math.min(11.4, 1.35 + HS[Math.max(1, i)]); }); const yj = 1.35 + HS[Math.max(1, i)]; chispa.intensity = suelda ? 60 + Math.random()*120 : 0; pch.visible = suelda && Math.random() > .3; pch.position.set(TT[0] + Math.sin(2.4 + 1.57)*(R + .1), yj, TT[1] + Math.cos(2.4 + 1.57)*(R + .1)); chispa.position.copy(pch.position).multiplyScalar(1.0);
+  // motores, aletas y losetas de las uniones
+  const tm = t - PASOS[3][1]; let gx = null; mot.forEach((e, k) => { const m = MOTORES[k], a = tramo(tm, k*1.7, k*1.7 + 1.7); e.visible = tm > k*1.7 - .2; e.position.set(m.x, lerp(-YS + 4.2, 1.9, a), m.z); if (tm >= k*1.7 && tm < (k + 1)*1.7) gx = [m, a]; }); gato.visible = !!gx; if (gx){ gato.position.set(B[0] + gx[0].x, 0, B[2] + gx[0].z); const v = gato.getObjectByName('v'); const al = lerp(.8, 6.2 - 1.6, gx[1]); v.scale.y = al; v.position.y = .5 + al/2; }
+  cola.forEach(f => { const a = tramo(tm, 11, 15); f.visible = tm > 10.4; f.position.set(f.userData.k*(R - .1 + (1 - a)*5), 1.2, .5); }); let yy = ALTO; juntas.forEach((j, k) => { yy -= HS[k]; j.position.y = yy; j.visible = t - PASOS[4][1] > .8 + k*1.1; });
+  const pu = tramo(sale, 0, 4.5); pI.position.x = -W/4 + 1 - pu*(W/2 - 3); pD.position.x = W/4 - 1 + pu*(W/2 - 3); pI.visible = pD.visible = pu > 0 || cam.position.z < D/2 - 1;   // cerradas taparían la vista desde afuera
+  spmt.position.set(0, 0, sale < 11 ? lerp(70, 11, tramo(sale, 2, 7)) : B[2]); spmt.visible = sale > 1; cam.near = .3; return { i, u, suelda }; }
+/* ---------- textos ---------- */
+const F = [['NASASpaceflight · De rollos de acero a Starship (mar. 2026)','https://www.nasaspaceflight.com/2026/03/steel-rolls-to-starship/'],['Starship SpaceX Wiki · Mega Bay 2','https://starship-spacex.fandom.com/wiki/Mega_Bay_2']];
+const NOTA = '<div class="note">Recreación aproximada: SpaceX no publica planos del interior. Sale de las fuentes: dónde están los soportes y la mesa giratoria, el orden de las secciones y su número de anillos. El ancho del galpón, las plataformas, los colores y los tiempos son estimados.</div>';
+const INFO = { inicio:['La Megabay 2', `<h3>Donde nacen las naves Starship</h3><p>La Megabay 1 arma los propulsores. Aquí, al lado, se arma la <b>nave</b>: la parte de arriba, la que viaja al espacio.</p>${kv({'Alto del edificio':'≈ 100 m (OpenStreetMap)','Arma':'naves Starship V3','Nave terminada':`≈ ${Math.round(ALTO)} m de alto · 9 m de ancho`,'Secciones':'6: la nariz y 5 barriles','Puestos':'3 soportes y 1 mesa giratoria','En uso desde':'diciembre de 2023'})}<p>Es el único de los dos galpones pegado a la fábrica, la Starfactory: las secciones entran rodando por el costado. También tiene el doble de ventanas arriba.</p><p>Toca las etiquetas o los pasos de arriba para saber más.</p>`],
+  nariz:['1 · La nariz primero', '<h3>Se empieza por arriba</h3><p>Uno pensaría que una nave se arma desde abajo, como una torre. En Starship es al revés: lo primero que llega es la <b>nariz</b>, ya unida a la bodega donde viajan los satélites.</p><p>Viene de la Starfactory con casi todas sus losetas negras puestas. La ranura de atrás es la puerta por donde salen los satélites, uno por uno, como de un dispensador de caramelos.</p>'],
+  crece:['2 · Crece hacia abajo', `<h3>La nave crece hacia abajo</h3><p>La grúa levanta lo que ya está unido, llega la sección siguiente por debajo y las dos van a la <b>mesa giratoria</b>. La mesa da vueltas y los robots sueldan la unión sin moverse. Se repite cinco veces:</p><ul>${SEC.slice(1).map(s => `<li><b>${s.id}</b>: ${s.t.toLowerCase()} (${s.n} anillos)</li>`).join('')}</ul><p>El número es la cantidad de anillos de acero de cada sección. Cada anillo mide 1,83 m de alto. Así se suelda siempre a la misma altura, cerca del piso, en vez de subir a 40 metros.</p>`],
+  soporte:['3 · Al soporte', '<h3>Una nave de pie</h3><p>Con las seis secciones soldadas, la nave pasa a un soporte elevado. Las plataformas la abrazan para que la gente trabaje alrededor a cualquier altura.</p><p>Antes de recibir sus motores sale a una <b>prueba de frío</b> en otro sitio, Massey\'s. Ahí la llenan de nitrógeno líquido, a casi −200 °C, para ver si los tanques aguantan. Si pasa, vuelve aquí. Esa salida no se muestra en la animación.</p>'],
+  motores:['4 · Motores y aletas', `<h3>Seis motores Raptor</h3><p>Suben desde el piso, uno por uno. Hay de dos tipos:</p><ul><li><b>3 en el centro</b>, que se mueven para dirigir. Son los que usa para aterrizar.</li><li><b>3 de vacío</b> alrededor, con toberas mucho más grandes. En el espacio no hay aire que apriete el fuego: una campana ancha lo aprovecha mejor.</li></ul><p>Después se ponen las dos <b>aletas de atrás</b>. No son alas: al volver, la nave cae de panza y las mueve como un paracaidista mueve los brazos.</p>`],
+  losetas:['5 · Losetas', '<h3>El traje contra el fuego</h3><p>Las secciones ya traían sus losetas, pero en cada unión quedó una franja sin cubrir para poder soldar. Ahora se tapan esas franjas.</p><p>Son <b>hexágonos</b> negros y solo van en la panza, el lado que recibe el calor al volver. Con seis lados no quedan juntas largas y rectas por donde se cuele el gas caliente. Debajo hay otra capa de protección, por si alguna se cae.</p>'],
+  salida:['6 · A la plataforma', '<h3>Sale de pie</h3><p>Se abren las puertas, tan altas que cabe la nave parada, y un transportador de muchas ruedas se la lleva despacio. Va a una prueba de encendido y después, por la carretera 4, a la plataforma de lanzamiento.</p>'],
+  mesa:['La mesa giratoria', '<h3>La mesa giratoria</h3><p>Está atrás a la derecha. Gira con toda la nave encima mientras los robots sueldan. Cuando empezó a funcionar la probaron con un barril de ensayo, en mayo de 2024.</p>'],
+  grua:['La grúa', '<h3>La grúa puente</h3><p>Corre por rieles bajo el techo. Cada Megabay tiene un par de grúas de 180 toneladas; aquí se dibuja una. La Gigabay, el edificio nuevo, tiene grúas de 420.</p>'],
+  puerta:['El paso a la fábrica', '<h3>El paso a la Starfactory</h3><p>Por aquí entran las secciones, sin salir al viento ni a la sal del mar, que está a pocos kilómetros. El lugar exacto del paso es aproximado.</p>'],
+  otra:['Una nave terminada', '<h3>Lista para salir</h3><p>Esta ya tiene motores, aletas y losetas. En estos soportes también se ensaya la carga de satélites y se hace la última revisión.</p>'],
+  espera:['En espera', '<h3>En espera</h3><p>A esta le faltan los motores, las aletas de atrás y tapar las uniones: se ven las franjas de acero entre las losetas.</p>'],
+  gente:['Una persona', `<h3>¿La ves?</h3><p>Mide 1,8 m. La nave mide unos ${Math.round(ALTO)} m: como ${Math.round(ALTO/1.8)} personas una encima de otra.</p>`] };
+const info = (id, abre) => { const [k, h] = INFO[id]; ficha(k, h + (id === 'inicio' ? NOTA + fuentes(F) : '<p><button class="chip" id="vol">← La Megabay 2</button></p>' + fuentes(F))); $('body').scrollTop = 0; const v = $('vol'); if (v) v.onclick = () => info('inicio'); if (abre && $('card').classList.contains('min')) $('mini').click(); };
+const VIS = { nariz:{ p:[-12, 12, 40], t:[13, 11, 4] }, crece:{ p:[-15, 24, 56], t:[13, 21, -2] }, soporte:{ p:[26, 30, 74], t:[-3, 31, 0] }, motores:{ p:[-13, 3.2, 27], t:[-15, 7.4, 9] }, losetas:{ p:[16, 28, 66], t:[-13, 31, 6] }, salida:{ p:[34, 34, 112], t:[0, 24, 22] } };
+$('views').innerHTML = PASOS.map(([id, , n]) => `<button class="chip" data-v="${id}">${n}</button>`).join(''); const salto = (id, ya) => { t = PASOS.find(p => p[0] === id)[1] + .01; corre = true; sec = -1; ct.ir(VIS[id], ya); }; $('views').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { salto(b.dataset.v); info(b.dataset.v); });
+$('pl').onclick = () => { corre = !corre; if (corre && t >= FIN - .1) salto('nariz'); }; $('ti').oninput = () => { t = +$('ti').value; corre = false; };
+const etq = toques([['mesa','Mesa giratoria', V(TT[0], 2.4, TT[1] + 6.4)], ['grua','Grúa puente', () => V(GR.p.position.x + GR.c.position.x, H - 4, GR.p.position.z)], ['puerta','Paso a la fábrica', V(W/2 - 1, 22, 9)], ['otra','Nave terminada', V(BL[0], 44, BL[1] + 4)], ['espera','Nave en espera', V(CB[0], 30, CB[1] + 4.6)], ['gente','Una persona', V(-4, 2.6, 12)]], (id) => info(id, true));
+const FRA = { nariz:'Entra la nariz, ya unida a la bodega de satélites.', soporte:'La grúa la lleva a un soporte elevado para terminarla.', motores:'Suben los 6 motores: 3 de vacío y 3 para el centro. Luego, las aletas.', losetas:'Se cubren con losetas las franjas que quedaron para soldar.', salida:'Se abren las puertas y el transportador se la lleva.' };
+ct.ir({ p:[-10, 26, 62], t:[2, 30, 0] }, true); info('inicio');
+arranca((dt) => { if (corre){ t = Math.min(FIN, t + dt); if (t >= FIN) corre = false; } $('ti').value = t; $('pl').textContent = corre ? '❚❚ Pausa' : t >= FIN - .1 ? '▶ Repetir' : '▶ Seguir'; const q = pose(); let k = 0; PASOS.forEach((p, i) => { if (t >= p[1]) k = i; }); if (k !== sec){ const prim = sec === -1; sec = k; $('views').querySelectorAll('[data-v]').forEach((b, i) => { b.setAttribute('aria-pressed', String(i === k)); if (i === k) b.scrollIntoView({ block:'nearest', inline:'nearest' }); }); if (!prim) ct.ir(VIS[PASOS[k][0]]); }
+  const id = PASOS[k][0]; $('msg').hidden = false; const h = `<b>${PASOS[k][2].slice(4)}</b>` + (id === 'crece' ? `Unión ${q.i} de 5: ${SEC[q.i].t.toLowerCase()}. ${q.suelda ? 'La mesa gira y los robots sueldan.' : q.u < 4.6 ? 'Llega por debajo de lo que ya está armado.' : 'La grúa lleva las dos a la mesa.'}` : FRA[id]); if ($('msg').innerHTML !== h) $('msg').innerHTML = h; ct.paso(dt); renderer.render(S, cam); etq(cam); });
+{ const h = location.hash.slice(1); if (PASOS.some(p => p[0] === h)){ salto(h, true); info(h); } }
+window.mb2 = { salto, info, set t(x){ t = x; corre = false; }, get t(){ return t; }, ct, cam, VIS, PASOS };
+</script>
+</body>
+</html>

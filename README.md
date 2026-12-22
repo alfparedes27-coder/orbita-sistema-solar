@@ -66,6 +66,10 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   Botón «Despegue» (o `#despegue` / `#captura-nave`): el despegue y la captura del propulsor y la captura de la nave sobre el mapa real,
   con trayectoria aproximada (tiempos del vuelo 5); usa el gancho `CFG.onFrame` de `sitio/motor.js`.
   `starbase/megabay/`: el interior de la Megabay 1 (recreación aproximada): apilado, soldadura, grúa, los 33 Raptor y la salida.
+  `starbase/megabay-2/` y `starbase/gigabay/`: los otros dos interiores. Comparten `starbase/comun/fabrica.js` (nave V3 por secciones, propulsor, grúa, soportes,
+  cámara, etiquetas; `serie()` junta un modelo y lo repite, así 24 vehículos se dibujan en unas 40 llamadas) y la ficha de `cometas/comun.css` y `comun.js`.
+  Publicado: puestos, mesa giratoria, orden y anillos de las secciones, altura, 24 puestos, pasillos y fechas. Supuesto: anchos, plataformas, puesto de cada nave y
+  la maniobra de acostar el Booster 24. La pestaña «Cuando esté llena» es una proyección. Las fechas de la Gigabay (`HITOS`) hay que ponerlas al día.
 - `simulaciones/y-si/`: sección «¿Y si…?» de simulaciones hipotéticas (botón en el mapa principal y tarjeta en la galería). Primera: `y-si/apophis-impacto/`,
   Apophis chocando (no va a pasar) con las fórmulas del Earth Impact Effects Program (Collins et al. 2005): ≈ 1 000 Mt, cráter ≈ 4,6 km, anillos de efectos.
 - `simulaciones/apophis/`: el paso de Apophis del 13 abr 2029. Hipérbola geocéntrica ajustada a dos vectores de JPL Horizons (38 003 km del centro, 10 km
