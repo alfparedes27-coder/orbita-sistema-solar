@@ -255,6 +255,14 @@ button{cursor:pointer}
 #toast b{display:block;font:600 15px/1.25 var(--f-display);margin-bottom:3px}
 #toast span{font-size:12.5px;color:var(--dim)}
 
+/* salida al sistema solar y niveles de acercamiento */
+#lejos{position:absolute;left:var(--gutL);top:110px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;z-index:3}
+#lejos>*{pointer-events:auto}
+#lj-casa{height:40px;padding:0 15px;border-radius:99px;border:1px solid var(--sol);background:var(--sol);color:var(--sol-ink);font:600 13.5px/1 var(--f-display);white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#lj-niv{display:flex;border-radius:99px;padding:3px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#lj-niv button{height:32px;padding:0 12px;border:0;border-radius:99px;background:none;color:var(--dim);font:600 12.5px/1 var(--f-display);white-space:nowrap}
+#lj-niv button[aria-pressed="true"]{background:rgba(255,255,255,.13);color:var(--ink)}
+
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--void);z-index:20;transition:opacity .6s}
 #loading.done{opacity:0;pointer-events:none}
 #loading div{text-align:center}
@@ -275,6 +283,10 @@ button{cursor:pointer}
   #dock{width:calc(100% - 32px)}
   #rate-note,.hide-s{display:none}
   .zoom{display:none}
+  #card.lej{max-height:26%}
+  #lejos{gap:6px}
+  #lj-casa{padding:0 12px;font-size:13px}
+  #lj-niv button{padding:0 9px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){#reticle::after{animation:none}#toast{transition:none}}
 </style>
@@ -292,6 +304,11 @@ button{cursor:pointer}
     <div class="brand"><b>Órbita</b><span>Sistema Solar 3D</span></div>
     <button id="ir-btn" type="button" title="Buscar o elegir a dónde ir (tecla /)"></button>
   </header>
+
+  <nav id="lejos" aria-label="Volver y acercarse" hidden>
+    <button id="lj-casa" type="button">← Sistema solar</button>
+    <div id="lj-niv" class="panel" role="group" aria-label="Qué tan cerca" hidden></div>
+  </nav>
 
   <div id="skybar" class="panel" hidden>
     <div class="skyrow">
@@ -748,7 +765,7 @@ const NSTARS = [
  {id:'epseri', name:'Épsilon Eridani', ra:53.2327, dec:-9.4583, ly:10.47, color:'#ffd2a0', fact:'Una estrella joven parecida al Sol, rodeada de anillos de polvo y con al menos un planeta gigante.', data:{Distancia:'10,5 años luz',Tipo:'K2V'}},
  {id:'procion', name:'Proción', ra:114.8255, dec:5.2250, ly:11.46, color:'#fff6e8', fact:'Una de las estrellas más brillantes del cielo. Como Sirio, tiene una enana blanca de compañera.', data:{Distancia:'11,5 años luz',Tipo:'F5IV'}},
  {id:'tauceti', name:'Tau Ceti', ra:26.0170, dec:-15.9375, ly:11.91, color:'#fff0cc', fact:'Una estrella muy parecida al Sol y visible a simple vista. Es uno de los objetivos favoritos en la búsqueda de planetas.', data:{Distancia:'11,9 años luz',Tipo:'G8V'}},
- {id:'altair', name:'Altair', ra:297.6958, dec:8.8683, ly:16.73, color:'#e6efff', fact:'Gira tan rápido, una vuelta cada 9 horas, que está achatada como una mandarina.', data:{Distancia:'16,7 años luz',Tipo:'A7V'}},
+ {id:'altair', name:'Altair', ra:297.6958, dec:8.8683, ly:16.73, color:'#e6efff', fact:'Gira tan rápido, una vuelta en menos de 8 horas, que está achatada como una mandarina.', data:{Distancia:'16,7 años luz',Tipo:'A7V'}},
  {id:'vega', name:'Vega', ra:279.2347, dec:38.7837, ly:25.04, color:'#d6e4ff', fact:'Fue la estrella polar hace unos 12 000 años y lo volverá a ser dentro de unos 13 000, porque el eje de la Tierra cambia lentamente de dirección.', data:{Distancia:'25 años luz',Tipo:'A0V'}},
  {id:'arturo', name:'Arturo', ra:213.9153, dec:19.1824, ly:36.7, color:'#ffc58a', fact:'Una gigante naranja, la estrella más brillante de la mitad norte del cielo.', data:{Distancia:'36,7 años luz',Tipo:'Gigante K1.5III'}},
  {id:'trappist1', name:'TRAPPIST-1', ra:346.6223, dec:-5.0414, ly:40.66, color:'#ff7a5c', fact:'Una enana roja con siete planetas del tamaño de la Tierra; tres están en la zona donde podría haber agua líquida. El telescopio James Webb los está estudiando.', data:{Distancia:'40,7 años luz',Planetas:'7'}},
@@ -1581,13 +1598,13 @@ const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture([[0,
 scene.add(sunGlow);
 
 // cielo de fondo: 5 000 estrellas reales (catálogo Hipparcos, mag ≤ 6) y la Vía Láctea en su orientación real
-const skyFade = { value: 1 };
+const skyFade = { value: 1 }, mwFade = { value: 1 };
 const skyScene = new THREE.Scene(), overlayScene = new THREE.Scene();
 const skyGroup = new THREE.Group(); skyScene.add(skyGroup);
 const mwTex = texFile('via-lactea.jpg', 'vialactea');
 const mwSphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.ShaderMaterial({
   side:THREE.BackSide, depthTest:false, depthWrite:false, transparent:true, blending:THREE.AdditiveBlending,
-  uniforms:{ uMap:{value:mwTex}, uFade:skyFade, uObl:{value:OBL} },
+  uniforms:{ uMap:{value:mwTex}, uFade:mwFade, uObl:{value:OBL} },
   vertexShader:`varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader:`uniform sampler2D uMap; uniform float uFade; uniform float uObl; varying vec3 vD;
   void main(){ vec3 d = normalize(vD); float c = cos(uObl), s = sin(uObl);
@@ -1867,9 +1884,23 @@ const st = {
   focus: byId.sol, sel: null, from:null, fromT:1, distFrom:0, distTo:0, origin:[0,0,0]
 };
 function focusPos(b){ return b.pos || [0,0,0]; }
+// Objetos fuera del sistema solar: [radio de lo que se ve de cerca, radio de su sistema (UA), nombre de ese nivel, acercamiento máximo de los agujeros negros]
+const LJ_R = 0.00465047, LJ_KM = 1/AU_KM, LJ_RS = 2.95325/AU_KM;      // radio del Sol, kilómetro y horizonte de 1 masa solar, en UA
+const CERCA = {
+  proxima:[.1542*LJ_R, .062, 'Planetas'], alfacen:[1.2175*LJ_R, 34, 'Compañera'], barnard:[.187*LJ_R, .045, 'Planetas'], wolf359:[.144*LJ_R], sirio:[1.7144*LJ_R, 29, 'Compañera'],
+  epseri:[.735*LJ_R, 84, 'Planeta y polvo'], procion:[2.048*LJ_R, 20, 'Compañera'], tauceti:[.793*LJ_R, 58, 'Polvo'], altair:[2.008*LJ_R], vega:[2.726*LJ_R, 185, 'Polvo'], arturo:[25.4*LJ_R],
+  trappist1:[.1192*LJ_R, .068, 'Planetas'], polaris:[46.27*LJ_R, 28, 'Compañera'], betelgeuse:[764*LJ_R, 11, 'Compañera'],
+  j0437:[110*LJ_KM, .085, 'Compañera'], geminga:[110*LJ_KM], vela_psr:[110*LJ_KM, 15000, 'Chorros'], cp1919:[110*LJ_KM], crab:[110*LJ_KM, 3e5, 'Nebulosa'],
+  gaiabh1:[7*9.6*LJ_RS, 2.1, 'Su estrella', .28], gaiabh2:[7*8.9*LJ_RS, 7.6, 'Su estrella', .28], gaiabh3:[7*32.7*LJ_RS, 28, 'Su estrella', .28], cygx1:[12*21*LJ_RS, .33, 'Su estrella', .18],
+  sgra:[8*4.297e6*LJ_RS, 2300, 'Sus estrellas', .26]
+};
+function distNivel(b, n){      // distancia para que ese nivel llene el hueco libre de la pantalla
+  const W = innerWidth, H = innerHeight, vert = W < H, px = vert ? Math.min(W*.40, H*.125) : Math.min(H*.27, W*.21), f = (H/2)/Math.tan(25*DEG), c = CERCA[b.id];
+  return Math.min(3.5e10, (n === 2 ? V.len(b.pos) : c[n] || c[0])*f/px);
+}
 function viewDistFor(b){
   if (b.kind==='star') return S.real ? 0.05 : 1.2;
-  if (b.kind==='nstar') return b.id==='sgra' ? 6e8 : 2.5e4;
+  if (b.kind==='nstar') return distNivel(b, 0);
   if (b.kind==='sat'){ const r = (byId.tierra.R + b.alt)/AU_KM; return S.real ? Math.max(1.2e-4, r*3) : dispR(byId.tierra)*6; }
   if (b.kind==='craft') return S.real ? 0.02 : 0.25;
   if (b.kind==='comet' || b.kind==='interstellar') return 0.6;
@@ -1878,15 +1909,49 @@ function viewDistFor(b){
   if (b.kind==='planet' && b.moons && S.real){ const far = b.moons.filter(m=>m.a < 2e6).pop(); return far ? far.a/AU_KM*2.6 : dispR(b)*8; }
   return dispR(b)*7;
 }
-function minDistFor(b){ if (ARTIF(b)) return viewDistFor(b)*.24; if (b.kind==='nstar') return 1; if (b.kind==='sat') return S.real ? 1e-8 : 1e-5; if (b.kind==='craft' || b.kind==='comet' || b.kind==='interstellar' || b.kind==='asteroid') return S.real ? 2e-8 : 1e-4; return dispR(b)*1.25 * (b.axes ? 1.3 : 1); }
+function minDistFor(b){ if (ARTIF(b)) return viewDistFor(b)*.24; if (b.kind==='nstar') return b.tipo==='pulsar' ? CERCA[b.id][0]*.35 : CERCA[b.id][3] ? distNivel(b, 0)*CERCA[b.id][3] : CERCA[b.id][0]*1.5; if (b.kind==='sat') return S.real ? 1e-8 : 1e-5; if (b.kind==='craft' || b.kind==='comet' || b.kind==='interstellar' || b.kind==='asteroid') return S.real ? 2e-8 : 1e-4; return dispR(b)*1.25 * (b.axes ? 1.3 : 1); }
 function flyTo(b, dist){
   if (!b) return;
   if (b.kind==='craft' && !b.pos){ toast(b.name, 'Todavía no ha despegado en esta fecha.'); return; }
   st.from = [...st.origin]; st.fromBody = st.focus; st.focus = b; st.fromT = 0;
   st.distFrom = camera.position.length(); st.distTo = dist ?? viewDistFor(b);
   st.viewDir = null; CU.wantView = ARTIF(b);
+  // viaje entre estrellas: primero se aleja hasta ver los dos sitios, cruza y vuelve a acercarse
+  const sep = V.len(V.sub(focusPos(b), st.from)); st.salto = sep > 2e4 && sep > 3*Math.max(st.distFrom, st.distTo) ? sep*1.25 : 0; st.dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? .05 : st.salto ? 4.6 : 1.6;
+  if (b.kind==='nstar') ljMirar(b, 0);
   select(b);
 }
+// ---------- más allá del sistema solar: modelos de cerca, niveles y regreso ----------
+const LJ = { mod:null, cargando:null, vis:false, px:0, cielo:0, cajas:[], de:null, hist:history.state?.lejos || null, volviendo:false };
+function ljCargar(){ return LJ.cargando ||= import('./modelos/lejanos.js').then(m => { LJ.mod = m.crearLejanos({ renderer, camera, skyScene, skyGroup, radec, capa:labelsEl, DPR }); poke(); return LJ.mod; }).catch(e => { console.warn('lejanos', e); LJ.cargando = null; return null; }); }
+function ljMirar(b, n){
+  if (n === 2){ const up = galaxy.userData.up, u = V.norm(b.pos); let q = V.sub(up, V.mul(u, V.dot(up, u)*.9)); if (V.len(q) < .1) q = V.cross(u, [1,0,0]); st.viewDir = new THREE.Vector3(...V.norm(q)); return; }
+  ljCargar().then(m => { if (m && st.focus === b && st.fromT < 1){ const v = m.vista(b, n); if (v){ st.viewDir = v; st.dirDe = camera.position.clone().normalize(); st.dirE = ljAvance(); } } });
+}
+const ljAvance = () => { const u = st.salto ? Math.max(0, (st.fromT - .5)/.5) : st.fromT; return u*u*(3 - 2*u); };
+function irNivel(b, n){ if (st.focus !== b){ flyTo(b); return; } st.from = [...st.origin]; st.fromBody = b; st.fromT = 0; st.salto = 0; st.dur = 2.2; st.distFrom = camera.position.length(); st.distTo = distNivel(b, n); st.viewDir = null; ljMirar(b, n); poke(); }
+const DIR_INICIO = [0.9, -3.6, 2.1];
+function aCasa(){ if (st.mode==='sky') exitSky(); stopSpeak(); flyTo(byId.sol, V.len(DIR_INICIO)); st.viewDir = new THREE.Vector3(...DIR_INICIO).normalize(); select(null); poke(); }
+const ljFuera = () => st.mode !== 'sky' && (st.focus.id !== 'sol' || (st.dSun || 0) > 3000);
+function ljBarra(){
+  const f = ljFuera(), nav = $('lejos'), b = st.focus; nav.hidden = !f;
+  if (f){
+    nav.style.top = Math.round($('hud').getBoundingClientRect().bottom + 8) + 'px';
+    const es = b.kind === 'nstar' && CERCA[b.id], niv = $('lj-niv'); niv.hidden = !es;
+    if (es && LJ.de !== b){ LJ.de = b; niv.innerHTML = [['Cerca', 0], ...(es[1] ? [[es[2], 1]] : []), ['Lejos', 2]].map(([t, n]) => `<button type="button" data-n="${n}">${t}</button>`).join(''); niv.querySelectorAll('button').forEach(x => x.onclick = () => irNivel(b, +x.dataset.n)); }
+    if (es){ const d = Math.log(st.fromT < 1 ? st.distTo : camera.position.length()); let m = 0, q = 1e9; for (const n of es[1] ? [0, 1, 2] : [0, 2]){ const e = Math.abs(d - Math.log(distNivel(b, n))); if (e < q){ q = e; m = n; } } niv.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.n === m)); }
+  }
+  // el gesto o botón «atrás» del teléfono también regresa al sistema solar
+  const h = history.state; if (h && h.nv || st.fromT < 1 || LJ.volviendo) return;
+  try {
+    if (f){ if (!h || !h.lejos) history.pushState({ ...(h || {}), lejos:b.id }, ''); else if (h.lejos !== b.id) history.replaceState({ ...h, lejos:b.id }, ''); LJ.hist = b.id; }
+    else if (h && h.lejos){ LJ.volviendo = true; LJ.hist = null; history.back(); setTimeout(() => { LJ.volviendo = false; }, 700); }
+  } catch {}
+}
+addEventListener('popstate', e => { const venia = LJ.hist; if (e.state && e.state.lejos) return; LJ.hist = null; if (venia && !LJ.volviendo && ljFuera()) aCasa(); });
+$('lj-casa').onclick = aCasa;
+// al volver con «atrás» desde una simulación, el mapa regresa al objeto en el que estaba
+{ const id = history.state?.lejos; if (id){ if (id !== 'sol' && byId[id] && !/ver=/.test(location.hash)) setTimeout(() => flyTo(byId[id]), 900); else if (id === 'sol') try { history.replaceState(null, ''); LJ.hist = null; } catch {} } }
 function setCamDistance(d){ const v = camera.position.clone(); if (v.length() < 1e-12) v.set(0,-1,.5); camera.position.copy(v.setLength(d)); }
 
 /* =========================================================================
@@ -1927,10 +1992,24 @@ function cardExtra(b){
     <span class="fb" hidden>La foto no cargó aquí.</span> <a href="${f.page}" target="_blank" rel="noopener">Ver la foto original ↗</a></figcaption></figure>`;
   if (f && f.linkOnly) h += `<figure class="cphoto"><figcaption><b>Así lo vio el telescopio</b>${f.cap} Crédito: ${f.cred}. <a href="${f.page}" target="_blank" rel="noopener">Ver la foto ↗</a></figcaption></figure>`;
   if (ARTIF(b)) h += `<p class="hint3d">🛰️ <b>Modelo 3D:</b> acércate con la rueda del ratón o pellizcando la pantalla para verla de cerca, y arrastra para girar alrededor. Está orientada como vuela de verdad y la luz viene del Sol real.</p>`;
+  if (b.kind==='nstar') h += `<p class="hint3d">🔭 <b>De cerca:</b> ${LJ_NOTA[b.id]} Pellizca o usa <b>Cerca</b> y <b>Lejos</b>, y arrastra para girar.</p>`;
   if (b.tipo) h += `<div class="canim"><canvas id="c-anim" aria-label="Animación de ${b.name}"></canvas><p id="c-anim-t"></p></div>`;
   box.innerHTML = h;
   if (b.tipo === 'pulsar') animPulsar(b); else if (b.tipo === 'bh') animBinary(b);
 }
+const LJ_EST = 'el tamaño y el color son los medidos; las manchas y burbujas de su superficie son dibujadas.';
+const LJ_BH = 'no brilla: solo se nota por cómo deforma la luz de las estrellas de detrás, calculado con la relatividad y sin contar que gire. Su estrella está a la distancia y con la vuelta medidas.';
+const LJ_NOTA = {
+  proxima:LJ_EST + ' Los dos planetas van en su órbita medida; la franja verde es donde podría haber agua líquida.', alfacen:LJ_EST + ' Alfa Centauri B está donde le toca en la fecha del mapa.', barnard:LJ_EST + ' Sus cuatro planetas, confirmados entre 2024 y 2025, dan la vuelta en menos de una semana.',
+  wolf359:LJ_EST, sirio:LJ_EST + ' Sirio B está en su lugar de la órbita de 50 años.', epseri:LJ_EST + ' El anillo de polvo está a unas 70 veces la distancia Tierra–Sol.', procion:LJ_EST + ' Proción B está en su lugar de la órbita de 41 años.', tauceti:LJ_EST + ' El disco de polvo es real; sus planetas siguen en discusión y no se dibujan.',
+  altair:'achatada como se midió: un 22 % más ancha que alta, y más caliente en los polos. El detalle de la superficie es dibujado.', vega:'también está achatada, pero desde la Tierra la vemos justo por un polo y parece redonda. El anillo de polvo es real; su textura, dibujada.', arturo:LJ_EST + ' Es 25 veces más ancha que el Sol.',
+  trappist1:LJ_EST + ' Los siete planetas van en su órbita medida; la franja verde es donde podría haber agua líquida.', polaris:'46 veces más ancha que el Sol. En 2024 se publicaron fotos que muestran manchas en su superficie; aquí las manchas son dibujadas. Su compañera está en su órbita medida.',
+  betelgeuse:'de las pocas estrellas con la superficie fotografiada: burbujas de gas enormes, aquí dibujadas a su estilo. El tamaño es real. Su compañera, Siwarha, se vio por primera vez en 2024 y falta confirmarla.',
+  j0437:'una bola de unos 23 km. Gira 174 veces por segundo; aquí va en cámara lenta. El tamaño es real; los haces y las líneas magnéticas son dibujados.', geminga:'una bola de unos 24 km que gira 4 veces por segundo; aquí va más lento. Los haces y las líneas magnéticas son dibujados.', vela_psr:'una bola de unos 24 km que gira 11 veces por segundo; aquí va en cámara lenta. En <b>Chorros</b> se ven el anillo y los chorros que fotografió Chandra, dibujados con su inclinación real.',
+  cp1919:'una bola de unos 24 km. Gira una vez cada 1,34 segundos y aquí va a su velocidad real si el reloj está andando. Los haces y las líneas magnéticas son dibujados.', crab:'una bola de unos 24 km que gira 30 veces por segundo; aquí va en cámara lenta. En <b>Nebulosa</b> se ven los restos de la explosión de 1054, con su tamaño real y sus filamentos dibujados.',
+  gaiabh1:LJ_BH, gaiabh2:LJ_BH, gaiabh3:LJ_BH, cygx1:'nadie lo ha fotografiado. La sombra y el disco de gas se calculan con la física de la luz curvada, sin contar que gira. En <b>Su estrella</b> van los tamaños y la distancia medidos, con una vuelta cada 5,6 días; el chorro de gas es dibujado.',
+  sgra:'calculado con la física de la luz curvada, parecido a la foto de 2022. En <b>Sus estrellas</b> hay 22 estrellas reales, cada una donde le toca en la fecha del mapa.'
+};
 function animCanvas(){
   const cv = $('c-anim'); if (!cv) return null; const dpr = Math.min(devicePixelRatio, 2), W = cv.clientWidth || 298, H = cv.clientHeight || 170;
   cv.width = W*dpr; cv.height = H*dpr; const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return { cv, x, W, H };
@@ -2063,8 +2142,10 @@ const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const simTile = (path, ico, k, t, d, css = ' style="margin:6px 0 0;text-decoration:none;color:inherit"') => `<a class="vtile" href="${SIM_BASE + path}" target="${SIM_TARGET}" rel="noopener"${css}>
       <span class="vplay" aria-hidden="true">${ICO}${ico}</svg></span>
       <span class="vtxt"><span class="vk">${k}</span><b>${t}</b><span>${d}</span></span></a>`;
+// desde un objeto lejano, la simulación recuerda a dónde volver (viaje/volver.js)
+const deLejos = (b, path) => { if (b.kind!=='nstar') return path; const [r, h] = path.split('#'); return r + (r.includes('?') ? '&' : '?') + 'desde=' + b.id + (h ? '#' + h : ''); };
 function select(b){
-  st.sel = b; $('card').hidden = !b;
+  st.sel = b; $('card').hidden = !b; $('card').classList.toggle('lej', !!b && b.kind==='nstar');
   bodies.forEach(x=>x.label.classList.toggle('sel', x===b));
   if (!b){ cancelAnimationFrame(extraRAF); return; }
   $('c-kind').textContent = (b.id==='sgra' ? 'Centro galáctico' : b.tipo==='pulsar' ? 'Púlsar · estrella de neutrones' : b.tipo==='bh' ? 'Agujero negro' : b.model==='l2' ? 'Telescopio espacial · posición aproximada' : KIND_LABEL[b.kind]) + (b.parentBody ? (b.parentBody.id==='tierra' ? ' de la Tierra' : ' de ' + b.parentBody.name) : '');
@@ -2082,7 +2163,7 @@ function select(b){
   if (b.id==='tierra') acts.push(`<button type="button" class="vtile" id="c-sims" style="margin:6px 0 0">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg></span>
       <span class="vtxt"><span class="vk">Simulaciones · física real</span><b>Simulaciones en la Tierra</b><span>Abre el mapa de América y elige un país · ${simCount()} disponible${simCount()===1?'':'s'}</span></span></button>`);
-  for (const [ids, path, ...x] of SIM_TILES) if (ids.split(' ').includes(b.id)) acts.push(simTile(path.replace('@', encodeURIComponent(b.name.toLowerCase())), ...x));
+  for (const [ids, path, ...x] of SIM_TILES) if (ids.split(' ').includes(b.id)) acts.push(simTile(deLejos(b, path.replace('@', encodeURIComponent(b.name.toLowerCase()))), ...x));
   if (b.id==='marte') acts.push(`<button type="button" class="vtile" id="c-msims" style="margin:6px 0 0">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="14" r="1.6"/></svg></span>
       <span class="vtxt"><span class="vk">Mapa interactivo · misiones reales</span><b>Robots en Marte</b><span>Mapa de los ${MARS_SITES.length} lugares donde llegaron naves · aterrizajes simulados</span></span></button>`);
@@ -2546,7 +2627,7 @@ async function openMoonSims(){
   drawMoon(); showMoonIntro(); $('smodal').hidden = false; $('sm-close').focus();
 }
 // enlace directo a un objeto: …/#ver=jwst
-{ const id = new URLSearchParams(location.hash.slice(1)).get('ver'); if (id && byId[id]) setTimeout(() => flyTo(byId[id]), 1200); }
+{ const id = new URLSearchParams(location.hash.slice(1)).get('ver'); if (id && byId[id]){ if (byId[id].kind==='nstar') ljCargar(); setTimeout(() => flyTo(byId[id]), 1200); } }
 // enlaces de regreso desde las simulaciones: reabren el lugar desde el que se entró
 //   …/#sims  ·  …/#sims=florida (ecuador, florida, texas, california, kazajistan)  ·  …/#marte  ·  …/#marte=m2020  ·  …/#luna  ·  …/#luna=a11
 { const hp = new URLSearchParams(location.hash.slice(1));
@@ -2558,7 +2639,7 @@ async function openMoonSims(){
       history.replaceState(null, '', location.pathname + location.search);   // para que recargar no vuelva a abrirlo
     } catch (e) { console.warn('No se pudo reabrir el lugar desde el enlace', e); }
   }, 1200); }
-window.__orb = { flyTo:(id, d) => flyTo(byId[id], d), byId, camera, CU, st };
+window.__orb = { LJ, irNivel, aCasa, distNivel, flyTo:(id, d) => flyTo(byId[id], d), byId, camera, CU, st };
 window.__marsMap = { moon: openMoonSims, pickMoon, open: openMarsSims, pick: pickMars, earth: () => { closeSims(); openSims(); } };
 $('sm-close').onclick = closeSims;
 $('smodal').addEventListener('pointerdown', e=>{ if (e.target === $('smodal')) closeSims(); });
@@ -2952,12 +3033,18 @@ function frame(now){
 
   // origen flotante: la cámara siempre orbita alrededor del objeto enfocado
   if (st.fromT < 1){
-    st.fromT = Math.min(1, st.fromT + dt/1.6); const e = st.fromT < .5 ? 4*st.fromT**3 : 1 - Math.pow(-2*st.fromT+2,3)/2;
+    st.fromT = Math.min(1, st.fromT + dt/(st.dur || 1.6)); const suav = u => u < .5 ? 4*u**3 : 1 - Math.pow(-2*u+2,3)/2, e = suav(st.fromT);
     const fromP = st.fromBody && st.fromBody.pos ? st.fromBody.pos : st.from;
-    st.origin = V.lerp(fromP, focusPos(st.focus), e);
-    setCamDistance(Math.exp(Math.log(st.distFrom) + (Math.log(st.distTo) - Math.log(st.distFrom))*e));
+    if (st.salto){
+      const tr = (a, b) => suav(Math.min(1, Math.max(0, (st.fromT - a)/(b - a)))), e1 = tr(0, .46), e2 = tr(.3, .62), e3 = tr(.54, 1), l0 = Math.log(st.distFrom), l1 = Math.log(st.salto), l2 = Math.log(st.distTo);
+      st.origin = e2 >= 1 ? [...focusPos(st.focus)] : V.lerp(fromP, focusPos(st.focus), e2); setCamDistance(Math.exp(l0 + (l1 - l0)*e1 + (l2 - l1)*e3));
+    } else {
+      st.origin = fromP === focusPos(st.focus) ? [...fromP] : V.lerp(fromP, focusPos(st.focus), e);
+      setCamDistance(Math.exp(Math.log(st.distFrom) + (Math.log(st.distTo) - Math.log(st.distFrom))*e));
+    }
+    if (st.viewDir && !ARTIF(st.focus)){ const L = camera.position.length(), k = st.salto ? Math.max(0, (st.fromT - .3)/.7) : st.fromT, q = Math.min(1, 1 - Math.pow(1 - k, dt*60*.09 + k*k)); camera.position.normalize().lerp(st.viewDir, st.fromT >= 1 ? 1 : q); if (camera.position.lengthSq() < 1e-6) camera.position.set(.01, 0, 1); camera.position.setLength(L); }
     if (st.viewDir && ARTIF(st.focus)){ const L = camera.position.length(), k = Math.min(1, e*1.15); camera.position.normalize().lerp(st.viewDir, k*k).setLength(L); }
-  } else st.origin = [...focusPos(st.focus)];
+  } else { st.origin = [...focusPos(st.focus)]; st.salto = 0; }
   const sm = st.mode === 'sky';
   let F = null;
   if (sm){
@@ -2970,11 +3057,13 @@ function frame(now){
   if (!sm){
     controls.minDistance = st.fromT < 1 ? 1e-9 : minDistFor(st.focus);
     controls.maxDistance = (st.focus.kind==='star' || st.focus.kind==='nstar') ? 4e10 : 6000;
+    controls.zoomSpeed = st.focus.kind==='nstar' ? 2.2 : 1.1;      // entre un agujero negro y su galaxia hay 15 ceros: el pellizco avanza más
     controls.update();
   }
-  // en el celular la ficha tapa la mitad de abajo: la nave enfocada se dibuja más arriba
-  const wantOff = !sm && ARTIF(st.focus) && innerWidth < innerHeight && !$('card').hidden;
-  if (wantOff) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*.2, innerWidth, innerHeight);
+  // en el celular la ficha tapa la mitad de abajo: el objeto enfocado se dibuja más arriba
+  const esLj = !sm && st.focus.kind==='nstar', wantOff = !sm && innerWidth < innerHeight && !$('card').hidden;
+  if (wantOff) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*(esLj ? .13 : .2), innerWidth, innerHeight);
+  else if (esLj && innerWidth >= innerHeight && innerWidth < 1700 && !$('card').hidden) camera.setViewOffset(innerWidth, innerHeight, Math.min(170, innerWidth*.16), 0, innerWidth, innerHeight);
   else if (camera.view && camera.view.enabled) camera.clearViewOffset();
   const dSun = V.len(V.add(O, [camera.position.x, camera.position.y, camera.position.z])); st.dSun = dSun;
   const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a)/(b - a))); return u*u*(3 - 2*u); };
@@ -2988,10 +3077,13 @@ function frame(now){
   }
   sky.dayK = dayK; skyDome.visible = sm; ground.visible = sm;
   skyFade.value = (1 - smooth(4e6, 4e7, dSun))*(sm ? 1 - 0.97*dayK : 1);
+  // junto a un objeto muy lejano nuestro cielo ya no vale: se cambia por la Vía Láctea y un fondo dibujado
+  LJ.cielo = !sm && st.focus.kind==='nstar' ? (1 - skyFade.value)*(1 - smooth(3e5, 4e6, camera.position.length())) : 0;
+  mwFade.value = Math.max(skyFade.value, LJ.cielo*1.7);
   starPts.material.uniforms.uZoom.value = sm ? 1.15*Math.sqrt(Math.max(1, 70/sky.fov)) : 1;
   consLines.visible = S.cons && skyFade.value > 0.05; consLines.material.opacity = (sm ? .5 : .32)*skyFade.value;
   oortFade.value = (S.oort && !sm) ? 0.9*smooth(400, 4000, dSun)*(1 - smooth(5e6, 6e7, dSun)) : 0;
-  galFade.value = (S.galaxy && !sm) ? smooth(1.5e7, 1.5e8, dSun) : 0;
+  galFade.value = (S.galaxy && !sm) ? smooth(1.5e7, 1.5e8, dSun)*(1 - LJ.cielo) : 0;
   oort.visible = oortFade.value > 0.003; galaxy.visible = galFade.value > 0.003;
   deepGroup.position.set(-O[0], -O[1], -O[2]);
 
@@ -3075,6 +3167,7 @@ function frame(now){
     const fr = V.sub(st.focus.pos, O); proj.set(fr[0], fr[1], fr[2]); const fd = proj.distanceTo(camP); proj.project(camera);
     const frad = dispR(st.focus)/fd*fpx; if (frad > 12) occ = {x:(proj.x*.5+.5)*W, y:(-proj.y*.5+.5)*H, r:frad, d:fd};
   }
+  if (!sm && LJ.vis && LJ.px > 12){ proj.set(0, 0, 0).project(camera); occ = {x:(proj.x*.5+.5)*W, y:(-proj.y*.5+.5)*H, r:LJ.px, d:camP.length()}; }
   bodies.forEach((b,i)=>{
     b.scr = null;
     if (!b.pos || (b.kind==='moon' && !S.moons) || (b.kind==='sat' && !S.sats) || (b.kind==='nstar' && !S.nstars)){ mkCol[i*4+3] = 0; mkPos.set([0,0,0], i*3); return; }
@@ -3104,17 +3197,19 @@ function frame(now){
       else if (b.kind==='planet') alpha *= 1 - 0.7*dayK;
     }
     if (b === st.focus && CU.vis && CU.px > 6){ alpha = 0; }
+    if (b === st.focus && LJ.vis){ alpha = 0; if (LJ.px > 9) showLabel = false; }
     mkCol[i*4+3] = on ? alpha : 0;
     b.scr = {x, y, on, rad: Math.max(rad, 0)};
-    if (showLabel && (alpha > 0.05 || rad > 2)) cands.push({b, x, y, rad, pr:(PRIO[b.kind]||1) + (b===st.sel||b===st.focus ? 20 : 0)});
+    if (showLabel && (alpha > 0.05 || rad > 2 || (b === st.focus && LJ.vis))) cands.push({b, x, y, rad, pr:(PRIO[b.kind]||1) + (b===st.sel||b===st.focus ? 20 : 0)});
   });
   mkGeo.attributes.position.needsUpdate = true; mkGeo.attributes.color.needsUpdate = true;
   cands.sort((a,b)=>b.pr - a.pr);
-  const boxes = [];
+  const boxes = LJ.vis ? [...LJ.cajas] : [];
   const placed = new Set();
   for (const c of cands){
     const el = c.b.label, w = el.textContent.length*7 + 14, h = 20;
-    const lx = c.x + Math.max(6, c.rad*0.75 + 4), ly = c.y - h - Math.max(2, c.rad*0.5);
+    let lx = c.x + Math.max(6, c.rad*0.75 + 4); if (lx + w > W && c.x > w + 10 && c.rad < 20) lx = c.x - w - 4;      // junto al borde derecho, el nombre va a la izquierda
+    const ly = c.y - h - Math.max(2, c.rad*0.5);
     const box = [lx, ly, lx+w, ly+h];
     if (boxes.some(o=>box[0]<o[2] && box[2]>o[0] && box[1]<o[3] && box[3]>o[1])) continue;
     boxes.push(box); placed.add(c.b);
@@ -3153,6 +3248,12 @@ function frame(now){
   renderer.render(skyScene, camera); renderer.render(scene, camera);
   if (sm) renderer.render(overlayScene, camera);
   else drawCloseup(t, fpx);
+  // objeto lejano enfocado: se dibuja encima, en su propia escala
+  LJ.vis = false;
+  if (!sm && st.focus.kind==='nstar'){
+    const lejos = V.len(V.sub(focusPos(st.focus), O)), d = camP.length();
+    if (LJ.mod && lejos < d*1e-3 && d < 3e7){ const q = LJ.mod.dibujar(st.focus, { jd:t, dt, fpx, W, H, anda:st.playing, cielo:LJ.cielo }); LJ.vis = q.vis; LJ.px = q.px; LJ.cajas = q.cajas || []; } else { if (LJ.mod) LJ.mod.quitar(); if (!LJ.mod) ljCargar(); }
+  } else if (LJ.mod) LJ.mod.quitar();
 
   if (now - uiT > 120){ uiT = now; updateClock(); }
   updateCard(false);
@@ -3172,6 +3273,8 @@ function updateClock(){
   if (st.mode === 'sky') $('sky-dir').textContent = `Mirando al ${CARDN[Math.round(sky.az/45) % 8]} · ${Math.round(sky.alt)}° sobre el horizonte`;
   const chip = $('scale-chip'), far = st.mode !== 'sky' && st.dSun > 300;
   chip.hidden = !far; if (far) chip.textContent = 'A ' + fmtDist(st.dSun) + ' del Sol';
+  $('prec').hidden = st.mode !== 'sky' && st.dSun > 3000;
+  ljBarra();
 }
 
 /* =========================================================================

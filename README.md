@@ -19,6 +19,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - Luna y eclipses: [Astronomy Engine](https://github.com/cosinekitty/astronomy) (Don Cross, MIT).
 - `otro-cielo/`: [HYG Database 4.1](https://github.com/astronexus/HYG-Database) (David Nash, CC BY-SA 4.0); `estrellas.bin` y `cielo3d.json` son derivados y conservan esa licencia. `centro.bin` es una simulación propia.
 - `otras-luces/`: Haslam et al. 1982 (radio), HI4PI 2016 (hidrógeno), WISE/NASA/JPL-Caltech/UCLA e IRAS/NASA, 2MASS/IPAC/Caltech/UMass, ESA/Gaia/DPAC, ROSAT/MPE y NASA/DOE/Fermi LAT.
+- `modelos/lejanos.js` (primer plano de estrellas, púlsares, agujeros negros y Sagitario A* en el mapa principal): radios, temperaturas y órbitas publicados. Altair: Bouchaud et al. 2020; Vega: Monnier et al. 2012; Polaris: Evans et al. 2024; Betelgeuse y Siwarha: Joyce et al. 2020 y Howell et al. 2025 (detección por confirmar); Sirio y Proción: Bond et al.; Alfa Centauri: Akeson et al. 2021; TRAPPIST‑1: Agol et al. 2021; estrellas S: GRAVITY 2020 y Gillessen et al. 2017. Las superficies, los chorros y los filamentos son dibujados.
 - `nebulosas/`: nubes esculpidas por nosotros con la geometría de O'Dell 2009/2020 y Pabst 2019 (Orión), McLeod 2015 (Pilares) y NASA (Carina); la ionización se calcula por estrella. `homunculo.webp` es el modelo público «Eta Carinae Homunculus Nebula» de NASA 3D Resources (Steffen et al. 2014) convertido en volumen.
 - `viaje/`: `datos.json` y `estrellas.bin` reúnen las posiciones de `mas-alla/`, `grupo-local/`, `laniakea/` y `universo/` y el catálogo HYG 4.1 (CC BY-SA 4.0); órbitas de los planetas con los elementos medios de JPL. `volver.js` devuelve al viaje a quien se bajó en una parada.
 - `voyager/`: modelo procedural propio (`nave.js`) con medidas de NASA/JPL; posiciones de las piezas tomadas de «Voyager Probe (B)», NASA 3D Resources (dominio público). Datos técnicos cotejados con MSreeGaneshNaik/voyager-anatomy (MIT) y estado de los instrumentos de NASA (15 oct 2026).
@@ -40,6 +41,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   cuando piden algo que el sitio todavía no tiene). Enlaces: `#ir` y `#ir=saturno`. **Después de crear una página, vuelve a generar el catálogo.**
 - `index.html`: el simulador. Los datos pesados (efemérides JPL, catálogo de estrellas, mapa de las simulaciones) están en `datos/`
   y las texturas en `simulaciones/tex/`; se descargan aparte, se guardan en caché y los mapas de los planetas llegan en segundo plano.
+- `index.html` · objetos lejanos (`kind:'nstar'`): `CERCA` fija los tres niveles (Cerca, su sistema, Lejos) y `modelos/lejanos.js` los dibuja a escala real en su propia escena. La barra `#lejos` da el regreso («← Sistema solar»)
+  y guarda `{lejos:id}` en el historial para que «atrás» también regrese. **Un objeto nuevo necesita fila en `CERCA`, en `LJ_NOTA` y en `OBJ` del módulo.** Los enlaces a simulaciones llevan `?desde=id` y `viaje/volver.js` los devuelve al objeto.
 - `simulaciones/`: una carpeta por simulación. Las tres cabinas (Dragon, Soyuz, Starliner) comparten `simulaciones/cabina/comun.js`
   y los recorridos por sitios de lanzamiento (Baikonur, Cabo Cañaveral, Starbase) comparten el motor `simulaciones/sitio/motor.js` y `sitio.css`:
   cada página sólo contiene sus datos, su nave y su misión.
