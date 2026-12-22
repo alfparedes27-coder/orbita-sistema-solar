@@ -102,7 +102,7 @@ function protonRocket(M_, payloadId, isM){
   [s1, s2, s3, pl, fair].forEach(o => R.g.add(o));
   R.parts.push({ o:s1, drop:124, kick:V(0,-1,0) }, { o:s2, drop:334, kick:V(0,-1,0) }, { o:s3, drop:590, kick:V(0,-1,0) });
   fair.children.forEach(h => R.parts.push({ o:h, drop:isM ? 180 : 183, kick:V(0,0,h.userData.side*1), spin:V(h.userData.side*.6, 0, 0) }));
-  R.payload = pl; R.top = 57; return R;
+  R.payload = pl; R.top = 57; R.vista = [46, 14]; return R;
 }
 function soyuzRocket(is21b, payloadLabel){
   const T = mats(), R = { g:new THREE.Group(), parts:[], burns:[] };
@@ -130,7 +130,7 @@ function soyuzRocket(is21b, payloadLabel){
   [core, s3, pl, fair].forEach(o => R.g.add(o));
   R.parts.push({ o:core, drop:288, kick:V(0,-1,0) }, { o:s3, drop:531, kick:V(0,-1,0) });
   fair.children.forEach(h => R.parts.push({ o:h, drop:is21b ? 165 : 160, kick:V(0,0,h.userData.side), spin:V(h.userData.side*.7, 0, 0) }));
-  R.payload = pl; R.top = 44; return R;
+  R.payload = pl; R.top = 44; R.vista = [37, 10]; return R;
 }
 function shuttleStack(){
   const T = mats(), R = { g:new THREE.Group(), parts:[], burns:[] };
@@ -142,7 +142,7 @@ function shuttleStack(){
   const orb = buildOrbiter(false); orb.position.set(0, 21, 7.9); R.g.add(orb); R.orbiter = orb;
   for (const [x, z] of [[0, 1.3], [-1.35, -.8], [1.35, -.8]]) addBurn(R, orb, x, -17.2, z, 1.05, 30, 'h2', -6, 510);
   R.g.add(et); R.parts.push({ o:et, drop:528, kick:V(0, 0, -1), spin:V(.25, 0, 0) });
-  R.payload = null; R.top = 56; return R;
+  R.payload = null; R.top = 56; R.vista = [24, 36]; return R;
 }
 function falconRocket(){
   const T = mats(), R = { g:new THREE.Group(), parts:[], burns:[] }, s1 = new THREE.Group(), s2 = new THREE.Group(), dr = new THREE.Group();
@@ -155,7 +155,7 @@ function falconRocket(){
   const d = buildVehicle('dragonc'); d.rotation.z = -Math.PI/2; d.position.y = 66.5; dr.add(d);
   [s1, s2, dr].forEach(o => R.g.add(o));
   R.parts.push({ o:s1, drop:154, kick:V(0,-1,0), spin:V(.08,0,0) }, { o:s2, drop:710, kick:V(0,-1,0) });
-  R.payload = dr; R.top = 70; return R;
+  R.payload = dr; R.top = 70; R.vista = [57, 16]; return R;
 }
 function buildRocket(f){
   const k = f.veh, pid = f.add.find(id => MOD[id]);
@@ -306,10 +306,11 @@ export class Launch {
       const dist = c.position.length(); c.fov = THREE.MathUtils.clamp(2*Math.atan(55/dist)*180/Math.PI, .6, 45);
     } else if (this.camMode === 1){ // persecución
       const side = this.axis.clone().cross(this.up).normalize(); if (side.lengthSq() < .5) side.set(1,0,0);
-      c.position.copy(this.axis).multiplyScalar(-55).addScaledVector(side, 42).addScaledVector(this.up, 14); c.up.copy(this.up); c.lookAt(this.axis.clone().multiplyScalar(this.R.top*.5)); c.fov = 38;
-    } else { // a bordo, mirando hacia atrás y abajo
+      c.position.copy(this.axis).multiplyScalar(-55).addScaledVector(side, 42).addScaledVector(this.up, 14); c.up.copy(this.up); c.lookAt(this.axis.clone().multiplyScalar(this.R.top*.5)); c.fov = innerWidth < innerHeight ? 60 : 38;
+    } else { // desde adelante, mirando hacia atrás: la carga, el chorro y la Tierra
       const side = this.axis.clone().cross(this.up).normalize(); if (side.lengthSq() < .5) side.set(1,0,0);
-      c.position.copy(this.axis).multiplyScalar(this.R.top*.62).addScaledVector(side, 3.2); c.up.copy(side); c.lookAt(this.axis.clone().multiplyScalar(-40).addScaledVector(side, 3.4)); c.fov = 75;
+      const [y, d] = this.R.vista, q = innerWidth < innerHeight ? 1.7 : 1;
+      c.position.copy(this.axis).multiplyScalar(y + 1.15*d*q).addScaledVector(side, .95*d*q).addScaledVector(this.up, .5*d*q); c.up.copy(this.up); c.lookAt(this.axis.clone().multiplyScalar(y)); c.fov = 45;
     }
     c.aspect = innerWidth/innerHeight; c.updateProjectionMatrix();
     // fondo: la Tierra real debajo del sitio de lanzamiento
@@ -324,8 +325,9 @@ export class Launch {
   render(){
     const r = this.ctx.renderer;
     if (this.phase === 'orb'){ this.ctx.draw(); return; }
-    r.clear(); const hKm = this.posKm ? this.posKm.length() - RE : 0;
-    if (hKm > 2) r.render(this.sky.scene, this.sky.cam);
+    r.clear(); const hKm = this.posKm ? Math.hypot(this.posKm.x, this.posKm.y + RE, this.posKm.z) - RE : 0;   // el centro de la Tierra está en (0, −RE, 0)
+    const S = this.sky.scene.children; S[2].material.opacity = Math.min(1, Math.max(0, (hKm - 35)/60))*.8; S[3].position.copy(this.sky.cam.position).addScaledVector(this.sunDir, 2.5e5);
+    if (hKm > 20) r.render(this.sky.scene, this.sky.cam);
     r.clearDepth(); r.render(this.scene, this.cam);
   }
   // ---------- llegada a la estación ----------
