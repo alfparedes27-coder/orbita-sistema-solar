@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El cielo desde otra estrella · Más allá</title>
+<meta name="description" content="Viaja a Alfa Centauri, Sirio, Vega, TRAPPIST‑1 o Betelgeuse y mira el cielo desde allí: 38 000 estrellas en su lugar real, las constelaciones que se deforman y el Sol convertido en una estrella más. Y cómo sería la noche junto al centro de la galaxia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#9fc4ff; --acc-ink:#0a1220; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+#ov{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+.ctl .t{min-width:62px;text-align:right}
+.fila{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.fila::-webkit-scrollbar{display:none} .fila .chip{flex:none;padding:4px 9px;font-size:12px}
+select{font:inherit;font-size:12.5px;color:var(--ink);background:#0d111c;border:1px solid var(--line2);border-radius:7px;padding:4px 6px;max-width:150px;flex:none}
+.next{display:block;margin:10px 0 0;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none}
+.next:hover{border-color:var(--acc)}
+@media (max-width:900px){.card{height:36vh}.ctl{bottom:calc(36vh + 20px + var(--bot))}}
+@media (max-width:900px) and (orientation:landscape){
+  .card{left:auto;right:var(--gr);width:38vw;height:auto;top:calc(64px + var(--top));bottom:calc(10px + var(--bot))}
+  .ctl{right:auto;width:calc(62vw - 44px);bottom:calc(10px + var(--bot));padding:7px 10px} .fila{margin-top:5px}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Vía Láctea</a>
+  <div class="title panel"><div class="kick">Más allá · posiciones reales en 3D</div><h1>El cielo desde otra estrella</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="viajar" aria-pressed="true">1 · Viajar</button>
+    <button class="chip" data-v="centro">2 · Junto al centro</button>
+    <button class="chip" data-v="lejos">3 · El Sol de lejos</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div id="cviaje">
+    <div class="rowx"><button class="chip" id="play">▶ Viajar</button><input type="range" id="slider" min="0" max="1" step="0.001" value="0" aria-label="Avance del viaje"><span class="t" id="tl"></span></div>
+    <div class="fila" id="dests"></div>
+    <div class="fila"><select id="mirar" aria-label="Hacia dónde mirar"></select><button class="chip" id="blin" aria-pressed="true">Líneas</button><button class="chip" id="bcasa" aria-pressed="false">Comparar con casa</button><button class="chip" id="bnom" aria-pressed="true">Nombres</button></div>
+  </div>
+  <div id="ccentro" hidden><div class="fila" style="margin:0"><button class="chip" data-c="2">Junto al centro</button><button class="chip" data-c="1">Sin ajustar el brillo</button><button class="chip" data-c="0">Desde la Tierra</button><button class="chip" id="bsgr">Mirar a Sgr A*</button></div></div>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+
+<script type="module">
+const $ = id => document.getElementById(id), DEG = Math.PI / 180, LY = 3.26156;
+const fmt = (x, d = 0) => { const s = Math.abs(x).toFixed(d).split('.'); return (x < 0 ? '−' : '') + s[0].replace(/\B(?=(\d{3})+$)/g, ' ') + (s[1] ? ',' + s[1] : ''); };
+const cv = $('cv'), gl = cv.getContext('webgl2', { antialias: false }), ov = $('ov'), cx = ov.getContext('2d');
+if (!gl) $('body').textContent = 'Este navegador no puede mostrar el cielo (falta WebGL 2).';
+
+/* ===== datos: x, y, z en pársecs (ecuatorial J2000), magnitud absoluta y color ===== */
+const [meta, bufE, bufC] = await Promise.all([fetch('cielo3d.json').then(r => r.json()), fetch('estrellas.bin').then(r => r.arrayBuffer()), fetch('centro.bin').then(r => r.arrayBuffer())]).catch(e => { $('body').textContent = 'No se pudieron cargar las estrellas. Revisa la conexión y vuelve a abrir la página.'; throw e; });
+const N0 = meta.n, N = N0 + 2, raw = new ArrayBuffer(N * 16); new Uint8Array(raw).set(new Uint8Array(bufE)); const F = new Float32Array(raw), I = new Int16Array(raw);
+const put = (i, p, M, c) => { F.set(p, i * 4); I[i * 8 + 6] = M * 100; I[i * 8 + 7] = c * 100; }; const SOL = N0, TRA = N0 + 1; put(SOL, [0, 0, 0], 4.83, .656); put(TRA, meta.dest.trappist1, 18.3, 2.6);
+const P = i => [F[i * 4], F[i * 4 + 1], F[i * 4 + 2]], MA = i => I[i * 8 + 6] / 100;
+const NAME = Object.entries(meta.nombres).map(([i, n]) => [+i, n]); NAME.push([SOL, 'El Sol'], [TRA, 'TRAPPIST‑1']); const nameOf = Object.fromEntries(NAME);
+const host = {}; for (const [k, n] of [['alfacen', 'Alfa Centauri A'], ['barnard', 'Estrella de Barnard'], ['sirio', 'Sirio'], ['vega', 'Vega'], ['betelgeuse', 'Betelgeuse'], ['trappist1', 'TRAPPIST‑1']]) host[k] = NAME.find(q => q[1] === n)[0];
+
+/* ===== destinos ===== */
+const D = {
+  alfacen: ['Alfa Centauri', 'Casiopea', 'El sistema estelar más cercano. Casi todas las constelaciones siguen iguales, porque sus estrellas están mucho más lejos que el tramo que recorriste. Pero <b>Casiopea gana una estrella</b>: esa es el Sol.', 'Desde allí <b>Sirio</b> se corre hasta quedar pegado a Betelgeuse. Y tienes otro sol: <b>Alfa Centauri B</b>, que de noche brillaría cientos de veces más que nuestra luna llena.'],
+  barnard: ['Estrella de Barnard', 'el Unicornio', 'Una enana roja tan débil que desde la Tierra no se ve sin telescopio, aunque es la segunda más cercana.', 'El Sol aparece en el Unicornio, cerca de Orión, y es una de las estrellas brillantes de la noche.'],
+  sirio: ['Sirio', 'Hércules', 'La estrella más brillante de nuestra noche. Al llegar, el Can Mayor se queda sin ella.', 'Su compañera <b>Sirio B</b> es una enana blanca del tamaño de la Tierra; desde aquí alumbraría como una o dos lunas llenas. El Sol es una estrella mediana más, en Hércules.'],
+  vega: ['Vega', 'la Paloma', 'Una estrella joven, unas 40 veces más luminosa que el Sol.', 'El Sol ya cuesta encontrarlo: desde una ciudad no se vería. Está en la Paloma, debajo de Orión.'],
+  trappist1: ['TRAPPIST‑1', 'Leo', 'Una estrella diminuta con siete planetas del tamaño de la Tierra.', 'El Sol está en Leo, y es tan tenue que solo se vería en una noche muy oscura. Si alguien mirara desde allí, <b>no notaría nada especial</b> en él.'],
+  betelgeuse: ['Betelgeuse', 'Ofiuco', 'El hombro de Orión. Al acercarte, <b>Orión se deshace</b>: sus estrellas no son vecinas, solo se ven juntas desde aquí.', 'El Sol ya no se ve a simple vista. Haría falta un telescopio pequeño para encontrarlo.'],
+  libre: ['Hacia donde miro', '', 'Volaste 300 años luz en línea recta hacia donde estabas mirando.', 'Fíjate en las estrellas que se abren hacia los lados: son las cercanas. Las que casi no se mueven están muy lejos.'] };
+const ORDER = Object.keys(D);
+
+/* ===== estado ===== */
+let view = 'viajar', dest = 'alfacen', DV = meta.dest.alfacen, s = 0, playing = false, turned = false, lines = true, casa = false, names = true, ctr = true, soft = true, dirty = true;
+const cam = { a: 0, d: 0, f: 0 }; let goal = null;      // ascensión recta y declinación (rad) del centro de la vista, y píxeles por radián
+const O = [0, 0, 0], unit = v => { const n = Math.hypot(...v) || 1; return v.map(c => c / n); }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const dist = () => Math.hypot(...O), appM = (i, o = O) => { const r = Math.hypot(F[i * 4] - o[0], F[i * 4 + 1] - o[1], F[i * 4 + 2] - o[2]); return MA(i) + 5 * Math.log10(Math.max(r, 1e-9) / 10); };
+const lookAt = v => { const u = unit(v); return [Math.atan2(u[1], u[0]), Math.asin(u[2])]; };
+function basis(){ const ca = Math.cos(cam.a), sa = Math.sin(cam.a), cd = Math.cos(cam.d), sd = Math.sin(cam.d); return { f: [cd * ca, cd * sa, sd], u: [-sd * ca, -sd * sa, cd], r: [sa, -ca, 0] }; }
+
+/* ===== WebGL: fondo (Vía Láctea de Gaia) y puntos, en proyección estereográfica ===== */
+const prog = (v, f) => { const p = gl.createProgram(); for (const [t, q] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]){ const h = gl.createShader(t); gl.shaderSource(h, '#version 300 es\nprecision highp float;\n' + q); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++){ const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+const BG = prog('in vec2 q; void main(){ gl_Position = vec4(q, 0., 1.); }', `uniform sampler2D T; uniform vec3 f, u, r; uniform vec2 c; uniform float k, ctr, on, ex; out vec4 o;
+const mat3 G = mat3(-.0548755604, .4941094279, -.8676661490, -.8734370902, -.4448296300, -.1980763734, -.4838350155, .7469822445, .4559837762);
+void main(){ vec2 p = (gl_FragCoord.xy - c)/(2.*k); float q = dot(p, p); vec3 v = (f*(1. - q) + 2.*(p.x*r + p.y*u))/(1. + q);
+  if (ctr > .5){ float h = length(v - vec3(1., 0., 0.))*.5, g = 1.35/(h + .035); o = vec4(vec3(1., .84, .66)*.052*pow(g, .85)*mix(1., .32, step(.1, ex)), 1.); return; }
+  vec3 g = G*v; float l = degrees(atan(g.y, g.x)), a = fract(.5 - l/360.), b = fract(a + .5) - .5; vec2 uv = vec2(fwidth(a) <= fwidth(b) + .01 ? a : b, .5 - degrees(asin(clamp(g.z, -1., 1.)))/180.);
+  vec3 t = max(texture(T, uv).rgb - .16, 0.); o = vec4(vec3(.012, .016, .032) + t*vec3(.36, .37, .42)*on, 1.); }`);
+const ST = prog(`in vec3 p; in vec2 mc; uniform vec3 O, f, u, r; uniform vec2 c, W; uniform float k, px, hid, ex; out vec3 C; out float A, S;
+void main(){ vec3 q = p - O; float d = length(q); vec3 v = q/max(d, 1e-9); float z = dot(v, f), m = ex + mc.x/100. + 5.*log(max(d, 1e-9)/10.)/log(10.), b = mc.y/100.; gl_Position = vec4(2., 2., 0., 1.); gl_PointSize = 1.; C = vec3(0.); A = 0.; S = 1.;
+  if (d < hid || z < -.75 || m > 6.7) return; vec2 s = c + 2.*k*vec2(dot(v, r), dot(v, u))/(1. + z); gl_Position = vec4(s/W*2. - 1., 0., 1.);
+  float e = 6.7 - m; S = px*min(1.5 + .62*e + .075*e*e, 74.); gl_PointSize = S*2.2; A = clamp(.22 + e*.3, 0., 1.);
+  C = b < .3 ? mix(vec3(.64, .77, 1.), vec3(1., .985, .96), clamp((b + .25)/.55, 0., 1.)) : mix(vec3(1., .985, .96), vec3(1., .7, .42), clamp((b - .3)/1.5, 0., 1.)); }`,
+  `in vec3 C; in float A, S; out vec4 o; void main(){ float d = length(gl_PointCoord - .5)*2.; float g = exp(-d*d*14.) + .28*exp(-d*3.6)*smoothstep(1., .5, d); o = vec4(mix(C, vec3(1.), .55*exp(-d*d*26.))*g*A*1.25, 1.); }`);
+const quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); { const a = gl.getAttribLocation(BG.p, 'q'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); }
+const mkPts = b => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW); const p = gl.getAttribLocation(ST.p, 'p'), m = gl.getAttribLocation(ST.p, 'mc'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(m); gl.vertexAttribPointer(m, 2, gl.SHORT, false, 16, 12); return { v, n: b.byteLength / 16 }; };
+const PE = mkPts(raw), PC = mkPts(bufC); const tex = gl.createTexture(); let bgOn = 0; { const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); bgOn = 1; dirty = true; }; im.src = '../otras-luces/visible.webp'; }
+
+/* ===== zona libre y proyección ===== */
+function area(){ const W = innerWidth, H = innerHeight, c = $('card').getBoundingClientRect(), side = c.left > W * .4, y0 = document.querySelector('.top').getBoundingClientRect().bottom + 12, ctl = $('ctl').hidden ? null : $('ctl').getBoundingClientRect();
+  const x1 = side ? c.left - 14 : W - 12, y1 = Math.min(side ? H - 14 : c.top - 10, ctl ? ctl.top - 10 : 1e9); return { x0: 12, x1, y0, y1, w: Math.max(40, x1 - 12), h: Math.max(40, y1 - y0), x: (12 + x1) / 2, y: (y0 + y1) / 2 }; }
+const kFit = A => Math.max(A.w, A.h) / 1.75, kLim = A => { const m = Math.max(A.w, A.h); cam.f = Math.max(m / 3.6, Math.min(m * 7, cam.f || kFit(A))); };
+function pj(v, B, A){ const z = dot(v, B.f), w = 2 * cam.f / (1 + z); return [A.x + w * dot(v, B.r), A.y - w * dot(v, B.u), z]; }
+const txt = (t, x, y, c = '#ecebf2', f = '600 12px Jost, sans-serif', al = 'left') => { cx.font = f; cx.textAlign = al; cx.lineJoin = 'round'; cx.lineWidth = 3.5; cx.strokeStyle = 'rgba(4,6,12,.85)'; cx.strokeText(t, x, y); cx.fillStyle = c; cx.fillText(t, x, y); };
+
+const FAR = new Set(['Orión', 'Osa Mayor', 'Casiopea', 'Cruz del Sur', 'Escorpión', 'León', 'Cisne'].map(n => n.replace(/\s/g, ''))), clean = n => n.replace(/\s/g, ''), shown = () => dist() < 14 ? meta.con : meta.con.filter(c => FAR.has(clean(c.n)));
+function conLines(B, A, o, col, w, dash, only){ cx.strokeStyle = col; cx.lineWidth = w; cx.setLineDash(dash || []); cx.beginPath(); const W = innerWidth, H = innerHeight, lim = Math.hypot(W, H);
+  for (const c of only || shown()) for (const v of c.v){ let prev = null; for (const i of v){ const q = sub(P(i), o), d = Math.hypot(...q); if (d < 5e-4){ prev = null; continue; } const p = pj(q.map(t => t / d), B, A); if (p[2] < -.55){ prev = null; continue; } if (prev && Math.hypot(p[0] - prev[0], p[1] - prev[1]) < lim) { cx.moveTo(prev[0], prev[1]); cx.lineTo(p[0], p[1]); } prev = p; } } cx.stroke(); cx.setLineDash([]); }
+function drawSky(A, B){ const small = A.w < 560, used = [], vis = p => p[2] > -.4 && p[0] > A.x0 - 4 && p[0] < A.x1 + 4 && p[1] > A.y0 && p[1] < A.y1;
+  const place = (t, x, y, c, f, force) => { cx.font = f; const w = cx.measureText(t).width, bx = x + w > A.x1 ? x - w - 20 : x, b = [bx - 2, y - 11, bx + w + 2, y + 4]; if (!force && used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) return; used.push(b); txt(t, bx, y, c, f); };
+  if (casa) conLines(B, A, [0, 0, 0], 'rgba(255,130,180,.55)', 1.2, [5, 5]); if (lines){ conLines(B, A, O, 'rgba(130,175,255,.42)', 1.2); if (dest === 'betelgeuse' || dest === 'barnard') conLines(B, A, O, 'rgba(255,225,150,.75)', 1.8, null, meta.con.filter(c => c.n === 'Orión')); if (dest === 'alfacen') conLines(B, A, O, 'rgba(255,225,150,.7)', 1.8, null, meta.con.filter(c => c.n === 'Casiopea')); }
+  // el Sol, siempre marcado cuando no estás en él
+  const R = dist(); if (R > .02){ const p = pj(unit([-O[0], -O[1], -O[2]]), B, A); if (vis(p)){ const m = appM(SOL); cx.strokeStyle = '#ffd86a'; cx.lineWidth = 2; cx.beginPath(); cx.arc(p[0], p[1], 15, 0, 7); cx.stroke(); place(m > 6 ? 'El Sol está aquí (no se ve)' : 'El Sol', p[0] + 20, p[1] + 5, '#ffd86a', '700 14px Jost, sans-serif', true); } }
+  const hs = host[dest]; if (hs !== undefined && s < .999 && view === 'viajar'){ const p = pj(unit(sub(P(hs), O)), B, A); if (vis(p)){ cx.strokeStyle = '#7ee2a8'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p[0], p[1], 12, 0, 7); cx.stroke(); place(nameOf[hs].replace(' A', ''), p[0] + 16, p[1] + 4, '#7ee2a8', '600 13px Jost, sans-serif', true); } }
+  if (!names) return; const lm = Math.min(5, (small ? .9 : 1.7) + 2.2 * Math.log2(cam.f / kFit(A) + .001)); const list = NAME.map(([i, n]) => [appM(i), i, n]).filter(q => q[0] < Math.max(.6, lm) && q[1] !== SOL && q[1] !== hs).sort((a, b) => a[0] - b[0]);
+  for (const [m, i, n] of list){ const q = sub(P(i), O), d = Math.hypot(...q); if (d < 2e-5) continue; const p = pj(q.map(t => t / d), B, A); if (vis(p)) place(n, p[0] + Math.min(26, 7 + Math.max(0, 1 - m) * 2.2), p[1] + 4, '#e3e8f6', '600 12px Jost, sans-serif', false); }
+  if (lines) for (const c of shown()){ if (+c.g > (small ? 1 : 2) && cam.f < kFit(A) * 1.5) continue; let v = [0, 0, 0]; for (const l of c.v) for (const i of l){ const u = unit(sub(P(i), O)); v = [v[0] + u[0], v[1] + u[1], v[2] + u[2]]; } const p = pj(unit(v), B, A); if (vis(p)) place(c.n.toUpperCase(), p[0] - 24, p[1], 'rgba(150,185,255,.75)', '600 10.5px Jost, sans-serif', false); } }
+
+/* ===== vista 3: hasta dónde se ve cada estrella ===== */
+const CUR = [['Próxima Centauri', 15.6, '#ff8a6a'], ['El Sol', 4.83, '#ffd86a'], ['Sirio', 1.45, '#cfe0ff'], ['Vega', .6, '#9fc4ff'], ['Betelgeuse', -5.47, '#ff9a5a']];
+const reach = M => Math.pow(10, (6 - M + 5) / 5) * LY;
+function drawLejos(A){ const sm = A.w < 560 || A.h < 300, x0 = A.x0 + (sm ? 30 : 52), x1 = A.x1 - 12, y0 = A.y0 + 14, y1 = A.y1 - 40, a = Math.log10(.25), b = Math.log10(30000), mo = '10.5px "IBM Plex Mono", monospace', X = ly => x0 + (x1 - x0) * (Math.log10(ly) - a) / (b - a), Y = m => y0 + (y1 - y0) * (m + 4) / 26; if (y1 - y0 < 40) return;
+  cx.fillStyle = 'rgba(90,140,255,.10)'; cx.fillRect(x0, y0, x1 - x0, Y(6) - y0); cx.strokeStyle = 'rgba(126,226,168,.8)'; cx.setLineDash([6, 5]); cx.beginPath(); cx.moveTo(x0, Y(6)); cx.lineTo(x1, Y(6)); cx.stroke(); cx.setLineDash([]); txt(sm ? 'límite a simple vista' : 'arriba de esta línea se ve a simple vista', x0 + 8, Y(6) - 6, '#7ee2a8', '600 12px Jost, sans-serif');
+  for (const m of [-4, 0, 6, 10, 15, 20]) txt(m < 0 ? '−' + -m : '' + m, x0 - 6, Y(m) + 4, '#9a9fb3', mo, 'right'); for (const l of sm ? [1, 100, 10000] : [1, 10, 100, 1000, 10000]){ cx.strokeStyle = 'rgba(255,255,255,.07)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(X(l), y0); cx.lineTo(X(l), y1); cx.stroke(); txt(fmt(l), X(l), y1 + 16, '#9a9fb3', mo, 'center'); } txt('distancia en años luz', (x0 + x1) / 2, y1 + 33, '#9a9fb3', '11.5px "IBM Plex Sans", sans-serif', 'center'); if (!sm) txt('↑ más brillante', x0 + 8, y0 + 14, '#9a9fb3', '11.5px "IBM Plex Sans", sans-serif');
+  cx.save(); cx.beginPath(); cx.rect(x0, y0, x1 - x0, y1 - y0); cx.clip(); for (const [n, M, c] of CUR){ const m = l => M + 5 * Math.log10(l / LY / 10), sun = n === 'El Sol'; cx.strokeStyle = c; cx.globalAlpha = sun ? 1 : .6; cx.lineWidth = sun ? 3.5 : 1.6; cx.beginPath(); cx.moveTo(X(.25), Y(m(.25))); cx.lineTo(X(30000), Y(m(30000))); cx.stroke(); cx.globalAlpha = 1; } cx.restore();
+  for (const [n, M, c] of CUR){ const r = reach(M), x = X(r); cx.fillStyle = c; cx.beginPath(); cx.arc(x, Y(6), n === 'El Sol' ? 7 : 4.5, 0, 7); cx.fill(); if (!sm || n === 'El Sol' || n === 'Betelgeuse') txt(`${n}: ${fmt(r, r < 10 ? 1 : 0)}`, x + 8, Y(6) + (n === 'Vega' ? 34 : n === 'Betelgeuse' && sm ? 34 : 18), c, (n === 'El Sol' ? '700 14px' : '600 12px') + ' Jost, sans-serif', x > x1 - 120 ? 'right' : 'left'); }
+  if (!sm) for (const k of ['alfacen', 'vega', 'trappist1', 'betelgeuse']){ const l = Math.hypot(...meta.dest[k]) * LY, m = 4.83 + 5 * Math.log10(l / LY / 10); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(X(l), Y(m), 3.5, 0, 7); cx.fill(); txt('desde ' + D[k][0], X(l) - 8, Y(m) + (k === 'betelgeuse' ? 16 : 4), '#dfe4f4', '11.5px "IBM Plex Sans", sans-serif', 'right'); } }
+
+/* ===== dibujar ===== */
+function render(){ const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; for (const c of [cv, ov]) if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)){ c.width = Math.round(W * d); c.height = Math.round(H * d); }
+  cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, W, H); const A = area(), lej = view === 'lejos'; kLim(A); const B = basis(), C = view === 'centro' && ctr, o = C ? [0, 0, 0] : view === 'centro' ? [0, 0, 0] : O;
+  gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); if (lej){ gl.clearColor(.016, .024, .047, 1); gl.clear(gl.COLOR_BUFFER_BIT); drawLejos(A); return; }
+  const set = q => { gl.useProgram(q.p); for (const n of 'fur') gl.uniform3fv(q.u[n], B[n]); gl.uniform2f(q.u.c, A.x * d, (H - A.y) * d); gl.uniform1f(q.u.k, cam.f * d); };
+  set(BG); gl.uniform1f(BG.u.ctr, C ? 1 : 0); gl.uniform1f(BG.u.on, bgOn); gl.uniform1f(BG.u.ex, soft ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); set(ST); gl.uniform3fv(ST.u.O, o); gl.uniform2f(ST.u.W, cv.width, cv.height); gl.uniform1f(ST.u.px, d * Math.min(1.25, .8 + .12 * Math.log2(1 + cam.f / 200))); gl.uniform1f(ST.u.hid, 3e-5); gl.uniform1f(ST.u.ex, C && soft ? (Math.min(innerWidth, innerHeight) < 500 ? 8 : 7) : 0); const Q = C ? PC : PE; gl.bindVertexArray(Q.v); gl.drawArrays(gl.POINTS, 0, Q.n);
+  if (view === 'viajar') drawSky(A, B); else if (C){ const p = pj([1, 0, 0], B, A); if (p[2] > -.3 && p[0] > A.x0 && p[0] < A.x1 && p[1] > A.y0 && p[1] < A.y1){ cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.arc(p[0], p[1], 16, 0, 7); cx.stroke(); txt('Sagitario A* (no se ve: es negro)', p[0] + 22, p[1] + 5, '#fff', '600 13px Jost, sans-serif'); } } }
+
+/* ===== textos ===== */
+const SRC = `<a class="next" href="../otras-luces/">Sigue con: <b>la galaxia en otras luces</b> →</a><p class="src">Estrellas: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">catálogo HYG 4.1</a> (Hipparcos, Yale y Gliese; CC BY‑SA). Fondo: ESA/Gaia/DPAC. TRAPPIST‑1: <a href="https://doi.org/10.3847/PSJ/abd022" target="_blank" rel="noopener">Agol et al. 2021</a>. Cúmulo del centro: <a href="https://arxiv.org/abs/astro-ph/0703178" target="_blank" rel="noopener">Schödel et al. 2007</a>.</p>`;
+const desc = m => m < -10 ? 'más que la luna llena' : m < -1.6 ? 'más que Sirio en nuestra noche' : m < 1.5 ? 'de las más brillantes' : m < 3.5 ? 'una estrella mediana' : m < 6 ? 'apenas visible' : 'no se ve a simple vista';
+function live(){ const L = $('live'); if (!L) return; const ly = dist() * LY, m = appM(SOL), hs = host[dest]; $('tl').textContent = ly < .005 ? 'en casa' : fmt(ly, ly < 100 ? 1 : 0) + ' al';
+  if (ly < .005){ L.innerHTML = 'Estás en <b>casa</b>. Pulsa <b>▶ Viajar</b> o mueve la barra.'; return; }
+  const top = NAME.map(([i, n]) => [appM(i), i, n]).filter(q => q[1] !== hs || s < .98).sort((a, b) => a[0] - b[0]).slice(0, 5), y = ly * 299792.458 / 17;
+  L.innerHTML = `A <b>${fmt(ly, ly < 100 ? 1 : 0)} años luz</b> de casa<br>El Sol: magnitud <b>${fmt(m, 1)}</b>, ${desc(m)}<br>La Voyager 1 tardaría <b>${y > 1e6 ? fmt(y / 1e6, 1) + ' millones de' : fmt(Math.round(y / 1000) * 1000)} años</b><br><span style="color:var(--dim)">Las más brillantes aquí:</span> ${top.map(q => q[2]).join(', ')}`; }
+const CARD = {
+  viajar: () => { const d = D[dest]; return ['Viaje · ' + d[0], `<h3>${d[0]}</h3><div class="live" id="live"></div><p>${d[2]}</p><p>${d[3]}</p><h4>¿Por qué se deforman?</h4><p>Una constelación es un dibujo plano de estrellas que están a distancias muy distintas. Si te mueves, las cercanas cambian de lugar y las lejanas casi no. Pulsa <b>Comparar con casa</b>: en rosado queda el dibujo que vemos desde la Tierra.</p><div class="note">Posiciones reales de ${fmt(N0)} estrellas. Al llegar, la estrella anfitriona no se dibuja: es de noche en un planeta suyo. Faltan estrellas muy débiles cercanas al destino, que no están en este catálogo. A más de 45 años luz de casa se dibujan solo siete constelaciones, porque las demás se vuelven una maraña. La Vía Láctea del fondo se deja fija, porque a esta escala no cambia.${dest === 'betelgeuse' ? ' La distancia a Betelgeuse es incierta: este catálogo usa 498 años luz y otros estudios dan entre 550 y 720.' : ''} Se muestra dónde está cada estrella según se ve hoy, sin contar lo que tarda su luz.</div>`]; },
+  centro: () => ['Junto al centro de la galaxia', `<h3>Una noche sin noche</h3><p>Estás a <b>3 años luz</b> del agujero negro Sagitario A*. Aquí las estrellas están unos <b>2 millones de veces más apretadas</b> que en nuestro barrio.</p><p>Se verían a simple vista unos <b>10 millones de estrellas</b>, contra unas 5 000 desde la Tierra. Juntas alumbrarían como unas <b>30 lunas llenas</b>: podrías leer de noche.</p><p>La imagen está <b>oscurecida</b> para que distingas las estrellas, como hacen tus pupilas con mucha luz. Pulsa <b>Sin ajustar el brillo</b> para verla con la misma escala que nuestro cielo: casi todo queda blanco. <b>Desde la Tierra</b> muestra esa escala en casa.</p><h4>¿Y el Sol?</h4><p>Está a 26 600 años luz. Sin nada en medio sería de magnitud 19,4: solo para telescopios grandes. Con el polvo del disco, no se vería de ninguna forma en luz visible.</p><div class="note"><b>Esto es una simulación, no un mapa.</b> Nadie conoce estas estrellas una por una. Se repartieron al azar según la densidad medida (se tomaron 100 000 soles por pársec cúbico a un pársec del centro), con la misma mezcla de estrellas que hay cerca del Sol. Se dibujan solo las 30 000 más brillantes. Las cifras pueden estar equivocadas por un factor de dos o tres.</div>`],
+  lejos: () => ['El Sol de lejos', `<h3>El Sol se pierde a 56 años luz</h3><p>Desde más lejos que eso, nadie con ojos como los tuyos vería nuestro Sol. La galaxia mide unos 100 000 años luz: para casi toda ella, <b>somos invisibles</b>.</p><p>De las 5 019 estrellas que se ven a simple vista desde la Tierra, solo <b>152</b> están a menos de 56 años luz. Y apenas unas <b>50 dan menos luz que el Sol</b>.</p><h4>El cielo engaña</h4><p>Parece que casi todas las estrellas son gigantes, pero es al revés: las gigantes se ven desde muy lejos y las pequeñas no. La mayoría de las estrellas de la galaxia son enanas rojas como <b>Próxima Centauri</b>, y desde la Tierra no se ve <b>ninguna</b> sin telescopio.</p><div class="kv"><span>Próxima Centauri</span><b>se ve hasta 0,4 años luz</b><span>El Sol</span><b>${fmt(reach(4.83))} años luz</b><span>Sirio</span><b>${fmt(reach(1.45))}</b><span>Vega</span><b>${fmt(reach(.6))}</b><span>Betelgeuse</span><b>${fmt(Math.round(reach(-5.47) / 100) * 100)}</b></div><div class="note">Límite: magnitud 6, una noche muy oscura. No se cuenta el polvo, que acorta las distancias largas. Conteos hechos con el catálogo HYG.</div>`] };
+const hash = () => history.replaceState(null, '', '#' + (view === 'viajar' ? `viajar-${dest}` + (s > .001 ? '-' + Math.round(s * 100) : '') : view));
+
+/* ===== controles ===== */
+function card(){ const [k, h] = CARD[view](); $('ckick').textContent = k; $('body').innerHTML = (h + SRC).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0'); $('body').scrollTop = 0; live(); hash(); }
+function setS(v){ s = Math.max(0, Math.min(1, v)); for (let i = 0; i < 3; i++) O[i] = DV[i] * s; $('slider').value = s; live(); dirty = true; }
+function look(v, fast){ const [a, d] = lookAt(v); if (fast){ cam.a = a; cam.d = d; goal = null; } else goal = [a, d]; dirty = true; }
+function stop(){ playing = false; $('play').textContent = '▶ Viajar'; }
+function setDest(k, keep){ stop(); if (k === 'libre'){ const f = basis().f; DV = f.map(c => c * 300 / LY); } else DV = meta.dest[k]; dest = k; turned = false; setS(keep ?? 0); document.querySelectorAll('#dests .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === k)); if (view === 'viajar') card(); }
+function setView(v){ stop(); view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); $('ctl').hidden = v === 'lejos'; $('cviaje').hidden = v !== 'viajar'; $('ccentro').hidden = v !== 'centro'; cv.style.cursor = v === 'lejos' ? 'default' : 'grab'; if (v === 'centro'){ goal = null; cam.a = .16; cam.d = .1; cam.f = 0; ctrUI(); } card(); dirty = true; }
+const ctrUI = () => document.querySelectorAll('[data-c]').forEach(c => c.setAttribute('aria-pressed', +c.dataset.c === (ctr ? soft ? 2 : 1 : 0)));
+$('dests').innerHTML = ORDER.map(k => `<button class="chip" data-k="${k}">${D[k][0]}</button>`).join('');
+$('dests').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; setDest(b.dataset.k); if (b.dataset.k !== 'libre') look(DV); };
+$('mirar').innerHTML = '<option value="">Mirar a…</option><option value="sol">El Sol</option><option value="ade">El destino</option>' + meta.con.map((c, i) => [c, i]).filter(q => +q[0].g < 3).sort((a, b) => a[0].n.localeCompare(b[0].n)).map(([c, i]) => `<option value="${i}">${c.n}</option>`).join('');
+$('mirar').onchange = e => { const v = e.target.value; e.target.value = ''; if (v === 'sol') look(dist() > .001 ? O.map(c => -c) : DV.map(c => -c)); else if (v === 'ade') look(DV); else if (v !== ''){ let w = [0, 0, 0]; for (const l of meta.con[+v].v) for (const i of l){ const u = unit(sub(P(i), O)); w = w.map((c, j) => c + u[j]); } look(w); } };
+$('slider').oninput = e => { stop(); goal = null; setS(+e.target.value); hash(); };
+$('play').onclick = () => { if (playing) return stop(); if (s > .995) setS(0); playing = true; turned = false; $('play').textContent = '❚❚ Pausa'; if (dest !== 'libre' && s < .02) look(DV); };
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+for (const [id, f] of [['blin', () => lines = !lines], ['bcasa', () => casa = !casa], ['bnom', () => names = !names]]) $(id).onclick = () => { $(id).setAttribute('aria-pressed', f()); dirty = true; };
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ctr = +b.dataset.c > 0; soft = +b.dataset.c !== 1; ctrUI(); dirty = true; }); $('bsgr').onclick = () => { ctr = true; ctrUI(); look([1, 0, 0]); };
+$('mini').onclick = () => { const k = $('card').classList.toggle('min'); $('mini').textContent = k ? '+' : '–'; dirty = true; };
+const PT = new Map(); let pinch = 0;
+cv.addEventListener('pointerdown', e => { if (view === 'lejos') return; cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]); goal = null; if (playing) turned = true; pinch = 0; cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', e => { const p = PT.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 2){ const [u, v] = [...PT.values()], d = Math.hypot(u[0] - v[0], u[1] - v[1]); if (pinch) cam.f *= d / pinch; pinch = d; } else { cam.a += dx / cam.f / Math.max(.2, Math.cos(cam.d)); cam.d = Math.max(-1.55, Math.min(1.55, cam.d + dy / cam.f)); } dirty = true; });
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { PT.delete(e.pointerId); pinch = 0; cv.style.cursor = 'grab'; });
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.f *= Math.exp(-e.deltaY * .0012); dirty = true; }, { passive: false });
+addEventListener('resize', () => { cam.f = 0; dirty = true; });
+let last = performance.now();
+function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (goal){ let da = ((goal[0] - cam.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, dd = goal[1] - cam.d; const k = 1 - Math.exp(-dt * 3.2); cam.a += da * k; cam.d += dd * k; if (Math.abs(da) + Math.abs(dd) < .003){ cam.a = goal[0]; cam.d = goal[1]; goal = null; } dirty = true; }
+  if (playing && !(goal && s < .02)){ setS(s + dt / 9); if (s >= 1){ stop(); hash(); if (!turned && dest !== 'libre'){ turned = true; look(O.map(c => -c)); } } }
+  if (dirty){ dirty = false; render(); } }
+{ const h = location.hash.slice(1), q = h.match(/^viajar-(\w+?)(?:-(\d+))?$/); if (q && D[q[1]] && q[1] !== 'libre') dest = q[1]; if (h === 'centro' || h === 'lejos') view = h; const s0 = q && q[2] ? Math.min(1, +q[2] / 100) : 0; setDest(dest, s0); look(s0 > .5 ? DV.map(c => -c) : DV, true); setView(view); if (s0) setS(s0); }
+requestAnimationFrame(loop); document.fonts?.ready.then(() => { dirty = true; });
+const sep = (i, j, o = O) => Math.acos(dot(unit(sub(P(i), o)), unit(sub(P(j), o)))) / DEG;
+window.cielo = { setDest, setS, setView, look, cam, NAME, sep, appM, id: n => NAME.find(q => q[1] === n)?.[0], casa(v){ casa = v; dirty = true; }, ctr(v){ ctr = v > 0; soft = v !== 1; ctrUI(); dirty = true; } };
+</script>
+</body>
+</html>

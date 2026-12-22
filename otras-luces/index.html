@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La Vía Láctea en otras luces · Más allá</title>
+<meta name="description" content="El mismo cielo visto en siete luces: radio, hidrógeno, infrarrojo lejano y cercano, luz visible, rayos X y rayos gamma. Mapas reales de todo el cielo para cambiar de capa, comparar con una cortina y entender por qué hacen falta telescopios en el espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffb36b; --acc-ink:#1c1006; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+#ov{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+.ctl .t{min-width:0}
+.luces{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.luces::-webkit-scrollbar{display:none}
+.luces .chip{flex:none;padding:4px 9px;font-size:12px;border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.luces .chip::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.luces .chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#0b0b12}
+.luces .chip[aria-pressed=true]::before{background:#0b0b12}
+select{font:inherit;color:var(--ink);background:#0d111c;border:1px solid var(--line2);border-radius:7px;padding:5px 8px;flex:1;min-width:0}
+.crops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.crops figure{margin:0;cursor:pointer}
+.crops canvas{width:100%;aspect-ratio:1;display:block;border-radius:6px;border:1px solid var(--line2)}
+.crops figcaption{font-size:10.5px;color:var(--dim);text-align:center;margin-top:2px;line-height:1.2}
+.next{display:block;margin:10px 0 0;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none}
+.next:hover{border-color:var(--acc)}
+.lnk{background:none;border:0;padding:0;color:var(--eq);text-decoration:underline;font-size:13px}
+@media (max-width:900px){.card{height:36vh}.ctl{bottom:calc(36vh + 20px + var(--bot))}}
+@media (max-width:900px) and (orientation:landscape){
+  .card{left:auto;right:var(--gr);width:38vw;height:auto;top:calc(64px + var(--top));bottom:calc(10px + var(--bot))}
+  .ctl{right:auto;width:calc(62vw - 44px);bottom:calc(10px + var(--bot));padding:7px 10px} .luces{margin-top:5px}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Vía Láctea</a>
+  <div class="title panel"><div class="kick">Más allá · mapas reales de todo el cielo</div><h1>La galaxia en otras luces</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="mapa" aria-pressed="true">1 · Siete luces</button>
+    <button class="chip" data-v="comparar">2 · Comparar</button>
+    <button class="chip" data-v="porque">3 · ¿Por qué cambia?</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx" id="r1"><button class="chip" id="play">▶ Recorrer</button><input type="range" id="slider" min="0" max="6" step="0.01" value="4" aria-label="De radio a rayos gamma"></div>
+  <div class="rowx" id="r2" hidden><select id="sa" aria-label="Luz de la izquierda"></select><button class="chip" id="swap" aria-label="Cambiar de lado">⇄</button><select id="sb" aria-label="Luz de la derecha"></select></div>
+  <div class="rowx" id="r3" hidden><button class="chip" data-p="aire">El aire</button><button class="chip" data-p="polvo">El polvo</button><small>elige una luz:</small></div>
+  <div class="luces" id="luces"></div>
+  <div class="rowx" id="r4" style="margin-top:8px"><button class="chip" id="bnom" aria-pressed="true">Nombres</button><button class="chip" id="bsph" aria-pressed="false">Mirar como cielo</button><button class="chip" id="bres">Centrar</button></div>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+
+<script type="module">
+const $ = id => document.getElementById(id), DEG = Math.PI / 180;
+/* ===== las siete luces (todas en coordenadas galácticas, el centro de la Vía Láctea en el medio) ===== */
+const L = [
+  { id: 'radio', n: 'Radio', c: '#ff8a4a', lam: .73, wl: '73 cm (408 MHz)', tel: 'Jodrell Bank, Effelsberg y Parkes', don: 'en tierra', res: '≈ 1° (dos lunas llenas)', eye: 'tierra', arr: 1, arrT: 'casi toda',
+    que: 'Electrones que van casi a la velocidad de la luz y dan vueltas en el campo magnético de la galaxia.', mira: 'El arco enorme que sale hacia arriba es el <b>Espolón Norte</b>: un resto de explosiones o una burbuja inflada desde el centro; todavía se discute cuál. Casi no se ven estrellas: en radio las estrellas apenas brillan.' },
+  { id: 'hidrogeno', n: 'Hidrógeno', c: '#5fd6b0', lam: .21, wl: '21 cm (1 420 MHz)', tel: 'Effelsberg y Parkes (HI4PI)', don: 'en tierra', res: '≈ 1° en esta versión', eye: 'tierra', arr: 1, arrT: 'casi toda',
+    que: 'Hidrógeno frío, el gas del que se hacen las estrellas. Cada átomo emite muy de vez en cuando una onda de 21 cm.', mira: 'El disco se ve parejo de punta a punta, porque hay gas en toda la galaxia y no solo en el centro. Con esta onda se descubrieron los brazos espirales. Las dos <b>Nubes de Magallanes</b> tienen su propio gas.' },
+  { id: 'infrarrojo-lejano', n: 'Infrarrojo lejano', c: '#ffb03a', lam: 3.5e-5, wl: 'entre 12 y 100 µm', tel: 'WISE e IRAS', don: 'en órbita', res: '≈ 0,2° en esta versión', eye: 'orbita', arr: .8, arrT: 'la mayor parte',
+    que: 'Polvo tibio. Está a unos 250 °C bajo cero, pero basta para brillar en esta luz.', mira: 'Lo que en la luz visible es una mancha negra aquí <b>brilla</b>. Los puntos más claros son lugares donde están naciendo estrellas: <b>Orión</b>, <b>Rho Ophiuchi</b>, <b>Cygnus X</b>.' },
+  { id: 'infrarrojo-cercano', n: 'Infrarrojo cercano', c: '#ffd9a0', lam: 1.7e-6, wl: 'de 1,2 a 2,2 µm', tel: '2MASS (Arizona y Chile)', don: 'en tierra', res: '≈ 0,2° en esta versión', eye: 'tierra', arr: .1, arrT: '1 de cada 10 partes',
+    que: 'Estrellas frías y rojizas, que son la mayoría. Esta luz atraviesa buena parte del polvo.', mira: 'Por fin se ve la forma: un disco delgado y un <b>bulbo</b> abultado en el centro. Es lo más parecido a una foto de la galaxia de canto.' },
+  { id: 'visible', n: 'Visible', c: '#ffffff', lam: 5.5e-7, wl: 'de 0,33 a 1,05 µm', tel: 'Gaia', don: 'a 1,5 millones de km', res: '≈ 0,2° en esta versión', eye: 'lejos', arr: 1e-12, arrT: '1 de cada billón de partes',
+    que: 'Estrellas: la luz sumada de unos 1 800 millones. Es la única de las siete que ven tus ojos.', mira: 'Las manchas negras no son huecos: son <b>nubes de polvo</b> que tapan lo que hay detrás. El centro verdadero de la galaxia no se ve en esta luz.' },
+  { id: 'rayosx', n: 'Rayos X', c: '#9db4ff', lam: 1.65e-9, wl: '≈ 1,6 nm (0,75 keV)', tel: 'ROSAT', don: 'en órbita', res: '≈ 0,7°', eye: 'orbita', arr: 1e-10, arrT: 'casi nada',
+    que: 'Gas a millones de grados y objetos que se tragan a su vecina.', mira: 'Los puntos más fuertes son restos de supernova (<b>Vela</b>, el <b>Lazo de Cygnus</b>, el <b>Cangrejo</b>) y sistemas como <b>Cygnus X‑1</b>, un agujero negro. La franja central se ve <b>oscura</b>: es la sombra del gas frío del disco.' },
+  { id: 'gamma', n: 'Rayos gamma', c: '#ff6fa8', lam: 1.2e-15, wl: '≈ 10⁻¹⁵ m, el tamaño de un protón', tel: 'Fermi', don: 'en órbita', res: '≈ 0,2° en esta versión', eye: 'orbita', arr: 1, arrT: 'casi toda',
+    que: 'La luz con más energía. La franja brilla porque los rayos cósmicos chocan con el gas del disco.', mira: 'Los tres puntos fuertes de la derecha son púlsares: <b>Vela</b>, <b>Geminga</b> y el <b>Cangrejo</b>. Muchos de los puntos lejos de la franja ni siquiera son de aquí: son agujeros negros gigantes de otras galaxias.' } ];
+const low = n => n[0].toLowerCase() + n.slice(1), ix = id => L.findIndex(l => l.id === id);
+/* ===== lugares: longitud y latitud galácticas ===== */
+const O = [
+  ['centro', 'Centro de la galaxia', 0, 0, 16, 'Ahí está Sagitario A*, a unos 26 600 años luz. En luz visible lo tapa el polvo; en radio, infrarrojo y gamma es de lo más brillante del cielo.'],
+  ['vela', 'Vela', 263.55, -2.79, 16, 'Una estrella explotó hace unos 11 000 años. Quedó un púlsar, el punto fijo más brillante del cielo en rayos gamma, y una burbuja de gas caliente que llena los rayos X.'],
+  ['cangrejo', 'Cangrejo', 184.56, -5.78, 14, 'La supernova que vieron en China en 1054. Su púlsar da 30 vueltas por segundo. En luz visible hace falta un telescopio; en rayos X y gamma salta a la vista.'],
+  ['geminga', 'Geminga', 195.13, 4.27, 14, 'Un púlsar a unos 800 años luz que brilla muchísimo en gamma y casi nada en todo lo demás. Pasaron unos veinte años entre descubrirlo y entender qué era.'],
+  ['orion', 'Orión', 209, -19.4, 20, 'La fábrica de estrellas más cercana de su tamaño, a unos 1 350 años luz. Mira cómo se enciende en el infrarrojo lejano: es polvo calentado por estrellas recién nacidas.'],
+  ['lmc', 'Nube Mayor de Magallanes', 280, -32.9, 18, 'Otra galaxia, vecina nuestra, a 160 000 años luz. Tiene de todo: estrellas, gas, polvo y restos de supernova. Por eso aparece en las siete luces.'],
+  ['smc', 'Nube Menor de Magallanes', 302.8, -44.3, 14, 'Otra galaxia vecina, a unos 200 000 años luz. En hidrógeno se ve más grande que en luz visible: tiene mucho gas sin usar.'],
+  ['cygx1', 'Cygnus X‑1', 71.33, 3.07, 12, 'Un agujero negro de unos 21 soles que le arranca gas a una estrella azul. En rayos X es de lo más brillante; en luz visible solo se ve la estrella.'],
+  ['cygx', 'Cygnus X', 79.5, 1, 16, 'Una región enorme donde nacen estrellas (no es lo mismo que Cygnus X‑1). En luz visible hay una mancha oscura; en radio e infrarrojo lejano, una hoguera.'],
+  ['lazo', 'Lazo de Cygnus', 74, -8.5, 14, 'Una onda expansiva de una supernova de hace entre 10 000 y 20 000 años. El gas todavía está a millones de grados: por eso domina en rayos X.'],
+  ['casa', 'Casiopea A', 111.73, -2.13, 12, 'El resto de una estrella que explotó hacia 1680. Es una de las fuentes de radio más fuertes del cielo y en luz visible casi no se nota.'],
+  ['espolon', 'Espolón Norte', 30, 42, 62, 'Un arco gigantesco que se ve en radio y también en rayos X. No se sabe con seguridad si está cerca (supernovas viejas) o si sale del centro de la galaxia.'],
+  ['rho', 'Rho Ophiuchi', 353.2, 17, 16, 'Una nube a unos 450 años luz donde nacen estrellas como el Sol. Tapa las estrellas en luz visible y hace sombra en rayos X, pero brilla en el infrarrojo lejano.'],
+  ['m31', 'Andrómeda', 121.17, -21.57, 12, 'La galaxia grande más cercana, a 2,5 millones de años luz. Su luz visible salió cuando aún no existía nuestra especie.'],
+  ['cena', 'Centaurus A', 309.5, 19.4, 16, 'Una galaxia a unos 12 millones de años luz con un agujero negro gigante que lanza chorros. En radio se ven dos lóbulos larguísimos; en luz visible es un puntito.'],
+  ['m87', 'Cúmulo de Virgo', 283.8, 74.5, 16, 'Más de mil galaxias a unos 54 millones de años luz. Entre ellas hay gas tan caliente que brilla en rayos X. En su centro está M87, la del primer agujero negro fotografiado.'],
+  ['scox1', 'Scorpius X‑1', 359.09, 23.78, 12, 'La primera fuente de rayos X descubierta fuera del Sistema Solar, en 1962: una estrella de neutrones que se come a su compañera.'],
+  ['blazar', '3C 454.3', 86.1, -38.2, 12, 'Un agujero negro gigante a miles de millones de años luz, con un chorro apuntando casi directo hacia nosotros. Solo destaca en rayos gamma.']
+].map(([id, n, l, b, s, t]) => ({ id, n, l: l > 180 ? l - 360 : l, b, s, t }));
+
+/* ===== WebGL: un solo rectángulo que lee dos mapas y los mezcla ===== */
+const cv = $('cv'), gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false });
+const VS = '#version 300 es\nin vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
+const FS = `#version 300 es
+precision highp float; uniform sampler2D A, B; uniform float m, cur, z, sph; uniform vec4 R; uniform vec2 c, half2; out vec4 o;
+vec3 pick(sampler2D t, vec2 u){ return texture(t, u).rgb; }
+void main(){ vec2 q = gl_FragCoord.xy; if (q.x < R.x || q.x > R.z || q.y < R.y || q.y > R.w){ o = vec4(.016, .024, .047, 1.); return; }
+  vec2 d = q - .5*(R.xy + R.zw); float l, b;
+  if (sph < .5){ l = c.x - d.x*z; b = c.y + d.y*z; if (abs(b) > 90.){ o = vec4(.016, .024, .047, 1.); return; } }
+  else { float f = 57.29578/z, l0 = radians(c.x), b0 = radians(c.y); vec3 v = normalize(f*vec3(cos(b0)*cos(l0), cos(b0)*sin(l0), sin(b0)) + d.x*vec3(sin(l0), -cos(l0), 0.) + d.y*vec3(-sin(b0)*cos(l0), -sin(b0)*sin(l0), cos(b0))); l = degrees(atan(v.y, v.x)); b = degrees(asin(clamp(v.z, -1., 1.))); }
+  float ua = fract(.5 - l/360.), ub = fract(ua + .5) - .5; vec2 uv = vec2(fwidth(ua) <= fwidth(ub) + .01 ? ua : ub, .5 - b/180.);
+  vec3 a = pick(A, uv), e = pick(B, uv); float k = cur >= 0. ? step(cur, q.x) : m; o = vec4(mix(a, e, k), 1.); }`;
+let U = null; const TEX = [], IMG = []; let loaded = 0;
+if (gl){ const sh = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); return h; };
+  const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  U = {}; for (const n of ['A', 'B', 'm', 'cur', 'z', 'sph', 'R', 'c']) U[n] = gl.getUniformLocation(P, n); gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); }
+else $('body').textContent = 'Este navegador no puede mostrar los mapas (falta WebGL 2).';
+L.forEach((l, i) => { if (!gl) return; const t = TEX[i] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([5, 7, 14]));
+  const im = IMG[i] = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); loaded++; if (sel) crops(); dirty = true; }; im.onerror = () => { failed.push(l.n); dirty = true; };
+  im.src = l.id + '.webp'; });
+const failed = [];
+
+/* ===== estado ===== */
+let view = 'mapa', a = 4, b = 4, m = 0, s = 4, tgt = null, playing = false, hold = 0, ca = 4, cb = 2, cur = .5, sph = false, names = true, sel = null, pq = 'aire', dirty = true;
+const C = { l: 0, b: 0, z: 0 };                       // centro (grados) y escala (grados por píxel de pantalla)
+const main = () => m > .5 ? b : a;
+function area(){ const W = innerWidth, H = innerHeight, c = $('card').getBoundingClientRect(), side = c.left > W * .4, y0 = document.querySelector('.top').getBoundingClientRect().bottom + 12, ctl = $('ctl').getBoundingClientRect();
+  const x1 = side ? c.left - 14 : W - 12, y1 = Math.min(side ? H - 14 : c.top - 10, ctl.top - 10); return { x0: 12, x1, y0, y1, w: Math.max(40, x1 - 12), h: Math.max(40, y1 - y0) }; }
+function rect(){ const A = area(); if (sph) return A; const h = Math.min(A.h, A.w / 2), y = A.y0 + (A.h - h) / 2; return { ...A, y0: y, y1: y + h, h }; }
+const fit = () => sph ? 95 / Math.max(rect().w, rect().h) : 360 / rect().w;
+function clamp(){ const r = rect(), mx = sph ? 125 / Math.max(r.w, r.h) : 360 / r.w; C.z = Math.max(.045, Math.min(mx, C.z || fit())); C.l = ((C.l + 180) % 360 + 360) % 360 - 180; const B = sph ? 88 : Math.max(0, 90 - r.h * C.z / 2); C.b = Math.max(-B, Math.min(B, C.b)); }
+function proj(l, bb, r){ const x = (r.x0 + r.x1) / 2, y = (r.y0 + r.y1) / 2; if (!sph){ let d = ((C.l - l + 180) % 360 + 360) % 360 - 180; return [x + d / C.z, y - (bb - C.b) / C.z, true]; }
+  const f = 1 / (C.z * DEG), dl = (l - C.l) * DEG, cb0 = Math.cos(C.b * DEG), sb0 = Math.sin(C.b * DEG), cB = Math.cos(bb * DEG), sB = Math.sin(bb * DEG), w = sb0 * sB + cb0 * cB * Math.cos(dl); return [x - f * cB * Math.sin(dl) / w, y - f * (cb0 * sB - sb0 * cB * Math.cos(dl)) / w, w > .1]; }
+
+/* ===== dibujo 2D: nombres y diagramas ===== */
+const ov = $('ov'), cx = ov.getContext('2d');
+const txt = (t, x, y, c = '#ecebf2', f = '600 12px Jost, sans-serif', al = 'left') => { cx.font = f; cx.textAlign = al; cx.lineJoin = 'round'; cx.lineWidth = 3.5; cx.strokeStyle = 'rgba(4,6,12,.88)'; cx.strokeText(t, x, y); cx.fillStyle = c; cx.fillText(t, x, y); };
+let HIT = [];
+function drawNames(r){ HIT = []; if (!names) return; const used = [], small = r.w < 560; cx.save(); cx.beginPath(); cx.rect(r.x0, r.y0, r.w, r.h); cx.clip();
+  const list = sel ? [O.find(o => o.id === sel), ...O.filter(o => o.id !== sel)] : O;
+  for (const o of list){ const [x, y, ok] = proj(o.l, o.b, r); if (!ok || x < r.x0 - 5 || x > r.x1 + 5 || y < r.y0 || y > r.y1) continue; const on = o.id === sel; cx.font = '600 12px Jost, sans-serif'; const w = cx.measureText(o.n).width, right = x + 12 + w < r.x1, bx = right ? x + 9 : x - 9 - w, box = [bx - 3, y - 9, bx + w + 3, y + 9];
+    const rr = Math.max(5, Math.min(60, o.s * .22 / C.z)); cx.strokeStyle = on ? '#fff' : 'rgba(255,255,255,.55)'; cx.lineWidth = on ? 2 : 1;
+    const hit = used.some(u => box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1]); if (hit && small && !on) continue;
+    cx.beginPath(); cx.arc(x, y, on ? Math.max(7, Math.min(rr, 40)) : 4, 0, 7); cx.stroke(); HIT.push([x, y, o.id, box]); if (hit && !on) continue; used.push(box); txt(o.n, bx, y + 4, on ? '#fff' : '#e3e8f6'); }
+  cx.restore(); }
+function curtain(r){ const x = r.x0 + r.w * cur; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, r.y0); cx.lineTo(x, r.y1); cx.stroke(); const y = (r.y0 + r.y1) / 2; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 16, 0, 7); cx.fill(); cx.fillStyle = '#10131d'; cx.font = '700 15px sans-serif'; cx.textAlign = 'center'; cx.fillText('◂▸', x, y + 5);
+  if (x - r.x0 > 90) txt(L[ca].n, x - 12, r.y0 + 20, L[ca].c, '600 14px Jost, sans-serif', 'right'); if (r.x1 - x > 90) txt(L[cb].n, x + 12, r.y0 + 20, L[cb].c, '600 14px Jost, sans-serif'); }
+
+/* el aire: altura a la que ya se perdió la mitad de la luz que llega del espacio (aproximada) */
+const AT = [[1.3, 95], [1.12, 0], [-2, 0], [-2.7, 2], [-3.3, 6], [-3.8, 12], [-4.7, 12], [-4.9, 2], [-5.08, .5], [-5.18, 8], [-5.3, 8], [-5.42, .5], [-5.58, 6], [-5.66, 0], [-6.5, 0], [-6.54, 22], [-6.62, 38], [-6.75, 45], [-6.85, 90], [-7, 112], [-7.4, 150], [-7.9, 150], [-8.4, 128], [-9, 103], [-10, 60], [-11, 36], [-12, 30], [-13, 27], [-14, 22], [-16.3, 21]];
+const alt = q => { for (let i = 1; i < AT.length; i++) if (q >= AT[i][0]){ const [x0, y0] = AT[i - 1], [x1, y1] = AT[i]; return y0 + (y1 - y0) * (q - x0) / (x1 - x0); } return 21; };
+function drawAire(){ const A = area(), sm = A.w < 560 || A.h < 300, x0 = A.x0 + (sm ? 42 : 58), x1 = A.x1 - 10, y0 = A.y0 + 4, y1 = A.y1 - (sm ? 30 : 44), yo = y0 + (y1 - y0) * .2, k = main(), mono = '10.5px "IBM Plex Mono", monospace';
+  const X = q => x0 + (x1 - x0) * (1.3 - q) / 17.6, Y = h => y1 - (y1 - yo) * h / 155, lg = Math.log10;
+  const g = cx.createLinearGradient(0, yo, 0, y1); g.addColorStop(0, 'rgba(60,110,200,.05)'); g.addColorStop(.7, 'rgba(70,130,220,.28)'); g.addColorStop(1, 'rgba(120,180,255,.55)'); cx.fillStyle = g; cx.fillRect(x0, yo, x1 - x0, y1 - yo);
+  cx.fillStyle = 'rgba(4,6,12,.72)'; cx.beginPath(); cx.moveTo(x0, y1); for (let q = 1.3; q >= -16.3; q -= .04) cx.lineTo(X(q), Y(alt(q))); cx.lineTo(x1, y1); cx.fill();
+  cx.strokeStyle = 'rgba(180,210,255,.75)'; cx.lineWidth = 1.5; cx.beginPath(); for (let q = 1.3; q >= -16.3; q -= .04) cx.lineTo(X(q), Y(alt(q))); cx.stroke();
+  for (const h of sm ? [0, 50, 100, 150] : [0, 10, 50, 100, 150]) { if (h === 10 && Y(0) - Y(10) < 13) continue; txt(h ? h + ' km' : 'suelo', x0 - 5, Y(h) + 4, '#9a9fb3', mono, 'right'); }
+  txt('órbita', x0 - 5, (y0 + yo) / 2 + 6, '#9a9fb3', mono, 'right'); cx.setLineDash([3, 5]); cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.beginPath(); cx.moveTo(x0, yo); cx.lineTo(x1, yo); cx.stroke(); cx.setLineDash([]);
+  L.forEach((l, i) => { const q = lg(l.lam), x = X(q), on = i === k, ye = Y(alt(q)); cx.globalAlpha = on ? 1 : .38; cx.strokeStyle = l.c; cx.lineWidth = on ? 5 : 2; cx.beginPath(); cx.moveTo(x, y0); cx.lineTo(x, ye); cx.stroke();
+    if (alt(q) > 1){ cx.fillStyle = l.c; cx.beginPath(); cx.arc(x, ye, on ? 6 : 3.5, 0, 7); cx.fill(); } else { cx.fillStyle = l.c; cx.beginPath(); cx.moveTo(x - 7, ye - 9); cx.lineTo(x + 7, ye - 9); cx.lineTo(x, ye); cx.fill(); }
+    const ty = l.eye === 'tierra' ? y1 - 3 : y0 + (yo - y0) * (l.eye === 'lejos' ? .28 : .66); cx.fillStyle = '#fff'; cx.strokeStyle = '#04060c'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, ty, on ? 7 : 4.5, 0, 7); cx.fill(); cx.stroke(); cx.globalAlpha = 1;
+    if (on){ const r = x > (x0 + x1) / 2; txt(l.tel, x + (r ? -13 : 13), ty + (l.eye === 'tierra' ? -8 : 4), '#fff', '600 13px Jost, sans-serif', r ? 'right' : 'left'); if (alt(q) > 1){ txt(`se frena a unos ${Math.round(alt(q))} km de altura`, x + (r ? -13 : 13), ye + 5, l.c, '12px "IBM Plex Sans", sans-serif', r ? 'right' : 'left'); } else txt('llega hasta el suelo', x + (r ? -13 : 13), (yo + y1) / 2, l.c, '12px "IBM Plex Sans", sans-serif', r ? 'right' : 'left'); } });
+  const NM = [[0, 'radio'], [-2.6, 'microondas'], [-4.6, 'infrarrojo'], [-6.27, 'visible'], [-7.4, 'ultravioleta'], [-9.6, 'rayos X'], [-13.4, 'rayos gamma']]; NM.forEach(([q, n], i) => { if (sm && (i === 1 || i === 4)) return; txt(sm ? n.replace("rayos ", "").replace("infrarrojo", "IR") : n, X(q), y1 + 16, '#b9c4dc', (sm ? '10px' : '11.5px') + ' "IBM Plex Sans", sans-serif', 'center'); });
+  const vg = cx.createLinearGradient(X(-6.15), 0, X(-6.4), 0); ['#ff4040', '#ffb040', '#ffff60', '#50e070', '#50a0ff', '#a060ff'].forEach((c, i) => vg.addColorStop(i / 5, c)); cx.fillStyle = vg; cx.fillRect(X(-6.15), y1 + 1, X(-6.4) - X(-6.15), 4);
+  if (!sm) txt('← ondas largas · la luz que ven tus ojos es esa rayita de colores · ondas cortas →', (x0 + x1) / 2, y1 + 36, '#9a9fb3', '11.5px "IBM Plex Sans", sans-serif', 'center'); }
+let sd = 7; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647; rn(); rn(); rn(); const CL = Array.from({ length: 90 }, () => [rn(), .5 + (rn() + rn() + rn() - 1.5) * .42, rn(), rn()]);
+function drawPolvo(){ const A = area(), k = main(), l = L[k], sm = A.w < 560 || A.h < 300, bh = sm ? 62 : 92, y0 = A.y0, y1 = A.y1 - bh - 14, yc = (y0 + y1) / 2, xs = A.x0 + 34, xc = A.x1 - (sm ? 40 : 70), n = 90, tau = -Math.log(l.arr);
+  const R = Math.min(70, (y1 - y0) * .34), g = cx.createRadialGradient(xc, yc, 0, xc, yc, R); g.addColorStop(0, '#fff'); g.addColorStop(.2, l.c); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(xc - R, yc - R, 2 * R, 2 * R);
+  for (let i = 0; i < n; i++){ const f = i / n, xa = xc - (xc - xs) * f, I = Math.exp(-tau * f); cx.globalAlpha = Math.max(0, Math.min(1, Math.pow(I, .35))); cx.fillStyle = l.c; const h = 3 + 12 * Math.pow(I, .35); cx.fillRect(xa - (xc - xs) / n - .5, yc - h / 2, (xc - xs) / n + 1, h); } cx.globalAlpha = 1;
+  for (const [u, v, w, t] of CL){ const x = xs + 40 + (xc - xs - 90) * u, y = yc + (v - .5) * (y1 - y0) * .8, r = (18 + 46 * w) * (sm ? .6 : 1), q = cx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${92 + 40 * t | 0},${64 + 24 * t | 0},46,.26)`); q.addColorStop(1, 'rgba(60,40,30,0)'); cx.fillStyle = q; cx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  cx.fillStyle = '#6fb6ff'; cx.beginPath(); cx.arc(xs - 12, yc, 9, 0, 7); cx.fill(); txt('nosotros', xs - 24, yc + 28, '#cfe0ff'); txt('centro', xc, yc + R + 4, '#ffe2b0', undefined, 'center'); txt('26 600 años luz de gas y polvo', (xs + xc) / 2, y0 + 16, '#c9b6a4', '12px "IBM Plex Sans", sans-serif', 'center');
+  txt(`Llega ${l.arrT}`, (xs + xc) / 2, y1 - 2, l.c, `600 ${sm ? 14 : 18}px Jost, sans-serif`, 'center');
+  const bw = A.w / 7, yb = A.y1 - 16; L.forEach((e, i) => { const x = A.x0 + bw * i, h = Math.max(1.5, (bh - 26) * e.arr); cx.fillStyle = 'rgba(255,255,255,.06)'; cx.fillRect(x + 5, yb - bh + 26, bw - 10, bh - 26); cx.fillStyle = e.c; cx.globalAlpha = i === k ? 1 : .5; cx.fillRect(x + 5, yb - h, bw - 10, h); cx.globalAlpha = 1; txt(sm ? e.n.replace('Infrarrojo', 'IR').replace('Rayos ', '').replace('Hidrógeno', 'Hidróg.').slice(0, 9) : e.n, x + bw / 2, yb + 13, i === k ? '#fff' : '#9a9fb3', (sm ? '9.5px' : '11px') + ' "IBM Plex Sans", sans-serif', 'center'); }); }
+
+/* ===== dibujar solo cuando algo cambia ===== */
+function render(){ const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; for (const c of [cv, ov]) if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)){ c.width = Math.round(W * d); c.height = Math.round(H * d); }
+  cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, W, H); const r = rect(), pqv = view === 'porque'; if (!pqv) clamp();
+  if (gl){ gl.viewport(0, 0, cv.width, cv.height); if (pqv){ gl.clearColor(.016, .024, .047, 1); gl.clear(gl.COLOR_BUFFER_BIT); } else { const cmp = view === 'comparar'; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TEX[cmp ? ca : a]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TEX[cmp ? cb : b]);
+    gl.uniform1f(U.m, m); gl.uniform1f(U.cur, cmp ? (r.x0 + r.w * cur) * d : -1); gl.uniform1f(U.z, C.z / d); gl.uniform1f(U.sph, sph ? 1 : 0); gl.uniform4f(U.R, r.x0 * d, (H - r.y1) * d, r.x1 * d, (H - r.y0) * d); gl.uniform2f(U.c, C.l, C.b); gl.drawArrays(gl.TRIANGLES, 0, 3); } }
+  if (pqv) (pq === 'aire' ? drawAire : drawPolvo)(); else { drawNames(r); if (view === 'comparar') curtain(r); if (loaded + failed.length < 7) txt('Cargando los mapas…', r.x0 + 12, r.y1 - 12, '#cfd6ea'); else if (failed.length) txt('No se pudo cargar: ' + failed.join(', '), r.x0 + 12, r.y1 - 12, '#ff9a8a'); } }
+
+/* ===== fichas ===== */
+const kv = l => `<div class="kv"><span>Tamaño de la onda</span><b>${l.wl}</b><span>Telescopio</span><b>${l.tel}</b><span>Está</span><b>${l.don}</b><span>Detalle</span><b>${l.res}</b></div>`;
+const SRC = `<a class="next" href="../agujeros-negros/">Sigue con: <b>los agujeros negros conocidos</b> →</a><p class="src">Mapas: radio, <a href="https://ui.adsabs.harvard.edu/abs/1982A%26AS...47....1H/abstract" target="_blank" rel="noopener">Haslam et al. 1982</a>; hidrógeno, <a href="https://doi.org/10.1051/0004-6361/201629178" target="_blank" rel="noopener">HI4PI 2016</a>; infrarrojo lejano, WISE/NASA/JPL‑Caltech/UCLA e IRAS/NASA; infrarrojo cercano, 2MASS/IPAC/Caltech/Universidad de Massachusetts; visible, <a href="https://www.cosmos.esa.int/web/gaia" target="_blank" rel="noopener">ESA/Gaia/DPAC</a>; rayos X, ROSAT (MPE); gamma, NASA/DOE/Fermi LAT. Recopilados en <a href="https://github.com/henrysky/milkyway_plot" target="_blank" rel="noopener">mw_plot</a>, astropy, gdpyc y cora. Idea y explicaciones: <a href="https://asd.gsfc.nasa.gov/archive/mwmw/" target="_blank" rel="noopener">NASA, Multiwavelength Milky Way</a>. Polvo hacia el centro: <a href="https://doi.org/10.1088/0004-637X/737/2/73" target="_blank" rel="noopener">Fritz et al. 2011</a>.</p>`;
+function crops(){ const o = O.find(q => q.id === sel); if (!o) return; document.querySelectorAll('.crops canvas').forEach((c, i) => { const im = IMG[i]; if (!im || !im.complete || !im.naturalWidth) return; c.width = c.height = 160; const x = c.getContext('2d'), W = im.naturalWidth, H = im.naturalHeight, h = o.s / 180 * H, w = Math.min(W, o.s / Math.cos(o.b * DEG) / 360 * W), px = (.5 - o.l / 360) * W, py = (.5 - o.b / 180) * H;
+  for (const k of [-W, 0, W]) x.drawImage(im, 0, 0, W, H, (k - px + w / 2) * 160 / w, (h / 2 - py) * 160 / h, W * 160 / w, H * 160 / h); }); }
+function card(){ let k = '', h = ''; const l = L[main()];
+  if (view !== 'porque' && sel){ const o = O.find(q => q.id === sel); k = 'El mismo lugar en siete luces'; h = `<h3>${o.n}</h3><p>${o.t}</p><div class="crops">${L.map((e, i) => `<figure data-k="${i}"><canvas></canvas><figcaption>${e.n}</figcaption></figure>`).join('')}</div><p><button class="lnk" id="volver">← volver a la luz</button></p><div class="note">Cada cuadro abarca ${o.s}° de cielo${o.s > 40 ? '' : `, unas ${Math.round(o.s * 2)} lunas llenas de lado a lado`}. Radio, hidrógeno y rayos X se ven borrosos porque esos mapas tienen menos detalle.</div>`; }
+  else if (view === 'mapa'){ k = `${main() + 1} de 7 · ${l.n}`; h = `<h3>${l.n}</h3><p><b>Lo que brilla:</b> ${l.que}</p><p>${l.mira}</p>${kv(l)}<div class="note">Son datos reales de todo el cielo, con el centro de la galaxia en el medio. <b>Los colores son inventados</b> en todas menos en la visible: tus ojos no ven esas luces, así que se les asignó un color.${l.id === 'rayosx' ? ' Los arcos negros finos son zonas que el satélite no alcanzó a medir.' : ''}${l.id === 'visible' ? ' Tampoco esta es una foto: Gaia suma el brillo y el color de cada estrella que midió.' : ''}${l.id === 'gamma' ? ' La versión original usa otra paleta; aquí se volvió a colorear.' : ''}</div><p>Toca un nombre del mapa para ver ese lugar en las siete luces a la vez.</p>`; }
+  else if (view === 'comparar'){ k = 'Comparar'; const T = { '4-2': 'Fíjate en las manchas negras del centro: en el infrarrojo lejano son justo lo que <b>brilla</b>. Es el mismo polvo.', '4-3': 'El polvo que tapa el centro en luz visible casi desaparece en el infrarrojo cercano.', '0-6': 'La franja es parecida: los electrones que hacen brillar la radio y los rayos cósmicos que hacen brillar la gamma vienen de las mismas explosiones.', '1-5': 'Donde hay más hidrógeno, los rayos X se apagan: el gas frío les hace sombra.', '0-5': 'El Espolón Norte aparece en las dos: ahí hay electrones veloces y gas caliente juntos.' };
+    h = `<h3>${L[ca].n} contra ${low(L[cb].n)}</h3><p>Arrastra la línea blanca de lado a lado.</p><p>${T[ca + '-' + cb] || T[cb + '-' + ca] || `<b>${L[ca].n}:</b> ${L[ca].que}</p><p><b>${L[cb].n}:</b> ${L[cb].que}`}</p><h4>Pares que vale la pena mirar</h4><p>${[[4, 2, 'El polvo, apagado y encendido'], [4, 3, 'Atravesar el polvo'], [1, 5, 'La sombra del gas'], [0, 5, 'El arco gigante'], [0, 6, 'Las dos puntas del espectro']].map(p => `<button class="chip" data-par="${p[0]}-${p[1]}" style="margin:0 4px 5px 0">${p[2]}</button>`).join('')}</p>`; }
+  else if (pq === 'aire'){ k = '¿Por qué cambia? · el aire'; h = `<h3>El aire tapa casi todo</h3><p>La atmósfera deja pasar la luz visible, un poco de infrarrojo y casi toda la radio. Al resto lo frena muy arriba. Por suerte: los rayos X y gamma nos harían daño.</p><p>Por eso los telescopios de <b>radio</b> están en el suelo y los de <b>rayos X</b> y <b>gamma</b> tienen que ir al espacio.</p>${kv(l)}<p>${l.id === 'visible' ? 'La luz visible sí llega al suelo. Gaia se fue al espacio por otra razón: el aire tiembla y borronea las estrellas.' : l.id === 'infrarrojo-lejano' ? 'Esta luz la absorbe el vapor de agua. Además, un telescopio tibio brillaría en su propio infrarrojo: por eso IRAS se enfriaba con helio líquido y WISE con hidrógeno congelado.' : ''}</p><div class="note">La curva es aproximada: marca la altura a la que ya se perdió la mitad de la luz. La escala de ondas va de 20 metros a menos que un protón.</div>`; }
+  else { k = '¿Por qué cambia? · el polvo'; h = `<h3>El polvo decide qué se ve</h3><p>Entre nosotros y el centro hay 26 600 años luz de gas y polvo. En <b>${low(l.n)}</b> llega ${l.arrT} de lo que sale.</p><p>El truco es el tamaño: los granos de polvo miden menos de una milésima de milímetro. Una onda larga ni los nota; una onda de su mismo tamaño, como la visible, choca y se pierde.</p><p>Con los <b>rayos X</b> suaves pasa otra cosa: los absorben los átomos del gas. Y los <b>gamma</b> llevan tanta energía que casi nada los detiene.</p><div class="note">Cifras aproximadas hacia el centro: unas 30 magnitudes de oscurecimiento en luz visible y unas 2,5 en 2,2 µm. El dibujo de las nubes es un esquema.</div>`; }
+  $('ckick').textContent = k; $('body').innerHTML = (h + SRC).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0'); $('body').scrollTop = 0; if (sel) crops(); hash(); }
+const hash = () => history.replaceState(null, '', '#' + (view === 'mapa' ? (sel ? 'lugar-' + sel : L[main()].id) : view === 'comparar' ? 'comparar-' + ca + cb : pq));
+
+/* ===== controles ===== */
+let lastMain = -1; function ui(){ const k = main(); $('slider').value = s; document.querySelectorAll('#luces .chip').forEach((c, i) => { c.setAttribute('aria-pressed', i === k); if (i === k && k !== lastMain){ const p = c.parentElement; p.scrollTo({ left: c.offsetLeft - p.clientWidth / 2 + c.clientWidth / 2, behavior: 'smooth' }); } }); if (k !== lastMain){ lastMain = k; if (!sel) card(); else hash(); } dirty = true; }
+function setS(v){ s = Math.max(0, Math.min(6, v)); a = Math.min(5, Math.floor(s)); b = a + 1; m = s - a; ui(); }
+function go(i){ if (i === main() && tgt === null) return; a = main(); b = i; m = 0; tgt = i; s = i; }
+function stop(){ playing = false; $('play').textContent = '▶ Recorrer'; }
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); if (v !== 'mapa') stop(); if (tgt !== null){ a = b = tgt; m = 0; tgt = null; } $('r1').hidden = v !== 'mapa'; $('r2').hidden = v !== 'comparar'; $('r3').hidden = v !== 'porque'; $('luces').hidden = v === 'comparar'; $('r4').hidden = v === 'porque';
+  document.querySelectorAll('#r3 .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.p === pq)); $('sa').value = ca; $('sb').value = cb; cv.style.cursor = v === 'porque' ? 'default' : 'grab'; card(); ui(); }
+$('luces').innerHTML = L.map((l, i) => `<button class="chip" data-k="${i}" style="--c:${l.c}">${l.n}</button>`).join(''); $('sa').innerHTML = $('sb').innerHTML = L.map((l, i) => `<option value="${i}">${l.n}</option>`).join('');
+$('luces').onclick = e => { const c = e.target.closest('[data-k]'); if (c){ stop(); go(+c.dataset.k); if (sel){ sel = null; lastMain = -1; } } };
+$('slider').oninput = e => { stop(); tgt = null; setS(+e.target.value); };
+$('play').onclick = () => { if (playing) return stop(); playing = true; hold = 0; if (sel){ sel = null; lastMain = -1; } $('play').textContent = '❚❚ Pausa'; };
+$('views').onclick = e => { const c = e.target.closest('[data-v]'); if (c) setView(c.dataset.v); };
+$('r3').onclick = e => { const c = e.target.closest('[data-p]'); if (c){ pq = c.dataset.p; setView('porque'); } };
+$('sa').onchange = $('sb').onchange = () => { ca = +$('sa').value; cb = +$('sb').value; sel = null; setView('comparar'); }; $('swap').onclick = () => { [ca, cb] = [cb, ca]; setView('comparar'); };
+$('bnom').onclick = () => { names = !names; $('bnom').setAttribute('aria-pressed', names); dirty = true; };
+$('bsph').onclick = () => { sph = !sph; $('bsph').setAttribute('aria-pressed', sph); $('bsph').textContent = sph ? 'Volver al mapa' : 'Mirar como cielo'; C.z = 0; clamp(); C.z = fit(); dirty = true; };
+$('bres').onclick = () => { C.l = C.b = 0; C.z = fit(); dirty = true; };
+$('body').onclick = e => { const p = e.target.closest('[data-par]'), f = e.target.closest('figure'); if (p){ [ca, cb] = p.dataset.par.split('-').map(Number); cur = .5; setView('comparar'); } else if (f){ if (view === 'mapa') go(+f.dataset.k); } else if (e.target.id === 'volver'){ sel = null; lastMain = -1; ui(); card(); } };
+$('mini').onclick = () => { const k = $('card').classList.toggle('min'); $('mini').textContent = k ? '+' : '–'; dirty = true; };
+function choose(id){ sel = id; const o = O.find(q => q.id === id); card(); dirty = true; return o; }
+/* arrastrar, pellizcar y rueda */
+const PT = new Map(); let moved = 0, grab = false, pinch = 0;
+cv.addEventListener('pointerdown', e => { if (view === 'porque') return; cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 1){ moved = 0; const r = rect(); grab = view === 'comparar' && Math.abs(e.clientX - (r.x0 + r.w * cur)) < 26; cv.style.cursor = grab ? 'ew-resize' : 'grabbing'; } else { const [p, q] = [...PT.values()]; pinch = Math.hypot(p[0] - q[0], p[1] - q[1]); } });
+cv.addEventListener('pointermove', e => { const p = PT.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; PT.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+  if (PT.size === 2){ const [u, v] = [...PT.values()], d = Math.hypot(u[0] - v[0], u[1] - v[1]); if (pinch) C.z *= pinch / d; pinch = d; } else if (grab){ const r = rect(); cur = Math.max(.01, Math.min(.99, (e.clientX - r.x0) / r.w)); } else { C.l += dx * C.z / (sph ? Math.max(.25, Math.cos(C.b * DEG)) : 1); C.b += dy * C.z; } dirty = true; });
+const up = e => { if (!PT.delete(e.pointerId)) return; cv.style.cursor = 'grab'; pinch = 0; if (e.type === 'pointerup' && moved < 7 && !PT.size && names){ let best = null, bd = 24; for (const [x, y, id, B] of HIT){ const inB = e.clientX > B[0] && e.clientX < B[2] && e.clientY > B[1] - 4 && e.clientY < B[3] + 4, d = inB ? 0 : Math.hypot(e.clientX - x, e.clientY - y); if (d < bd){ bd = d; best = id; } } if (best){ stop(); choose(best); } } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); if (view === 'porque') return; const r = rect(), k = Math.exp(e.deltaY * .0012), z0 = C.z; C.z *= k; clamp(); if (!sph){ const f = z0 - C.z; C.l -= (e.clientX - (r.x0 + r.x1) / 2) * f; C.b -= (e.clientY - (r.y0 + r.y1) / 2) * f; } dirty = true; }, { passive: false });
+addEventListener('resize', () => { C.z = 0; dirty = true; });
+let last = performance.now();
+function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (tgt !== null){ m += dt * 1.8; if (m >= 1){ a = b = tgt; m = 0; tgt = null; } ui(); }
+  else if (playing){ hold += dt; if (hold > 3.2){ hold = 0; go((main() + 1) % 7); } }
+  if (dirty){ dirty = false; render(); } }
+{ const h = location.hash.slice(1); if (ix(h) >= 0){ a = b = s = ix(h); } else if (/^lugar-/.test(h) && O.some(o => 'lugar-' + o.id === h)) sel = h.slice(6); else if (/^comparar(-\d\d)?$/.test(h)){ view = 'comparar'; if (h[9]){ ca = Math.min(6, +h[9]); cb = Math.min(6, +h[10]); } } else if (h === 'aire' || h === 'polvo'){ view = 'porque'; pq = h; } }
+a = b = s; setView(view); requestAnimationFrame(loop); document.fonts?.ready.then(() => { C.z = 0; dirty = true; });
+window.luces = { go, choose, setView, C, get estado(){ return { view, a, b, m, sel, loaded, failed }; }, vista(q){ sph = !!q.sph; C.l = q.l ?? 0; C.b = q.b ?? 0; C.z = q.z ?? fit(); dirty = true; } };
+</script>
+</body>
+</html>
