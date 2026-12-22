@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Las naves Voyager por dentro · Más allá</title>
+<meta name="description" content="Las Voyager en 3D, pieza por pieza y en su tamaño real: 28 piezas que se pueden tocar, separar, volver transparentes y armar paso a paso. Qué instrumentos siguen encendidos hoy y a qué distancia va cada nave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#e7c26a; --acc-ink:#1c1406; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+.ctl{padding-top:4px}
+#ov{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+.fila{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;align-items:center;margin-top:7px} .fila::-webkit-scrollbar{display:none} .fila .chip{flex:none;padding:5px 10px;font-size:12px} .fila[hidden]{display:none}
+.fila label{font-size:12px;color:var(--dim);flex:none} .fila input[type=range]{flex:1;min-width:90px;accent-color:var(--acc);height:26px}
+.fila .t{font:500 13px var(--f-data);flex:none}
+.on1{color:#7ff0ac} .off1{color:#ff9a8f}
+.lista{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:12.5px;margin:6px 0} .lista button{all:unset;cursor:pointer;color:var(--eq);padding:4px 0} .lista span{font:500 12px var(--f-data);padding:4px 0;color:var(--dim);text-align:right}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#5a3f42} .led.on{background:#5cf09a;box-shadow:0 0 7px #5cf09a}
+.big{font:600 24px/1.2 var(--f-display);margin:2px 0} .big small{font:500 12px var(--f-body);color:var(--dim);display:block}
+.pasos{display:flex;gap:4px;margin:2px 0 8px} .pasos i{flex:1;height:4px;border-radius:2px;background:var(--line2)} .pasos i.on{background:var(--acc)}
+.next{display:block;margin:10px 0 0;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none} .next:hover{border-color:var(--acc)} .next.oro{border-color:#e7c26a;background:#e7c26a14}
+.tl{list-style:none;padding:0;margin:6px 0;font-size:12.5px} .tl li{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:3px 0;opacity:.45} .tl li.si{opacity:1} .tl b{font:500 12px var(--f-data);color:var(--acc)}
+.barra{height:12px;border-radius:6px;background:#1a2031;overflow:hidden;margin:6px 0} .barra i{display:block;height:100%;background:linear-gradient(90deg,#5cf09a,#8fd8ff)}
+@media (max-width:900px){.card{height:34vh}.ctl{bottom:calc(34vh + 20px + var(--bot))}}
+@media (max-width:900px) and (orientation:landscape){.card{left:auto;right:var(--gr);width:38vw;height:auto;top:calc(64px + var(--top));bottom:calc(10px + var(--bot))}.ctl{right:auto;width:calc(62vw - 44px);bottom:calc(10px + var(--bot));padding:6px 10px}.fila{margin-top:5px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Vía Láctea</a>
+  <div class="title panel"><div class="kick">Más allá · a tamaño real</div><h1>Las naves Voyager</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="nave" aria-pressed="true">1 · La nave</button>
+    <button class="chip" data-v="armar">2 · Ármala</button>
+    <button class="chip" data-v="anos">3 · Se apaga</button>
+    <button class="chip" data-v="hoy">4 · Hoy</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="fila" data-c="nave"><label for="ex">Separar</label><input id="ex" type="range" min="0" max="100" value="0"><button class="chip" id="bx" aria-pressed="false">Rayos X</button></div>
+  <div class="fila" data-c="nave"><button class="chip" data-z="cerca">De cerca</button><button class="chip" data-z="entera">Entera</button><button class="chip" id="bcam" aria-pressed="false">Mover cámaras</button><button class="chip" id="bprop">Propulsores</button><button class="chip" id="bluz" aria-pressed="false">Luz real</button><button class="chip" id="bnom" aria-pressed="false">Nombres</button></div>
+  <div class="fila" id="fcam" hidden><label for="az">Giro</label><input id="az" type="range" min="-180" max="180" value="28"><label for="el">Altura</label><input id="el" type="range" min="-90" max="90" value="-18"></div>
+  <div class="fila" id="piezas" data-c="nave"></div>
+  <div class="fila" data-c="armar" hidden><button class="chip" id="pv" aria-label="Paso anterior">‹</button><button class="chip" id="pp">▶ Armar</button><button class="chip" id="pn" aria-label="Paso siguiente">›</button><input id="paso" type="range" min="0" max="10" value="0" aria-label="Paso"><button class="chip" id="bvoz" aria-pressed="true">Voz</button></div>
+  <div class="fila" data-c="anos hoy" hidden><button class="chip" data-n="1">Voyager 1</button><button class="chip" data-n="2">Voyager 2</button><button class="chip" id="bhola" data-c="hoy">Mandar un «hola»</button></div>
+  <div class="fila" data-c="anos" hidden><button class="chip" id="pa">▶</button><input id="yr" type="range" min="1977.6" max="2026.98" step="0.02" value="2026.98" aria-label="Año"><span class="t" id="yt">2026</span></div>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { crearVoyager } from './nave.js';
+const $ = id => document.getElementById(id), DEG = Math.PI / 180, UA = 149597870.7, CL = 299792.458, V3 = (...a) => new THREE.Vector3(...a);
+const fmt = (x, d = 0) => { const s = Math.abs(x).toFixed(d).split('.'); return (x < 0 ? '−' : '') + s[0].replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (s[1] ? ',' + s[1] : ''); };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = t => t * t * (3 - 2 * t);
+
+/* ===== instrumentos: hasta cuándo funcionó cada uno (NASA, estado del 15 de octubre de 2026) ===== */
+const INS = [
+  ['MAG', 'Magnetómetro', 'magsensor', null, null], ['PWS', 'Ondas de plasma', 'varillas', null, null], ['CRS', 'Rayos cósmicos', 'crs', [2025, 2, 25], null], ['LECP', 'Partículas lentas', 'lecp', [2026, 4, 17], [2025, 3, 24]],
+  ['PLS', 'Viento solar', 'pls', [2007, 2, 1], [2024, 9, 26]], ['UVS', 'Ultravioleta', 'uvs', [2016, 4, 19], [1998, 11, 12]], ['PRA', 'Radio de los planetas', 'varillas', [2008, 1, 15], [2008, 2, 21]], ['IRIS', 'Infrarrojo', 'iris', [1998, 6, 3], [2007, 2, 1]],
+  ['ISS', 'Las cámaras', 'camaras', [1990, 2, 14], [1989, 12, 5]], ['PPS', 'Luz polarizada', 'pps', [1980, 1, 29], [1991, 4, 3]] ];
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], dec = d => d[0] + (d[1] - 1 + (d[2] - 1) / 30.5) / 12, fecha = d => `${d[2]} ${MES[d[1] - 1]} ${d[0]}`;
+const estado = (i, n, t = 2026.98) => { const d = i[2 + n]; return !d || dec(d) > t; };
+
+/* ===== las piezas: [nombre, tipo, frase, detalle, datos] ===== */
+const T = {
+  bus: ['El cuerpo', 'estructura', 'Es una caja de aluminio con diez lados. Todo lo demás se atornilla a ella.', 'Mide <b>1,78 m</b> de cara a cara y solo <b>47 cm</b> de alto. Toda la nave pesó unos 825 kg al salir: como un auto pequeño.', [['Ancho', '1,78 m'], ['Alto', '47 cm'], ['Lados', '10']]],
+  electronica: ['Los diez compartimentos', 'cerebro', 'Cada lado del cuerpo es un cajón con electrónica. Aquí viven las computadoras, la radio y la grabadora.', 'Hay <b>tres computadoras, cada una con su repuesto</b>: una da las órdenes, otra prepara los datos y otra apunta la nave. El compartimento 1 (el dorado) lleva los transmisores de radio. Los datos de los planetas se guardaban en una <b>cinta de 8 pistas</b>, como un casete.', [['Compartimentos', '10'], ['Grabadora', '≈ 500 megabits'], ['Eso es', '≈ 60 MB: unas 15 fotos de celular']], 'Lo que va dentro de cada cajón es representativo, salvo el número 1.'],
+  tanque: ['El tanque de combustible', 'propulsión', 'En el centro va una esfera de titanio llena de hidracina, el combustible de los propulsores.', 'Llevaba <b>105 kg</b> al salir. No sirve para acelerar hacia las estrellas: solo para girar la nave y corregir el rumbo.', [['Diámetro', '71 cm'], ['Carga al salir', '105 kg'], ['Material', 'titanio']]],
+  propulsores: ['Los propulsores', 'propulsión', 'Son dieciséis toberas diminutas. Dan empujoncitos para que la antena no deje de mirar a la Tierra.', 'Cada una empuja <b>0,89 newtons</b>, lo que pesa una manzana pequeña. En 2025 los ingenieros revivieron unos propulsores que daban por muertos <b>desde 2004</b>.', [['Cantidad', '16'], ['Para girar', '12'], ['Para corregir el rumbo', '4']], 'El lugar exacto de cada tobera está simplificado.'],
+  persianas: ['Las persianas', 'temperatura', 'Parecen ventanas, pero son persianas que se abren cuando la electrónica se calienta y se cierran cuando se enfría.', 'Se mueven solas, sin motor: un resorte metálico se estira con el calor. Afuera hace más de 200 grados bajo cero.', []],
+  mantas: ['Las mantas térmicas', 'temperatura', 'Muchas capas finas, negras por fuera, guardan el calor como un termo.', 'También frenan los granitos de polvo del espacio. Usa <b>Rayos X</b> para ver lo que tapan.', []],
+  disco: ['El Disco de Oro', 'mensaje', 'Un mensaje para quien encuentre la nave: saludos, sonidos, música e imágenes de la Tierra.', 'Lo que se ve es la <b>tapa</b>, con las instrucciones grabadas. El disco va detrás, protegido. Las dos naves llevan uno igual.', [['Diámetro', '30,5 cm'], ['Material', 'cobre bañado en oro'], ['Podría durar', 'más de mil millones de años']]],
+  antena: ['La antena grande', 'comunicación', 'Este plato de tres metros y medio habla con la Tierra. Por eso siempre mira hacia nosotros.', 'Cerca de Júpiter mandaba <b>115 200 bits por segundo</b>. Hoy manda <b>160</b>: una foto de celular tardaría casi dos días.', [['Diámetro', '3,66 m'], ['Frecuencia', '8,4 GHz'], ['Velocidad hoy', '160 bits por segundo']]],
+  alimentador: ['El corazón de la antena', 'comunicación', 'La señal sale por la bocina del centro, rebota en el espejo pequeño y después en el plato.', 'Arriba del todo hay una antena chiquita que se usó <b>cerca de la Tierra</b>, cuando todavía no hacía falta apuntar bien.', [['Bandas', 'S (2,3 GHz) y X (8,4 GHz)']]],
+  solsensor: ['El sensor del Sol', 'orientación', 'Mira al Sol por un agujero del plato. Así la nave sabe hacia dónde está su casa.', 'Desde allá el Sol y la Tierra se ven casi en el mismo lugar del cielo. El Sol ya parece solo <b>una estrella muy brillante</b>.', []],
+  estrellas: ['Los buscadores de estrellas', 'orientación', 'Son dos ojos que siguen a una estrella guía. Con el Sol y una estrella, la nave ya no se pierde.', 'La estrella guía más usada fue <b>Canopus</b>, la segunda más brillante del cielo. Hacen lo mismo que un marinero con su sextante.', [['Cantidad', '2 (uno de repuesto)']]],
+  rtgbrazo: ['El brazo de los generadores', 'energía', 'Aleja los generadores del cuerpo, para que su radiación no moleste a los instrumentos.', 'Por eso los instrumentos van en el brazo <b>del lado contrario</b>.', []],
+  rtg: ['Los tres generadores', 'energía', 'Tan lejos no sirven los paneles solares. La nave vive del calor del plutonio, que se convierte en electricidad.', 'Al salir daban <b>470 vatios</b> entre los tres. Cada año pierden unos <b>4 vatios</b>, porque el plutonio se va gastando. Con <b>Rayos X</b> verás las 24 bolitas de combustible de cada uno.', [['Cantidad', '3'], ['Cada uno', '58 cm y 37,7 kg'], ['Potencia al salir', '≈ 158 W cada uno']], 'La forma en que se acomodan las bolitas está simplificada.'],
+  magbrazo: ['El brazo de 13 metros', 'estructura', 'Es más largo que un autobús. Viajó enrollado en un tubo de 66 centímetros y se estiró en el espacio.', 'Es una torre de fibra de vidrio, tan liviana que en la Tierra no podría sostenerse sola.', [['Largo', '13 m'], ['Guardado', '66 cm']]],
+  magsensor: ['El magnetómetro', 'instrumento · MAG', 'Es una brújula muy fina. Mide el campo magnético del espacio.', 'Va lejos del cuerpo para no medir los imanes de la propia nave. Fue una de las pruebas de que las Voyager <b>ya salieron</b> de la burbuja del Sol.', [['Sensores', '4: dos en el brazo y dos en la base']]],
+  varillas: ['Las antenas de 10 metros', 'instrumento · PRA y PWS', 'Dos varillas finísimas que escuchan las ondas del espacio.', 'Con ellas se oyeron los <b>rayos de Júpiter</b>. En 2013, el «sonido» del gas de afuera confirmó que Voyager 1 estaba en el espacio interestelar.', [['Largo', '10 m cada una'], ['Grosor', '≈ 1,3 cm'], ['Ángulo', '90°']]],
+  brazo: ['El brazo de ciencia', 'estructura', 'Sostiene los instrumentos que miran y los que atrapan partículas.', 'Mide 2,3 m. Los cables que se ven encima llevan la electricidad y los datos.', []],
+  lecp: ['Partículas lentas', 'instrumento · LECP', 'Cuenta partículas que llegan de todos lados. Para eso, su cabeza gira como un periscopio.', 'El motorcito estaba probado para medio millón de pasos y dio <b>más de 8 millones</b>.', []],
+  crs: ['Rayos cósmicos', 'instrumento · CRS', 'Atrapa las partículas más veloces, las que vienen de estrellas que explotaron.', 'En agosto de 2012 vio que de golpe había <b>más partículas de la galaxia y casi ninguna del Sol</b>: Voyager 1 había cruzado la frontera.', []],
+  pls: ['El viento solar', 'instrumento · PLS', 'Tres copas miran a la Tierra y una mira de lado. Miden el viento de partículas que sopla el Sol.', 'En 2018, el de Voyager 2 vio <b>detenerse ese viento</b>: ese día salió de la burbuja.', []],
+  plataforma: ['La unión de la plataforma', 'estructura', 'Aquí empieza la cabeza móvil. Permite apuntar las cámaras sin girar toda la nave.', 'Prueba <b>Mover cámaras</b>.', []],
+  cabezal: ['La cabeza giratoria', 'estructura', 'Gira en dos direcciones, como tu cuello: hacia los lados y de arriba abajo.', 'En Saturno, la de Voyager 2 <b>se trabó</b>. Los ingenieros aprendieron a moverla despacio, y así pudo fotografiar Urano y Neptuno.', [['Giro', '360°'], ['Altura', '210°'], ['Masa con instrumentos', '107 kg']]],
+  camaras: ['Las dos cámaras', 'instrumento · ISS', 'La larga es un telescopio para ver detalles. La corta ve una zona más amplia.', 'Sacaron fotos de <b>Júpiter, Saturno, Urano, Neptuno y sus lunas</b>. La última serie fue el 14 de febrero de 1990: ahí la Tierra es un <b>punto azul pálido</b>.', [['Tamaño de cada foto', '800 × 800 puntos'], ['Eso es', '0,64 megapíxeles']]],
+  uvs: ['Ultravioleta', 'instrumento · UVS', 'Ve una luz que nuestros ojos no ven, y con ella averigua de qué están hechas las atmósferas.', 'Después de los planetas se usó durante años para mirar <b>estrellas</b>.', []],
+  iris: ['Infrarrojo', 'instrumento · IRIS', 'Es un termómetro a distancia. Su espejo dorado junta el calor de los planetas.', 'El oro refleja muy bien el calor. Midió la temperatura de los planetas y de sus lunas.', [['Espejo', '≈ 50 cm']]],
+  pps: ['Luz polarizada', 'instrumento · PPS', 'Mide el brillo y cómo vibra la luz, para saber cómo son los anillos y las nubes.', 'En Saturno siguió una estrella mientras pasaba <b>detrás de los anillos</b> y descubrió miles de anillitos.', []],
+  radiador: ['La placa blanca', 'temperatura', 'Hace dos trabajos: suelta el calor de la electricidad que sobra y sirve de tarjeta blanca para calibrar las cámaras.', 'Es como cuando un fotógrafo mide la luz con un papel blanco.', []],
+  patas: ['Las patas', 'estructura', 'No son para aterrizar. Aquí se unía el último cohete, que se soltó después de darle el empujón hacia Júpiter.', 'Ese cohete la empujó durante <b>43 segundos</b>.', []]
+};
+const ORDEN = ['disco', 'antena', 'camaras', 'rtg', 'magsensor', 'varillas', 'electronica', 'tanque', 'bus', 'propulsores', 'persianas', 'mantas', 'alimentador', 'solsensor', 'estrellas', 'brazo', 'crs', 'lecp', 'pls', 'cabezal', 'iris', 'uvs', 'pps', 'plataforma', 'rtgbrazo', 'magbrazo', 'radiador', 'patas'];
+/* ===== armado: de adentro hacia afuera ===== */
+const PASOS = [
+  [['bus'], 'El cuerpo', 'Empezamos por el cuerpo. Es un anillo de aluminio con diez lados, y todo lo demás se sujeta a él.'],
+  [['tanque'], 'El tanque', 'En el hueco del centro entra el tanque. Lleva ciento cinco kilos de combustible para los propulsores.'],
+  [['electronica'], 'La electrónica', 'Alrededor van diez cajones. Dentro están las computadoras, la radio y una grabadora de cinta.'],
+  [['propulsores'], 'Los propulsores', 'Dieciséis toberas pequeñitas permiten girar la nave y mantenerla apuntando a la Tierra.'],
+  [['mantas', 'persianas', 'radiador'], 'El abrigo', 'Ahora la abrigamos. Las mantas negras guardan el calor, y las persianas lo dejan salir cuando sobra.'],
+  [['antena', 'alimentador', 'solsensor', 'estrellas'], 'La antena', 'Encima va el gran plato, de tres metros y medio. Un sensor busca el Sol y otros dos siguen a una estrella guía.'],
+  [['rtgbrazo', 'rtg'], 'La energía', 'De un lado salen tres generadores de plutonio. Dan electricidad sin necesidad de luz solar.'],
+  [['brazo', 'lecp', 'crs', 'pls'], 'El brazo de ciencia', 'Del lado contrario, lejos de la radiación, va el brazo con los detectores de partículas.'],
+  [['plataforma', 'cabezal', 'camaras', 'iris', 'uvs', 'pps'], 'Los ojos', 'En la punta va una cabeza que gira. Lleva dos cámaras y tres instrumentos que analizan la luz.'],
+  [['magbrazo', 'magsensor', 'varillas'], 'Los brazos largos', 'Ya en el espacio se estiran el brazo de trece metros del magnetómetro y dos antenas de diez metros.'],
+  [['disco', 'patas'], 'El mensaje', 'Por último, el Disco de Oro. Con él, la nave lleva saludos, música y sonidos de la Tierra hacia las estrellas.'] ];
+
+/* ===== escena ===== */
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .05, 600); scene.background = new THREE.Color(0x05070d);
+const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = .09; controls.minDistance = .7; controls.maxDistance = 60; controls.enablePan = false;
+{ const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: 0x343d50, side: THREE.BackSide }))); for (const [x, y, z, w, h, d, c] of [[0, 13, 0, 16, .5, 16, 0xffffff], [-13, 3, 6, .5, 10, 10, 0xcfe0ff], [13, 2, -6, .5, 8, 8, 0xffe0b8], [6, -4, 13, 10, 6, .5, 0xaeb8cc], [-4, -2, -13, 10, 6, .5, 0xaeb8cc], [0, -13, 0, 16, .5, 16, 0x4a5164]]){ const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c })); b.position.set(x, y, z); es.add(b); } scene.environment = new THREE.PMREMGenerator(renderer).fromScene(es, .03).texture; }
+const sun = new THREE.DirectionalLight(0xffffff, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5.2, right: 5.2, top: 5.2, bottom: -5.2, near: 1, far: 26 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .012; scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xd6e2ff, 0x776a5c, .85); scene.add(hemi); const fill = new THREE.DirectionalLight(0xbfd2ff, .7); fill.position.set(-4, -5, -3); scene.add(fill);
+{ const n = 1800, p = new Float32Array(n * 3), v = V3(); for (let i = 0; i < n; i++){ v.randomDirection().multiplyScalar(300); p.set([v.x, v.y, v.z], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9aa4c0, size: 1.3, sizeAttenuation: false }))); }
+const N = crearVoyager(), by = N.by; scene.add(N.root); N.parts.forEach(P => { P.p = 1; P.gl = 0; P.op = 1; });
+const box0 = {}, tmpB = new THREE.Box3(); 
+
+/* ===== estado ===== */
+let view = 'nave', sel = null, xray = false, names = false, ex = 0, exT = 0, camOn = false, luz = false, paso = 0, play = false, voz = true, nave = 1, year = 2026.98, yplay = false, need = true, shadow = true, burst = 0, hola = null, fly = null, zoom = 'cerca';
+let autoX = false, azT = 28 * DEG, elT = -18 * DEG;
+const ov = $('ov'), cx = ov.getContext('2d');
+function area(){ const W = innerWidth, H = innerHeight, c = $('card').getBoundingClientRect(), side = c.left > W * .4, y0 = document.querySelector('.top').getBoundingClientRect().bottom + 12, ctl = $('ctl').getBoundingClientRect();
+  const x1 = side ? c.left - 14 : W - 12, y1 = Math.min(side ? H - 14 : c.top - 10, ctl.top - 10); return { x0: 12, x1, y0, y1, w: Math.max(40, x1 - 12), h: Math.max(40, y1 - y0), x: (12 + x1) / 2, y: (y0 + y1) / 2 }; }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); const d = Math.min(2, devicePixelRatio || 1); ov.width = w * d; ov.height = h * d; camera.aspect = w / h; const A = area(); camera.setViewOffset(w, h, w / 2 - A.x, h / 2 - A.y, w, h); camera.updateProjectionMatrix(); need = true; }
+// distancia para que un radio R quepa en el espacio libre
+const dist = R => { const A = area(), k = Math.tan(camera.fov * DEG / 2) * Math.min(A.w, A.h * 1.12) / innerHeight; return R / k; };
+function goTo(c, R, dir, now){ const d = dir ? dir.clone().normalize() : camera.position.clone().sub(controls.target).normalize(), to = { c: c.clone(), d, D: clamp(dist(R), controls.minDistance, controls.maxDistance) }; if (now){ controls.target.copy(to.c); camera.position.copy(to.c).addScaledVector(to.d, to.D); fly = null; } else fly = { to, c0: controls.target.clone(), d0: camera.position.clone().sub(controls.target).normalize(), D0: camera.position.distanceTo(controls.target), t: 0 }; need = true; }
+const DIR = V3(1, .42, .62);
+function frame(z, dir, now){ zoom = z; document.querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', b.dataset.z === z && !sel)); if (z === 'entera') goTo(V3(0, 1.8, 2.6), 10.5, dir || V3(1, .3, .45), now); else goTo(V3(0, .5 + .2 * exT, .15), 3.95 + 3.4 * exT, dir, now); }
+const caja = P => { tmpB.makeEmpty(); const b = new THREE.Box3(); P.g.traverse(o => { if (!o.isMesh || o.userData.proxy || o.userData.fx) return; if (o.isInstancedMesh){ o.computeBoundingBox(); b.copy(o.boundingBox).applyMatrix4(o.matrixWorld); } else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); } tmpB.union(b); }); return tmpB.clone(); };
+const ancla = P => { const g = P.g.userData; if (P.id === 'magsensor') return P.g.children[view === 'anos' ? 2 : 0].getWorldPosition(V3()); if (P.id === 'magbrazo') return P.g.localToWorld(g.at(.3)); if (P.id === 'varillas') return P.g.localToWorld(V3(.8, -.75, 1.38)); const c = caja(P).getCenter(V3()); if (P.id === 'antena') c.y += .2; if (P.id === 'mantas') return P.g.localToWorld(V3(.62, .05 + P.g.position.y, .72)); if (P.id === 'electronica') return P.g.localToWorld(V3(-.62 * (1 + 1.1 * ex), 0, .4)); if (P.id === 'persianas') return P.g.localToWorld(V3(.75 + 1.45 * 1.75 * ex * .81, 0, .55 + 1.45 * 1.75 * ex * .59)); return c; };
+const MIRA = { disco: V3(1, .12, .1), antena: V3(.8, .75, .8), alimentador: V3(.8, .55, .8), solsensor: V3(.9, .8, -.3), estrellas: V3(-.9, .55, .8), electronica: V3(.6, .8, 1), tanque: V3(.8, .7, .9), bus: V3(1, .5, .7), camaras: V3(1, .1, -1.1), iris: V3(-1, .15, -1.1), uvs: V3(.7, -.3, -1.1), pps: V3(-.8, .4, -1.1), cabezal: V3(1, .2, -1.1), crs: V3(1, .9, -.5), lecp: V3(1, .8, .3), pls: V3(1, -.1, -.6), radiador: V3(.6, -.25, -1), patas: V3(1, -.5, .6), rtg: V3(1, .45, .7), magsensor: V3(1, .2, -.2), magbrazo: V3(1, .25, .3), varillas: V3(.5, .25, 1), propulsores: V3(1, -.15, .5), mantas: V3(1, -.05, .75), persianas: V3(1, .1, .55), brazo: V3(1, .4, -.4), plataforma: V3(1, .4, -.9), rtgbrazo: V3(1, .5, .5) };
+const RAD = { disco: .25, magsensor: 1.1, magbrazo: 8, varillas: 8.5, antena: 2.4, tanque: 1.0, bus: 1.5, electronica: 1.6, mantas: 1.5, persianas: 1.4, propulsores: 1.4 };
+let selT = 0; function pick(id, mv = true){ sel = id; selT = performance.now(); if (view === 'armar') return; if (id && (id === 'tanque' || id === 'electronica' || id === 'bus') && !xray && exT < .3){ setX(true); autoX = true; } else if (autoX && !['tanque', 'electronica', 'bus'].includes(id)){ setX(false); autoX = false; } if (view === 'nave'){ hash(); card(); chips(); } if (id && mv){ const P = by[id], c0 = P.wrap.position.clone(); const b = caja(P), c = P.id === 'magbrazo' ? P.g.localToWorld(P.g.userData.at(.45)) : P.id === 'varillas' ? V3(0, -3, 2.6) : ancla(P); if (['bus', 'electronica', 'mantas', 'persianas', 'propulsores'].includes(id)) c.set(0, 0, 0); goTo(c, RAD[id] || clamp(b.getSize(V3()).length() * .62, .34, 3), MIRA[id]); } else if (!id) frame(zoom); need = true; }
+const setX = v => { xray = v; $('bx').setAttribute('aria-pressed', v); need = true; };
+
+/* ===== movimiento de cada pieza ===== */
+const kEx = P => ex * 1.45 + (1 - P.p) * 1.25;
+function pose(){ N.parts.forEach(P => { const k = kEx(P); P.wrap.position.copy(P.ex).multiplyScalar(k); for (const [c, p0, d] of P.dirs) c.position.copy(p0).addScaledVector(d, (P.rad || 1) * k); P.wrap.visible = P.p > .02; const op = clamp(P.p * 2) * (xray && P.shell ? .13 : 1); P.op = op; const g = P.gl; for (const m of P.mats){ const o = op; if (m.transparent !== o < .99){ m.transparent = o < .99; m.needsUpdate = true; } m.opacity = o; m.depthWrite = o > .5; m.emissive.copy(m.userData.em); m.emissiveIntensity = m.userData.ei; if (g){ m.emissive.lerp(g > 0 ? P.gc : NEGRO, Math.abs(g)); m.emissiveIntensity = Math.max(m.userData.ei, 1); } } for (const q of P.inner) q.traverse(o => { if (o.isMesh) o.visible = !xray || o.geometry.type === 'TorusGeometry'; }); });
+  const f = 1 - clamp(ex * 2.2); N.az.rotation.y = azT * f; N.el.rotation.x = elT * f; }
+const NEGRO = new THREE.Color(0), ORO = new THREE.Color(0x7a5410), VERDE = new THREE.Color(0x1f8a4c);
+function brillo(){ N.parts.forEach(P => { P.gl = 0; P.gc = ORO; }); if (view === 'nave' && sel) by[sel].gl = .07 + .32 * Math.exp(-(performance.now() - selT) / 650); if (view === 'anos') INS.forEach(i => { if (estado(i, nave, year)){ by[i[2]].gl = .95; by[i[2]].gc = VERDE; } }); }
+const enPaso = i => new Set(PASOS.slice(0, i).flatMap(p => p[0]));
+
+/* ===== dibujo encima ===== */
+const pr = V3(), sans = n => n + 'px "IBM Plex Sans", sans-serif';
+const scr = v => { pr.copy(v).project(camera); return [(pr.x * .5 + .5) * innerWidth, (-pr.y * .5 + .5) * innerHeight, pr.z < 1]; };
+function pins(){ const d = ov.width / innerWidth; cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight); let L = []; const A = area(), few = A.w < 520;
+  if (view === 'nave') L = names || (ex > .55 && !few) ? ORDEN.filter(id => by[id].wrap.visible).map(id => [id, T[id][0], id === sel ? '#ffe2a0' : '#dfe4f0']) : sel && sel !== 'disco' ? [[sel, T[sel][0], '#ffe2a0']] : [];
+  else if (view === 'armar' && paso > 0 && paso <= PASOS.length) L = PASOS[paso - 1][0].filter(id => by[id].p > .6).map(id => [id, T[id][0], '#ffe2a0']);
+  else if (view === 'anos'){ const seen = {}; INS.forEach(i => { const on = estado(i, nave, year); (seen[i[2]] ||= [i[2], [], false]); seen[i[2]][1].push(i[0]); seen[i[2]][2] ||= on; }); L = Object.values(seen).map(s => [s[0], s[1].join(' · '), s[2] ? '#7ff0ac' : '#a78f92']); }
+  const P = L.map(([id, t, c]) => { const q = scr(ancla(by[id])); return { t, c, x: q[0], y: q[1], ok: q[2] }; }).filter(p => p.ok && p.x > A.x0 - 5 && p.x < A.x1 + 5 && p.y > A.y0 - 5 && p.y < A.y1 + 5).sort((a, b) => a.y - b.y);
+  cx.font = '600 ' + sans(few ? 10.5 : 12); const pos = []; for (const p of P){ const w = cx.measureText(p.t).width + 12, right = p.x < A.x; let X = clamp(right ? p.x + 22 : p.x - 22 - w, A.x0, A.x1 - w), Y = clamp(p.y - 26, A.y0 + 9, A.y1 - 9); let n = 0; while (n++ < 40 && pos.some(o => X < o.X + o.w + 3 && X + w + 3 > o.X && Math.abs(Y - o.Y) < 19)) Y += 5; if (Y > A.y1 - 6) continue; pos.push({ X, Y, w }); cx.strokeStyle = p.c; cx.globalAlpha = .7; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(X + (right ? 0 : w), Y); cx.stroke(); cx.globalAlpha = 1; cx.beginPath(); cx.arc(p.x, p.y, 2.6, 0, 7); cx.fillStyle = p.c; cx.fill(); cx.fillStyle = 'rgba(8,11,20,.86)'; cx.beginPath(); cx.roundRect(X, Y - 9, w, 18, 5); cx.fill(); cx.stroke(); cx.fillStyle = p.c; cx.textBaseline = 'middle'; cx.fillText(p.t, X + 6, Y + .5); }
+  if (view === 'nave' && !sel && ex < .05 && zoom === 'cerca' && !names){ // una persona para comparar
+    const A2 = scr(V3(1.9, -1.0, 3.1)), B2 = scr(V3(1.9, .75, 3.1)), h = A2[1] - B2[1]; if (h > 14 && A2[0] > A.x0 && A2[0] < A.x1 && A2[1] < A.y1 + 4){ cx.fillStyle = 'rgba(150,175,215,.55)'; const x = A2[0], y = A2[1]; cx.beginPath(); cx.arc(x, y - h * .93, h * .07, 0, 7); cx.fill(); cx.beginPath(); cx.roundRect(x - h * .11, y - h * .84, h * .22, h * .40, h * .06); cx.fill(); for (const s of [-1, 1]){ cx.beginPath(); cx.roundRect(x + s * h * .058 - h * .046, y - h * .46, h * .092, h * .46, h * .035); cx.fill(); cx.beginPath(); cx.roundRect(x + s * h * .145 - h * .028, y - h * .82, h * .056, h * .38, h * .028); cx.fill(); } cx.font = '500 ' + sans(10.5); cx.textAlign = 'center'; cx.fillStyle = '#a9b8d4'; cx.fillText('1,75 m', x, y - h * 1.1); cx.textAlign = 'left'; } }
+  if (view === 'hoy' && hola){ const x0 = A.x0 + 14, x1 = A.x1 - 14, y = A.y1 - 20, u = clamp((performance.now() - hola) / 6000); cx.strokeStyle = 'rgba(140,200,255,.35)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x0, y); cx.lineTo(x1, y); cx.stroke(); cx.fillStyle = '#6fb2ff'; cx.beginPath(); cx.arc(x0, y, 6, 0, 7); cx.fill(); cx.fillStyle = '#e7c26a'; cx.beginPath(); cx.arc(x1, y, 4, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x0 + (x1 - x0) * u, y, 5, 0, 7); cx.fill(); cx.font = '500 ' + sans(11); cx.fillStyle = '#cfe2ff'; cx.fillText('Tierra', x0 - 4, y - 14); cx.textAlign = 'right'; cx.fillText('Voyager ' + nave, x1 + 4, y - 14); cx.textAlign = 'center'; cx.fillText(u < 1 ? fmt(u * luzH(nave).h, 1) + ' h de viaje' : '¡Llegó!', x0 + (x1 - x0) * clamp(u, .22, .78), y + 15); cx.textAlign = 'left'; } }
+
+/* ===== dónde están ahora ===== */
+// distancia al Sol (JPL Horizons, 28 oct 2026) y dirección en el cielo; la Tierra, en órbita circular
+const POS = { 1: { d: 172.17, v: 16.92, lon: 256.0, lat: 35.0 }, 2: { d: 144.31, v: 15.26, lon: 290.5, lat: -38.4 } }, T0 = Date.UTC(2026, 9, 28);
+function luzH(n, t = Date.now()){ const p = POS[n], s = p.d + (t - T0) / 1000 * p.v / UA, le = 100.47 + 360 / 365.25636 * (t - Date.UTC(2000, 0, 1, 12)) / 864e5 + 1.9 * Math.sin((357.5 + .98560028 * (t - Date.UTC(2000, 0, 1, 12)) / 864e5) * DEG); const c = Math.cos(p.lat * DEG) * Math.cos((le - p.lon) * DEG), e = Math.sqrt(s * s + 1 - 2 * s * c); return { s, e, km: e * UA, h: e * UA / CL / 3600 }; }
+const hms = h => { const s = Math.round(h * 3600); return `${Math.floor(s / 3600)} h ${String(Math.floor(s / 60) % 60).padStart(2, '0')} min ${String(s % 60).padStart(2, '0')} s`; };
+function vivo(){ const b = $('lv'); if (!b) return; const q = luzH(nave); b.innerHTML = `${fmt(q.km)} km<small>de la Tierra</small>`; $('lh').innerHTML = `${hms(q.h)}<small>tarda la luz en llegar</small>`; }
+
+/* ===== tarjeta ===== */
+const HITO = { 1: [[1977.68, '5 sep 1977', 'Despega'], [1979.18, '5 mar 1979', 'Júpiter'], [1980.87, '12 nov 1980', 'Saturno y Titán'], [1990.12, '14 feb 1990', 'La foto del punto azul pálido'], [2012.65, '25 ago 2012', 'Sale al espacio interestelar'], [2026.88, '18 nov 2026', 'Un día‑luz de distancia']], 2: [[1977.64, '20 ago 1977', 'Despega, antes que su hermana'], [1979.52, '9 jul 1979', 'Júpiter'], [1981.65, '26 ago 1981', 'Saturno'], [1986.07, '24 ene 1986', 'Urano: la única visita'], [1989.65, '25 ago 1989', 'Neptuno: la única visita'], [2018.84, '5 nov 2018', 'Sale al espacio interestelar']] };
+const SRC = `<p class="src">Fuentes: <a href="https://science.nasa.gov/mission/voyager/spacecraft/" target="_blank" rel="noopener">NASA · la nave</a> y <a href="https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/" target="_blank" rel="noopener">estado de los instrumentos</a> (15 oct 2026); <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank" rel="noopener">NASA 3D Resources</a> para la posición de las piezas; datos reunidos en <a href="https://github.com/MSreeGaneshNaik/voyager-anatomy" target="_blank" rel="noopener">Voyager Anatomy</a>.</p>`;
+const LINKS = `<a class="next oro" href="../disco-de-oro/">Abrir el <b>Disco de Oro</b> y escucharlo →</a><a class="next" href="../frontera/#naves">Su camino y <b>la frontera del Sol</b> →</a>`;
+const estados = id => { const L = INS.filter(i => i[2] === id); return L.map(i => `<div class="kv">${L.length > 1 ? `<span>Instrumento</span><b>${i[0]} · ${i[1]}</b>` : ''}${[1, 2].map(n => `<span>Voyager ${n}</span><b class="${estado(i, n) ? 'on1' : 'off1'}">${estado(i, n) ? 'encendido' : 'apagado el ' + fecha(i[2 + n])}</b>`).join('')}</div>`).join(''); };
+function card(){ let k, h;
+  if (view === 'nave'){ if (sel){ const t = T[sel]; k = t[1]; h = `<h3>${t[0]}</h3><p><b>${t[2]}</b></p><p>${t[3]}</p>${t[4].length ? `<div class="kv">${t[4].map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('')}</div>` : ''}${estados(sel)}${t[5] ? `<p class="note">${t[5]}</p>` : ''}${sel === 'disco' ? '<a class="next oro" href="../disco-de-oro/">Abrir el <b>Disco de Oro</b> y escucharlo →</a>' : ''}<p style="margin-top:10px"><button class="chip" data-a="0">← Toda la nave</button> <button class="chip" data-a="sig">Otra pieza →</button> <button class="chip" data-a="voz">Leer en voz alta</button></p>`; }
+    else { k = 'Voyager 1 y Voyager 2'; h = `<h3>Dos naves gemelas</h3><p>Salieron en <b>1977</b> y todavía hablan con la Tierra. Son los objetos humanos que han llegado <b>más lejos</b>.</p><p>Toca cualquier pieza. Con <b>Separar</b> se abre entera, y con <b>Rayos X</b> ves lo de adentro.</p><a class="next oro" href="#" data-id="disco">Buscar el <b>Disco de Oro</b> en la nave →</a><p class="note"><b>Real:</b> las medidas y el lugar de las piezas. <b>Simplificado:</b> los cables, los tornillos y lo que hay dentro de cada cajón. La luz es de estudio: con <b>Luz real</b> verás que el plato, que mira al Sol, deja la nave en sombra.</p>${LINKS}${SRC}`; } }
+  else if (view === 'armar'){ const fin = paso > PASOS.length, s = PASOS[paso - 1]; k = paso === 0 ? 'Armado' : fin ? 'Terminada' : `Paso ${paso} de ${PASOS.length}`; h = (paso ? `<div class="pasos">${PASOS.map((_, i) => `<i class="${i < paso ? 'on' : ''}"></i>`).join('')}</div>` : '') + (paso === 0 ? `<h3>Arma una Voyager</h3><p>${INTRO}</p><p>Pulsa <b>▶ Armar</b> o avanza con las flechas.</p>` : fin ? `<h3>¡Lista para despegar!</h3><p>${OUTRO}</p>${LINKS}` : `<h3>${s[1]}</h3><p>${s[2]}</p><p class="src">Piezas: ${s[0].map(i => T[i][0].toLowerCase()).join(', ')}.</p>`); }
+  else if (view === 'anos'){ const on = INS.filter(i => estado(i, nave, year)).length, w = Math.max(0, year - HITO[nave][0][0]); k = `Voyager ${nave} · ${Math.floor(year)}`; h = `<h3>${on} de 10 instrumentos encendidos</h3><p>El plutonio da cada año unos <b>4 vatios menos</b>. Para que la nave siga viva, los ingenieros apagan sus instrumentos <b>uno por uno</b>.</p><div class="barra"><i style="width:${on * 10}%"></i></div><div class="lista">${INS.map((i, j) => `<button data-id="${i[2]}"><i class="led ${estado(i, nave, year) ? 'on' : ''}"></i>${i[1]}</button><span>${i[2 + nave] ? (estado(i, nave, year) ? 'hasta ' : 'apagado ') + fecha(i[2 + nave]) : 'encendido hoy'}</span>`).join('')}</div><h4>Su viaje</h4><ul class="tl">${HITO[nave].map(([t, d, x]) => `<li class="${year >= t ? 'si' : ''}"><b>${d}</b><span>${x}</span></li>`).join('')}</ul><p class="note">Al salir tenía <b>470 vatios</b>. En 2026, un ahorro de casi 10 vatios permitió que los <b>tres</b> instrumentos de Voyager 2 siguieran encendidos.</p>${SRC}`; }
+  else { const q = luzH(nave), foto = 3e6 * 8 / 160 / 3600; k = 'En este momento'; h = `<h3>Voyager ${nave}</h3><div class="big" id="lv"></div><div class="big" id="lh"></div>${hola ? respuesta() : `<p>Pulsa <b>Mandar un «hola»</b> para ver cuándo llegaría la respuesta.</p>`}<div class="kv"><span>Del Sol</span><b>${fmt(q.s, 2)} UA</b><span>Se aleja a</span><b>${fmt(POS[nave].v, 1)} km/s</b><span>En un día avanza</span><b>${fmt(POS[nave].v * 86400 / 1e6, 2)} millones de km</b><span>Una foto de 3 MB tardaría</span><b>${fmt(foto)} h en enviarse</b></div>${nave === 1 ? '<p>El <b>18 de noviembre de 2026</b> fue el primer objeto humano en llegar a <b>un día‑luz</b> de la Tierra.</p>' : '<p>Es la única nave que ha visitado <b>Urano y Neptuno</b>.</p>'}<p class="note">Calculado aquí, a partir de la posición de JPL del 28 de octubre de 2026. La distancia a la Tierra sube y baja durante el año porque <b>nosotros</b> damos vueltas al Sol.</p>${LINKS}${SRC}`; }
+  $('ckick').textContent = k; $('body').innerHTML = h.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0'); $('body').scrollTop = 0; if (view === 'hoy') vivo(); }
+const INTRO = 'Vamos a armarla de adentro hacia afuera, en once pasos.', OUTRO = 'Pesa como un auto pequeño, funciona con menos electricidad que una licuadora y lleva casi cincuenta años de viaje.';
+const cuando = t => new Date(t).toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const respuesta = () => { const t = holaT, a = t + luzH(nave, t).h * 36e5, b = a + luzH(nave, a).h * 36e5; return `<p>Tu «hola» llegaría el <b>${cuando(a)}</b>. La respuesta volvería a casa el <b>${cuando(b)}</b>.</p>`; }; let holaT = 0;
+
+/* ===== voz ===== */
+const hush = () => { tk++; try { speechSynthesis.cancel(); } catch {} }; let tk = 0;
+function say(t, done){ hush(); const my = ++tk, est = Math.max(2600, t.split(/\s+/).length * 390); let tm; const fin = () => { if (my === tk){ clearTimeout(tm); done && done(); } }; if (voz && window.speechSynthesis){ const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, '')); u.lang = 'es-419'; const v = speechSynthesis.getVoices().find(v => /^es[-_](419|MX|US|EC|CO)/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)); if (v) u.voice = v; u.rate = .97; const t0 = performance.now(); let st = false; u.onstart = () => st = true; const end = () => { const e = performance.now() - t0; !st || e < est * .4 ? (clearTimeout(tm), tm = setTimeout(fin, Math.max(0, est - e))) : fin(); }; u.onend = end; u.onerror = end; tm = setTimeout(() => { tm = setTimeout(fin, st ? est * 2 : est * .6); }, 2500); speechSynthesis.speak(u); } else tm = setTimeout(fin, est); }
+
+/* ===== armado ===== */
+const PM = [null, V3(1, .7, .8), V3(1, .9, .7), V3(1, .9, .6), V3(1, -.1, .8), V3(1, .3, .7), V3(1, .5, .7), V3(1, .4, 1), V3(1, .5, -.8), V3(1, .25, -1.1), V3(1, .3, .5), V3(1, .2, .45)];
+function goPaso(i){ paso = clamp(i, 0, PASOS.length + 1); $('paso').value = paso; const R = [3.9, 1.5, 1.5, 1.6, 1.7, 1.7, 2.7, 4.2, 4.0, 2.2, 10.5, 2.0, 4.0][paso], C = [V3(0, .5, .1), V3(), V3(), V3(), V3(), V3(0, -.1, 0), V3(0, .6, 0), V3(0, .4, 1.6), V3(0, .5, -1.3), V3(0, .6, -3.3), V3(0, 1.8, 2.6), V3(.4, 0, 0), V3(0, .5, .1)][paso]; goTo(C, R, PM[paso] || DIR); card(); hash(); chips(); need = true; if (play){ const my = paso; say(paso === 0 ? INTRO : paso > PASOS.length ? OUTRO : PASOS[paso - 1][2], () => setTimeout(() => { if (!play || paso !== my || view !== 'armar') return; if (paso <= PASOS.length) goPaso(paso + 1); else stopPlay(); }, 650)); } }
+const stopPlay = () => { play = false; hush(); $('pp').textContent = '▶ Armar'; };
+
+/* ===== vistas ===== */
+function chips(){ document.querySelectorAll('#piezas .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === sel)); const c = document.querySelector('#piezas [aria-pressed=true]'); if (c){ const f = $('piezas'); f.scrollLeft = c.offsetLeft - f.clientWidth / 2 + c.offsetWidth / 2 - f.offsetLeft; } document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nave)); document.querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', b.dataset.z === zoom && !sel)); }
+const hash = () => history.replaceState(null, '', '#' + (view === 'nave' ? sel || 'nave' : view === 'armar' ? 'armar-' + paso : view + '-' + nave));
+function setView(v, now){ view = v; if (v !== 'armar') stopPlay(); if (v !== 'anos'){ yplay = false; $('pa').textContent = '▶'; } document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); document.querySelectorAll('#ctl [data-c]').forEach(f => { f.hidden = !f.dataset.c.split(' ').includes(v); }); $('fcam').hidden = v !== 'nave' || !camOn; if (v !== 'nave'){ exT = 0; $('ex').value = 0; setX(false); sel = null; setLuz(false); } if (v !== 'hoy') hola = null; card(); chips(); hash(); resize(); if (v === 'nave' && !sel) frame('cerca', DIR, now); if (v === 'armar') goPaso(paso); if (v === 'anos') goTo(V3(0, .9, .3), 5.4, V3(1, .35, .35), now); if (v === 'hoy') goTo(V3(0, 1.4, 0), 4.6, V3(1, .15, .5), now); }
+function setLuz(v){ luz = v; $('bluz').setAttribute('aria-pressed', v); sun.position.set(...(v ? [.4, 14, .5] : [5, 8, 4])); hemi.intensity = v ? .12 : .85; fill.intensity = v ? .06 : .7; N.parts.forEach(P => P.mats.forEach(m => m.envMapIntensity = v ? .16 : 1.15)); sun.intensity = v ? 3.4 : 2.5; shadow = need = true; }
+
+/* ===== controles ===== */
+$('piezas').innerHTML = ORDEN.map(id => `<button class="chip" data-id="${id}">${T[id][0]}</button>`).join(''); $('paso').max = PASOS.length + 1;
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('piezas').onclick = e => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id === sel ? null : b.dataset.id); };
+$('ex').oninput = e => { exT = e.target.value / 100; if (!sel) frame('cerca'); need = true; };
+$('bx').onclick = () => setX(!xray); $('bnom').onclick = () => { names = !names; $('bnom').setAttribute('aria-pressed', names); need = true; }; $('bluz').onclick = () => setLuz(!luz);
+$('bcam').onclick = () => { camOn = !camOn; $('bcam').setAttribute('aria-pressed', camOn); $('fcam').hidden = !camOn; resize(); if (camOn){ exT = 0; $('ex').value = 0; pick('cabezal'); } };
+const cams = () => { azT = $('az').value * DEG; elT = $('el').value * DEG; shadow = need = true; }; $('az').oninput = $('el').oninput = cams;
+$('bprop').onclick = () => { burst = performance.now(); pick('propulsores'); };
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { sel = null; frame(b.dataset.z, b.dataset.z === 'cerca' ? DIR : null); card(); chips(); hash(); });
+$('pp').onclick = () => { play = !play; $('pp').textContent = play ? '❚❚ Pausa' : '▶ Armar'; if (play) goPaso(paso > PASOS.length ? 1 : paso || 1); else hush(); }; $('pv').onclick = () => goPaso(paso - 1); $('pn').onclick = () => goPaso(paso + 1); $('paso').oninput = e => { stopPlay(); goPaso(+e.target.value); }; $('bvoz').onclick = () => { voz = !voz; $('bvoz').setAttribute('aria-pressed', voz); if (play) goPaso(paso); };
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { nave = +b.dataset.n; hola = null; card(); chips(); hash(); need = true; });
+$('yr').oninput = e => { yplay = false; $('pa').textContent = '▶'; setYear(+e.target.value); }; $('pa').onclick = () => { yplay = !yplay; $('pa').textContent = yplay ? '❚❚' : '▶'; if (yplay && year > 2026.9) setYear(1977.6); need = true; };
+let lastN = ''; function setYear(y){ year = y; $('yr').value = y; $('yt').textContent = Math.floor(y); const s = INS.map(i => +estado(i, nave, y)).join('') + HITO[nave].filter(h => h[0] <= y).length; if (s !== lastN){ lastN = s; const t = $('body').scrollTop; card(); $('body').scrollTop = t; } else $('ckick').textContent = `Voyager ${nave} · ${Math.floor(y)}`; need = true; }
+$('bhola').onclick = () => { hola = performance.now(); holaT = Date.now(); card(); need = true; };
+$('body').onclick = e => { const a = e.target.closest('[data-id]'); if (a){ e.preventDefault(); if (view !== 'nave') setView('nave'); pick(a.dataset.id); return; } const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'voz'){ const v = voz; voz = true; speechSynthesis?.speaking ? hush() : say(T[sel][2] + ' ' + T[sel][3]); voz = v; } else if (b.dataset.a === 'sig') pick(ORDEN[(ORDEN.indexOf(sel) + 1) % ORDEN.length]); else pick(null); };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; resize(); };
+controls.addEventListener('change', () => need = true); controls.addEventListener('start', () => { fly = null; });
+let dn = null; cv.addEventListener('pointerdown', e => dn = [e.clientX, e.clientY]); cv.addEventListener('pointerup', e => { const d = dn; dn = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 7 || (view !== 'nave' && view !== 'anos')) return; const h = tocar(e.clientX, e.clientY); if (!h) return; if (view === 'anos'){ setView('nave'); } pick(h === sel ? null : h); });
+const ray = new THREE.Raycaster(); function tocar(x, y){ let best = null; for (const [dx, dy] of [[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]]){ const w = innerWidth, h = innerHeight; ray.setFromCamera(new THREE.Vector2((x + dx) / w * 2 - 1, 1 - (y + dy) / h * 2), camera); const H = ray.intersectObject(N.root, true).filter(q => { const P = by[q.object.userData.pid]; return P && P.wrap.visible && P.op > .5 && (q.object.visible || q.object.userData.proxy) && !q.object.userData.fx; }); if (!H.length) continue; const s = H.find(q => !q.object.userData.proxy), p = H[0]; const c = s && (!p.object.userData.proxy || s.distance < p.distance + 1.2) ? s : p; if (!best || (!dx && !dy)) best = c.object.userData.pid; if (best && !dx && !dy) break; } return best; }
+addEventListener('resize', () => { resize(); if (view === 'nave' && !sel) frame(zoom, null, true); }); document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlay(); }); addEventListener('hashchange', () => abrir());
+
+/* ===== bucle ===== */
+let last = 0, tv = 0; function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.12, (now - last) / 1000 || .016); last = now; let mv = false;
+  if (fly){ fly.t = Math.min(1, fly.t + dt / 1.05); const u = smooth(fly.t), t = fly.to; controls.target.lerpVectors(fly.c0, t.c, u); const d = fly.d0.clone().lerp(t.d, u); if (d.lengthSq() < .01) d.set(.3, .3, .9); camera.position.copy(controls.target).addScaledVector(d.normalize(), fly.D0 + (t.D - fly.D0) * u); if (fly.t >= 1) fly = null; mv = true; }
+  if (Math.abs(ex - exT) > .001){ ex += (exT - ex) * (1 - Math.exp(-dt * 7)); if (Math.abs(ex - exT) < .002) ex = exT; mv = shadow = true; }
+  const S = view === 'armar' ? enPaso(paso > PASOS.length ? 99 : paso) : null; N.parts.forEach(P => { const w = !S || paso === 0 || S.has(P.id) ? 1 : 0; if (P.p !== w){ P.p += (w - P.p) * (1 - Math.exp(-dt * (w ? 3.4 : 9))); if (Math.abs(P.p - w) < .004) P.p = w; mv = shadow = true; } });
+  if (yplay){ setYear(Math.min(2026.98, year + dt * 3.2)); if (year >= 2026.98){ yplay = false; $('pa').textContent = '▶'; } mv = true; }
+  if (view === 'nave' && sel && now - selT < 3200) mv = true;
+  const b = burst ? (now - burst) / 1000 : 9; if (b < 3){ N.flama.opacity = b < .9 ? 0 : .75 * Math.abs(Math.sin(b * 11)) + .15; mv = true; } else if (burst){ burst = 0; N.flama.opacity = 0; mv = true; }
+  const hz = view === 'hoy' ? 1 : 0, uo = N.haz.material.uniforms; if (uo.o.value !== hz){ uo.o.value = clamp(uo.o.value + Math.sign(hz - uo.o.value) * dt * 2); N.haz.visible = uo.o.value > 0; mv = true; } if (hz){ uo.t.value = now / 1000 * .8; mv = true; if (now - tv > 200){ tv = now; vivo(); } }
+  if (sel === 'lecp' && view === 'nave'){ by.lecp.g.children.forEach(c => { if (c.userData.gira) c.rotation.y = Math.floor(now / 900) * Math.PI / 4 + smooth(clamp((now % 900) / 220)) * Math.PI / 4; }); mv = shadow = true; }
+  controls.update(); if (!mv && !need) return; need = false; brillo(); pose(); if (shadow){ renderer.shadowMap.needsUpdate = true; shadow = false; } renderer.render(scene, camera); pins(); }
+function abrir(now){ const h = decodeURIComponent(location.hash.slice(1)); if (T[h]){ if (view !== 'nave' || now) setView('nave', now); if (sel !== h) pick(h); } else if (/^armar/.test(h)){ paso = parseInt(h.slice(6)) || 0; setView('armar', now); } else if (/^(anos|hoy)/.test(h)){ nave = /2$/.test(h) ? 2 : 1; setView(h.split('-')[0], now); } else setView('nave', now); }
+setLuz(false); camera.position.set(6, 3, 4); resize(); N.root.updateMatrixWorld(true); abrir(true); requestAnimationFrame(loop); document.fonts?.ready.then(() => { resize(); });
+window.voy = { by, N, pick, setView, goPaso, tocar, luzH, camera, controls, setYear, setX, scr, ancla, set ex(v){ exT = v; $('ex').value = v * 100; frame('cerca'); }, get st(){ return { view, sel, paso, ex, year, nave, zoom }; } };
+</script>
+</body>
+</html>

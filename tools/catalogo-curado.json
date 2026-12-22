@@ -128,7 +128,9 @@
     "otro-cielo": "mas-alla",
     "agujeros-negros": "mas-alla",
     "pulsares": "mas-alla",
-    "simulaciones/cometas": "asteroides"
+    "simulaciones/cometas": "asteroides",
+    "voyager": "mas-alla",
+    "disco-de-oro": "mas-alla"
   },
   "paginas": {
     "simulaciones": {
@@ -1615,6 +1617,107 @@
         "dia de mercurio",
         "polos calientes",
         "colombo"
+      ]
+    },
+    "voyager": {
+      "padre": "mas-alla",
+      "palabras": [
+        "voyager",
+        "voyager 1",
+        "voyager 2",
+        "sonda",
+        "nave",
+        "modelo 3d",
+        "despiece",
+        "rayos x",
+        "instrumentos",
+        "antena",
+        "generador",
+        "plutonio",
+        "magnetómetro",
+        "cámaras",
+        "propulsores",
+        "1977",
+        "espacio interestelar",
+        "día luz"
+      ],
+      "anclas": [
+        [
+          "Armar una Voyager",
+          "armar-0",
+          "armar piezas paso a paso construir voz"
+        ],
+        [
+          "Los instrumentos que siguen encendidos",
+          "anos-1",
+          "apagado encendido energia vatios plutonio"
+        ],
+        [
+          "Dónde está Voyager ahora",
+          "hoy-1",
+          "distancia hoy dia luz hola mensaje señal"
+        ],
+        [
+          "El Disco de Oro en la nave",
+          "disco",
+          "tapa golden record"
+        ]
+      ]
+    },
+    "disco-de-oro": {
+      "padre": "mas-alla",
+      "palabras": [
+        "disco de oro",
+        "golden record",
+        "voyager",
+        "sonidos de la tierra",
+        "saludos",
+        "idiomas",
+        "música",
+        "carl sagan",
+        "ann druyan",
+        "mensaje",
+        "extraterrestres",
+        "morse",
+        "kepler",
+        "binario"
+      ],
+      "anclas": [
+        [
+          "Los saludos en 55 idiomas",
+          "disco-saludos",
+          "saludos idiomas español quechua hola audio escuchar"
+        ],
+        [
+          "Los sonidos de la Tierra",
+          "disco-sonidos",
+          "sonidos volcanes chimpance morse beso audio escuchar"
+        ],
+        [
+          "Convertir un dibujo en sonido",
+          "taller-imagen",
+          "imagen sonido 512 lineas señal dibujo"
+        ],
+        [
+          "Taller de Morse",
+          "taller-morse",
+          "morse telegrafo puntos rayas per aspera ad astra"
+        ],
+        [
+          "La música de los planetas",
+          "taller-planetas",
+          "kepler armonia esferas musica planetas"
+        ],
+        [
+          "El mapa de 14 púlsares",
+          "mapa",
+          "mapa pulsares donde esta la tierra sol pioneer"
+        ],
+        [
+          "La tapa: un manual sin palabras",
+          "tapa",
+          "tapa dibujos hidrogeno uranio binario"
+        ]
       ]
     }
   },

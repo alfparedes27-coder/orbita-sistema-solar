@@ -7,6 +7,7 @@
 //   att 'fija'   → orientación fija respecto a las estrellas (Hubble apuntando a su objetivo)
 import * as THREE from 'three';
 import { rng, canvas, tex, normalFrom, solar } from '../simulaciones/estaciones/iss/tex.js';
+import { crearVoyager } from '../voyager/nave.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const std = (o) => new THREE.MeshStandardMaterial(o);
@@ -113,26 +114,9 @@ function hubble(){
   g.add(at(box(.5, .4, .3, M.white), 1.2, 1.85, -5.0));
   return { g, view:[1,.45,.75], size:7.5, att:'fija' };
 }
-function voyager(){
-  const M = mats(), g = new THREE.Group();
-  const ant = dish(1.83, .55); ant.position.y = .45; g.add(ant);
-  // bus de 10 lados
-  const bus = cyl(.95, .95, .47, M.silver, 10); bus.position.y = 0; g.add(bus);
-  g.add(at(cyl(.6, .2, .5, M.dark, 20), 0, -.48, 0));
-  g.add(at(cyl(.75, .75, .03, M.gold, 32), 0, .25, 0)); // Disco de Oro (cubierta)
-  // brazo de los RTG (3 en línea)
-  g.add(rod(V(.6, -.1, 0), V(3.0, -.4, 0), .04));
-  for (let k = 0; k < 3; k++){ const r = rtg(.5, .2); r.rotation.z = Math.PI/2; r.position.set(1.8 + k*.55, -.3, 0); g.add(r); }
-  // brazo de ciencia con la plataforma de cámaras
-  g.add(rod(V(-.6, -.1, 0), V(-2.6, -.3, 0), .05));
-  const plat = new THREE.Group(); plat.position.set(-2.7, -.3, 0); g.add(plat);
-  plat.add(box(.5, .4, .4, M.blackMLI)); plat.add(at(cyl(.09, .09, .5, M.dark, 12), .1, .3, .1)); plat.add(at(cyl(.06, .06, .35, M.dark, 12), -.1, .28, -.1));
-  g.add(at(box(.3, .3, .3, M.gold), -2.0, -.3, 0));
-  // magnetómetro: brazo de 13 m
-  const mag = rod(V(0, -.1, -.6), V(0, -.6, -13), .015, M.dark); g.add(mag);
-  // antenas de radio (2 varillas de 10 m en V)
-  g.add(rod(V(-.5, -.3, .3), V(-7, -5, 4), .006, M.dark)); g.add(rod(V(-.5, -.3, .3), V(-7, -5, -4), .006, M.dark));
-  return { g, view:[.9,.35,.8], size:4.2, att:'tierra' };
+function voyager(){ // el modelo detallado, el mismo de la página «Las naves Voyager»
+  const N = crearVoyager(); N.az.rotation.y = .5; N.el.rotation.x = -.3;
+  return { g: N.root, view:[1,.42,.62], size:4.4, att:'tierra' };
 }
 function pioneer(){
   const M = mats(), g = new THREE.Group();
