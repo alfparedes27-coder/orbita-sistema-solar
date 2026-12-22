@@ -165,6 +165,7 @@ const IN = new THREE.Group(); S.add(IN); IN.visible = false;
   for (let k=0;k<3;k++) mesh(new THREE.BoxGeometry(1.8, .05, .8), MT.blue, IN, [2.2, .8 + k*.6, -1.5 + k*.2]);   // sacos de dormir
   mesh(new THREE.TorusGeometry(.32, .04, 8, 24), MT.dark, IN, [1.9, 1.5, 1.5], [0, Math.PI/2, 0]);              // bicicleta
   mesh(new THREE.CylinderGeometry(.35, .35, 1, 16), MT.alu, IN, [1.9, -1.5, 1.5], [0, 0, Math.PI/2]);         // baño
+  for (const [x, z, k] of [[2.3, -2, 16], [5.5, -1, 26], [9, -1, 26], [12, -2, 20], [7.3, -11, 90]]){ const l = new THREE.PointLight(0xfff1dc, k, 0, 1.7); l.position.set(x, .6, z); IN.add(l); }   // lámparas de adentro y una luz frontal para ver el corte
 }
 const SPOTS = [
   ['El compartimento grande', V(8.5, 1.8, 1.4), 'Arriba, un espacio de unos 6,5 m de alto: allí hacían experimentos, se movían de un lado a otro y hasta corrían alrededor del anillo de casilleros. En total, el taller tenía 295 m³ habitables, más que una casa.'],
@@ -183,8 +184,8 @@ function lbl(text, pos, num, onClick){ const el = document.createElement('div');
 const outsideLabels = [
   ['Taller orbital', V(4, 0, -R - .3)], ['Módulo de esclusa', V(18.6, 0, -1.4)], ['Adaptador de acoplamiento', V(23.6, -1.7, -.6)],
   ['Telescopio solar (ATM)', V(23.4, 0, 6.3)], ['Nave Apolo', V(30, 0, -2.1)], ['Panel 1 (el que se atascó)', V(7.3, 9, .5)],
-].map(([t, p]) => ({ ...lbl(t, p), group:'fuera' }));
-const insideLabels = SPOTS.map(([t, p], i) => ({ ...lbl(t, p, String(i + 1), () => spotCard(i)), group:'dentro' }));
+].map(([t, p]) => Object.assign(lbl(t, p), { group:'fuera' }));
+const insideLabels = SPOTS.map(([t, p], i) => Object.assign(lbl(t, p, String(i + 1), () => spotCard(i)), { group:'dentro' }));
 
 /* ---------- textos ---------- */
 const kv = o => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
@@ -291,7 +292,7 @@ function setMode(m){
   if (m === 'caida'){ GL.position.set(0, 0, 0); const e = GL.userData.esp; espLabel.pos.copy(e); fly(e.clone().normalize().multiplyScalar(GR*2.6).add(V(0, 300, 0)), V(0, 0, 0), 2.5); controls.minDistance = GR*1.1; return; }
   controls.minDistance = 2;
   if (m === 'fuera' || m === 'misiones'){ setConfig({ w1:1, para:true, twinS:true }); fly(V(-18, -26, 30), V(13, 0, 2)); }
-  else if (m === 'dentro'){ setConfig({ w1:1, inside:true, csmOn:false }); fly(V(4, 0, -17), V(7.3, 0, 0)); }
+  else if (m === 'dentro'){ setConfig({ w1:1, inside:true, csmOn:false }); const ancho = innerWidth > 900; fly(V(ancho ? 1 : 6.6, 1.5, ancho ? -17 : -42), V(ancho ? 4.6 : 6.6, ancho ? 0 : -2.6, 0)); }
   else { const f = SCENES[m](); scn = { f, t0:performance.now() }; }
 }
 document.querySelectorAll('#acts [data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
