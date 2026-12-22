@@ -107,6 +107,10 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/saturno/lunas/`: el enjambre de las 293 lunas de Saturno (2026): semieje, excentricidad, inclinación y periodo de cada una
   (elementos medios de JPL), regulares sobre el ecuador e irregulares respecto a la eclíptica (orientación y fase ilustrativas); color por sentido de giro
   o por familia (inuit, gala, nórdica), deslizador del año de primera observación (1655–2026), esfera de Hill y ficha al tocar cada luna.
+- `simulaciones/cometas/`: `philae/` (67P, 2014) y `giotto/` (Halley, 1986). Comparten `comun.css`, `comun.js` (escena, pestañas, ficha, etiquetas, malla del
+  núcleo, roca sin costuras) y `nucleo.js` (forma de dos lóbulos y gravedad sumada trozo a trozo, con el giro del cometa). Comprobado: a 38 cm/s el rebote de Philae
+  dura 112 min y llega a 1,05 km (ESA: 111 min y ≈ 1 km) y la caída desde 22,5 km toca a 1,01 m/s (previsto ≈ 1). La forma es aproximada. `giotto/orbitas.js` resuelve
+  el viaje con Lambert: el cruce sale a 68,39 km/s (publicado 68,4). `rosetta.glb` es de NASA 3D Resources, comprimido con meshopt.
 - `simulaciones/cinturon/`: los huecos de Kirkwood. `datos.json` trae el histograma del semieje de 869 927 asteroides numerados del MPCORB del
   Minor Planet Center (7 dic 2026) y 4 000 con sus elementos para el 3D (órbitas de Kepler; «ordenar por semieje» hace visibles los huecos);
   los tirones de Júpiter: conjunciones exactas que en las resonancias 3:1, 5:2, 7:3 y 2:1 caen siempre en los mismos puntos.
