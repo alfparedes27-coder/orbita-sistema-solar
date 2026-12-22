@@ -283,5 +283,6 @@ function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now -
 a = b = s; setView(view); requestAnimationFrame(loop); document.fonts?.ready.then(() => { C.z = 0; dirty = true; });
 window.luces = { go, choose, setView, C, get estado(){ return { view, a, b, m, sel, loaded, failed }; }, vista(q){ sph = !!q.sph; C.l = q.l ?? 0; C.b = q.b ?? 0; C.z = q.z ?? fit(); dirty = true; } };
 </script>
+<script src="../viaje/volver.js" defer></script>
 </body>
 </html>

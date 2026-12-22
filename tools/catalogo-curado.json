@@ -130,7 +130,9 @@
     "pulsares": "mas-alla",
     "simulaciones/cometas": "asteroides",
     "voyager": "mas-alla",
-    "disco-de-oro": "mas-alla"
+    "disco-de-oro": "mas-alla",
+    "viaje": "mas-alla",
+    "nebulosas": "mas-alla"
   },
   "paginas": {
     "simulaciones": {
@@ -288,16 +290,54 @@
       ]
     },
     "simulaciones/jpl/campus": {
-      "palabras": ["jpl", "pasadena", "california", "laboratorio", "mars yard", "sala blanca", "centro de control", "simulador espacial"]
+      "palabras": [
+        "jpl",
+        "pasadena",
+        "california",
+        "laboratorio",
+        "mars yard",
+        "sala blanca",
+        "centro de control",
+        "simulador espacial"
+      ]
     },
     "simulaciones/jpl/sagan/disco": {
-      "palabras": ["disco de oro", "disco propio", "grabar voz", "dibujar", "melodía", "mensaje", "sagan"]
+      "palabras": [
+        "disco de oro",
+        "disco propio",
+        "grabar voz",
+        "dibujar",
+        "melodía",
+        "mensaje",
+        "sagan"
+      ]
     },
     "simulaciones/jpl/sagan/taller": {
-      "palabras": ["pensamiento crítico", "engaño", "pseudociencia", "cara de marte", "dragón", "adivino", "horóscopo", "mundo y sus demonios", "sagan"]
+      "palabras": [
+        "pensamiento crítico",
+        "engaño",
+        "pseudociencia",
+        "cara de marte",
+        "dragón",
+        "adivino",
+        "horóscopo",
+        "mundo y sus demonios",
+        "sagan"
+      ]
     },
     "simulaciones/jpl/sagan": {
-      "palabras": ["carl sagan", "sagan", "cosmos", "punto azul", "pale blue dot", "disco de oro", "biografía", "museo", "arecibo", "contacto"]
+      "palabras": [
+        "carl sagan",
+        "sagan",
+        "cosmos",
+        "punto azul",
+        "pale blue dot",
+        "disco de oro",
+        "biografía",
+        "museo",
+        "arecibo",
+        "contacto"
+      ]
     },
     "simulaciones/jpl/trajes": {
       "palabras": [
@@ -395,16 +435,48 @@
       ]
     },
     "simulaciones/neptuno/lunas": {
-      "palabras": ["lunas de neptuno", "nereida", "hipocampo", "proteo", "irregulares", "satelites"]
+      "palabras": [
+        "lunas de neptuno",
+        "nereida",
+        "hipocampo",
+        "proteo",
+        "irregulares",
+        "satelites"
+      ]
     },
     "simulaciones/neptuno/tormentas": {
-      "palabras": ["mancha oscura", "tormenta", "vientos", "aurora", "webb", "hubble"]
+      "palabras": [
+        "mancha oscura",
+        "tormenta",
+        "vientos",
+        "aurora",
+        "webb",
+        "hubble"
+      ]
     },
     "simulaciones/asteroides/muestras": {
-      "palabras": ["osiris-rex", "hayabusa2", "bennu", "ryugu", "muestra", "torifune", "apex", "aminoacidos", "asteroide"]
+      "palabras": [
+        "osiris-rex",
+        "hayabusa2",
+        "bennu",
+        "ryugu",
+        "muestra",
+        "torifune",
+        "apex",
+        "aminoacidos",
+        "asteroide"
+      ]
     },
     "simulaciones/sol/orbiter": {
-      "palabras": ["solar orbiter", "polo sur", "polos del sol", "escudo", "campo magnetico", "venus", "esa"]
+      "palabras": [
+        "solar orbiter",
+        "polo sur",
+        "polos del sol",
+        "escudo",
+        "campo magnetico",
+        "venus",
+        "esa"
+      ]
     },
     "simulaciones/venus/venera13": {
       "palabras": [
@@ -1741,6 +1813,88 @@
           "La tapa: un manual sin palabras",
           "tapa",
           "tapa dibujos hidrogeno uranio binario"
+        ]
+      ]
+    },
+    "viaje": {
+      "padre": "mas-alla",
+      "palabras": [
+        "gran viaje",
+        "recorrido",
+        "potencias de diez",
+        "escala del universo",
+        "guayaquil",
+        "borde del universo",
+        "fondo de microondas",
+        "velocidad de la luz",
+        "voz",
+        "zoom"
+      ],
+      "anclas": [
+        [
+          "El gran viaje: la Luna",
+          "1",
+          "tierra luna segundo luz"
+        ],
+        [
+          "El gran viaje: las estrellas vecinas",
+          "6",
+          "alfa centauri sirio barnard"
+        ],
+        [
+          "El gran viaje: la Vía Láctea",
+          "9",
+          "galaxia brazos"
+        ],
+        [
+          "El gran viaje: el borde del universo",
+          "14",
+          "fondo de microondas luz mas antigua"
+        ]
+      ]
+    },
+    "nebulosas": {
+      "padre": "mas-alla",
+      "palabras": [
+        "nebulosa",
+        "nebulosas",
+        "orión",
+        "m42",
+        "m43",
+        "trapecio",
+        "pilares de la creación",
+        "águila",
+        "m16",
+        "carina",
+        "eta carinae",
+        "homúnculo",
+        "infrarrojo",
+        "hubble",
+        "webb",
+        "roman",
+        "gas",
+        "polvo"
+      ],
+      "anclas": [
+        [
+          "La nebulosa de Orión por dentro",
+          "orion",
+          "m42 espada trapecio"
+        ],
+        [
+          "Los Pilares de la Creación",
+          "pilares",
+          "m16 aguila hubble webb"
+        ],
+        [
+          "La nebulosa de Carina",
+          "carina",
+          "v oscura cerradura trumpler 14"
+        ],
+        [
+          "El Homúnculo de Eta Carinae",
+          "homunculo",
+          "explosion 1840 globos"
         ]
       ]
     }
