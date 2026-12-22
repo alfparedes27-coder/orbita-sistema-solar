@@ -75,6 +75,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   cara iluminada y oscura, sombra del planeta sobre los anillos y de los anillos sobre las nubes), los huecos (resonancia 2:1 de Mimas, Pan en Encke,
   Prometeo y Pandora en el anillo F), el hexágono del polo norte (~14 500 km de lado a 77° N, azul en 2013 y dorado en 2017), un recorrido dentro del anillo A
   con la cizalla kepleriana real y la inclinación de los anillos vista desde la Tierra de 1975 a 2060 (elementos de JPL y polo de la IAU).
+- `simulaciones/saturno/sondas/`: Pioneer 11, Voyager 1 y 2 y la llegada de Cassini cruzando el plano de los anillos. Camino integrado en la página (gravedad + J2)
+  desde vectores de JPL Horizons; el de Cassini, reconstruido con los cruces publicados y el frenado de 626 m/s. Golpes de polvo medidos (Voyager 2 y Cassini).
 - `simulaciones/venus/`: las 16 naves soviéticas que llegaron a Venus (Venera 3 a 16, Vega 1 y 2). `naves.js` tiene los modelos del Molniya‑M,
   del Protón‑K con Bloque D y de las naves 3MV, 4V‑1, 4V‑2 y 5VK (aproximados); los usa también el Baikonur 3D, que muestra el Molniya‑M en el
   Arranque de Gagarin y el Protón‑K en los sitios 81 y 200, con el recorrido «Rumbo a Venus». La órbita de cada nave se calcula con el problema de

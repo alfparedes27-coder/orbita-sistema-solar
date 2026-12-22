@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Las sondas que cruzaron los anillos de Saturno</title>
+<meta name="description" content="Pioneer 11 (1979), Voyager 1 (1980), Voyager 2 (1981) y la llegada de Cassini (2004) cruzando el plano de los anillos de Saturno, con su trayectoria calculada, los golpes de polvo que midieron y por qué los anillos no se movieron.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(12,10,8,.86); --line:#2f2a22; --line2:#4a3f30;
+  --ink:#f1ece4; --dim:#a89f92; --faint:#6f675c;
+  --acc:#f0a64a; --acc-ink:#1c1004; --hot:#ff7a3d; --ok:#7ee2a8; --cold:#8fc8ff; --eq:#ffcf8a; --bad:#ff7a7a;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;outline:none;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.back:hover{color:var(--ink)}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:hover:not(:disabled){border-color:var(--line2)}
+.ctl{position:fixed;left:var(--gl);top:calc(80px + var(--top));width:318px;z-index:4;padding:12px;max-height:calc(100vh - 96px - var(--top));overflow:auto;scrollbar-width:thin}
+.ctl h2{margin:0 0 2px;font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{font:500 13px var(--f-data);margin:2px 0 2px}
+.phase{font:600 14px var(--f-display);color:var(--acc);margin:2px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+.row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.row .chip{padding:4px 8px;font-size:12px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.02)}
+.t b{display:block;font:600 11px var(--f-display);letter-spacing:.04em;color:var(--dim)}
+.t .n{font:500 18px var(--f-data);line-height:1.2}
+.t.h .n{color:var(--acc)} .t.T .n{color:var(--cold)} .t.g .n{color:var(--hot)}
+#prof{width:100%;height:150px;display:block;border-radius:8px;border:1px solid var(--line);background:#0a0806;margin-top:8px}
+.game{margin-top:8px;padding:8px 10px;border:1px dashed var(--line2);border-radius:8px;font-size:12.5px;line-height:1.45}
+.game b{color:var(--acc)}
+.game .go{display:block;width:100%;margin-top:6px;padding:7px;font-weight:600;border-color:var(--acc);color:var(--acc)}
+.res{margin-top:6px;font-size:12.5px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(16px + var(--bot));width:380px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.body{padding:8px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:6px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:6px 0;padding-left:18px}
+.body li{margin:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+th,td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n{font-family:var(--f-data);white-space:nowrap}
+.src a{color:var(--eq)}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--bot));transform:translateX(-50%);padding:9px 14px;font-size:13px;z-index:6;max-width:min(560px,calc(100vw - 32px));text-align:center;transition:opacity .4s}
+.toast b{color:var(--acc)}
+@media (max-width:980px){
+  .top{gap:6px}
+  .title{padding:6px 10px}
+  .title h1{font-size:15px}
+  .kick{font-size:9.5px}
+  .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px}
+  .views .chip{flex:none;font-size:11.5px;padding:4px 7px}
+  .ctl{width:auto;right:var(--gr);top:calc(112px + var(--top));padding:7px 9px;max-height:none;overflow:visible}
+  .ctl h2,#prof,.game .long{display:none}
+  .clock{font-size:11.5px;margin:0}
+  .phase{font-size:12.5px;margin:0 0 2px}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:3px}
+  .row .chip{flex:none;padding:3px 7px;font-size:11.5px}
+  .tm{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+  .t{padding:3px 5px}
+  .t b{font-size:9.5px}
+  .t .n{font-size:12.5px}
+  .game{margin-top:4px;padding:4px 8px;font-size:11.5px}
+  .game .go{margin-top:3px;padding:4px}
+  .card{width:auto;left:var(--gl);top:auto;height:26vh}
+  .toast{bottom:calc(26vh + 26px + var(--bot))}
+}
+
+/* Colores de esta página: arena de los anillos; cada sonda tiene el suyo. */
+:root{ --acc:#ecc98a; --acc-ink:#1d1405; --eq:#f3d9a6; --line:#332d22; --line2:#5a4c34; --panel:rgba(12,11,9,.88); --ink:#f4efe6; --dim:#b0a592; --faint:#776c5a; }
+.ships{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 8px}
+.ships .chip{text-align:left;padding:5px 8px;border-left:4px solid var(--c)}
+.ships .chip small{display:block;font:500 11px var(--f-data);opacity:.75}
+#chart{width:100%;height:96px;display:block;border-radius:8px;border:1px solid var(--line);background:#0b0a08;margin-top:8px}
+.mini{font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.4}
+.views .chip,.row .chip,.ships .chip,.tabs button{min-height:30px}
+.calc{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;margin:8px 0}
+.calc output{font:500 13px var(--f-data);color:var(--acc)}
+.calc label{display:block;font-size:12.5px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:980px){
+  .ships{grid-template-columns:repeat(4,1fr);margin:2px 0 4px}
+  .ships .chip{padding:3px 5px;font-size:11px} .ships .chip small{font-size:9.5px}
+  #chart{height:58px;margin-top:4px} #chart.vacia{display:none} .mini.long{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Saturno en 3D con la trayectoria de la sonda elegida"></canvas>
+
+<div class="top">
+  <a class="back panel" href="../../../#ver=saturno">← Saturno</a>
+  <div class="title panel"><div class="kick">Saturno · 1979 a 2004</div><h1>Las sondas que cruzaron los anillos</h1></div>
+  <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="paso" aria-pressed="true">Todo el paso</button>
+    <button class="chip" data-view="sonda" aria-pressed="false">Con la sonda</button>
+    <button class="chip" data-view="mapa" aria-pressed="false">Los cruces desde arriba</button>
+  </div>
+</div>
+
+<section class="ctl panel" aria-label="Controles" id="ctl">
+  <div class="ships" role="group" aria-label="Sonda" id="ships"></div>
+  <div class="clock" id="clock">—</div>
+  <div class="phase" id="phase">—</div>
+  <input type="range" id="tl" min="0" max="1" step="0.0002" value="0" aria-label="Momento del paso">
+  <div class="row" role="group" aria-label="Ir a" id="jumps"></div>
+  <div class="row" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" id="play" aria-pressed="true">Pausa</button>
+    <button class="chip" data-spd="1" aria-pressed="false">×1</button>
+    <button class="chip" data-spd="10" aria-pressed="false">×10</button>
+    <button class="chip" data-spd="300" aria-pressed="false">×300</button>
+    <button class="chip" data-spd="1200" aria-pressed="true">×1200</button>
+    <button class="chip" id="snd" aria-pressed="false">Oír los golpes</button>
+  </div>
+  <div class="tm">
+    <div class="t h"><b>Al centro de Saturno</b><div class="n" id="mr">—</div></div>
+    <div class="t"><b>Rapidez</b><div class="n" id="mv">—</div></div>
+    <div class="t T"><b id="mzl">Sobre los anillos</b><div class="n" id="mz">—</div></div>
+    <div class="t g"><b>Golpes de polvo</b><div class="n" id="mh">—</div></div>
+  </div>
+  <canvas id="chart" width="588" height="192" aria-label="Golpes de polvo por segundo durante el cruce"></canvas>
+  <div class="mini long" id="mini"></div>
+</section>
+
+<aside class="card panel" aria-label="Explicación">
+  <div class="tabs" role="tablist">
+    <button data-tab="sonda" aria-pressed="true">La sonda</button>
+    <button data-tab="anillos" aria-pressed="false">¿Movieron los anillos?</button>
+    <button data-tab="cruce" aria-pressed="false">Cómo se cruza</button>
+    <button data-tab="datos" aria-pressed="false">Datos y fuentes</button>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<div id="labels" aria-hidden="true"></div>
+<div class="toast panel" id="toast" style="opacity:0" aria-live="polite"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { buildCraftModel, spaceEnv } from '../../../modelos/naves.js';
+import { moverLinea } from '../../comun/gpu.js';
+
+const $ = id => document.getElementById(id);
+const nk = (x, d=0) => { const [i, f] = Math.abs(x).toFixed(d).split('.'); return i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (f ? ',' + f : ''); };
+
+/* ---------- Física ----------
+   Marco: ecuador de Saturno (z = polo norte), km y s. Gravedad de Saturno con su achatamiento (J2); Titán y las demás lunas no se cuentan.
+   Estado de partida de cada sonda en «ref» (hora a bordo, UTC):
+   · Pioneer 11 y Voyager: vectores de JPL Horizons del sitio (datos/efemerides.json) menos la posición de Saturno. Pioneer 11 y Voyager 2 se
+     ajustaron unos 2 500 km para que el cruce coincida con el medido (172 170 km y 173 570 km).
+   · Cassini: reconstruida. Dirección de llegada de JPL + los dos cruces y el máximo acercamiento publicados + frenado de 626 m/s en 96 min. */
+const GM = 37931207, J2 = 0.01629, RS = 60268, RP = 54364;
+const STATES = {"pioneer11":{"ref":"1979-09-01T16:30:00Z","r":[50239.3,-63143.1,-9244.8],"v":[24.56878,20.58684,-0.13034],"burn":null,"sun":[-0.9986,0.0188,-0.0496],"earth":[-0.998,0.0328,-0.0532]},"voyager1":{"ref":"1980-11-12T23:46:00Z","r":[112127.6,-84628.2,-118015.7],"v":[17.61885,17.71701,4.09318],"burn":null,"sun":[-0.9748,-0.2124,0.0674],"earth":[-0.9563,-0.2736,0.1031]},"voyager2":{"ref":"1981-08-26T03:24:00Z","r":[151597.7,-43775.2,35787.4],"v":[8.5328,20.08371,-10.64204],"burn":null,"sun":[-0.9249,-0.3534,0.1402],"earth":[-0.9463,-0.3017,0.1164]},"cassini":{"ref":"2004-07-01T02:39:00Z","r":[-68443.2,-34695.3,23767.7],"v":[13.83732,-27.44494,0.04242],"burn":[-5220,540,0.00010868055555555556],"sun":[-0.4535,0.7891,-0.4143],"earth":[-0.4426,0.7937,-0.4174]}};
+const SHIPS = [
+  { id:'pioneer11', name:'Pioneer 11', yr:'1 sep 1979', col:'#7fd0ff', win:[-6*3600, 5*3600] },
+  { id:'voyager1',  name:'Voyager 1',  yr:'12 nov 1980', col:'#a6e39a', win:[-19*3600, 8*3600] },
+  { id:'voyager2',  name:'Voyager 2',  yr:'26 ago 1981', col:'#ffb45e', win:[-6*3600, 5*3600],
+    capa:{ pico:200, fwhm:962, halo:3376, fh:.2, txt:'más de 200' } },
+  { id:'cassini',   name:'Cassini',    yr:'1 jul 2004',  col:'#ff8f8f', win:[-6*3600, 5*3600],
+    capa:{ pico:1200, fwhm:300, halo:720, fh:.2, txt:'unos 1 200' } },
+];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+function acc(r, v, t, burn){
+  const n = len(r), k = -GM/(n*n*n), z2 = 5*r[2]*r[2]/(n*n), j = 1.5*J2*GM*RS*RS/n**5;
+  const a = [k*r[0] - j*r[0]*(1-z2), k*r[1] - j*r[1]*(1-z2), k*r[2] - j*r[2]*(3-z2)];
+  if (burn && t >= burn[0] && t < burn[1]){ const q = burn[2]/len(v); a[0] -= v[0]*q; a[1] -= v[1]*q; a[2] -= v[2]*q; }
+  return a; }
+function rk4(r, v, t, h, burn){
+  const mix = (a, b, c) => [a[0]+b[0]*c, a[1]+b[1]*c, a[2]+b[2]*c], tm = t + h/2;
+  const a1 = acc(r, v, tm, burn), v2 = mix(v, a1, h/2), a2 = acc(mix(r, v, h/2), v2, tm, burn), v3 = mix(v, a2, h/2), a3 = acc(mix(r, v2, h/2), v3, tm, burn),
+        v4 = mix(v, a3, h), a4 = acc(mix(r, v3, h), v4, tm, burn);
+  return [[0,1,2].map(i => r[i] + h/6*(v[i] + 2*v2[i] + 2*v3[i] + v4[i])), [0,1,2].map(i => v[i] + h/6*(a1[i] + 2*a2[i] + 2*a3[i] + a4[i]))]; }
+const H = 20;
+for (const s of SHIPS){
+  const S = STATES[s.id]; s.ref = Date.parse(S.ref); s.burn = S.burn; s.sun = S.sun; s.earth = S.earth;
+  const back = []; let r = S.r, v = S.v, t = 0;
+  while (t > s.win[0]){ [r, v] = rk4(r, v, t, -H, s.burn); t -= H; back.push([r, v]); }
+  s.t0 = t; s.path = back.reverse(); s.path.push([S.r, S.v]); r = S.r; v = S.v; t = 0;
+  while (t < s.win[1]){ [r, v] = rk4(r, v, t, H, s.burn); t += H; s.path.push([r, v]); }
+  s.t1 = t; s.cross = []; let best = 0;
+  s.path.forEach(([p], i) => { if (len(p) < len(s.path[best][0])) best = i;
+    if (i && s.path[i-1][0][2]*p[2] < 0){ const z0 = s.path[i-1][0][2], tc = s.t0 + H*(i - 1 + z0/(z0 - p[2])); s.cross.push({ t:tc }); } });
+  s.ca = s.t0 + H*best;
+  for (const c of s.cross){ const [p, w] = stateAt(s, c.t); c.p = p; c.r = len(p); c.vz = w[2]; const q = s.capa; c.golpes = q ? q.pico*1.0645*((1 - q.fh)*q.fwhm + q.fh*q.halo)/Math.abs(w[2]) : 0; }
+}
+function stateAt(s, t){ const u = Math.min(s.path.length - 1.0001, Math.max(0, (t - s.t0)/H)), i = Math.floor(u), [p, v] = s.path[i], [q, w] = s.path[i+1], f = u - i, f2 = f*f, f3 = f2*f;
+  return [[0,1,2].map(k => (2*f3-3*f2+1)*p[k] + (f3-2*f2+f)*H*v[k] + (3*f2-2*f3)*q[k] + (f3-f2)*H*w[k]), [0,1,2].map(k => v[k] + (w[k]-v[k])*f)]; }
+// polvo: capa medida, con núcleo y halo (los grosores son anchos a media altura; el peso del halo es aproximado)
+const G = (z, w) => Math.exp(-4*Math.LN2*(z/w)**2);
+function rateAt(s, p){ const c = s.capa; if (!c) return null; const r = len(p); if (r < 141000 || r > 180000) return 0; return c.pico*((1 - c.fh)*G(p[2], c.fwhm) + c.fh*G(p[2], c.halo)); }
+// velocidad respecto al polvo, que gira con Saturno en círculo
+function relDust(p, v){ const r = Math.hypot(p[0], p[1]), w = Math.sqrt(GM/r); return [v[0] + w*p[1]/r, v[1] - w*p[0]/r, v[2]]; }
+
+/* ---------- Escena grande (unidad = 1 000 km) y escena de la sonda (metros) ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.autoClear = false;
+const K = .001, T3 = a => new THREE.Vector3(a[0], a[2], -a[1]);           // ecuador de Saturno → escena (y = polo norte)
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020306);
+const camera = new THREE.PerspectiveCamera(42, 1, .05, 2e5), controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 75; controls.maxDistance = 4000;
+const near = new THREE.Scene(), cam2 = new THREE.PerspectiveCamera(42, 1, .1, 4000), ctl2 = new OrbitControls(cam2, canvas);
+ctl2.enableDamping = true; ctl2.enablePan = false; ctl2.minDistance = 6; ctl2.maxDistance = 60; ctl2.enabled = false;
+near.environment = spaceEnv(renderer); 
+const sun = new THREE.DirectionalLight(0xfff4e2, 2.6), sun2 = new THREE.DirectionalLight(0xfff4e2, 3); scene.add(sun, new THREE.AmbientLight(0x8090b0, .07)); near.add(sun2, new THREE.AmbientLight(0xa0a8c0, .5));
+const rnd = (s => () => (s = (s*16807) % 2147483647)/2147483647)(7);
+{ const N = 2600, p = new Float32Array(N*3); for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*6.2832, q = Math.sqrt(1-u*u)*9e4; p.set([q*Math.cos(t), u*9e4, q*Math.sin(t)], i*3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa3c0, size:1.2, sizeAttenuation:false }))); }
+const load = (f, cb) => new THREE.TextureLoader().load('../../tex/' + f, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cb(t); });
+const satMat = new THREE.MeshStandardMaterial({ color:0xe0c890, roughness:1 }); load('saturno.webp', t => { satMat.map = t; satMat.color.set(0xffffff); satMat.needsUpdate = true; });
+const sat = new THREE.Mesh(new THREE.SphereGeometry(RS*K, 128, 64), satMat); sat.scale.y = RP/RS; scene.add(sat);
+const R0 = 1.236*RS*K, R1 = 2.327*RS*K;
+const ringU = { map:{ value:null }, on:{ value:0 }, sun:{ value:new THREE.Vector3(1,0,0) }, cy:{ value:1 } };
+const ringMat = new THREE.ShaderMaterial({ uniforms:ringU, transparent:true, side:THREE.DoubleSide, depthWrite:false,
+  vertexShader:`varying vec3 p;
+#include <common>
+#include <logdepthbuf_pars_vertex>
+void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); 
+#include <logdepthbuf_vertex>
+}`,
+  fragmentShader:`uniform sampler2D map; uniform float on, cy; uniform vec3 sun; varying vec3 p;
+#include <common>
+#include <logdepthbuf_pars_fragment>
+void main(){
+#include <logdepthbuf_fragment>
+  float r = length(p.xz), u = (r - ${R0.toFixed(4)})/${(R1-R0).toFixed(4)}; if (u < 0. || u > 1.) discard;
+  vec4 c = on > .5 ? texture2D(map, vec2(u, .5)) : vec4(.8,.72,.58,.7);
+  // cara iluminada: refleja; cara oscura: solo pasa luz por donde hay poco hielo
+  bool lit = cy*sun.y > 0.; vec3 col = lit ? c.rgb : c.rgb*(.10 + .55*(1. - c.a));
+  // sombra de Saturno (elipsoide achatado)
+  float f = ${(RS/RP).toFixed(5)}; vec3 q = vec3(p.x, p.y*f, p.z), s = normalize(vec3(sun.x, sun.y*f, sun.z)); float b = dot(q, s);
+  if (b < 0.){ float d = length(q - s*b); col *= smoothstep(${(RS*K-.4).toFixed(3)}, ${(RS*K+.4).toFixed(3)}, d)*.98 + .02; }
+  gl_FragColor = vec4(col, c.a);
+  #include <colorspace_fragment>
+}` });
+load('anillos-saturno.png', t => { ringU.map.value = t; ringU.on.value = 1; });
+const ringGeo = (a, b) => { const g = new THREE.RingGeometry(a, b, 256, 1); g.rotateX(-Math.PI/2); return g; };
+scene.add(new THREE.Mesh(ringGeo(R0, R1), ringMat));
+const faint = (a, b, c, o) => scene.add(new THREE.Mesh(ringGeo(a*K, b*K), new THREE.MeshBasicMaterial({ color:c, transparent:true, opacity:o, side:THREE.DoubleSide, depthWrite:false })));
+faint(139900, 140500, 0xf0e2c0, .5); faint(166000, 173200, 0x9fb8d8, .13);        // anillos F y G (el G, realzado para que se vea)
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32,32,0,32,32,32); q.addColorStop(0,'#fff'); q.addColorStop(.3,'rgba(255,255,255,.85)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+const sprite = (col, s, par = scene) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map:dotTex, color:col, transparent:true, depthWrite:false, sizeAttenuation:false })); o.scale.set(s, s, 1); par.add(o); return o; };
+for (const s of SHIPS){
+  const pts = [], cols = [], c = new THREE.Color(s.col), dk = c.clone().multiplyScalar(.38);
+  s.path.forEach(([p], i) => { if (i % 4 && i !== s.path.length - 1) return; const q = T3(p).multiplyScalar(K); pts.push(q.x, q.y, q.z); const k = p[2] > 0 ? c : dk; cols.push(k.r, k.g, k.b); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  s.line = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors:true, transparent:true })); scene.add(s.line);
+  s.marks = s.cross.map(x => { const o = sprite(s.col, .02); o.position.copy(T3(x.p).multiplyScalar(K)); return o; });
+}
+const dot = sprite(0xffffff, .026);
+const dropGeo = new THREE.BufferGeometry(), drop = new THREE.Line(dropGeo, new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:.45 })); drop.frustumCulled = false; scene.add(drop);
+// sonda de cerca
+const ship = new THREE.Group(); near.add(ship); const models = {}; let shipSize = 4;
+async function putModel(id){ models[id] ||= buildCraftModel(id, { huygens:true }); const m = await models[id]; if (cur.id !== id || !m) return; ship.clear(); ship.add(m.holder); shipSize = m.size; }
+const flame = new THREE.Mesh(new THREE.ConeGeometry(.5, 5, 24, 1, true), new THREE.MeshBasicMaterial({ color:0x9fc4ff, transparent:true, opacity:.1, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide })); flame.position.set(.3, -5.1, 0); near.add(flame); flame.visible = false;
+const ND = 420, dP = Array.from({ length:ND }, () => new THREE.Vector3(rnd()-.5, rnd()-.5, rnd()-.5).multiplyScalar(80)), dA = new Float32Array(ND*6);
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dA, 3).setUsage(THREE.DynamicDrawUsage));
+const dustMat = new THREE.LineBasicMaterial({ color:0xdfeaff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false }), dust = new THREE.LineSegments(dustGeo, dustMat); dust.frustumCulled = false; near.add(dust);
+const hits = Array.from({ length:26 }, () => { const o = sprite(0xfff0c0, .02, near); o.life = 0; o.visible = false; return o; });
+
+/* ---------- Estado ---------- */
+let cur = SHIPS[2], T = 0, spd = 1200, playing = true, view = 'paso', tab = 'sonda', lastPhase = '';
+const HR = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('ships').innerHTML = SHIPS.map(s => `<button class="chip" data-ship="${s.id}" style="--c:${s.col}">${s.name}<small>${s.yr}</small></button>`).join('');
+const press = (sel, k, v) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === String(v)));
+function setSpd(v){ spd = v; press('[data-spd]', 'spd', v); }
+function setPlay(v){ playing = v; $('play').textContent = v ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', v); }
+let toastT; function toast(h){ const e = $('toast'); e.innerHTML = h; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, 5200); }
+function setShip(id, keep){ cur = SHIPS.find(s => s.id === id) || SHIPS[2]; T = cur.id === 'voyager1' ? cur.ca - 5*3600 : cur.t0; lastPhase = ''; press('[data-ship]', 'ship', cur.id); putModel(cur.id);
+  ringU.sun.value.copy(T3(cur.sun)); sun.position.copy(T3(cur.sun)).multiplyScalar(1000); sun2.position.copy(T3(cur.sun)).multiplyScalar(100);
+  $('jumps').innerHTML = cur.cross.map((c, i) => `<button class="chip" data-j="${i}">Cruce ${cur.cross.length > 1 ? i+1 : ''}</button>`).join('') + '<button class="chip" data-j="ca">Lo más cerca</button>';
+  if (!keep) framePaso(); drawChart(); renderTab(); vis(); try { history.replaceState(null, '', '#' + (view === 'mapa' ? 'mapa' : cur.id)); } catch {} }
+function vis(){ const m = view === 'mapa'; for (const s of SHIPS){ s.line.visible = m || s === cur; s.line.material.opacity = m && s !== cur ? .55 : 1; s.marks.forEach(o => o.visible = view !== 'sonda' && (m || s === cur)); }
+  dot.visible = drop.visible = view !== 'sonda'; if (view === 'sonda') cur.line.visible = false; }
+function framePaso(){ const w = innerWidth < 980 ? 1.75 : 1.2; const a = T3(cur.sun).setY(0).normalize(), b = new THREE.Vector3(-a.z, 0, a.x), m = T3((cur.cross.find(c => c.r < 5e5) || cur.cross[0]).p); if (b.dot(m) < 0) b.negate();   // del lado del Sol, girada hacia el cruce
+  controls.target.set(0, 0, 0); camera.position.copy(a.multiplyScalar(290).add(b.multiplyScalar(320)).setY(190)).multiplyScalar(w); if (cur.id === 'voyager1') camera.position.multiplyScalar(1.7); }
+function setView(v){ view = v; press('[data-view]', 'view', v); controls.enabled = v !== 'sonda'; ctl2.enabled = v === 'sonda';
+  if (v === 'mapa'){ const w = innerWidth < 980 ? 2 : 1.05; controls.target.set(0, 0, 0); camera.position.set(0, 760*w, 1); }
+  if (v === 'paso') framePaso();
+  if (v === 'sonda'){ cam2.position.copy(new THREE.Vector3(.8, .45, 1).normalize().multiplyScalar(innerWidth < 980 ? 26 : 17)); if (spd > 300) setSpd(300); }
+  else if (spd < 300) setSpd(1200);
+  vis(); try { history.replaceState(null, '', '#' + (v === 'mapa' ? 'mapa' : cur.id)); } catch {} }
+function jump(j){ setPlay(true); if (j === 'ca'){ T = cur.ca - 900; setSpd(300); return; }
+  const c = cur.cross[j]; if (view !== 'sonda') setView('sonda'); const half = cur.capa ? cur.capa.halo*.8/Math.abs(c.vz) : 60; T = c.t - half; setSpd(10); }
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.ship) setShip(d.ship, view !== 'paso'); else if (d.view) setView(d.view); else if (d.j) jump(d.j === 'ca' ? 'ca' : +d.j); else if (d.spd) setSpd(+d.spd); else if (d.tab){ tab = d.tab; renderTab(); } });
+$('play').onclick = () => { if (!playing && T >= cur.t1 - 1) T = cur.t0; setPlay(!playing); };
+$('tl').oninput = () => { T = cur.t0 + (+$('tl').value)*(cur.t1 - cur.t0); };
+
+/* ---------- Gráfica de golpes ---------- */
+const chart = $('chart'), cx = chart.getContext('2d', { willReadFrequently:true }); let chartBase = null, chartC = null;
+const nearCross = () => cur.cross.reduce((a, c) => Math.abs(c.t - T) < Math.abs(a.t - T) ? c : a);
+function drawChart(){ const W = chart.width, Hh = chart.height; cx.clearRect(0, 0, W, Hh); cx.font = '500 20px "IBM Plex Sans",sans-serif'; cx.fillStyle = '#b0a592';
+  const mi = { pioneer11:'Su detector sintió solo 5 granos en todo el encuentro, y ninguno justo al cruzar.', voyager1:'El instrumento de ondas registró ruidos que parecen golpes cerca del segundo cruce. No encontré una cuenta publicada.',
+    voyager2:'Las antenas de radio oyeron cada grano: un golpe a unos 14 km/s se vuelve un soplo de plasma.', cassini:'Unos 100 000 golpes en menos de 5 minutos, con la antena por delante como escudo.' }[cur.id];
+  $('mini').textContent = mi; $('snd').hidden = !cur.capa; chart.classList.toggle('vacia', !cur.capa); chartC = null;
+  if (!cur.capa){ cx.fillText(cur.id === 'pioneer11' ? '5 granos en todo el encuentro' : 'Golpes oídos, sin cuenta publicada', 18, Hh/2 + 6); chartBase = null; return; }
+  const c = nearCross(), w = cur.capa.halo*1.1/Math.abs(c.vz), top = cur.capa.pico*1.15; chartC = { c, w };
+  cx.fillText(`Golpes por segundo · pico: ${cur.capa.txt}`, 14, 26); cx.strokeStyle = cur.col; cx.fillStyle = cur.col + '33'; cx.lineWidth = 3; cx.beginPath();
+  for (let i=0;i<=W;i+=4){ const t = c.t + (i/W*2 - 1)*w, y = Hh - 28 - rateAt(cur, stateAt(cur, t)[0])/top*(Hh - 66); i ? cx.lineTo(i, y) : cx.moveTo(i, y); }
+  cx.stroke(); cx.lineTo(W, Hh-28); cx.lineTo(0, Hh-28); cx.fill(); cx.fillStyle = '#776c5a'; cx.fillText(`−${Math.round(w)} s`, 8, Hh-6); cx.textAlign = 'center'; cx.fillText('plano de los anillos', W/2, Hh-6); cx.textAlign = 'right'; cx.fillText(`+${Math.round(w)} s`, W-8, Hh-6); cx.textAlign = 'left';
+  chartBase = cx.getImageData(0, 0, W, Hh); }
+function chartCursor(){ if (!chartBase) return; if (nearCross() !== chartC.c) drawChart(); cx.putImageData(chartBase, 0, 0); const x = ((T - chartC.c.t)/chartC.w + 1)/2*chart.width; if (x > 0 && x < chart.width){ cx.fillStyle = '#fff'; cx.fillRect(x-1.5, 34, 3, chart.height-62); } }
+
+/* ---------- Sonido: cada grano, un chasquido (hecho aquí; no es la grabación de la NASA) ---------- */
+let AC = null, buf = null, sndOn = false;
+$('snd').onclick = () => { sndOn = !sndOn; $('snd').setAttribute('aria-pressed', sndOn); if (sndOn && !AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); buf = AC.createBuffer(1, 900, AC.sampleRate); const d = buf.getChannelData(0); for (let i=0;i<900;i++) d[i] = (Math.random()*2-1)*Math.exp(-i/110); }
+  if (sndOn){ AC.resume(); toast('Oirás un chasquido por golpe mientras la sonda cruza el polvo. El sonido está hecho en esta página.'); } };
+function clicks(rate, dt){ if (!sndOn || !AC || !(rate > .5)) return; const n = Math.min(24, Math.floor(rate*dt + Math.random())); for (let i=0;i<n;i++){ const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf; s.playbackRate.value = .5 + Math.random(); g.gain.value = .03 + Math.random()**4*.25; s.connect(g).connect(AC.destination); s.start(AC.currentTime + Math.random()*dt); } }
+
+/* ---------- Etiquetas ---------- */
+const LB = Array.from({ length:12 }, () => { const e = document.createElement('div'); e.className = 'lbl'; $('labels').append(e); return e; });
+const tmp = new THREE.Vector3(), camDir = new THREE.Vector3();
+function hidden(p){ // ¿lo tapa Saturno?
+  const o = camera.position, d = tmp.copy(p).sub(o), L = d.length(); d.divideScalar(L); const b = -o.dot(d); if (b < 0 || b > L) return false; return Math.sqrt(Math.max(0, o.lengthSq() - b*b)) < RS*K*.97; }
+function labels(list){ LB.forEach((e, i) => { const it = list[i]; if (!it || hidden(it.p)){ e.style.display = 'none'; return; } tmp.copy(it.p).project(camera); if (tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > 1){ e.style.display = 'none'; return; }
+  e.style.display = ''; if (e.textContent !== it.t) e.textContent = it.t; e.style.color = it.c || '#fff'; e.style.transform = `translate(${(tmp.x*.5+.5)*innerWidth + 9}px,${(-tmp.y*.5+.5)*innerHeight + (it.dy ?? -8)}px)`; }); }
+const RL = [['Anillo B', 105000], ['Anillo A', 129000], ['Anillo F', 140200], ['Anillo G', 169600]].map(([t, r], i) => ({ t, r, a:.3 + i*.13 }));
+function ringLabels(){ const v = camera.position, a0 = Math.atan2(v.z, v.x) + .75; return RL.map((q, i) => ({ p:new THREE.Vector3(Math.cos(a0 + i*.24)*q.r*K, 0, Math.sin(a0 + i*.24)*q.r*K), t:q.t, c:'#e8d6b0' })); }
+
+/* ---------- Bucle ---------- */
+function resize(){ if (innerWidth < 980) $('ctl').style.top = (document.querySelector('.top').getBoundingClientRect().bottom + 6) + 'px'; else $('ctl').style.top = '';
+  renderer.setSize(innerWidth, innerHeight, false); for (const c of [camera, cam2]){ c.aspect = innerWidth/innerHeight; 
+    // deja a Saturno en el centro del espacio libre entre los paneles
+    if (innerWidth < 980) c.setViewOffset(innerWidth, innerHeight, 0, -innerHeight*.08, innerWidth, innerHeight); else c.setViewOffset(innerWidth, innerHeight, 30, 0, innerWidth, innerHeight);
+    c.updateProjectionMatrix(); } }
+addEventListener('resize', resize);
+const Y = new THREE.Vector3(0,1,0), qTo = new THREE.Quaternion(), fmtD = new Intl.DateTimeFormat('es-EC', { timeZone:'UTC', day:'numeric', month:'short', year:'numeric' }), fmtH = new Intl.DateTimeFormat('es-EC', { timeZone:'UTC', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+let last = performance.now();
+function frame(now){
+  requestAnimationFrame(frame); const dt = Math.min(.1, (now - last)/1000); last = now;
+  let [p, v] = stateAt(cur, T); 
+  let k = spd; if (view === 'sonda' && cur.capa){ const c = nearCross(), dz = Math.abs(c.t - T)*Math.abs(c.vz); if (dz < cur.capa.halo*.8 && k > 10) k = 10; }   // de cerca, el cruce nunca pasa a más de ×10
+  if (playing){ T = Math.min(cur.t1, T + dt*k); [p, v] = stateAt(cur, T); if (T >= cur.t1) setPlay(false); }
+  const r = len(p), rate = rateAt(cur, p), pos = T3(p).multiplyScalar(K);
+  // lecturas
+  const ms = cur.ref + T*1000; $('clock').textContent = `${fmtD.format(ms)} · ${fmtH.format(ms)} UTC a bordo`;
+  $('tl').value = (T - cur.t0)/(cur.t1 - cur.t0); $('mr').textContent = nk(r) + ' km'; $('mv').textContent = nk(len(v), 1) + ' km/s';
+  $('mzl').textContent = p[2] >= 0 ? 'Al norte del plano' : 'Al sur del plano'; $('mz').textContent = nk(p[2]) + ' km'; $('mh').textContent = rate === null ? 'sin cuenta' : rate < 1 ? '0 /s' : `≈ ${nk(rate)} /s`;
+  const nc = nearCross(), dtc = T - nc.t, burning = cur.burn && T >= cur.burn[0] && T < cur.burn[1];
+  const ph = Math.abs(dtc)*Math.abs(nc.vz) < (cur.capa ? cur.capa.halo*.5 : 900) ? 'Cruzando el plano de los anillos' : burning ? 'Motor encendido: frena para quedarse' : Math.abs(T - cur.ca) < 600 ? 'En su punto más cercano a Saturno' : T < cur.cross[0].t ? 'Acercándose' : T < cur.ca ? 'Rumbo a su punto más cercano' : cur.cross.some(c => c.t > T) ? 'Alejándose, falta volver a cruzar' : 'Alejándose de Saturno';
+  if (ph !== lastPhase){ if (playing && lastPhase.startsWith('Cruzando') && nc.golpes) toast(`${cur.id === 'voyager2' ? 'Más de' : 'Unos'} <b>${nk(Math.round(nc.golpes/1e4)*1e4)} golpes</b> en este cruce, calculados con la capa medida. Los anillos siguen igual.`); lastPhase = ph; $('phase').textContent = ph; }
+  chartCursor(); clicks(rate, dt);
+  // sonda
+  dot.position.copy(pos); dot.material.color.set(cur.col); moverLinea(dropGeo, [pos, new THREE.Vector3(pos.x, 0, pos.z)]);
+  const rel = relDust(p, v), ram = T3(rel).normalize();
+  let aim = T3(cur.earth); if (cur.id === 'cassini'){ if (burning) aim = T3(v).normalize().negate(); else if (Math.abs(dtc) < 1500) aim = ram.clone(); }
+  qTo.setFromUnitVectors(Y, aim.normalize()); ship.quaternion.slerp(qTo, playing || view === 'sonda' ? Math.min(1, dt*2.2) : 0);
+  flame.visible = !!burning; if (burning){ flame.quaternion.copy(ship.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), Math.PI)); flame.position.set(.3, -4.9, 0).applyQuaternion(ship.quaternion); flame.quaternion.copy(ship.quaternion); }
+  // polvo (velocidad de dibujo ilustrativa: el real pasa a ~16 km por segundo y no se vería)
+  const f = rate ? rate/cur.capa.pico : 0; dustMat.opacity = .75*Math.sqrt(f); dust.visible = f > .002;
+  if (dust.visible && view === 'sonda'){ const s = HR ? 12 : 110;
+    dP.forEach((q, i) => { if (playing) q.addScaledVector(ram, -s*dt); if (q.dot(ram) < -40){ q.set(rnd()-.5, rnd()-.5, rnd()-.5).multiplyScalar(76); q.addScaledVector(ram, 40 - q.dot(ram)); } dA.set([q.x, q.y, q.z, q.x + ram.x*1.6, q.y + ram.y*1.6, q.z + ram.z*1.6], i*6); }); dustGeo.attributes.position.needsUpdate = true; }
+  hits.forEach(h => { if (h.life > 0){ h.life -= dt; h.material.opacity = Math.max(0, h.life/.25); h.visible = h.life > 0; }
+    else if (playing && view === 'sonda' && Math.random() < f*.35){ const R = 1.9*Math.sqrt(Math.random()), a = Math.random()*6.283; h.position.set(Math.cos(a)*R, cur.id === 'cassini' ? 2.05 + .55*(R/2)**2 : .5 + .5*(R/1.9)**2, Math.sin(a)*R).applyQuaternion(ship.quaternion); h.life = .25; h.visible = true; const q = .012 + Math.random()*.02; h.scale.set(q, q, 1); } });
+  // dibujo
+  renderer.clear();
+  if (view === 'sonda'){ ctl2.update(); const ov = camera.position.clone(), oq = camera.quaternion.clone(); camera.position.copy(pos); camera.quaternion.copy(cam2.quaternion); camera.updateMatrixWorld(); ringU.cy.value = Math.sign(pos.y) || 1;
+    renderer.render(scene, camera); labels([]); renderer.clearDepth(); renderer.render(near, cam2); camera.position.copy(ov); camera.quaternion.copy(oq); }
+  else { controls.update(); camera.updateMatrixWorld(); ringU.cy.value = Math.sign(camera.position.y) || 1; renderer.render(scene, camera);
+    const L = ringLabels();
+    if (view === 'mapa') for (const s of SHIPS) s.cross.forEach((c, i) => { if (c.r < 5e5) L.push({ p:T3(c.p).multiplyScalar(K), t:`${s.name}${s.cross.length > 1 ? ' · ' + (i+1) : ''}`, c:s.col, dy:i ? 4 : -18 }); });
+    else { L.push({ p:pos.clone(), t:cur.name, c:cur.col, dy:-20 }); cur.cross.forEach((c, i) => Math.abs(c.t - T) > 700 && L.push({ p:T3(c.p).multiplyScalar(K), t:`Cruce ${cur.cross.length > 1 ? i+1 : ''}`, c:cur.col })); }
+    labels(L); }
+}
+
+/* ---------- Textos ---------- */
+const kv = a => `<div class="kv">${a.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+const hora = (s, t) => fmtH.format(s.ref + t*1000).slice(0, 5) + ' UTC';
+const relV = c => { const s = SHIPS.find(q => q.cross.includes(c)), [p, v] = stateAt(s, c.t); return nk(len(relDust(p, v)), 1) + ' km/s'; };
+const INFO = {
+  pioneer11:() => `<h3>Pioneer 11: la primera en probar</h3>
+<p>Nadie sabía si se podía cruzar el plano de los anillos y salir entero. Un grano de hielo a esa rapidez golpea como una bala. Pioneer 11 lo intentó por <b>afuera del anillo A</b>, a 35 400 km de su borde, y salió sin daño.</p>
+<p>Había otra opción: pasar entre los anillos y Saturno. Se eligió la de afuera porque arriesgaba menos la nave y porque servía más para planear el paso de la Voyager 2.</p>
+${kv([['Primer cruce', hora(cur, cur.cross[0].t) + ' · ' + nk(Math.round(cur.cross[0].r/100)*100) + ' km'], ['Lo más cerca', 'unos 21 000 km sobre las nubes'], ['Rapidez máxima', '114 100 km/h (31,7 km/s)'], ['Segundo cruce', '≈ ' + hora(cur, cur.cross[1].t) + ' (calculado)'], ['Granos detectados', '5, de unos 10 µm']])}
+<p>Pasó <b>por debajo</b> de los anillos, por la cara donde daba el Sol. En el camino descubrió el <b>anillo F</b> y pasó cerca de una lunita que nadie conocía.</p>
+<p class="note">La señal tardaba unos 86 minutos en llegar: en la Tierra supieron que había sobrevivido casi hora y media después.</p>`,
+  voyager1:() => `<h3>Voyager 1: Titán primero</h3>
+<p>Los científicos querían ver Titán de cerca. Esa ruta la hizo cruzar el plano muy lejos, a ${nk(Math.round(cur.cross[0].r/1e4)*1e4)} km, y luego hundirse por debajo del polo sur. Volvió a cruzar cerca de la <b>órbita de Dione</b>, dentro del anillo E, que es muy tenue.</p>
+${kv([['Primer cruce', '≈ ' + hora(cur, cur.cross[0].t) + ' (calculado)'], ['Lo más cerca', hora(cur, cur.ca) + ' · 124 000 km sobre las nubes'], ['Segundo cruce', hora(cur, cur.cross[1].t) + ' del 13 nov'], ['Distancia del 2.º cruce', nk(Math.round(cur.cross[1].r/1e3)*1e3) + ' km (calculada)']])}
+<p>Pagó un precio: la gravedad de Saturno la lanzó hacia arriba, fuera del plano de los planetas. Ya no podía visitar Urano ni Neptuno. Desde entonces solo se aleja.</p>
+<p class="note">La gravedad de Titán no está en el cálculo, así que el primer cruce puede moverse unos miles de km.</p>`,
+  voyager2:() => `<h3>Voyager 2: 200 golpes por segundo</h3>
+<p>Cruzó justo por fuera del <b>anillo G</b>. Sus antenas de radio oyeron el polvo: cada granito, al chocar, se evaporaba en un soplo de plasma. En el pico fueron <b>más de 200 golpes por segundo</b>.</p>
+${kv([['Lo más cerca', '≈ ' + hora(cur, cur.ca) + ' · ' + nk(Math.round((len(stateAt(cur, cur.ca)[0]) - RS)/1e3)*1e3) + ' km sobre las nubes'], ['Cruce', '04:18:17 UTC · 173 570 km'], ['Rapidez contra el polvo', relV(cur.cross[cur.cross.length-1]) + ' (calculada)'], ['Granos', 'de 1 a 5 µm de ancho'], ['Grosor de la capa', '962 km el núcleo, 3 376 km el halo']])}
+<h4>¿El polvo le trabó la cámara?</h4>
+<p>No. La plataforma de las cámaras se atascó unos 100 minutos después del punto más cercano, unos 45 después del cruce, y parecía sospechoso. La causa fue otra: la habían girado muy rápido demasiadas veces y los engranajes se quedaron sin <b>lubricante</b>. A los dos días volvió a moverse.</p>
+<p>La gravedad de Saturno la lanzó hacia Urano (1986) y Neptuno (1989).</p>`,
+  cassini:() => `<h3>Cassini: la antena como escudo</h3>
+<p>Llegó para quedarse. Subió por el hueco entre los anillos <b>F y G</b>, encendió el motor 96 minutos para frenar 626 m/s y volvió a bajar por el mismo hueco, del otro lado.</p>
+<p>Antes de cada cruce giró para poner por delante su <b>antena de 4 metros</b>, y así proteger los instrumentos. Míralo en «Con la sonda».</p>
+${kv([['Cruce 1 (hacia el norte)', '00:46:32 UTC · 158 750 km'], ['Motor encendido', '01:12 a 02:48 UTC'], ['Lo más cerca', '02:39 UTC · 19 980 km sobre las nubes'], ['Cruce 2 (hacia el sur)', '04:33:51 UTC · 158 500 km'], ['Rapidez contra el polvo', relV(cur.cross[0]) + ' y ' + relV(cur.cross[1])], ['Golpes', 'unos 1 200 por segundo en el pico'], ['Granos', 'unas 3 milésimas de milímetro de radio']])}
+<p>En total fueron unos <b>100 000 golpes en menos de 5 minutos</b>, sin daño visible.</p>
+<p class="note">El camino de Cassini está reconstruido con los cruces publicados y la dirección de llegada de JPL. La inclinación sale sola: 17°.</p>`,
+};
+function calc(){ const e = $('cb'); if (!e) return; const b = 10**(+e.value), dv = 2*3.34e-7/(b*16000), d = dv*51300; const sci = x => { const n = Math.floor(Math.log10(x)); return `${(x/10**n).toFixed(1).replace('.', ',')} × 10<sup>${String(n).replace('-', '−')}</sup>`; };
+  $('cbo').textContent = b < 1000 ? nk(b) + ' m' : nk(b/1000, 1) + ' km'; $('cr').innerHTML = `Empujón: <output>${sci(dv)} m/s</output><br>Tras una vuelta entera (14 h) el grano se corrió <output>${d*1e6 >= .1 ? nk(d*1e6, 1) + ' micras' : nk(d*1e9, d*1e9 < 1 ? 3 : 0) + ' millonésimas de mm'}</output>`; }
+const TABS = {
+  sonda:() => INFO[cur.id](),
+  anillos:() => `<h3>No. Los anillos ni se enteraron</h3>
+<p>Ninguna sonda dejó una marca que se haya visto en los anillos. Hay dos razones.</p>
+<h4>1. Cruzaron por donde casi no hay nada</h4>
+<p>Los cuatro cruces fueron por fuera de los anillos brillantes, entre polvo más fino que el talco. Los 100 000 granos que golpearon a Cassini pesaban juntos unas <b>8 millonésimas de gramo</b>: menos que un grano de arena.</p>
+<h4>2. Una sonda casi no tiene gravedad</h4>
+<div class="calc"><label for="cb">Cassini (≈ 5 000 kg) pasa a <output id="cbo"></output> de un grano</label><input type="range" id="cb" min="0" max="4" step=".05" value="1"><div id="cr" style="font-size:12.5px;line-height:1.7"></div></div>
+<p>Además los granos dan vueltas a Saturno a rapideces un poco distintas. Cualquier hueco pequeño se borra solo.</p>
+<h4>Entonces, ¿qué son las fotos con olas?</h4>
+<p>Son de <b>Dafnis</b>, una luna de 8 km que vive dentro del hueco de Keeler. Pesa unas quince mil millones de veces más que Cassini y pasa junto a los granos despacio, a pocos metros por segundo. Con el mismo cálculo les cambia la órbita alrededor de <b>un kilómetro</b>. Sus olas miden de 0,5 a 1,5 km de alto y dan sombra.</p>
+<p>Las fotografió Cassini, y por eso es fácil mezclar las dos historias:</p>
+<ul class="src"><li><a href="https://www.jpl.nasa.gov/images/pia11656-wavy-shadows/" target="_blank" rel="noopener">Foto: olas de Dafnis y sus sombras (13 abr 2009)</a></li><li><a href="https://www.jpl.nasa.gov/images/pia17212-the-realm-of-daphnis/" target="_blank" rel="noopener">Foto: Dafnis de cerca, con tres crestas detrás (publicada en 2017)</a></li><li><a href="../">Ver los huecos y las lunas pastoras en 3D</a></li></ul>`,
+  cruce:() => `<h3>Cómo se cruza sin chocar</h3>
+<ol><li><b>Elegir un hueco.</b> El sitio importa más que la rapidez. Mira «Los cruces desde arriba»: ninguno toca los anillos brillantes.</li><li><b>Cruzar rápido y casi de frente.</b> La capa de polvo es delgada. Cassini pasó su núcleo, de unos 300 km, en cosa de un minuto.</li><li><b>Poner el escudo.</b> Cassini usó su antena.</li><li><b>Esperar.</b> La señal tarda más de una hora. Nadie puede corregir nada en vivo.</li></ol>
+<h4>Dónde cruzó cada una</h4>
+<table><tr><th>Sonda</th><th>Distancia al centro</th><th>Zona</th></tr>${SHIPS.flatMap(s => s.cross.map((c, i) => `<tr><td style="color:${s.col}">${s.name}${s.cross.length > 1 ? ' · ' + (i+1) : ''}</td><td class="n">${nk(Math.round(c.r/100)*100)} km</td><td>${c.r > 1e6 ? 'cerca de la órbita de Titán' : c.r > 3e5 ? 'anillo E' : c.r < 165000 ? 'entre F y G' : 'borde del G'}</td></tr>`)).join('')}</table>
+<p>¿Por qué un granito es peligroso? Por la rapidez. A 16 km/s, un gramo lleva tanta energía como un auto pequeño a unos 55 km/h.</p>`,
+  datos:() => `<h3>Datos y fuentes</h3>
+<h4>Qué es medido</h4><ul><li>Los cruces de Pioneer 11 (el primero), Voyager 2 y Cassini, los golpes de Voyager 2 y Cassini, y el grosor de las capas.</li><li>Las trayectorias de Pioneer 11 y las Voyager parten de vectores de JPL Horizons.</li></ul>
+<h4>Qué es calculado aquí</h4><ul><li>El camino, con la gravedad de Saturno y su achatamiento. Sin Titán ni las otras lunas.</li><li>El segundo cruce de Pioneer 11 (puede fallar unos 10 000 km) y los dos de Voyager 1.</li><li>El camino de Cassini, reconstruido.</li><li>El empujón de la gravedad: una fórmula sencilla, que da el orden de magnitud.</li></ul>
+<h4>Qué es dibujo</h4><ul><li>El polvo se ve mucho más grande, denso y lento que el real.</li><li>El anillo G está realzado: a simple vista casi no se ve.</li><li>El sonido está hecho aquí.</li></ul>
+<h4>Cifras que no coinciden</h4><p>Para Cassini, la prensa de 2004 dio un pico de 680 golpes por segundo y el estudio de 2006 da unos 1 200. Uso el estudio.</p>
+<h4>Fuentes</h4><ul class="src">
+<li><a href="https://space.physics.uiowa.edu/~dag/publications/2006_CharacteristicsOfDustParticlesDetectedNearSaturnsRingPlaneWithTheCassiniRPWS_PSS.pdf" target="_blank" rel="noopener">Wang y colegas (2006) · El polvo que golpeó a Cassini</a></li>
+<li><a href="https://sci.esa.int/web/cassini-huygens/34955-approach-and-arrival" target="_blank" rel="noopener">ESA · Llegada de Cassini, minuto a minuto</a></li>
+<li><a href="https://science.nasa.gov/missions/cassini/significant-event-report-for-week-ending-722004/" target="_blank" rel="noopener">NASA · Informe de la semana de la llegada (2004)</a></li>
+<li><a href="https://www.nbcnews.com/news/amp/wbna5426144" target="_blank" rel="noopener">NBC (2004) · 100 000 golpes en menos de 5 minutos</a></li>
+<li><a href="https://pds-rings.seti.org/voyager/reference/science_v2s/pws/pws.html" target="_blank" rel="noopener">Scarf y colegas (1982) · Voyager 2, ondas de plasma</a></li>
+<li><a href="https://pds-rings.seti.org/voyager/reference/science_v2s/pra/pra.html" target="_blank" rel="noopener">Warwick y colegas (1982) · Voyager 2, radio</a></li>
+<li><a href="https://gutenberg.org/cache/epub/55695/pg55695-images.html" target="_blank" rel="noopener">NASA · Pioneer Saturn Encounter (1979)</a></li>
+<li><a href="https://atmos.nmsu.edu/data_and_services/atmospheres_data/SATURN/logs/nasa-sp-446-Pioneer-First-to-Jupiter-Saturn-and-Beyond.pdf" target="_blank" rel="noopener">NASA SP‑446 · Pioneer</a></li>
+<li><a href="https://gutenberg.org/cache/epub/56205/pg56205-images.html" target="_blank" rel="noopener">NASA · Voyager 1 Encounters Saturn (1980)</a></li>
+<li><a href="https://www.csmonitor.com/1985/1217/dbob17.html" target="_blank" rel="noopener">CSM (1985)</a> y <a href="https://www.drewexmachina.com/2016/01/24/voyager-2-the-first-uranus-flyby/" target="_blank" rel="noopener">Drew Ex Machina (2016)</a> · La cámara atascada de la Voyager 2</li>
+<li>Mapa de Saturno y anillos: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0)</li></ul>`,
+};
+function renderTab(){ press('[data-tab]', 'tab', tab); $('body').innerHTML = TABS[tab](); $('body').scrollTop = 0; if (tab === 'anillos'){ $('cb').oninput = calc; calc(); } }
+
+resize();
+const h0 = location.hash.slice(1); setShip(SHIPS.some(s => s.id === h0) ? h0 : 'voyager2'); if (h0 === 'mapa') setView('mapa'); if (h0 === 'anillos'){ tab = 'anillos'; renderTab(); }
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (SHIPS.some(s => s.id === h)){ if (view === 'mapa') setView('paso'); setShip(h); } else if (h === 'mapa') setView('mapa'); });
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
