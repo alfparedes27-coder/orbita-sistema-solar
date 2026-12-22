@@ -1787,7 +1787,7 @@
    "titulo": "Museo de Carl Sagan",
    "resumen": "Biografía animada de Carl Sagan en 3D: 18 estaciones de 1934 a hoy, con Venus, Marte, la placa de las Pioneer, las Viking, el Disco de Oro, Cosmos y el punto azul pálido. Museo imaginario con datos reales y experimentos para tocar.",
    "mundo": "naves",
-   "tipo": "simulacion",
+   "tipo": "indice",
    "padre": "simulaciones/jpl",
    "palabras": [
     "simulaciones",
@@ -1802,6 +1802,50 @@
     "museo",
     "arecibo",
     "contacto"
+   ]
+  },
+  {
+   "id": "simulaciones/jpl/sagan/disco",
+   "ruta": "simulaciones/jpl/sagan/disco/",
+   "titulo": "Arma tu propio Disco de Oro",
+   "resumen": "Tienes 60 segundos de surco para contar quiénes somos. Elige imágenes, graba tu voz, imita la lluvia o una ballena, toca una melodía y manda tu disco a las estrellas. Luego lee qué entendería quien lo encuentre.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jpl/sagan",
+   "palabras": [
+    "simulaciones",
+    "jpl",
+    "sagan",
+    "disco",
+    "disco de oro",
+    "disco propio",
+    "grabar voz",
+    "dibujar",
+    "melodía",
+    "mensaje"
+   ]
+  },
+  {
+   "id": "simulaciones/jpl/sagan/taller",
+   "ruta": "simulaciones/jpl/sagan/taller/",
+   "titulo": "Taller para no dejarse engañar",
+   "resumen": "Cinco experimentos basados en «El mundo y sus demonios» de Carl Sagan: un dragón invisible, la cara de Marte, el adivino con suerte, el agua mágica y ocho afirmaciones para investigar. Se aprende a pedir pruebas, no a adivinar.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jpl/sagan",
+   "palabras": [
+    "simulaciones",
+    "jpl",
+    "sagan",
+    "taller",
+    "pensamiento crítico",
+    "engaño",
+    "pseudociencia",
+    "cara de marte",
+    "dragón",
+    "adivino",
+    "horóscopo",
+    "mundo y sus demonios"
    ]
   },
   {

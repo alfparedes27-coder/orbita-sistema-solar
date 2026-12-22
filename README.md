@@ -59,6 +59,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   y desafíos: encender el Aquarius, la «caja de correo», el encendido a mano y el pilotaje de Orión junto a su etapa).
 - `simulaciones/jpl/campus/`: el JPL en 3D con el motor de `sitio/` (`CFG.home.h` = altura del suelo en la vista general, para sitios que no están al nivel del mar).
   `simulaciones/jpl/index.html`: plano SVG hecho con los edificios de OpenStreetMap y diagramas. `simulaciones/jpl/sagan/`: museo imaginario de Carl Sagan, 18 estaciones (lista `E`: una estación = una entrada).
+  Sus salas `sagan/disco/` (arma tu disco, 60 s, todo queda en el navegador) y `sagan/taller/` (cinco experimentos de pensamiento crítico) comparten `sagan/salas.css`.
 - `simulaciones/jpl/`: visita al JPL de la NASA. `trajes/` es la sala de trajes espaciales: línea del tiempo en 3D con modelos
   procedurales (tela con relieve de hilos, metal, visores con transparencia real), qué es cada pieza, capas, datos y fuentes.
   Están 15 trajes: SK‑1, Mercury, Berkut, Gemini G4C, Apollo A7L, Yastreb, Krechet‑94, Sokol KV‑2, Orlan‑MKS, EMU, ACES, Feitian, SpaceX, Boeing «azul» y AxEMU.
