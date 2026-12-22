@@ -149,7 +149,6 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/asteroides/muestras/`: `#bennu` (fuerza constante de 8,7 N ajustada para hundirse ~49 cm en 6 s), `#ryugu`, `#canon` (cráter SCI con la gravedad real de Ryugu) y `#traje`.
 - `simulaciones/sol/orbiter/`: `#orbita` (el periodo sale de las fechas de los sobrevuelos de Venus de la ESA; la inclinación de 2028, ≈ 30°, está calculada), `#polo`, `#nave` y `#venus` (hipérbola a escala).
   Estas cuatro páginas usan `simulaciones/cometas/comun.js` y `comun.css`.
-- `simulaciones/jpl/trajes/`: dentro de las gafas de realidad virtual hay un número sobre cada pieza, un rayo en cada mano y un panel flotante con el texto y los botones (objeto `XR`). Probado con el emulador IWER, no con gafas reales.
 - `modelos/naves.js`: modelos 3D de las 15 naves y satélites del mapa principal (James Webb, Hubble, ISS, Tiangong, GPS, GOES-19,
   Voyager, Pioneer, New Horizons, Cassini con Huygens, Juno, Parker y Europa Clipper). Al enfocar uno, el punto se convierte en el modelo
   con un acercamiento continuo; se orienta como vuela de verdad y lo ilumina el Sol real. Enlace directo: `#ver=jwst`.
