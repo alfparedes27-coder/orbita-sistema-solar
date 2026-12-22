@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Dragonfly: un dron en Titán · Titán</title>
+<meta name="description" content="Dragonfly, el octocóptero nuclear de la NASA que saldrá en julio de 2028 y llegará a Titán en 2034. Por qué volar en Titán cuesta 40 veces menos energía que en la Tierra, cómo saltará entre las dunas de Shangri‑La y el cráter Selk, y dónde está, cerca del lugar donde bajó Huygens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffc94a; --acc-ink:#1d1405; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none;display:none}
+.lbl i{font-style:normal;color:#ffd68a;font-weight:500;font-size:10.5px;display:block}
+.pw{display:grid;grid-template-columns:70px 1fr 64px;gap:6px;align-items:center;font-size:12.5px;margin:4px 0}
+.pw .b{height:12px;border-radius:6px;background:#1a2030;overflow:hidden}.pw .b i{display:block;height:100%;border-radius:6px}
+.pw span:last-child{font-family:var(--f-data);font-size:12px;text-align:right}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=titan">← Titán</a>
+  <div class="title panel"><div class="kick">Titán · NASA, llegada en 2034</div><h1>Dragonfly, un dron en Titán</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="vuelo" aria-pressed="true">1 · El vuelo</button>
+    <button class="chip" data-v="fisica">2 · ¿Por qué volar ahí?</button>
+    <button class="chip" data-v="donde">3 · ¿Dónde?</button>
+    <button class="chip" data-v="mision">La misión</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl"><div class="rowx"><button class="chip" id="play">❚❚ Pausa</button><span class="t" id="hud" style="min-width:0">—</span></div><small>Vuelo ilustrativo: la forma del salto, la altura y la velocidad no son datos de la misión.</small></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">El vuelo</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id), D2R = Math.PI / 180;
+const G = { Tierra: [9.81, 1.225], Marte: [3.71, 0.020], 'Titán': [1.352, 5.26] };   // gravedad m/s², densidad del aire en el suelo kg/m³
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 6000);
+const controls = new OrbitControls(camera, cv); controls.enableDamping = true;
+
+// ---------- escena 1: dunas de Shangri‑La ----------
+const sTerr = new THREE.Scene(); sTerr.background = new THREE.Color(0xc98a3c); sTerr.fog = new THREE.FogExp2(0xc98a3c, .0022);
+sTerr.add(new THREE.HemisphereLight(0xf0c080, 0x3a2410, 1.1));
+const sunT = new THREE.DirectionalLight(0xffe0b0, .7); sunT.position.set(200, 300, 100); sTerr.add(sunT);
+// dunas lineales: crestas este–oeste de ~100 m cada ~2 km (escala reducida para que se vean)
+function duneH(x, z){ const ridge = Math.pow(Math.abs(Math.sin((z + 30 * Math.sin(x * .004)) * Math.PI / 220)), 3);
+  return 28 * ridge + 3 * Math.sin(x * .03 + z * .02) + 1.5 * Math.sin(x * .11 - z * .07); }
+{ const g = new THREE.PlaneGeometry(3000, 3000, 220, 220); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, duneH(p.getX(i), p.getZ(i))); g.computeVertexNormals();
+  const cols = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++){ const h = p.getY(i) / 30; cols.set([.22 + .12 * h, .15 + .08 * h, .09 + .04 * h], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  sTerr.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))); }
+// borde del cráter Selk en el horizonte (ilustrativo)
+{ const g = new THREE.TorusGeometry(1400, 60, 8, 96, Math.PI * .7); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 1 })); m.rotation.x = Math.PI / 2; m.position.set(0, -20, -1900); m.scale.z = .5; sTerr.add(m); }
+// el dron: cuerpo, generador nuclear atrás, 4 brazos con 2 hélices cada uno (8 en total), patines
+const drone = new THREE.Group(); sTerr.add(drone);
+const rotors = [];
+{ const white = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: .6, metalness: .2 }), dark = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: .5, metalness: .5 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, .9, 1.6), white); body.position.y = 1.3; drone.add(body);
+  const rtg = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .7, 16), dark); rtg.rotation.z = Math.PI / 2; rtg.position.set(-1.9, 1.35, 0); drone.add(rtg);
+  for (let i = 0; i < 8; i++){ const fin = new THREE.Mesh(new THREE.BoxGeometry(.6, .03, .03), dark); fin.rotation.x = i * Math.PI / 8; fin.position.copy(rtg.position); drone.add(fin); }
+  for (const [x, z] of [[1.6, 1.6], [1.6, -1.6], [-1.6, 1.6], [-1.6, -1.6]]){
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, Math.hypot(x, z) * .7), white); arm.position.set(x * .55, 1.75, z * .55); arm.lookAt(x * 2, 1.75, z * 2); drone.add(arm);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .5, 10), dark); hub.position.set(x, 1.9, z); drone.add(hub);
+    for (const dy of [.22, -.22]){ const r = new THREE.Group(); r.position.set(x, 1.9 + dy, z);
+      for (const k of [0, 1, 2]){ const b = new THREE.Mesh(new THREE.BoxGeometry(1.35, .025, .12), dark); b.rotation.y = k * 2 * Math.PI / 3; r.add(b); }
+      drone.add(r); rotors.push([r, dy > 0 ? 1 : -1]); } }
+  for (const z of [.7, -.7]){ const sk = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 8), dark); sk.rotation.z = Math.PI / 2; sk.position.set(0, .05, z); drone.add(sk);
+    for (const x of [1, -1]){ const leg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1, 6), dark); leg.position.set(x, .55, z); drone.add(leg); } }
+  const cam = new THREE.Mesh(new THREE.BoxGeometry(.25, .25, .25), dark); cam.position.set(1.7, 1.2, 0); drone.add(cam); }
+// trayectoria de un salto: despegue vertical, crucero, descenso (ilustrativo)
+const HOP = { dist: 900, alt: 90, T: 26 };
+function hopPos(u){ // u en [0,1]
+  const up = .18, dn = .82; let x, y;
+  if (u < up){ x = 0; y = HOP.alt * Math.sin(u / up * Math.PI / 2); }
+  else if (u < dn){ x = HOP.dist * (u - up) / (dn - up); y = HOP.alt; }
+  else { x = HOP.dist; y = HOP.alt * Math.cos((u - dn) / (1 - dn) * Math.PI / 2); }
+  return [x, y]; }
+const start = new THREE.Vector3(-450, 0, 40);
+
+// ---------- escena 2: Titán entero ----------
+const sGlobe = new THREE.Scene(); sGlobe.background = new THREE.Color(0x04060c);
+sGlobe.add(new THREE.AmbientLight(0xffffff, 1.2));
+const titan = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.MeshStandardMaterial({ color: 0xffd9a0, roughness: 1 }));
+new THREE.TextureLoader().load('../../tex/titan.webp', t => { t.colorSpace = THREE.SRGBColorSpace; titan.material.map = t; titan.material.needsUpdate = true; });
+sGlobe.add(titan);
+sGlobe.add(new THREE.Mesh(new THREE.SphereGeometry(1.04, 64, 32), new THREE.MeshBasicMaterial({ color: 0xe0a050, transparent: true, opacity: .12, side: THREE.BackSide })));
+// misma convención que la página de Huygens: textura desde −180°, longitud oeste → este
+function lonlat(latN, lonW){ const lonE = (360 - lonW) % 360, lam = (lonE > 180 ? lonE - 360 : lonE) * D2R, phi = latN * D2R, f = lam + Math.PI;
+  return new THREE.Vector3(-Math.cos(f) * Math.cos(phi), Math.sin(phi), Math.sin(f) * Math.cos(phi)); }
+const MARKS = [ ['Cráter Selk', 7, 199, 'destino de Dragonfly', 0xffc94a], ['Huygens', -10.573, 192.335, 'aterrizó aquí el 14 ene 2005', 0x7fd8ff] ];
+const lblDiv = $('labels');
+const MK = MARKS.map(([n, la, lo, d, c]) => { const v = lonlat(la, lo); const s = new THREE.Mesh(new THREE.SphereGeometry(.018, 12, 8), new THREE.MeshBasicMaterial({ color: c })); s.position.copy(v.clone().multiplyScalar(1.005)); titan.add(s);
+  const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = `${n}<i>${d}</i>`; lblDiv.appendChild(el); return { v, el }; });
+// Selk: anillo de 80 km (Titán mide 5 150 km de diámetro)
+{ const v = lonlat(7, 199), r = 40 / 2575; const ring = new THREE.Mesh(new THREE.RingGeometry(r * .8, r, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, side: THREE.DoubleSide }));
+  ring.position.copy(v.clone().multiplyScalar(1.003)); ring.lookAt(v.clone().multiplyScalar(2)); titan.add(ring); }
+
+// ---------- fichas ----------
+const pw = (n, x, col) => `<div class="pw"><span>${n}</span><div class="b"><i style="width:${Math.min(100, x / 2 * 100)}%;background:${col}"></i></div><span>${x < .1 ? x.toFixed(3).replace('.', ',') : x.toFixed(2).replace('.', ',')}×</span></div>`;
+const hov = k => { const [g, r] = G[k], [g0, r0] = G.Tierra; return Math.pow(g / g0, 1.5) * Math.sqrt(r0 / r); };
+const CARD = {
+  vuelo: ['El vuelo', `<h3>Un laboratorio que salta</h3><p>Dragonfly es un <b>octocóptero</b>: 8 hélices en 4 pares, una arriba de otra. Es del tamaño del rover Perseverance de Marte y lleva un laboratorio químico completo.</p>
+    <p>No vuela todo el tiempo: un <b>generador nuclear</b> (la pieza con aletas atrás) carga despacio una batería grande, y con esa batería vuela unos <b>30 minutos</b> cada par de días de Titán (un día de Titán dura casi 16 días de la Tierra). Aterriza, estudia el suelo, vuelve a cargar y salta al siguiente sitio.</p>
+    <p>Visitará <b>más de 20 lugares</b>: dunas, el suelo entre dunas y el cráter Selk, en una misión de <b>3,3 años</b>.</p>
+    <div class="note">Las dunas de Titán son de granos oscuros de compuestos orgánicos, no de arena de roca. Miden unos 100 m de alto; aquí están más bajas y juntas para que se vean. El dron está dibujado a partir de las ilustraciones de la NASA.</div>`],
+  fisica: ['¿Por qué volar ahí?', `<h3>El mejor lugar del sistema solar para volar</h3><p>Titán tiene <b>poca gravedad</b> (14 % de la de la Tierra) y un aire <b>4 veces más denso</b> que el nuestro. Las dos cosas ayudan: hay menos peso que sostener y más aire que empujar con las hélices.</p>
+    <p>La energía que necesita una hélice para mantener algo flotando crece con el peso y baja con la densidad del aire. Con la fórmula de las hélices (teoría del momento), el mismo dron necesitaría:</p>
+    ${pw('Tierra', 1, '#6fb2ff')}${pw('Marte', hov('Marte'), '#d0683f')}${pw('Titán', hov('Titán'), '#ffc94a')}
+    <p>En Titán, unas <b>${Math.round(1 / hov('Titán'))} veces menos</b> que en la Tierra. En Marte es al revés: el aire es tan delgado que el helicóptero Ingenuity necesitaba hélices enormes girando a unas 2 400 vueltas por minuto.</p>
+    <div class="kv"><span>Gravedad en Titán</span><b>1,35 m/s² (14 %)</b><span>Aire en el suelo</span><b>1,5 bar, ≈ 5,3 kg/m³ (4,3 veces la Tierra)</b><span>Temperatura</span><b>−179 °C (94 K)</b></div>
+    <p class="note">Cuenta: potencia ∝ (masa × g)<sup>1,5</sup> / √(densidad × área de las hélices). Con la misma masa y las mismas hélices, el número depende solo de g y de la densidad. Densidad de Titán calculada con 1,47 bar y 94 K de nitrógeno.</p>`],
+  donde: ['¿Dónde?', `<h3>Junto al cráter Selk</h3><p>Dragonfly bajará en el mar de dunas de <b>Shangri‑La</b>, justo al sur del <b>cráter Selk</b>, de 80 km de ancho. Ese cráter se formó por un impacto que derritió el hielo: por un tiempo hubo <b>agua líquida mezclada con compuestos orgánicos</b>, justo los ingredientes que interesan para entender cómo pudo empezar la vida.</p>
+    <p>Queda a unos <b>850 km</b> de donde se posó la sonda <b>Huygens</b> en 2005: en un mundo del tamaño de Titán, es casi al lado.</p><p>Gira el globo: es el mapa real de Titán hecho por la nave Cassini.</p>
+    <div class="kv"><span>Cráter Selk</span><b>≈ 7° N, 199° O · 80 km</b><span>Huygens</span><b>10,6° S, 192,3° O</b></div>`],
+  mision: ['La misión', `<h3>De Florida a Titán</h3><div class="kv"><span>Despegue</span><b>julio de 2028, Falcon Heavy, Florida</b><span>Llegada</span><b>2034</b><span>En Titán</span><b>3,3 años (plan básico)</b><span>Energía</span><b>generador de radioisótopos (MMRTG) + batería</b><span>Costo</span><b>3 350 millones de dólares</b><span>Construye</span><b>Laboratorio de Física Aplicada Johns Hopkins (APL)</b></div>
+    <p>La NASA la eligió en 2019 para salir en 2026. Por recortes de presupuesto y la pandemia se atrasó a julio de 2028; para no perder tiempo pagó un cohete más potente que acorta el viaje.</p>
+    <h4>Qué va a buscar</h4><p>Química «prebiótica»: los pasos que podrían llevar a la vida. También medirá el clima, buscará sismos con un sismómetro y analizará el suelo con un espectrómetro de masas.</p>
+    <p>Será la <b>segunda nave que vuele en otro mundo</b>, después del helicóptero Ingenuity en Marte (2021–2024).</p>`],
+};
+const COMMON = `<p class="src">Fuentes: <a href="https://science.nasa.gov/missions/dragonfly/nasas-dragonfly-rotorcraft-mission-to-saturns-moon-titan-confirmed/" target="_blank" rel="noopener">NASA · Dragonfly confirmada (2024)</a>; <a href="https://meetingorganizer.copernicus.org/EPSC-DPS2025/EPSC-DPS2025-209.html" target="_blank" rel="noopener">Barnes et al., EPSC‑DPS 2025</a>; <a href="https://meetingorganizer.copernicus.org/EPSC2024/EPSC2024-125.html" target="_blank" rel="noopener">Lorenz, EPSC 2024</a>; <a href="https://www.astronomy.com/space-exploration/nasa-gives-ok-to-build-drone-that-will-fly-on-saturns-moon-titan/" target="_blank" rel="noopener">Astronomy · Falcon Heavy</a>. Mapa de Titán: Cassini (NASA/JPL).</p>`;
+let view = 'vuelo', playing = true, tH = 0;
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v);
+  $('ckick').textContent = CARD[v][0]; $('body').innerHTML = CARD[v][1] + COMMON; $('ctl').hidden = v !== 'vuelo';
+  const globe = v === 'donde';
+  if (globe){ controls.target.set(0, 0, 0); camera.position.copy(lonlat(5, 190).multiplyScalar(3.2)); camera.near = .01; camera.far = 100; controls.minDistance = 1.3; controls.maxDistance = 8; }
+  else { camera.near = .1; camera.far = 6000; controls.minDistance = 4; controls.maxDistance = 400; camera.position.set(start.x - 18, 14, start.z + 26); controls.target.set(start.x, 4, start.z); }
+  camera.updateProjectionMatrix(); MK.forEach(m => m.el.style.display = 'none'); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Seguir'; };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .22, w, h); camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let last = performance.now(); const prev = new THREE.Vector3(), tmp = new THREE.Vector3();
+function loop(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (view === 'donde'){ titan.rotation.y += dt * .03; controls.update(); renderer.render(sGlobe, camera);
+    const w = innerWidth, h = innerHeight, cd = camera.position.clone().normalize();
+    for (const m of MK){ const p = m.v.clone().applyMatrix4(titan.matrixWorld); if (p.clone().normalize().dot(cd) < .2){ m.el.style.display = 'none'; continue; } tmp.copy(p).project(camera); m.el.style.display = 'block'; m.el.style.transform = `translate(${(tmp.x + 1) / 2 * w + 8}px,${(1 - tmp.y) / 2 * h - 10}px)`; }
+  } else {
+    if (playing) tH += dt;
+    const cyc = HOP.T + 6, u = Math.min(1, Math.max(0, ((tH % cyc) - 3) / HOP.T)), leg = Math.floor(tH / cyc);
+    const [dx, y] = hopPos(u), dir = leg % 2 ? -1 : 1, x0 = start.x + (leg % 2 ? HOP.dist : 0);
+    const gx = x0 + dir * dx, gz = start.z, gy = duneH(gx, gz);
+    prev.copy(drone.position); drone.position.set(gx, Math.max(gy, gy + y), gz); drone.rotation.y = dir > 0 ? 0 : Math.PI;
+    const flying = u > 0 && u < 1; drone.rotation.z = flying && u > .18 && u < .82 ? -.12 : 0;
+    for (const [r, s] of rotors) r.rotation.y += s * (flying ? 40 : 0) * dt;
+    // la cámara sigue al dron
+    const d = drone.position.clone().sub(prev); camera.position.add(d); controls.target.add(d);
+    $('hud').textContent = !flying ? 'En tierra: cargando la batería y estudiando el suelo' : u < .18 ? 'Despegue vertical' : u < .82 ? 'Vuelo hacia el siguiente sitio' : 'Descenso y aterrizaje';
+    controls.update(); renderer.render(sTerr, camera); }
+  requestAnimationFrame(loop);
+}
+{ const h = location.hash.slice(1); if (CARD[h]) view = h; }
+drone.position.set(start.x, duneH(start.x, start.z), start.z);
+setView(view); requestAnimationFrame(loop);
+window.dragonfly = { setView };
+</script>
+</body>
+</html>

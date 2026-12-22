@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La Gran Mancha Roja se encoge · Júpiter</title>
+<meta name="description" content="La tormenta más grande del sistema solar medía unos 41 000 km a fines del siglo XIX y hoy unos 14 000 km. Su tamaño año por año comparado con la Tierra, sus vientos girando entre dos corrientes y qué tan profunda es según la nave Juno.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ff9a6a; --acc-ink:#1d0a03; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+.ctl .ticks{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.ctl .ticks .chip{padding:3px 7px;font-size:11.5px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=jupiter">← Júpiter</a>
+  <div class="title panel"><div class="kick">Júpiter · la Gran Mancha Roja</div><h1>La tormenta que se encoge</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="tamano" aria-pressed="true">1 · Su tamaño</button>
+    <button class="chip" data-v="viento">2 · Sus vientos</button>
+    <button class="chip" data-v="profundidad">3 · Qué tan profunda</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx"><button class="chip" id="play">▶ Reproducir</button><input type="range" id="slider" min="1880" max="2024" step="0.25" value="1979"><span class="t" id="yl">1979</span></div>
+  <div class="ticks" id="ticks"></div>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">Su tamaño</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const EARTH = 12742;
+// largo (este–oeste) y alto (norte–sur) en km; null = alto no publicado en esa fuente
+const DATA = [
+  { y: 1880, L: 41000, H: null, src: 'estimación histórica (NASA)' },
+  { y: 1979, L: 23300, H: null, src: 'Voyager 1 y 2' },
+  { y: 1995, L: 20950, H: null, src: 'Hubble' },
+  { y: 2009, L: 17910, H: null, src: 'Hubble' },
+  { y: 2014, L: 16500, H: 12900, src: 'Hubble' },
+  { y: 2017, L: 16000, H: null, src: 'Juno' },
+  { y: 2024, L: 13600, H: 9900, src: 'Hubble (promedio dic 2023 – mar 2024)' },
+];
+function sizeAt(y){
+  let i = DATA.findIndex(d => d.y >= y); if (i <= 0) i = 1; if (y >= 2024) i = DATA.length - 1;
+  const a = DATA[i - 1], b = DATA[i], f = Math.max(0, Math.min(1, (y - a.y) / (b.y - a.y)));
+  const L = a.L + (b.L - a.L) * f;
+  // alto: medido en 2014 y 2024; antes de 2014 se supone ~13 000 km (aproximado)
+  const H = y <= 2014 ? 13000 - 100 * Math.max(0, (y - 2000) / 14) : 12900 + (9900 - 12900) * (y - 2014) / 10;
+  return { L, H: Math.min(H, L) };
+}
+let view = 'tamano', year = 1979, playing = false;
+const fmt = x => Math.round(x).toLocaleString('es-EC').replace(/\./g, ' ');
+const earthImg = new Image(); earthImg.src = '../../tex/tierra-dia.webp';
+
+// ---------- lienzo ----------
+const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0;
+function size(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+function box(){ const wide = W > 900, right = wide ? 452 : 16, top = document.querySelector('.top').getBoundingClientRect().bottom + 14;
+  const bot = $('ctl').hidden ? (wide ? H - 16 : $('card').getBoundingClientRect().top - 10) : $('ctl').getBoundingClientRect().top - 10; return { x0: 16, x1: W - right, y0: top, y1: bot }; }
+// fondo de bandas de Júpiter (dibujo)
+function bands(B, scroll){
+  const cols = ['#c9a77f', '#e8d6b6', '#b98b62', '#efe2c8', '#a87754', '#e4cfaa', '#c49a6c'];
+  const hh = (B.y1 - B.y0) / cols.length;
+  cols.forEach((c, i) => { cx.fillStyle = c; cx.fillRect(B.x0, B.y0 + i * hh, B.x1 - B.x0, hh + 1); });
+  cx.globalAlpha = .18; cx.strokeStyle = '#6b4a2e'; cx.lineWidth = 1;
+  for (let k = 0; k < 60; k++){ const y = B.y0 + (k * 37 % 997) / 997 * (B.y1 - B.y0), off = (k % 2 ? 1 : -1) * scroll * (20 + k % 7 * 6);
+    cx.beginPath(); for (let x = B.x0; x <= B.x1; x += 12){ const yy = y + 3 * Math.sin((x + off) * .02 + k); x === B.x0 ? cx.moveTo(x, yy) : cx.lineTo(x, yy); } cx.stroke(); }
+  cx.globalAlpha = 1;
+}
+function spot(Cx, Cy, a, b, rot){
+  const g = cx.createRadialGradient(0, 0, 0, 0, 0, a);
+  g.addColorStop(0, '#d8774a'); g.addColorStop(.45, '#c4552f'); g.addColorStop(.8, '#b5532e'); g.addColorStop(1, 'rgba(200,120,80,0)');
+  cx.save(); cx.translate(Cx, Cy); cx.scale(1, b / a); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, a * 1.08, 0, 7); cx.fill();
+  cx.strokeStyle = 'rgba(255,215,180,.35)'; cx.lineWidth = 1.2 * a / b;
+  for (let k = 1; k < 7; k++){ cx.beginPath(); cx.arc(0, 0, a * k / 7, rot + k, rot + k + 4.2); cx.stroke(); }
+  cx.restore();
+}
+function drawTamano(B, t){
+  const s = sizeAt(year), Cx = (B.x0 + B.x1) / 2, chartH = (B.y1 - B.y0) > 330 ? Math.min(170, (B.y1 - B.y0) * .34) : 0, Cy = B.y0 + (B.y1 - B.y0 - chartH) / 2;
+  const k = Math.min((B.x1 - B.x0) * .9 / 41000, (B.y1 - B.y0 - chartH - 40) / 14000);
+  bands({ x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1 - chartH - 8 }, t);
+  spot(Cx, Cy, s.L / 2 * k, s.H / 2 * k, t * .3);
+  // la Tierra a escala, encima
+  const R = EARTH / 2 * k;
+  cx.save(); cx.globalAlpha = .55; cx.beginPath(); cx.arc(Cx, Cy, R, 0, 7); cx.clip();
+  if (earthImg.complete && earthImg.naturalWidth) cx.drawImage(earthImg, Cx - R * 2.2, Cy - R, R * 4, R * 2); else { cx.fillStyle = '#2d6db5'; cx.fill(); }
+  cx.restore(); cx.strokeStyle = 'rgba(255,255,255,.8)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(Cx, Cy, R, 0, 7); cx.stroke();
+  // cota del largo
+  const yA = Cy + s.H / 2 * k + 16; cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(Cx - s.L / 2 * k, yA); cx.lineTo(Cx + s.L / 2 * k, yA); cx.stroke();
+  cx.fillStyle = '#fff'; cx.font = '600 13px Jost, sans-serif'; cx.textAlign = 'center'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(40,20,10,.8)';
+  const txt = `${fmt(s.L)} km · caben ${(s.L / EARTH).toFixed(1).replace('.', ',')} Tierras de lado a lado`; cx.strokeText(txt, Cx, yA + 18); cx.fillText(txt, Cx, yA + 18);
+  cx.strokeText('Tierra', Cx, Cy + 4); cx.fillText('Tierra', Cx, Cy + 4);
+  if (!chartH) return;
+  // gráfica del largo por año
+  const gx0 = B.x0 + 46, gx1 = B.x1 - 14, gy0 = B.y1 - chartH + 14, gy1 = B.y1 - 20, X = y => gx0 + (gx1 - gx0) * (y - 1880) / 144, Y = L => gy1 - (gy1 - gy0) * L / 45000;
+  cx.fillStyle = 'rgba(4,6,12,.85)'; cx.fillRect(B.x0, B.y1 - chartH - 4, B.x1 - B.x0, chartH + 4);
+  cx.font = '10.5px "IBM Plex Mono", monospace'; cx.fillStyle = '#646b82'; cx.textAlign = 'right'; cx.strokeStyle = 'rgba(255,255,255,.07)';
+  for (const L of [0, 20000, 40000]){ cx.beginPath(); cx.moveTo(gx0, Y(L)); cx.lineTo(gx1, Y(L)); cx.stroke(); cx.fillText(L / 1000 + ' mil', gx0 - 6, Y(L) + 3); }
+  cx.textAlign = 'center'; for (const y of [1880, 1900, 1920, 1940, 1960, 1980, 2000, 2020]) cx.fillText(y, X(y), gy1 + 14);
+  cx.strokeStyle = 'rgba(232,140,90,.6)'; cx.setLineDash([4, 4]); cx.beginPath(); DATA.forEach((d, i) => i ? cx.lineTo(X(d.y), Y(d.L)) : cx.moveTo(X(d.y), Y(d.L))); cx.stroke(); cx.setLineDash([]);
+  cx.strokeStyle = 'rgba(111,178,255,.6)'; cx.beginPath(); cx.moveTo(gx0, Y(EARTH)); cx.lineTo(gx1, Y(EARTH)); cx.stroke(); cx.fillStyle = '#6fb2ff'; cx.textAlign = 'left'; cx.fillText('ancho de la Tierra', gx0 + 4, Y(EARTH) - 4);
+  for (const d of DATA){ cx.fillStyle = '#ffb08a'; cx.beginPath(); cx.arc(X(d.y), Y(d.L), 3.5, 0, 7); cx.fill(); }
+  cx.strokeStyle = '#fff'; cx.beginPath(); cx.moveTo(X(year), gy0 - 4); cx.lineTo(X(year), gy1); cx.stroke();
+  cx.fillStyle = '#ecebf2'; cx.font = '600 12px Jost, sans-serif'; cx.textAlign = 'left'; cx.fillText('Largo de la mancha (km)', gx0, gy0 - 2);
+}
+// partículas para los vientos
+const P = Array.from({ length: 900 }, (_, i) => ({ s: Math.sqrt(Math.random()) * 1.0, th: Math.random() * 6.283, out: i < 300, x: Math.random(), y: Math.random() }));
+function vSpot(s){ return s < .85 ? Math.pow(s / .85, 3) : Math.max(0, 1 - (s - .85) / .2); }   // calma al centro, máximo en el borde
+function drawViento(B, dt){
+  bands(B, 0);
+  const Cx = (B.x0 + B.x1) / 2, Cy = (B.y0 + B.y1) / 2, a = Math.min((B.x1 - B.x0) * .3, (B.y1 - B.y0) * .42), b = a * .72;
+  spot(Cx, Cy, a, b, 0);
+  const lap = 8;   // un giro del borde en 8 s (en Júpiter, 4 a 6 días)
+  cx.fillStyle = 'rgba(255,250,235,.9)';
+  for (const p of P){
+    if (p.out){ // corrientes: hacia el oeste arriba, hacia el este abajo
+      const yy = B.y0 + p.y * (B.y1 - B.y0), d = (yy - Cy) / (b * 1.6), u = Math.sign(d) * Math.min(1, Math.abs(d)) * .12;
+      p.x += u * dt; if (p.x > 1) p.x -= 1; if (p.x < 0) p.x += 1;
+      const xx = B.x0 + p.x * (B.x1 - B.x0); if (((xx - Cx) / a) ** 2 + ((yy - Cy) / b) ** 2 < 1.15) continue;
+      cx.fillRect(xx, yy, 1.6, 1.6);
+    } else { p.th += 2 * Math.PI / lap * vSpot(p.s) / Math.max(.2, p.s) * .85 * dt;
+      cx.fillRect(Cx + a * p.s * Math.cos(p.th), Cy - b * p.s * Math.sin(p.th), 1.8, 1.8); }
+  }
+  cx.font = '600 12.5px Jost, sans-serif'; cx.textAlign = 'center'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(40,20,10,.85)'; cx.fillStyle = '#fff';
+  const lab = (t, x, y) => { cx.strokeText(t, x, y); cx.fillText(t, x, y); };
+  lab('← corriente hacia el oeste', Cx, Cy - b - 26); lab('corriente hacia el este →', Cx, Cy + b + 34); lab('centro casi quieto', Cx, Cy + 4);
+  lab('borde: hasta ~640 km/h', Cx + a * .62, Cy - b * .82);
+  cx.font = '11px "IBM Plex Sans", sans-serif'; lab('Norte arriba. Movimiento acelerado: un giro del borde dura 4 a 6 días.', Cx, B.y1 - 8);
+}
+function drawProf(B){
+  const Cx = (B.x0 + B.x1) / 2, w = (B.x1 - B.x0) * .9, k = w / 16000, y0 = B.y0 + (B.y1 - B.y0) * .3;
+  // corte a escala: 16 000 km de ancho, hasta 500 km de profundidad
+  const g = cx.createLinearGradient(0, y0 - 40, 0, B.y1); g.addColorStop(0, '#3a2a1e'); g.addColorStop(1, '#0c0a10'); cx.fillStyle = g; cx.fillRect(B.x0, y0, B.x1 - B.x0, B.y1 - y0);
+  cx.fillStyle = '#e8d6b6'; cx.fillRect(B.x0, y0 - 6, B.x1 - B.x0, 6);
+  const d300 = 300 * k, d500 = 500 * k, d240 = 240 * k;
+  cx.fillStyle = '#c4552f'; cx.beginPath(); cx.ellipse(Cx, y0, w / 2, d300, 0, 0, Math.PI); cx.fill();
+  cx.strokeStyle = 'rgba(255,180,140,.8)'; cx.setLineDash([5, 4]); cx.beginPath(); cx.ellipse(Cx, y0, w / 2, d500, 0, 0, Math.PI); cx.stroke(); cx.setLineDash([]);
+  // escala de profundidad aumentada al lado
+  const zx = B.x0 + 30, zk = Math.min(.5, (B.y1 - y0 - 40) / 520);
+  cx.fillStyle = '#ecebf2'; cx.font = '600 12.5px Jost, sans-serif'; cx.textAlign = 'center';
+  cx.fillText('Corte a escala real: 16 000 km de ancho', Cx, y0 - 18);
+  cx.font = '12px "IBM Plex Sans", sans-serif'; cx.fillStyle = '#ffb08a'; cx.fillText('≈ 300 km de profundo (línea punteada: 500 km, el máximo)', Cx, y0 + d500 + 22);
+  // aumento ×20 de la profundidad
+  const ay = y0 + d500 + 60, ah = B.y1 - ay - 20; if (ah > 60){
+    const kk = Math.min(ah / 520, w / 16000 * 20);
+    cx.fillStyle = '#ecebf2'; cx.font = '600 12.5px Jost, sans-serif'; cx.fillText(`La misma tormenta con la profundidad ×${Math.round(kk / k)}`, Cx, ay - 6);
+    cx.fillStyle = '#e8d6b6'; cx.fillRect(Cx - w / 2, ay, w, 3);
+    cx.fillStyle = '#c4552f'; cx.beginPath(); cx.ellipse(Cx, ay + 3, w / 2, 300 * kk, 0, 0, Math.PI); cx.fill();
+    cx.strokeStyle = 'rgba(255,180,140,.8)'; cx.setLineDash([5, 4]); cx.beginPath(); cx.ellipse(Cx, ay + 3, w / 2, 500 * kk, 0, 0, Math.PI); cx.stroke(); cx.setLineDash([]);
+    const mark = (km, txt, col) => { const y = ay + 3 + km * kk; cx.strokeStyle = col; cx.beginPath(); cx.moveTo(Cx - w / 2, y); cx.lineTo(Cx - w / 2 + 70, y); cx.stroke(); cx.fillStyle = col; cx.textAlign = 'left'; cx.font = '11px "IBM Plex Sans", sans-serif'; cx.fillText(txt, Cx - w / 2 + 74, y + 4); };
+    mark(11, '11 km: lo más hondo del océano de la Tierra', '#6fb2ff'); mark(240, '240 km: hasta donde vio el radiómetro de Juno', '#7ee2a8'); mark(400, '400 km: la altura de la Estación Espacial', '#ecebf2');
+  }
+}
+let last = performance.now(), tt = 0;
+function frame(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now; tt += dt;
+  if (playing && view === 'tamano'){ year = Math.min(2024, year + dt * 12); $('slider').value = year; if (year >= 2024){ playing = false; $('play').textContent = '▶ Reproducir'; } live(); }
+  cx.clearRect(0, 0, W, H); cx.lineJoin = 'round'; const B = box();
+  cx.save(); cx.beginPath(); cx.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); cx.clip();
+  if (view === 'tamano') drawTamano(B, tt); else if (view === 'viento') drawViento(B, dt); else drawProf(B);
+  cx.restore();
+  $('yl').textContent = Math.floor(year);
+  requestAnimationFrame(frame);
+}
+// ---------- fichas ----------
+const CARD = {
+  tamano: ['Su tamaño', () => `<h3>Antes cabían 3 Tierras; hoy, una</h3><p style="color:var(--dim);font-size:12px">La Tierra se dibuja transparente encima, a la misma escala.</p><p>La Gran Mancha Roja es un remolino gigante en Júpiter, más grande que la Tierra. Se observa con seguridad desde <b>1831</b> y lleva más de un siglo <b>encogiéndose</b>: a fines del siglo XIX medía unos <b>41 000 km</b> de largo; hoy, unos <b>14 000 km</b>.</p><div class="live" id="live"></div>
+    <table style="width:100%;font-size:12px;border-collapse:collapse">${DATA.map(d => `<tr><td style="padding:3px 10px 3px 0;font-family:var(--f-data)">${d.y}</td><td style="font-family:var(--f-data);padding-right:10px;white-space:nowrap">${fmt(d.L)} km</td><td style="color:var(--dim)">${d.src}</td></tr>`).join('')}</table>
+    <p>Mientras se achica también se vuelve <b>más redonda</b> y, según el Hubble, <b>más alta</b>. Nadie sabe si se estabilizará o si desaparecerá.</p>
+    <h4>Late cada 90 días</h4><p>En 2023–2024 el Hubble la siguió durante 90 días: su largo cambió entre <b>12 900 y 14 200 km</b>, como una pelota antiestrés que se aprieta y se suelta. La causa todavía no se conoce.</p>
+    <div class="note">Los números vienen de fuentes distintas que no miden igual el borde, así que se comparan solo de forma aproximada. El alto norte–sur solo está publicado para 2014 (12 900 km) y 2024 (~9 900 km); antes de 2014 se dibuja con 13 000 km.</div>`],
+  viento: ['Sus vientos', () => `<h3>Un remolino entre dos corrientes</h3><p>La mancha está a unos <b>22° al sur</b> del ecuador de Júpiter, atrapada entre dos corrientes de viento que van en sentidos opuestos: arriba sopla hacia el oeste y abajo hacia el este. Entre las dos la hacen girar, como una bolita entre dos manos.</p>
+    <p>Gira en sentido contrario a las agujas del reloj (es un <b>anticiclón</b>, una zona de presión alta). En su borde el viento llega a unos <b>640 km/h</b>, el doble que el huracán más fuerte de la Tierra, pero en el centro el aire casi no se mueve.</p>
+    <div class="kv"><span>Latitud</span><b>≈ 22° sur</b><span>Un giro del borde</span><b>4 a 6 días</b><span>Viento del borde</span><b>hasta ≈ 640 km/h (Hubble, 2020)</b><span>Sentido</span><b>antihorario (anticiclón)</b></div>
+    <p>Las tormentas de la Tierra se apagan al pasar sobre tierra firme; Júpiter no tiene suelo, y la mancha además se alimenta de remolinos más pequeños que choca y absorbe.</p>
+    <div class="note">El movimiento de las partículas es un dibujo para mostrar la forma del giro; las velocidades no están a escala.</div>`],
+  profundidad: ['Qué tan profunda', () => `<h3>Ancha como dos Tierras, delgada como una tortilla</h3><p>En 2019 la nave <b>Juno</b> pasó justo encima de la mancha y midió cómo su masa tiraba de la nave. Así se supo que la tormenta llega a unos <b>300 km de profundidad</b> (y nunca más de 500 km). El radiómetro de microondas de Juno ya había visto que baja por lo menos 240 km.</p>
+    <p>Es muchísimo comparado con las tormentas de la Tierra, que no pasan de unos 15 a 20 km de alto. Pero comparada con su ancho es <b>muy plana</b>: como una moneda de 16 cm de ancho y 3 mm de grueso.</p>
+    <div class="kv"><span>Profundidad</span><b>≈ 300 ± 100 km (gravedad, Juno)</b><span>Máximo</span><b>500 km</b><span>Visto por el radiómetro</span><b>al menos 240 km</b></div>`],
+};
+const COMMON = `<p class="src">Fuentes: <a href="https://science.nasa.gov/missions/hubble/nasas-hubble-shows-jupiters-great-red-spot-is-smaller-than-ever-measured" target="_blank" rel="noopener">NASA · La Gran Mancha Roja, más pequeña que nunca (2014)</a>; <a href="https://science.nasa.gov/missions/hubble-space-telescope/jupiters-great-red-spot-getting-taller-as-it-shrinks-nasa-team-finds/" target="_blank" rel="noopener">NASA · Más alta mientras se encoge</a>; <a href="https://science.nasa.gov/missions/hubble/nasas-hubble-watches-jupiters-great-red-spot-behave-like-a-stress-ball/" target="_blank" rel="noopener">NASA · Hubble y la oscilación de 90 días</a> (Simon et al. 2024, Planetary Science Journal); <a href="https://www.jpl.nasa.gov/images/pia23436-a-storm-of-change/" target="_blank" rel="noopener">JPL · Juno, 16 000 km</a>; <a href="https://ui.adsabs.harvard.edu/abs/2021Sci...374..964P/abstract" target="_blank" rel="noopener">Parisi et al. 2021 (Science): profundidad</a>.</p>`;
+function live(){ const el = $('live'); if (!el) return; const s = sizeAt(year);
+  el.innerHTML = `Año ${Math.floor(year)} · largo ≈ <b>${fmt(s.L)} km</b> · ${(s.L / EARTH).toFixed(1).replace('.', ',')} veces el ancho de la Tierra`; }
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v);
+  $('ctl').hidden = v !== 'tamano'; $('ckick').textContent = CARD[v][0]; $('body').innerHTML = CARD[v][1]() + COMMON; live(); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('slider').oninput = e => { year = +e.target.value; playing = false; $('play').textContent = '▶ Reproducir'; live(); };
+$('play').onclick = () => { playing = !playing; if (playing && year >= 2024) year = 1880; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+$('ticks').innerHTML = DATA.map(d => `<button class="chip" data-y="${d.y}">${d.y}</button>`).join('');
+$('ticks').onclick = e => { const b = e.target.closest('[data-y]'); if (b){ year = +b.dataset.y; $('slider').value = year; playing = false; $('play').textContent = '▶ Reproducir'; live(); } };
+addEventListener('resize', size); size();
+{ const h = location.hash.slice(1); if (CARD[h]) view = h; else if (/^\d{4}$/.test(h)) { year = +h; $('slider').value = year; } }
+setView(view); requestAnimationFrame(frame);
+window.mancha = { setView, sizeAt };
+</script>
+</body>
+</html>

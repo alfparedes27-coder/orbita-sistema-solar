@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Magellan: el radar que vio el suelo de Venus · Venus</title>
+<meta name="description" content="La nave Magellan (1990–1994) mapeó con radar el 98 % de la superficie de Venus a través de las nubes. Su órbita real de 294 × 8 540 km, cómo pintaba franjas de 20 km mientras Venus giraba debajo, los tres ciclos de mapeo, el primer aerofrenado de la historia y su caída en 1994.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffb366; --acc-ink:#1d1005; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+.lbl{position:fixed;left:0;top:0;font:600 11px var(--f-display);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none;display:none}
+.lbl i{font-style:normal;color:#ffd9a8;font-weight:500;font-size:10px;display:block}
+.tog{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.bar{height:7px;border-radius:4px;background:#1a2030;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=venus">← Venus</a>
+  <div class="title panel"><div class="kick">Venus · Magellan 1990–1994</div><h1>El radar que vio el suelo de Venus</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="mapeo" aria-pressed="true">1 · Mapear con radar</button>
+    <button class="chip" data-v="orbita">2 · La órbita</button>
+    <button class="chip" data-v="frenado">3 · Aerofrenado</button>
+    <button class="chip" data-v="lugares">4 · Lo que encontró</button>
+    <button class="chip" data-v="nave">La nave</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx"><button class="chip" id="play">▶ Reproducir</button><input type="range" id="slider" min="0" max="730" step="0.5" value="0"><span class="t" id="tl">—</span></div>
+  <div class="tog"><button class="chip" id="tClouds" aria-pressed="false">Nubes</button><button class="chip" id="tLabels" aria-pressed="true">Nombres</button><small id="sub"></small></div>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick">Mapear con radar</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const $ = id => document.getElementById(id), D2R = Math.PI / 180;
+const RV = 6051.8, ROT = 243.0185;                    // radio (km) y día sideral de Venus (días, retrógrado)
+const PERI = 294, APO = 8540, PER_H = 3.25, INC = 85.5, PERI_LAT = 10;   // NASA NSSDCA
+const T0 = Date.UTC(1990, 8, 15);                      // inicio del ciclo 1
+const fmtDate = t => new Date(T0 + t * 864e5).toLocaleDateString('es-EC', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+
+// ---------- mapa real de Magellan (NASA 3D Resources), equirectangular, 0° de longitud al centro ----------
+const MW = 2048, MH = 1024;
+const SRC = document.createElement('canvas'); SRC.width = MW; SRC.height = MH;
+{ const img = new Image(); img.onload = () => { SRC.getContext('2d').drawImage(img, 0, 0, MW, MH); const k = painted; resetMap(); for (let i = 0; i < k; i++) paintOrbit(i); painted = k; tex.needsUpdate = true; }; img.src = '../../tex/venus-magellan.webp'; }
+
+const map = document.createElement('canvas'); map.width = MW; map.height = MH; const mg = map.getContext('2d');
+
+// ---------- modelo de cobertura (aproximado; los % por ciclo son de la NASA) ----------
+// cada órbita pinta una franja norte–sur bajo el plano de la órbita; Venus gira debajo 360° en 243 días
+const ORB_PER_DAY = 24 / PER_H;
+const CYC = [
+  { a: 0,   b: 243, n: 'Ciclo 1 · radar mirando al este', lat: [90, -75], gaps: [[29, 65]], pct: [0, 83.7] },
+  { a: 243, b: 486, n: 'Ciclo 2 · radar mirando al oeste', lat: [40, -90], gaps: [[363, 428]], pct: [83.7, 96] },
+  { a: 486, b: 729, n: 'Ciclo 3 · imágenes para ver en 3D', lat: [90, 55], only: [[515, 551]], pct: [96, 98] },
+];
+const uAt = t => (((0.5 - (-(2 * Math.PI) * t / ROT) / (2 * Math.PI)) % 1) + 1) % 1;   // columna de la textura bajo el plano de la órbita
+let painted = 0;    // número de órbitas ya pintadas
+function stripsUpTo(t){ return Math.floor(t * ORB_PER_DAY); }
+function paintOrbit(k){
+  const t = k / ORB_PER_DAY, C = CYC.find(c => t >= c.a && t < c.b); if (!C) return;
+  if (C.gaps && C.gaps.some(([a, b]) => t >= a && t < b)) return;
+  if (C.only && !C.only.some(([a, b]) => t >= a && t < b)) return;
+  const x = uAt(t) * MW, y0 = (90 - C.lat[0]) / 180 * MH, y1 = (90 - C.lat[1]) / 180 * MH;
+  const xx = Math.floor(x) - 1, w = 3;
+  mg.drawImage(SRC, xx, y0, w, y1 - y0, xx, y0, w, y1 - y0);
+  if (xx < 0) mg.drawImage(SRC, MW + xx, y0, w, y1 - y0, MW + xx, y0, w, y1 - y0);
+}
+function resetMap(){ mg.fillStyle = '#17120d'; mg.fillRect(0, 0, MW, MH); painted = 0; }
+function paintTo(t){ const n = stripsUpTo(Math.min(t, 729)); if (n < painted) resetMap(); for (let k = painted; k < n; k++) paintOrbit(k); if (n !== painted){ painted = n; tex.needsUpdate = true; } }
+function pctAt(t){ const C = CYC.find(c => t >= c.a && t < c.b) || CYC[2]; const f = Math.min(1, Math.max(0, (t - C.a) / (C.b - C.a))); return C.pct[0] + (C.pct[1] - C.pct[0]) * f; }
+
+// ---------- escena ----------
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .01, 200);
+camera.position.set(1.2, 1.1, 4.6);
+const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.minDistance = 1.3; controls.maxDistance = 14;
+scene.add(new THREE.AmbientLight(0xffffff, .55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 2, 4); scene.add(sun);
+{ const n = 1500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++){ const v = new THREE.Vector3().randomDirection().multiplyScalar(80); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaab0c8, size: .12 }))); }
+const tex = new THREE.CanvasTexture(map); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+const venus = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: .95 }));
+scene.add(venus);
+const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 48), new THREE.MeshStandardMaterial({ transparent: true, opacity: .92, roughness: 1, depthWrite: false }));
+new THREE.TextureLoader().load('../../tex/venus.webp', t => { t.colorSpace = THREE.SRGBColorSpace; clouds.material.map = t; clouds.material.needsUpdate = true; });
+clouds.visible = false; scene.add(clouds);
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(1 + 250 / RV, 64, 32), new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: .07, depthWrite: false }));
+scene.add(atmo);
+
+// órbita: plano casi polar; el punto más cercano (periapsis) a ~10° N
+const orbitGroup = new THREE.Group(); scene.add(orbitGroup);
+orbitGroup.rotation.x = (90 - INC) * D2R;
+function orbitEl(peri, apo){ const rp = (RV + peri) / RV, ra = (RV + apo) / RV, a = (rp + ra) / 2, e = (ra - rp) / (ra + rp); return { a, e, rp, ra }; }
+function orbitPos(el, M){ let E = M; for (let i = 0; i < 8; i++) E -= (E - el.e * Math.sin(E) - M) / (1 - el.e * Math.cos(E));
+  const nu = 2 * Math.atan2(Math.sqrt(1 + el.e) * Math.sin(E / 2), Math.sqrt(1 - el.e) * Math.cos(E / 2)), r = el.a * (1 - el.e * Math.cos(E));
+  const ang = PERI_LAT * D2R + nu; return new THREE.Vector3(r * Math.cos(ang), r * Math.sin(ang), 0); }
+const orbitMat = new THREE.LineBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .75 });
+let orbitLine = null;
+function setOrbit(peri, apo){ const el = orbitEl(peri, apo), pts = []; for (let i = 0; i <= 256; i++) pts.push(orbitPos(el, i / 256 * 2 * Math.PI));
+  if (orbitLine){ orbitGroup.remove(orbitLine); orbitLine.geometry.dispose(); }
+  orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), orbitMat); orbitGroup.add(orbitLine); return el; }
+let EL = setOrbit(PERI, APO);
+// tramo de mapeo alrededor del periapsis (~37 min de cada vuelta)
+const swathMat = new THREE.LineBasicMaterial({ color: 0x7ee2a8 });
+let swathLine = null;
+function setSwath(show){ if (swathLine){ orbitGroup.remove(swathLine); swathLine = null; } if (!show) return;
+  const pts = []; for (let i = -20; i <= 20; i++) pts.push(orbitPos(EL, i / 20 * (37 / 60 / PER_H) * Math.PI)); swathLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), swathMat); orbitGroup.add(swathLine); }
+setSwath(true);
+// la nave: cuerpo, antena de 3,7 m y dos paneles
+const craft = new THREE.Group();
+{ const m = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: .4, roughness: .5 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.02, .03, .02), m); craft.add(body);
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(.03, 24, 8, 0, Math.PI * 2, 0, .5), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide })); dish.position.y = .03; craft.add(dish);
+  const pm = new THREE.MeshStandardMaterial({ color: 0x23306a, metalness: .3, roughness: .4 });
+  for (const s of [-1, 1]){ const p = new THREE.Mesh(new THREE.BoxGeometry(.05, .002, .05), pm); p.position.x = s * .05; craft.add(p); } }
+orbitGroup.add(craft);
+const model = new THREE.Group(); model.visible = false; scene.add(model);
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('magellan.glb', g => { const o = g.scene, box = new THREE.Box3().setFromObject(o), s = 2.2 / box.getSize(new THREE.Vector3()).length();
+  o.scale.setScalar(s); o.position.copy(box.getCenter(new THREE.Vector3()).multiplyScalar(-s)); model.add(o); });
+// rayo del radar (solo cerca del periapsis)
+const beam = new THREE.Mesh(new THREE.ConeGeometry(.025, 1, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x7ee2a8, transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false }));
+orbitGroup.add(beam);
+
+// nombres de lugares reales
+const PLACES = [
+  ['Maxwell Montes', 65.2, 3.3, 'la montaña más alta, 11 km'],
+  ['Aphrodite Terra', -5.8, 104.8, 'tierra alta del ecuador'], ['Maat Mons', 0.5, 194.6, 'volcán de 8 km'], ['Beta Regio', 25, 282.8, 'volcanes y grietas'],
+  ['Alpha Regio', -22, 5, 'teselas: el terreno más viejo'], ['Atla Regio', 9, 200, 'volcanes'] ];
+const lblDiv = $('labels');
+const LBL = PLACES.map(([n, lat, lon, d]) => { const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = `${n}<i>${d}</i>`; lblDiv.appendChild(el);
+  // dirección en coordenadas del cuerpo, coherente con la textura (u = 0 en −180°)
+  const phi = (lon > 180 ? lon - 360 : lon) * D2R + Math.PI, th = (90 - lat) * D2R;
+  return { el, v: new THREE.Vector3(-Math.cos(phi) * Math.sin(th), Math.cos(th), Math.sin(phi) * Math.sin(th)) }; });
+let showLabels = true;
+
+// ---------- estado ----------
+let view = 'mapeo', t = 0, playing = false, orbitPhase = 0, frenado = 0;
+const card = {
+  mapeo: ['Mapear con radar', () => `<h3>Ver a través de las nubes</h3><p>Venus está tapada por nubes que nunca se abren. Una cámara normal solo vería un techo amarillo (botón <b>Nubes</b>). Magellan llevaba un <b>radar</b>: envía ondas de radio que atraviesan las nubes, rebotan en el suelo y vuelven. Lo áspero se ve claro; lo liso, oscuro.</p>
+    <p>En cada vuelta, solo cuando pasaba cerca del planeta (el tramo verde), el radar pintaba una <b>franja de unos 20 a 25 km de ancho</b> de norte a sur. Mientras tanto Venus giraba despacio debajo, así que la franja siguiente quedaba justo al lado. Venus tarda <b>243 días</b> en dar una vuelta: eso era un ciclo de mapeo.</p>
+    <div class="live" id="live"></div>
+    <h4>Los tres ciclos de radar</h4><div class="kv"><span>Ciclo 1</span><b>15 sep 1990 – 14 may 1991 · 83,7 %</b><span>Ciclo 2</span><b>15 may 1991 – 14 ene 1992 · 96 %</b><span>Ciclo 3</span><b>15 ene – 13 sep 1992 · 98 %</b></div>
+    <p>En el ciclo 1 faltaron franjas porque Venus pasó detrás del Sol visto desde la Tierra (no se podían recibir datos). El ciclo 2 miró hacia el otro lado para rellenar huecos y el polo sur; el ciclo 3 repitió zonas desde otro ángulo para verlas en relieve.</p>
+    <div class="note">El suelo es el mapa real de Venus hecho con los datos de radar de Magellan (con colores naranjas añadidos; el radar no ve colores). Qué franjas faltan en cada ciclo es aproximado; los porcentajes son los de la NASA.</div>`],
+  orbita: ['La órbita', () => `<h3>Una órbita estirada, casi de polo a polo</h3><p>Magellan daba una vuelta cada <b>3 h 15 min</b>. Pasaba a solo <b>294 km</b> del suelo cerca de los 10° norte y se alejaba hasta <b>8 540 km</b>. La órbita pasaba casi por encima de los polos (85,5°), así cada franja iba del norte al sur.</p>
+    <p>En la parte cercana mapeaba unos 37 minutos. En la parte lejana giraba su antena de 3,7 m hacia la Tierra para enviar las imágenes: transmitía <b>268 800 bits por segundo</b>. En total envió más datos que todas las misiones planetarias anteriores de Estados Unidos juntas.</p>
+    <div class="kv"><span>Más cerca</span><b>294 km</b><span>Más lejos</span><b>8 540 km</b><span>Inclinación</span><b>85,5°</b><span>Una vuelta</span><b>3 h 15 min</b><span>Vueltas por ciclo</span><b>≈ 1 790</b></div>`],
+  frenado: ['Aerofrenado (1993)', () => `<h3>Frenar con el aire de Venus</h3><p>Para medir bien la gravedad de Venus, Magellan necesitaba una órbita baja y redonda, pero no tenía combustible para eso. Del <b>24 de mayo al 2 de agosto de 1993</b> la NASA bajó el punto más cercano hasta rozar la parte alta de la atmósfera. En cada pasada el aire la frenaba un poco y el punto más lejano bajaba.</p>
+    <div class="live" id="live"></div>
+    <div class="kv"><span>Antes</span><b>294 × 8 540 km · 3 h 15 min</b><span>Después</span><b>180 × 540 km · 94 min</b></div>
+    <p>Fue la <b>primera vez</b> que una nave hizo aerofrenado en otro planeta. Desde entonces lo usaron Mars Global Surveyor, Mars Odyssey y otras naves en Marte.</p>
+    <div class="note">La forma de las órbitas intermedias es aproximada (una interpolación entre la de antes y la de después).</div>`],
+  lugares: ['Lo que encontró', () => `<h3>Un planeta joven por fuera</h3><p>Magellan encontró unos <b>940 cráteres</b> repartidos casi al azar y muy pocos borrados. Eso indica que casi todo el suelo se renovó con lava hace unos <b>500 millones de años</b> (los cálculos van de 300 a 1 000 millones): poco, para un planeta de 4 500 millones.</p>
+    <p>Hay volcanes por todas partes, ríos de lava de cientos de kilómetros, «cúpulas de panqueque» y montañas como <b>Maxwell Montes</b>, de 11 km, más alta que el Everest.</p><p>Toca y gira el planeta para leer los nombres.</p>
+    <div class="note">Mapa de Magellan en baja resolución (unos 25 km por punto); las imágenes originales tienen unos 100 m.</div>`],
+  nave: ['La nave', () => `<h3>Hecha con piezas sobrantes</h3><p>Arrastra para girar el modelo 3D de la NASA.</p><p>Para ahorrar dinero, Magellan usó repuestos de otras misiones: la antena grande y el cuerpo eran repuestos de las Voyager, y otras piezas venían de Galileo.</p>
+    <div class="kv"><span>Lanzamiento</span><b>4 may 1989, transbordador Atlantis (STS‑30)</b><span>Llegada</span><b>10 ago 1990</b><span>Masa</span><b>3 445 kg</b><span>Radar</span><b>de apertura sintética (SAR), ≈ 100 m de detalle</b><span>Mapeado</span><b>98 % de Venus</b><span>Fin</span><b>12 oct 1994, 10:02 UTC: se pierde la señal</b></div>
+    <p>Fue la <b>primera nave planetaria lanzada desde el transbordador espacial</b>. Al final, en septiembre de 1994, la usaron como «molino»: inclinaron sus paneles para medir cómo la frenaba el aire. Luego la hicieron caer en Venus, donde se quemó.</p>`],
+};
+const COMMON = `<p class="src">Datos: <a href="https://nssdc.gsfc.nasa.gov/planetary/mgncycles.html" target="_blank" rel="noopener">NASA NSSDCA · Plan de la misión Magellan</a>, <a href="https://science.nasa.gov/mission/magellan" target="_blank" rel="noopener">NASA · Magellan</a>, <a href="https://nssdc.gsfc.nasa.gov/planetary/magellan.html" target="_blank" rel="noopener">NASA NSSDCA · Magellan</a>. Lugares: nomenclatura de la UAI. Mapa y modelo 3D: <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank" rel="noopener">NASA 3D Resources</a>.</p>`;
+function setCard(){ $('ckick').textContent = card[view][0]; $('body').innerHTML = card[view][1]() + COMMON; live(); }
+function live(){ const el = $('live'); if (!el) return;
+  if (view === 'frenado'){ const p = 294 + (180 - 294) * frenado, a = 8540 + (540 - 8540) * frenado; const per = 2 * Math.PI * Math.sqrt(((2 * RV + p + a) / 2) ** 3 / 324858.6) / 60;
+    el.innerHTML = `${fmtDate(Date.UTC(1993, 4, 24) / 864e5 - T0 / 864e5 + frenado * 70)} · ${Math.round(p)} × ${Math.round(a)} km · una vuelta en ${Math.floor(per / 60)} h ${String(Math.round(per % 60)).padStart(2, '0')} min`; return; }
+  const C = CYC.find(c => t >= c.a && t < c.b) || CYC[2], pc = pctAt(t);
+  el.innerHTML = `${fmtDate(t)} · ${C.n}<div class="bar"><i style="width:${pc}%"></i></div>Mapeado: <b>${pc.toFixed(1).replace('.', ',')} %</b> · Vueltas: ${stripsUpTo(t).toLocaleString('es-EC')}`; }
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v);
+  const fr = v === 'frenado'; $('slider').max = fr ? 1 : 729; $('slider').step = fr ? .002 : .5; $('slider').value = fr ? frenado : t;
+  EL = fr ? setOrbit(294 + (180 - 294) * frenado, 8540 + (540 - 8540) * frenado) : setOrbit(PERI, APO); setSwath(!fr && v !== 'lugares');
+  if (v === 'lugares'){ t = 729; paintTo(729); $('slider').value = 729; }
+  const nv = v === 'nave'; model.visible = nv; venus.visible = clouds.visible = atmo.visible = orbitGroup.visible = !nv; if (!nv) clouds.visible = $('tClouds').getAttribute('aria-pressed') === 'true';
+  $('ctl').hidden = nv; if (nv) { controls.target.set(0, 0, 0); camera.position.set(1.6, .9, 2.4); }
+  playing = false; $('play').textContent = '▶ Reproducir'; setCard(); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('slider').oninput = e => { const v = +e.target.value; if (view === 'frenado'){ frenado = v; EL = setOrbit(294 + (180 - 294) * v, 8540 + (540 - 8540) * v); } else { t = v; paintTo(t); } live(); };
+$('play').onclick = () => { playing = !playing; if (playing && view !== 'frenado' && t >= 728) { t = 0; resetMap(); } if (playing && view === 'frenado' && frenado >= 1) frenado = 0; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+$('tClouds').onclick = e => { clouds.visible = !clouds.visible; e.target.setAttribute('aria-pressed', clouds.visible); };
+$('tLabels').onclick = e => { showLabels = !showLabels; e.target.setAttribute('aria-pressed', showLabels); };
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  // dejar libre el panel: desplazar el centro de la vista
+  camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .26, w, h); camera.updateProjectionMatrix(); if (w <= 900 && !resize.done){ camera.position.multiplyScalar(2.1); resize.done = true; } }
+addEventListener('resize', resize); resize();
+let last = performance.now(), lastLive = 0;
+const tmp = new THREE.Vector3();
+function loop(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing){
+    if (view === 'frenado'){ frenado = Math.min(1, frenado + dt / 20); $('slider').value = frenado; EL = setOrbit(294 + (180 - 294) * frenado, 8540 + (540 - 8540) * frenado); if (frenado >= 1){ playing = false; $('play').textContent = '▶ Reproducir'; } }
+    else { t = Math.min(729, t + dt * 12); $('slider').value = t; paintTo(t); if (t >= 729){ playing = false; $('play').textContent = '▶ Reproducir'; } }
+  }
+  if (now - lastLive > 250){ live(); lastLive = now; $('tl').textContent = view === 'frenado' ? '1993' : fmtDate(t); }
+  // Venus gira hacia atrás debajo de la órbita fija
+  venus.rotation.y = -(2 * Math.PI) * t / ROT; clouds.rotation.y += dt * .05; if (model.visible) model.rotation.y += dt * .25;
+  // la nave da vueltas a ritmo ilustrativo (una cada 6 s)
+  orbitPhase = (orbitPhase + dt / 6 * 2 * Math.PI) % (2 * Math.PI);
+  const p = orbitPos(EL, orbitPhase); craft.position.copy(p); craft.lookAt(0, 0, 0);
+  const alt = (p.length() - 1) * RV, near = view !== 'frenado' && view !== 'lugares' && alt < 2500;
+  beam.visible = near; if (near){ const d = p.length() - 1; beam.scale.set(1, d, 1); beam.position.copy(p).multiplyScalar(1 - d / 2 / p.length()); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize()); }
+  controls.update(); renderer.render(scene, camera);
+  // nombres
+  const w = innerWidth, h = innerHeight, camDir = camera.position.clone().normalize();
+  for (const L of LBL){ const v = L.v.clone().applyMatrix4(venus.matrixWorld); const facing = v.clone().normalize().dot(camDir) > .25;
+    if (!showLabels || !facing || !venus.visible){ L.el.style.display = 'none'; continue; }
+    tmp.copy(v).project(camera); L.el.style.display = 'block'; L.el.style.transform = `translate(${(tmp.x + 1) / 2 * w + 6}px,${(1 - tmp.y) / 2 * h - 8}px)`; }
+  requestAnimationFrame(loop);
+}
+resetMap();
+{ const h = location.hash.slice(1); if (card[h]) view = h; }
+setView(view);
+if (view === 'mapeo'){ t = 70; $('slider').value = t; paintTo(t); }
+requestAnimationFrame(loop);
+window.magellan = { setView, paintTo, get t(){ return t; }, set t(v){ t = v; paintTo(v); } };
+</script>
+</body>
+</html>
