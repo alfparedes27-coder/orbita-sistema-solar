@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El año galáctico · Más allá</title>
+<meta name="description" content="El Sol también gira: una vuelta alrededor de la Vía Láctea dura unos 225 millones de años. Su órbita calculada con la gravedad de la galaxia, qué pasaba en la Tierra en cada punto de la vuelta, cómo sube y baja por el plano y cuántos años galácticos tiene el Sol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffd27a; --acc-ink:#1d1505; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+#ov{position:fixed;inset:0;width:100vw;height:100vh;display:none;z-index:1}
+.lbl{position:fixed;left:0;top:0;font:600 12px var(--f-display);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none;display:none}
+.lbl i{font-style:normal;font-weight:500;font-size:10.5px;display:block;color:#b9c4dc}
+.jumps{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.jumps .chip{padding:3px 8px;font-size:11.5px}
+.ctl .t{min-width:0}
+.next{display:block;margin:10px 0 0;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none}
+.next:hover{border-color:var(--acc)}
+@media (max-width:900px){.card{height:36vh}.ctl{bottom:calc(36vh + 20px + var(--bot))}}
+@media (max-width:900px) and (orientation:landscape){
+  .card{left:auto;right:var(--gr);width:40vw;height:auto;top:calc(64px + var(--top));bottom:calc(10px + var(--bot))}
+  .ctl{right:auto;width:calc(60vw - 44px);bottom:calc(10px + var(--bot))} .jumps{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Vía Láctea</a>
+  <div class="title panel"><div class="kick">Más allá · la órbita del Sol</div><h1>El año galáctico</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="vuelta" aria-pressed="true">1 · La vuelta</button>
+    <button class="chip" data-v="ondas">2 · Sube y baja</button>
+    <button class="chip" data-v="edad">3 · La edad del Sol</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx"><button class="chip" id="play">▶ Reproducir</button><input type="range" id="slider" min="-700" max="225" step="0.5" value="0" aria-label="Tiempo en millones de años"><span class="t" id="tl">hoy</span></div>
+  <div class="jumps" id="jumps"></div>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id), DEG = Math.PI / 180, TAU = Math.PI * 2;
+
+/* ===== órbita del Sol: integración numérica en un modelo de la gravedad de la galaxia =====
+   bulbo (Hernquist, 5e9 Soles, 0,5 kpc) + disco (Miyamoto‑Nagai, 6e10 Soles, 3 y 0,28 kpc) + halo NFW (escala 16 kpc)
+   ajustado para dar 236 km/s a 8,15 kpc (Reid et al. 2019). Velocidad del Sol: 10,6 km/s hacia el centro, 247 en el giro, 7,7 hacia el norte. */
+const G = 4.30091e-6, K = 977.792, R0 = 8.15, Mb = 5e9, ab = .5, Md = 6e10, ad = 3, bd = .28, rs = 16, Mh = 7.168e11;
+const acc = p => { const [x, y, z] = p, r = Math.hypot(x, y, z), u = r / rs, zb = Math.sqrt(z * z + bd * bd), D = Math.pow(x * x + y * y + (ad + zb) ** 2, 1.5);
+  const f = -G * Mb / (r * (r + ab) ** 2) - G * Mh * (Math.log(1 + u) - u / (1 + u)) / r ** 3, d = -G * Md / D; return [x * (f + d), y * (f + d), z * (f + d * (ad + zb) / zb)]; };
+const TMIN = -700, TMAX = 225, STEP = .5, N = Math.round((TMAX - TMIN) / STEP) + 1, I0 = Math.round(-TMIN / STEP);
+const ORB = new Array(N);                       // {x, y, z en kpc; phi: ángulo recorrido desde hoy (rad)}
+for (const dir of [-1, 1]){ const p = [R0, 0, .0055], v = [-10.6, 247, 7.7], n = 5, dt = dir * STEP / n / K; let a = acc(p), phi = 0, prev = 0; ORB[I0] = { x: p[0], y: p[1], z: p[2], phi: 0 };
+  for (let i = I0 + dir; i >= 0 && i < N; i += dir){ for (let s = 0; s < n; s++){ for (let k = 0; k < 3; k++) v[k] += a[k] * dt / 2; for (let k = 0; k < 3; k++) p[k] += v[k] * dt; a = acc(p); for (let k = 0; k < 3; k++) v[k] += a[k] * dt / 2; }
+    const an = Math.atan2(p[1], p[0]); let d = an - prev; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; phi += d; prev = an; ORB[i] = { x: p[0], y: p[1], z: p[2], phi }; } }
+const at = t => { const q = Math.max(0, Math.min(N - 1.0001, (t - TMIN) / STEP)), i = Math.floor(q), f = q - i, a = ORB[i], b = ORB[i + 1], m = k => a[k] + (b[k] - a[k]) * f; return { x: m('x'), y: m('y'), z: m('z'), phi: m('phi') }; };
+let YEAR = 225; for (let i = I0; i >= 0; i--) if (ORB[i].phi <= -TAU){ YEAR = -(TMIN + i * STEP); break; }
+const S = (x, y, z) => new THREE.Vector3(-x, z, -y);       // vista desde el polo norte galáctico: la galaxia gira en el sentido del reloj
+
+/* ===== la Tierra ===== (límites: Comisión Internacional de Estratigrafía) */
+const PER = [[2.58, 'Cuaternario'], [23.03, 'Neógeno'], [66, 'Paleógeno'], [143.1, 'Cretácico'], [201.4, 'Jurásico'], [251.9, 'Triásico'], [298.9, 'Pérmico'], [358.9, 'Carbonífero'], [419.6, 'Devónico'], [443.1, 'Silúrico'], [486.9, 'Ordovícico'], [538.8, 'Cámbrico'], [635, 'Ediacárico'], [720, 'Criogénico']];
+const period = t => t > .5 ? 'el futuro' : (PER.find(p => -t < p[0]) || [0, 'Criogénico'])[1];
+const EV = [
+  [-680, 'Tierra bola de nieve', 'El hielo cubre casi todo el planeta, quizá hasta el ecuador.'],
+  [-530, 'Explosión cámbrica', 'En pocos millones de años aparecen casi todos los grandes grupos de animales.'],
+  [-470, 'Plantas en tierra', 'Las primeras plantas, parecidas a musgos, salen del agua.'],
+  [-375, 'Peces que caminan', 'Animales como Tiktaalik, con aletas fuertes, se asoman a la orilla.'],
+  [-335, 'Se arma Pangea', 'Los continentes se juntan en uno solo.'],
+  [-251.9, 'La gran extinción', 'Desaparece la mayoría de las especies del mar. La peor que se conoce.'],
+  [-233, 'Primeros dinosaurios', 'Hace casi un año galáctico exacto: el Sol estaba cerca de donde está hoy.'],
+  [-150, 'Primeras aves', 'Archaeopteryx, mitad dinosaurio y mitad ave.'],
+  [-66, 'Adiós dinosaurios', 'Cae un asteroide en Chicxulub, México. El Sol estaba a más de un cuarto de vuelta de aquí.'],
+  [0, 'Hoy', 'Toda la historia de nuestra especie, unos 300 000 años, cabe en medio grado de la vuelta.'],
+  [225, 'Dentro de una vuelta', 'Los modelos de placas predicen otro supercontinente. El Sol brillará un poco más.'] ];
+const nearEv = t => EV.reduce((m, e) => Math.abs(e[0] - t) < Math.abs(m[0] - t) ? e : m);
+
+/* ===== escena ===== */
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .05, 400), controls = new OrbitControls(camera, cv);
+controls.enableDamping = true; controls.minDistance = 4; controls.maxDistance = 70; controls.maxPolarAngle = Math.PI * .95;
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(TAU * rnd());
+// brazos medidos por Reid et al. (2019): ln(R/Rk) = −(β − βk)·tan ψ
+const ARMS = [['Perseo', 0x7fb8ff, 40, 8.87, 10.3, 8.7, -120, 220], ['Escudo‑Centauro', 0xffa86b, 23, 4.91, 14.1, 12.1, -240, 140], ['Sagitario‑Carina', 0x8fe3b0, 24, 6.04, 17.1, 1, -150, 150], ['Local', 0xffe27a, 9, 8.26, 11.4, 11.4, -30, 60], ['Exterior', 0xff8fb8, 18, 12.24, 3, 9.4, -70, 300]];
+const armR = (a, b) => a[3] * Math.exp(-(b - a[2]) * DEG * Math.tan((b < a[2] ? a[4] : a[5]) * DEG));
+// partículas: cada una guarda (R, β, z). Disco: gira a 236 km/s (más rápido por dentro). Brazos: todos a un mismo ritmo, 28,2 km/s por kpc (Dias et al. 2019)
+const aPol = [], aCol = [], aSp = [];
+const push = (R, b, z, c, sp) => { aPol.push(R, b, z); aCol.push(...c); aSp.push(sp); };
+for (let i = 0; i < 26000; i++){ const R = -2.6 * Math.log(rnd() * rnd() + 1e-9); if (R > 16 || R < .3) continue; const w = .16 + .1 * rnd(); push(R, TAU * rnd(), gauss() * (R < 2.2 ? .45 : .16), [w, w * .92, w * .8], 236 / Math.max(1.2, R) / K); }
+for (const a of ARMS) for (let i = 0; i < (a[0] === 'Local' ? 1500 : 5200); i++){ const b = a[6] + (a[7] - a[6]) * rnd(), R = armR(a, b); if (R < 3.2 || R > 15.5) continue; const w = .2 + .16 * rnd(); push(R + gauss() * .32, (b + gauss()) * DEG, gauss() * .07, [w * .75, w * .9, w * 1.25], 28.2 / K); }
+const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(aPol, 3)); pg.setAttribute('acol', new THREE.Float32BufferAttribute(aCol, 3)); pg.setAttribute('asp', new THREE.Float32BufferAttribute(aSp, 1));
+const pm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, px: { value: 1 } },
+  vertexShader: 'attribute vec3 acol; attribute float asp; uniform float t; uniform float px; varying vec3 vC; void main(){ float b = position.y + asp*t; vec4 mv = modelViewMatrix*vec4(-position.x*cos(b), position.z, -position.x*sin(b), 1.); vC = acol; gl_Position = projectionMatrix*mv; gl_PointSize = clamp(px*.11/-mv.z, 1.6, 9.); }',
+  fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord-.5)*2.; gl_FragColor = vec4(vC*exp(-d*d*3.)*1.5, 1.); }' });
+const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; scene.add(pts);
+const glow = (c, s) => { const k = document.createElement('canvas'); k.width = k.height = 128; const x = k.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.18, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(k), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.setScalar(s); scene.add(sp); return sp; };
+const core = glow('rgba(255,214,160,.55)', 5.5); core.material.opacity = .8;
+const sun = glow('rgba(255,210,110,.9)', 1.5);
+// camino del Sol: una sola geometría; solo cambia qué tramo se dibuja
+const oPos = new Float32Array(N * 3); ORB.forEach((o, i) => S(o.x, o.y, o.z).toArray(oPos, i * 3));
+const mkLine = (c, o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(oPos, 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })); l.frustumCulled = false; scene.add(l); return l; };
+const lOld = mkLine(0x9a8450, .35), lNew = mkLine(0xffd27a, 1);
+const today = new THREE.Mesh(new THREE.RingGeometry(.28, .34, 40), new THREE.MeshBasicMaterial({ color: 0x7ee2a8, side: THREE.DoubleSide, transparent: true, opacity: .9 })); today.rotation.x = -Math.PI / 2; today.position.copy(S(R0, 0, 0)); scene.add(today);
+const lab = (html, pos) => { const e = document.createElement('div'); e.className = 'lbl'; e.innerHTML = html; $('labels').appendChild(e); return { e, pos }; };
+const LB = [lab('Centro de la galaxia', () => new THREE.Vector3(0, .3, 0)), lab('El Sol', () => sun.position), lab('<span style="color:#7ee2a8">aquí estamos hoy</span>', () => today.position)];
+
+/* ===== estado y textos ===== */
+let view = 'vuelta', t = 0, playing = false;
+const fmt = (x, d = 0) => { const s = Math.abs(x).toFixed(d).split('.'); return (x < 0 ? '−' : '') + s[0].replace(/\B(?=(\d{3})+$)/g, ' ') + (s[1] ? ',' + s[1] : ''); };
+const when = v => Math.abs(v) < .5 ? 'hoy' : v < 0 ? `hace ${fmt(-v)} millones de años` : `dentro de ${fmt(v)} millones de años`;
+const lap = v => { const n = Math.abs(at(v).phi) / TAU; return n < .005 ? 'en el punto de partida' : `${fmt(n, 2)} vueltas ${v < 0 ? 'atrás' : 'adelante'}`; };
+const openT = Date.now(), dinoLap = Math.abs(at(-66).phi) / TAU, SUNAGE = 4567, LAPS = SUNAGE / YEAR;
+const CARD = {
+  vuelta: ['La vuelta', () => `<h3>El Sol también tiene su año</h3><p>La Tierra da una vuelta al Sol en un año. El Sol, con todos sus planetas, da una vuelta a la Vía Láctea en unos <b>${fmt(YEAR)} millones de años</b>. Eso es un <b>año galáctico</b>.</p>
+    <div class="live" id="live"></div>
+    <p>Va a <b>247 km por segundo</b>. Desde que abriste esta página ya viajaste con él <b id="km">0 km</b>.</p>
+    <div class="kv"><span>Distancia al centro</span><b>8,15 kpc · 26 600 años luz</b><span>Una vuelta</span><b>≈ ${fmt(YEAR)} millones de años</b><span>El Sol se mueve entre</span><b>8,1 y 9,1 kpc del centro</b><span>Cuando murieron los dinosaurios</span><b>${fmt(dinoLap, 2)} de vuelta atrás</b></div>
+    <p>Los brazos espirales también giran, casi al mismo ritmo que el Sol: por eso seguimos cerca del mismo brazo. No todos los astrónomos están de acuerdo en esto.</p>
+    <div class="note">La línea amarilla es la órbita calculada con un modelo de la gravedad de la galaxia. La última vuelta es bastante confiable; antes de eso (línea tenue) el error crece, porque los brazos y la barra desvían al Sol de maneras que no se pueden reconstruir.</div>`],
+  ondas: ['Sube y baja', () => `<h3>Un caballito de carrusel</h3><p>Mientras gira, el Sol también <b>sube y baja</b>: la gravedad del disco lo jala hacia el plano, lo cruza, se pasa de largo y vuelve. En este modelo cruza el plano cada <b>≈ 48 millones de años</b> y se aleja hasta unos <b>120 pársecs</b> (390 años luz).</p>
+    <p>Los estudios publicados dan medio ciclo de entre unos 26 y 53 millones de años, según cuánta materia haya cerca del Sol. Hoy estamos casi en el plano, un poquito al norte y subiendo.</p>
+    <h4>¿Causa extinciones?</h4><p>Desde los años 80 se propuso que al cruzar el plano caen más cometas y hay extinciones. Mira la gráfica: las cinco grandes extinciones (rojo) <b>no siguen</b> los cruces. Una revisión de 2009 concluyó que no hay pruebas convincentes de esa relación.</p>
+    <div class="note">La altura está muy exagerada: el disco mide unos 100 000 años luz de ancho y el Sol sube y baja menos de 400. Las fechas de los cruces antiguos pueden estar corridas por decenas de millones de años.</div>`],
+  edad: ['La edad del Sol', () => `<h3>El Sol tiene ${fmt(Math.floor(LAPS))} años galácticos</h3><p>Nació hace <b>4 567 millones de años</b>. Si cada vuelta es de ${fmt(YEAR)} millones, lleva unas <b>${fmt(LAPS)} vueltas</b>. Es un adulto joven: vivirá unas 20 más.</p>
+    <p>En la espiral cada vuelta es un año galáctico, desde el centro (el nacimiento del Sol) hasta hoy (afuera, arriba). Fíjate: la vida fue solo <b>microscópica durante casi 13 vueltas</b>. Los animales caben en las últimas tres, y los dinosaurios casi por completo en la última.</p>
+    <div class="kv"><span>Bacterias</span><b>hace ~15,5 vueltas</b><span>Oxígeno en el aire</span><b>~10,7 vueltas</b><span>Primeros animales</span><b>~2,5 vueltas</b><span>Dinosaurios</span><b>de 1,04 a 0,29 vueltas</b><span>Homo sapiens</span><b>0,0013 vueltas</b></div>
+    <div class="note">Se supone que todas las vueltas duraron lo mismo. En realidad el Sol pudo nacer más cerca del centro y migrar hacia afuera, así que ${fmt(LAPS)} es una estimación.</div>`] };
+const SRC = `<a class="next" href="../vida-estrellas/">Sigue con: <b>la vida de las estrellas</b> →</a><p class="src">Fuentes: <a href="https://arxiv.org/abs/1910.03357" target="_blank" rel="noopener">Reid et al. 2019</a> (distancia, velocidad y brazos); <a href="https://ui.adsabs.harvard.edu/abs/2019MNRAS.486.5726D/abstract" target="_blank" rel="noopener">Dias et al. 2019</a> (giro de los brazos) y <a href="https://doi.org/10.1051/0004-6361/202039751" target="_blank" rel="noopener">Castro‑Ginard et al. 2021</a> (que lo discute); <a href="https://arxiv.org/abs/2402.12596" target="_blank" rel="noopener">Konietzka et al. 2024</a> (sube y baja: 95 millones de años); <a href="https://www.nature.com/articles/316706a0" target="_blank" rel="noopener">Bahcall y Bahcall 1985</a>; <a href="https://arxiv.org/abs/0905.3919" target="_blank" rel="noopener">Bailer‑Jones 2009</a> (extinciones); <a href="https://stratigraphy.org/chart" target="_blank" rel="noopener">Tabla cronoestratigráfica internacional</a>.</p>`;
+function live(){ const L = $('live'); if (L){ const e = nearEv(t), close = Math.abs(e[0] - t) < 14; L.innerHTML = `<b>${when(t)[0].toUpperCase() + when(t).slice(1)}</b> · ${lap(t)}<br>En la Tierra: <b>${period(t)}</b>${close ? `<br><span style="color:var(--acc)">${e[1]}.</span> ${e[2]}` : ''}`; }
+  $('tl').textContent = Math.abs(t) < .5 ? 'hoy' : (t < 0 ? '−' : '+') + fmt(Math.abs(t)) + ' Ma'; }
+function setT(v){ t = Math.max(TMIN, Math.min(TMAX, v)); $('slider').value = t; live(); }
+function stop(){ playing = false; $('play').textContent = '▶ Reproducir'; }
+
+/* ===== zona libre para dibujar, medida en pantalla ===== */
+function area(){ const W = innerWidth, H = innerHeight, c = $('card').getBoundingClientRect(), side = c.left > W * .4, y0 = document.querySelector('.top').getBoundingClientRect().bottom + 12, ctl = $('ctl').hidden ? null : $('ctl').getBoundingClientRect();
+  const x1 = side ? c.left - 16 : W - 12, y1 = Math.min(side ? H - 14 : c.top - 10, ctl ? ctl.top - 10 : 1e9); return { x0: 12, x1, y0, y1, w: Math.max(40, x1 - 12), h: Math.max(40, y1 - y0), W, H }; }
+const ov = $('ov'), cx = ov.getContext('2d');
+function prep(){ const d = Math.min(2, devicePixelRatio || 1); ov.width = innerWidth * d; ov.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); cx.fillStyle = '#04060c'; cx.fillRect(0, 0, innerWidth, innerHeight); cx.lineJoin = 'round'; }
+const txt = (s, x, y, c = '#ecebf2', f = '600 12px Jost, sans-serif', al = 'left') => { cx.font = f; cx.textAlign = al; cx.lineWidth = 3; cx.strokeStyle = 'rgba(4,6,12,.9)'; cx.strokeText(s, x, y); cx.fillStyle = c; cx.fillText(s, x, y); };
+const EXT = [[-445, 'Ordovícico'], [-372, 'Devónico'], [-251.9, 'Pérmico'], [-201.4, 'Triásico'], [-66, 'Cretácico']];
+function drawOndas(){ prep(); const A = area(), small = A.w < 520, a = -460, b = 100, x0 = A.x0 + 46, x1 = A.x1 - 12, h = Math.min(A.h - 70, 420), y0 = A.y0 + (A.h - h) / 2 - 6, y1 = y0 + h; if (h < 40) return;
+  const X = v => x0 + (x1 - x0) * (v - a) / (b - a), Y = pc => (y0 + y1) / 2 - pc / 170 * h / 2, mono = '10.5px "IBM Plex Mono", monospace';
+  const g = cx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(150,170,255,0)'); g.addColorStop(.5, 'rgba(150,170,255,.2)'); g.addColorStop(1, 'rgba(150,170,255,0)'); cx.fillStyle = g; cx.fillRect(x0, y0, x1 - x0, h);
+  for (const pc of [-100, 0, 100]){ cx.strokeStyle = pc ? 'rgba(255,255,255,.08)' : 'rgba(150,190,255,.7)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x0, Y(pc)); cx.lineTo(x1, Y(pc)); cx.stroke(); txt(pc ? (pc > 0 ? '+' : '−') + '100 pc' : 'plano', x0 - 5, Y(pc) + 4, '#9a9fb3', mono, 'right'); }
+  for (let v = -400; v <= 100; v += small ? 200 : 100) txt(v ? (v > 0 ? '+' : '−') + Math.abs(v) : 'hoy', X(v), y1 + 16, '#9a9fb3', mono, 'center');
+  txt('millones de años', (x0 + x1) / 2, y1 + 34, '#9a9fb3', '11.5px "IBM Plex Sans", sans-serif', 'center');
+  EXT.forEach(([v, n], i) => { const x = X(v); cx.strokeStyle = 'rgba(255,110,96,.85)'; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(x, y0 + 6); cx.lineTo(x, y1); cx.stroke(); cx.setLineDash([]); txt(small ? n.slice(0, 5) + '.' : n, x + 4, y0 + 14 + (small && i % 2 ? 14 : 0), '#ff9a8a', '600 11px Jost, sans-serif'); });
+  cx.strokeStyle = '#ffd27a'; cx.lineWidth = 2.4; cx.beginPath(); for (let v = a; v <= b; v += 1){ const y = Y(at(v).z * 1000); v === a ? cx.moveTo(X(v), y) : cx.lineTo(X(v), y); } cx.stroke();
+  for (let i = Math.round((a - TMIN) / STEP) + 1; i <= (b - TMIN) / STEP; i++) if (ORB[i - 1].z * ORB[i].z < 0){ cx.fillStyle = '#9fc4ff'; cx.beginPath(); cx.arc(X(TMIN + i * STEP), Y(0), 3.5, 0, 7); cx.fill(); }
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(X(0), Y(5.5), 6, 0, 7); cx.fill(); txt('El Sol hoy', X(0) + 9, Y(5.5) + (small ? 20 : -9)); if (!small) txt('norte de la galaxia ↑', x1 - 4, Y(145), '#9a9fb3', '11.5px "IBM Plex Sans", sans-serif', 'right'); }
+const LIFE = [[4567, 'Nace el Sol', '#ffd27a'], [3480, 'Primeras bacterias', '#9fe2ff'], [2400, 'Oxígeno en el aire', '#7fd8ff'], [680, 'Tierra bola de nieve', '#d8e6ff'], [538.8, 'Explosión cámbrica', '#7ee2a8'], [251.9, 'Gran extinción', '#ff9a8a'], [233, 'Primeros dinosaurios', '#c9e27a'], [66, 'Fin de los dinosaurios', '#ff9a8a'], [0, 'Hoy', '#fff']];
+function drawEdad(){ prep(); const A = area(), small = A.w < 520, R = Math.min(A.w * (small ? .47 : .36), A.h * .47), Cx = small ? A.x0 + A.w / 2 : A.x0 + A.w * .42, Cy = A.y0 + A.h / 2; if (R < 40) return;
+  const r0 = R * .08, P = ago => { const n = ago / YEAR, r = R - (R - r0) * n / LAPS, th = -Math.PI / 2 - TAU * n; return [Cx + r * Math.cos(th), Cy + r * Math.sin(th)]; };
+  const seg = (a, b, c, w) => { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); for (let v = a; v >= b - .01; v -= 3){ const [x, y] = P(Math.max(b, v)); v === a ? cx.moveTo(x, y) : cx.lineTo(x, y); } cx.lineTo(...P(b)); cx.stroke(); };
+  const w = Math.max(1.6, R / LAPS * .42); seg(4567, 3480, '#6b5a3a', w); seg(3480, 2400, '#3f6f8f', w); seg(2400, 575, '#4f9fc4', w); seg(575, 233, '#7ee2a8', w); seg(233, 66, '#c9e27a', w * 1.2); seg(66, 0, '#ffb36b', w * 1.2);
+  LIFE.forEach(([v, n, c], i) => { const [x, y] = P(v); cx.fillStyle = c; cx.strokeStyle = '#04060c'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, small ? 4 : 5.5, 0, 7); cx.fill(); cx.stroke();
+    if (small){ if (v === 0 || v === 4567) txt(v ? 'Nace el Sol' : 'Hoy', x + 7, y + 4, c); return; }
+    const lx = Cx + R + 34, ly = Cy - R * .86 + i * Math.min(34, R * 1.72 / 8), k = LIFE.length - 1 - i, yy = Cy - R * .86 + k * Math.min(34, R * 1.72 / 8); cx.strokeStyle = c; cx.globalAlpha = .4; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(lx - 6, yy - 4); cx.stroke(); cx.globalAlpha = 1;
+    txt(n, lx, yy, c, '600 13px Jost, sans-serif'); txt(v ? `hace ${fmt(v)} millones de años` : `${fmt(LAPS)} vueltas desde que nació`, lx, yy + 14, '#9a9fb3', '11px "IBM Plex Sans", sans-serif'); }); }
+const draw2 = () => { if (view === 'ondas') drawOndas(); else if (view === 'edad') drawEdad(); };
+
+/* ===== controles ===== */
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; const A = area(); camera.setViewOffset(w, h, w / 2 - (A.x0 + A.x1) / 2, h / 2 - (A.y0 + A.y1) / 2, w, h); camera.updateProjectionMatrix(); pm.uniforms.px.value = h * renderer.getPixelRatio(); draw2(); }
+function frameCam(){ const A = area(), need = 11.5 / Math.tan(camera.fov * DEG / 2) * Math.max(innerHeight / A.h, innerHeight / A.w); const d = Math.min(62, need); controls.target.set(0, 0, 0); camera.position.set(0, d * .9, d * .44); }
+function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v); $('ckick').textContent = CARD[v][0]; $('body').innerHTML = CARD[v][1]() + SRC; $('body').scrollTop = 0;
+  $('ctl').hidden = v !== 'vuelta'; ov.style.display = v === 'vuelta' ? 'none' : 'block'; if (v !== 'vuelta'){ stop(); LB.forEach(l => l.e.style.display = 'none'); } live(); resize(); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+$('jumps').innerHTML = [-530, -375, -251.9, -233, -66, 0, 225].map(v => `<button class="chip" data-t="${v}">${EV.find(e => e[0] === v)[1]}</button>`).join('');
+$('jumps').onclick = e => { const b = e.target.closest('[data-t]'); if (b){ stop(); goal = +b.dataset.t; } };
+let goal = null;
+$('slider').oninput = e => { stop(); goal = null; setT(+e.target.value); };
+$('play').onclick = () => { goal = null; playing = !playing; if (playing && t >= TMAX - 1) setT(-YEAR); else if (playing && Math.abs(t) < .5) setT(-YEAR); $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
+$('mini').onclick = () => { const m = $('card').classList.toggle('min'); $('mini').textContent = m ? '+' : '–'; resize(); };
+addEventListener('resize', resize);
+let last = performance.now(), nx = 0; const tmp = new THREE.Vector3();
+function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (now > nx){ nx = now + 200; const k = $('km'); if (k) k.textContent = fmt(247 * (Date.now() - openT) / 1000) + ' km'; }
+  if (view !== 'vuelta') return;
+  if (goal !== null){ const d = goal - t; if (Math.abs(d) < .6){ setT(goal); goal = null; } else setT(t + Math.sign(d) * Math.min(Math.abs(d), Math.max(25, Math.abs(d) * 2.5) * dt)); }
+  if (playing){ setT(t + dt * 18); if (t >= TMAX) stop(); }
+  const o = at(t), i = Math.round((t - TMIN) / STEP), yr = Math.round(YEAR / STEP); sun.position.copy(S(o.x, o.y, o.z)); pm.uniforms.t.value = t;
+  // tramo brillante: la última vuelta hasta el instante mostrado; tenue: lo anterior
+  const a = Math.max(0, i - yr); lNew.geometry.setDrawRange(a, Math.max(2, i - a + 1)); lOld.geometry.setDrawRange(0, Math.max(0, a + 1));
+  controls.update(); renderer.render(scene, camera);
+  for (const L of LB){ tmp.copy(L.pos()).project(camera); const off = tmp.z > 1 || (L === LB[2] && Math.abs(t) < 6); L.e.style.display = off ? 'none' : 'block'; if (!off) L.e.style.transform = `translate(${(tmp.x + 1) / 2 * innerWidth + 11}px,${(1 - tmp.y) / 2 * innerHeight - 8}px)`; } }
+{ const h = location.hash.slice(1); if (CARD[h]) view = h; else if (/^-?\d+$/.test(h)) t = Math.max(TMIN, Math.min(TMAX, +h)); const t0 = t; setView(view); setT(t0); frameCam(); requestAnimationFrame(loop); }
+document.fonts?.ready.then(resize);
+window.ano = { setView, setT, at, YEAR, LAPS, dinoLap };
+</script>
+</body>
+</html>
