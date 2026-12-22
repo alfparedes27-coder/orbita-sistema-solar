@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El Sol que da marcha atrás · Mercurio</title>
+<meta name="description" content="En Mercurio un día dura dos años y el Sol se detiene, retrocede y vuelve a avanzar. Mira el doble amanecer con el tamaño real del Sol, por qué el planeta gira tres veces cada dos vueltas y dónde están los polos calientes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#04060c; --panel:rgba(10,12,20,.9); --line:#232a3d; --line2:#33405c;
+  --ink:#ecebf2; --dim:#9a9fb3; --faint:#646b82;
+  --acc:#ffc94a; --acc-ink:#1d1405; --plu:#e8b98a; --nep:#5a8cff; --ura:#9fd8e0; --ghost:#ff7ab8; --eq:#7fd8ff;
+  --f-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --gl:max(16px, env(safe-area-inset-left,0px)); --gr:max(16px, env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(--ink)}
+body{font-family:var(--f-body);font-size:14px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:fixed;top:calc(10px + var(--top));left:var(--gl);right:var(--gr);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--dim);text-decoration:none;font-size:12px;padding:8px 10px}
+.title{padding:8px 12px}
+.kick{font:600 10.5px/1.2 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.title h1{margin:2px 0 0;font:600 17px/1.2 var(--f-display)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ctl{position:fixed;left:var(--gl);bottom:calc(14px + var(--bot));width:min(600px,calc(100vw - 460px));z-index:4;padding:10px 12px}
+.ctl .rowx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--acc)}
+.ctl .t{font:500 13px var(--f-data);min-width:52px}
+.ctl small{color:var(--dim);font-size:11.5px}
+.card{position:fixed;right:var(--gr);top:calc(80px + var(--top));bottom:calc(14px + var(--bot));width:420px;z-index:4;display:flex;flex-direction:column;overflow:hidden}
+.card.min .body{display:none} .card.min{bottom:auto}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.chead b{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:28px}
+.body{padding:6px 14px 14px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.body h3{margin:4px 0 4px;font:600 18px/1.2 var(--f-display)}
+.body h4{margin:12px 0 2px;font:600 13.5px var(--f-display);color:var(--acc)}
+.body p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv span{color:var(--dim)} .kv b{font-weight:500;font-family:var(--f-data);font-size:12px}
+.note{color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:8px 0}
+.src{font-size:12px;color:var(--dim)} .src a{color:var(--eq)}
+.live{font:500 12.5px var(--f-data);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media (max-width:900px){
+  .card{left:var(--gl);width:auto;top:auto;height:44vh}
+  .ctl{width:auto;right:var(--gr);bottom:calc(44vh + 22px + var(--bot))}
+}
+
+#cv{cursor:grab}
+.lbl{position:fixed;left:0;top:0;font:600 11.5px var(--f-display);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;z-index:2;pointer-events:none;display:none}
+.lbl i{font-style:normal;color:#ffd68a;font-weight:500;font-size:10.5px;display:block}
+.pw{display:grid;grid-template-columns:70px 1fr 64px;gap:6px;align-items:center;font-size:12.5px;margin:4px 0}
+.pw .b{height:12px;border-radius:6px;background:#1a2030;overflow:hidden}.pw .b i{display:block;height:100%;border-radius:6px}
+.pw span:last-child{font-family:var(--f-data);font-size:12px;text-align:right}
+#graf{width:100%;height:92px;display:block;border-radius:8px;border:1px solid var(--line);background:#07090f;margin-top:6px}
+.ctl{width:min(640px,calc(100vw - 470px))}
+.ctl .rowx+.rowx{margin-top:6px}
+@media (max-width:900px){ .ctl{width:auto;padding:7px 9px} #graf{height:62px} #eccv{white-space:nowrap;font-size:11px} .ctl .rowx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .ctl .chip{flex:none;font-size:11.5px;padding:4px 7px} .views{flex-wrap:nowrap;overflow-x:auto;max-width:100%} .views .chip{flex:none} .card{height:36vh} .ctl{bottom:calc(36vh + 22px + var(--bot))} .ctl small{display:none} }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="El Sol visto desde Mercurio"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=mercurio">← Mercurio</a>
+  <div class="title panel"><div class="kick">Mercurio · un día dura dos años</div><h1>El Sol que da marcha atrás</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="cielo" aria-pressed="true">1 · Desde el suelo</button>
+    <button class="chip" data-v="orbita">2 · Desde arriba</button>
+    <button class="chip" data-v="calor">3 · Polos calientes</button>
+    <button class="chip" data-v="datos">Datos</button>
+  </div>
+</div>
+<div class="ctl panel" id="ctl">
+  <div class="rowx" id="pre">
+    <button class="chip" data-p="amanecer">Doble amanecer</button><button class="chip" data-p="atardecer">Doble atardecer</button><button class="chip" data-p="cenit">Se detiene en lo alto</button><button class="chip" data-p="otro">Un lugar cualquiera</button>
+  </div>
+  <div class="rowx"><button class="chip" id="play">❚❚ Pausa</button><input type="range" id="tl" min="44" max="220" step="0.02" aria-label="Día"><button class="chip" data-s="1">1 día/s</button><button class="chip" data-s="6">6 días/s</button><button class="chip" id="zoom" aria-pressed="true">Telescopio</button></div>
+  <div class="rowx"><small>Órbita: excentricidad</small><input type="range" id="ecc" min="0" max="0.3" step="0.001" aria-label="Excentricidad de la órbita"><span class="t" id="eccv" style="min-width:110px"></span><button class="chip" id="real">La real</button></div>
+  <canvas id="graf" aria-label="Altura del Sol sobre el horizonte a lo largo del día"></canvas>
+  <small id="gt">Altura del Sol durante un día de Mercurio (176 días de la Tierra). Las franjas rojas marcan cuando va hacia atrás.</small>
+</div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"><div class="lbl" id="l1"></div><div class="lbl" id="l2"></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id), D2R = Math.PI/180, nf = (x, d=1) => x.toFixed(d).replace('.', ',').replace('-', '−');
+
+/* ---------- Física ----------
+   Órbita: P = 87,9691 d, a = 0,38709927 UA, e = 0,20563593 (JPL, elementos aproximados). Rotación: exactamente 2/3 de P (58,646 d),
+   con el eje perpendicular a la órbita (la inclinación real es de solo ~0,03°). t = 0 es un perihelio y el meridiano 0° mira al Sol.
+   Longitud (este) del punto con el Sol en el cenit: s = ν − giro. Un observador en λ ve el Sol a φ = s − λ del cenit (φ > 0: hacia el este). */
+const P = 87.9691, ROT = P*2/3, A = .38709927, E0 = .20563593, RSOL = .00465047; let ecc = E0;
+function kep(t){ const k = Math.round(t/P), M = 2*Math.PI*(t/P - k); let E = M; for (let i=0;i<20;i++) E -= (E - ecc*Math.sin(E) - M)/(1 - ecc*Math.cos(E));
+  return { nu:2*Math.atan2(Math.sqrt(1+ecc)*Math.sin(E/2), Math.sqrt(1-ecc)*Math.cos(E/2)) + 2*Math.PI*k, r:A*(1 - ecc*Math.cos(E)) }; }
+const subsolar = t => (kep(t).nu - 2*Math.PI*t/ROT)/D2R;                  // grados, sin recortar
+const wrap = x => ((x + 180) % 360 + 360) % 360 - 180;
+const phi = (t, lon) => wrap(subsolar(t) - lon), rad = t => Math.asin(RSOL/kep(t).r)/D2R;   // radio aparente del Sol, grados
+const vel = t => -(subsolar(t + .01) - subsolar(t - .01))/.02;               // grados por día; negativo = hacia atrás
+function retro(){ if (vel(0) >= 0) return null; let a = 0, b = 20; for (let i=0;i<40;i++){ const m = (a+b)/2; vel(m) < 0 ? a = m : b = m; } return { dt:a, ang:2*subsolar(a) }; }
+const REAL = retro(), BAND = REAL.ang*Math.PI*2439.7/180;                    // franja del doble amanecer, km
+const LON_AM = -180 - REAL.ang/2 - 90 - rad(REAL.dt) + REAL.ang*.98 + 360;  // el borde del Sol asoma y se vuelve a esconder
+const TSUB = r => Math.pow(1361/(r*r)*.93/(.9*5.670374e-8), .25) - 273.15;    // equilibrio con el Sol en el cenit (albedo 0,07; emisividad 0,9)
+
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const camera = new THREE.PerspectiveCamera(40, 1, .1, 12000), controls = new OrbitControls(camera, cv); controls.enableDamping = true;
+let seed = 7; const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,'rgba(255,250,235,1)'); r.addColorStop(.3,'rgba(255,240,205,.35)'); r.addColorStop(1,'rgba(255,230,180,0)'); g.fillStyle = r; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c); })();
+function stars(R, n){ const p = new Float32Array(n*3); for (let i=0;i<n;i++){ const u = rnd()*2-1, a = rnd()*6.283, s = Math.sqrt(1-u*u); p.set([R*s*Math.cos(a), R*u, R*s*Math.sin(a)], i*3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p,3)); return new THREE.Points(g, new THREE.PointsMaterial({ color:0xb8bccb, size:1.3, sizeAttenuation:false })); }
+
+/* ---------- 1 · Desde el suelo (este = +x, cenit = +y). Tamaño del Sol real ---------- */
+const sk = new THREE.Scene(); sk.background = new THREE.Color(0x020205);
+const sSun = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshBasicMaterial({ color:0xfff6e0 })); sk.add(sSun);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:dot, transparent:true, opacity:.55, depthWrite:false, blending:THREE.AdditiveBlending })); sk.add(halo);
+const lit = new THREE.DirectionalLight(0xfff4e0, 2.2), amb = new THREE.AmbientLight(0x8090b0, .35); sk.add(lit, amb);
+{ // suelo con cráteres (ilustrativo), por debajo de la altura de los ojos para que el horizonte quede en 0°
+  const g = new THREE.PlaneGeometry(7800, 7800, 260, 260); g.rotateX(-Math.PI/2); const p = g.attributes.position, C = Array.from({ length:90 }, () => [(rnd()-.5)*1600, (rnd()-.5)*1600, 6 + rnd()*rnd()*70]);
+  for (let i=0;i<p.count;i++){ const u = p.getX(i)/3900, v = p.getZ(i)/3900, x = 3900*Math.sign(u)*Math.pow(Math.abs(u), 2.2), z = 3900*Math.sign(v)*Math.pow(Math.abs(v), 2.2); let h = -5 + .5*Math.sin(x*.05)*Math.cos(z*.043);
+    for (const [a, b, R] of C){ const d = Math.hypot(x-a, z-b)/R; if (d < 1.6) h += d < 1 ? R*.09*(d*d*1.5 - 1) : R*.045*(1.6-d)/.6; }
+    const far = Math.hypot(x, z); p.setXYZ(i, x, Math.min(h, -1.2)*Math.max(.01, 1 - far/1400), z); }
+  g.computeVertexNormals(); sk.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color:0x8f8578, roughness:1, side:THREE.DoubleSide }))); }
+{ // regla de grados sobre el camino del Sol
+  const pts = [], big = []; for (let a=0;a<=180;a++){ const c = Math.cos(a*D2R)*3990, y = Math.sin(a*D2R)*3990, w = a % 10 ? 26 : 70; (a % 10 ? pts : big).push(new THREE.Vector3(c, y, 90), new THREE.Vector3(c, y, 90 + w)); }
+  for (const [q, o] of [[pts, .35], [big, .8]]) sk.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(q), new THREE.LineBasicMaterial({ color:0x8fb8e8, transparent:true, opacity:o }))); }
+const skStars = stars(9000, 1800); sk.add(skStars);
+
+/* ---------- 2 · Desde arriba ---------- */
+const so = new THREE.Scene(); so.background = new THREE.Color(0x04060c); so.add(stars(900, 1500)); so.add(new THREE.AmbientLight(0xffffff, .22));
+const oL = new THREE.PointLight(0xfff0d8, 3, 0, 0); so.add(oL); so.add(new THREE.Mesh(new THREE.SphereGeometry(1.1, 32, 16), new THREE.MeshBasicMaterial({ color:0xffe9b0 })));
+{ const h = new THREE.Sprite(new THREE.SpriteMaterial({ map:dot, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); h.scale.setScalar(7); so.add(h); }
+const U = 30, mat = new THREE.MeshStandardMaterial({ color:0xb5ada2, roughness:1 });     // 30 unidades = 1 UA
+new THREE.TextureLoader().load('../../tex/mercurio.webp', t => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; });
+const globe = new THREE.Group(); so.add(globe); globe.add(new THREE.Mesh(new THREE.SphereGeometry(1.25, 64, 32), mat));
+const man = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({ color:0xffc94a }), b = new THREE.Mesh(new THREE.CapsuleGeometry(.09, .42, 4, 10), m), h = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 8), m); b.position.y = .3; h.position.y = .72; man.add(b, h); } globe.add(man);
+const oGeo = new THREE.BufferGeometry(); oGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(257*3), 3)); const oLine = new THREE.Line(oGeo, new THREE.LineBasicMaterial({ color:0x8a8272 })); oLine.frustumCulled = false; so.add(oLine);
+function drawOrbit(){ const p = oGeo.attributes.position; for (let i=0;i<=256;i++){ const E = i/256*2*Math.PI, x = A*(Math.cos(E) - ecc), y = A*Math.sqrt(1-ecc*ecc)*Math.sin(E); p.setXYZ(i, x*U, 0, -y*U); } p.needsUpdate = true; }
+const ray = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1,0,0)]), new THREE.LineBasicMaterial({ color:0xffd98a, transparent:true, opacity:.5 })); ray.frustumCulled = false; so.add(ray);
+
+/* ---------- 3 · Polos calientes: temperatura máxima calculada en cada punto ---------- */
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x04060c); sc.add(new THREE.AmbientLight(0xffffff, 1));
+const hc = document.createElement('canvas'); hc.width = 720; hc.height = 360; const hx = hc.getContext('2d'), hTex = new THREE.CanvasTexture(hc); hTex.colorSpace = THREE.SRGBColorSpace;
+const hot = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.MeshBasicMaterial({ map:hTex })); sc.add(hot);
+let NOON = [];                                                               // por longitud: mayor flujo (con el Sol donde esté)
+function heat(){ const F = new Float64Array(360); for (let t = 0; t < 2*P; t += .1){ const s = subsolar(t), r = kep(t).r, f = 1361/(r*r); for (let l=0;l<360;l++){ const c = Math.cos((s - l)*D2R)*f; if (c > F[l]) F[l] = c; } }
+  NOON = Array.from(F, f => Math.pow(f*.93/(.9*5.670374e-8), .25) - 273.15);
+  const im = hx.createImageData(720, 360), ramp = [[40,26,70],[120,30,90],[215,70,50],[255,170,60],[255,245,190]];
+  for (let y=0;y<360;y++) for (let x=0;x<720;x++){ const lat = (90 - (y+.5)/2)*D2R, l = ((x/2 - 180) % 360 + 360) % 360, T = Math.pow(F[Math.floor(l)]*Math.max(.004, Math.cos(lat))*.93/(.9*5.670374e-8), .25) - 273.15;
+    const u = Math.max(0, Math.min(.999, (T + 50)/500))*4, i = u|0, k = u - i, o = (y*720 + x)*4; for (let c=0;c<3;c++) im.data[o+c] = ramp[i][c]*(1-k) + ramp[i+1][c]*k; im.data[o+3] = 255; }
+  hx.putImageData(im, 0, 0); hTex.needsUpdate = true; }
+const lonv = (lat, lon) => new THREE.Vector3(Math.cos(lat*D2R)*Math.cos(lon*D2R), Math.sin(lat*D2R), -Math.cos(lat*D2R)*Math.sin(lon*D2R));
+
+/* ---------- Estado ---------- */
+let view = 'cielo', t = 78, spd = 1, playing = true, lon = LON_AM, tele = true, look = null;
+const PRE = { amanecer:[LON_AM, 79], atardecer:[180 - LON_AM, 2*P - 9], cenit:[0, 2*P - 14], otro:[45, 60] }; let pre = 'amanecer';
+const press = (sel, f) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', f(b)));
+function setPre(k){ pre = k; [lon, t] = PRE[k]; look = null; tele = k !== 'otro'; $('zoom').setAttribute('aria-pressed', tele); press('[data-p]', b => b.dataset.p === k); setSpd(k === 'otro' ? 6 : 1); man.position.copy(lonv(0, lon).multiplyScalar(1.22)); man.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), lonv(0, lon)); graph = null; }
+function setSpd(s){ spd = s; press('[data-s]', b => +b.dataset.s === s); }
+let graph = null;
+function setEcc(e){ ecc = e; $('ecc').value = e; const R = retro(); $('eccv').textContent = `${nf(e, 3)} · ${R ? 'retrocede' : 'no retrocede'}`; drawOrbit(); heat(); graph = null; }
+$('pre').onclick = e => { const b = e.target.closest('[data-p]'); if (b) setPre(b.dataset.p); };
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => setSpd(+b.dataset.s));
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Seguir'; };
+$('tl').oninput = () => { t = +$('tl').value; look = null; }; $('zoom').onclick = () => { tele = !tele; look = null; $('zoom').setAttribute('aria-pressed', tele); };
+$('ecc').oninput = () => setEcc(+$('ecc').value); $('real').onclick = () => setEcc(E0);
+$('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
+function drawGraph(){ const c = $('graf'), w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio); if (!w) return; if (c.width !== Math.round(w*d)){ c.width = Math.round(w*d); c.height = Math.round(h*d); graph = null; }
+  const g = c.getContext('2d'), X = q => (q - 44)/176*w, Y = a => h*.72 - a/90*h*.64;
+  if (!graph){ graph = document.createElement('canvas'); graph.width = c.width; graph.height = c.height; const k = graph.getContext('2d'); k.setTransform(d,0,0,d,0,0);
+    const R = retro(); if (R){ k.fillStyle = 'rgba(255,90,80,.28)'; for (const q of [P, 2*P]) k.fillRect(X(q - R.dt), 0, X(q + R.dt) - X(q - R.dt), h); }
+    k.fillStyle = 'rgba(120,110,95,.22)'; k.fillRect(0, Y(0), w, h); k.strokeStyle = '#4a4336'; k.beginPath(); k.moveTo(0, Y(0)); k.lineTo(w, Y(0)); k.stroke();
+    k.strokeStyle = '#ffd98a'; k.lineWidth = 2; k.beginPath(); for (let i=0;i<=700;i++){ const q = 44 + 176*i/700, a = Math.max(-40, 90 - Math.abs(phi(q, lon))); i ? k.lineTo(X(q), Y(a)) : k.moveTo(X(q), Y(a)); } k.stroke();
+    k.fillStyle = '#9a9fb3'; k.font = '10px sans-serif'; k.fillText('horizonte', 4, Y(0) - 3); k.fillText('90°', 4, 11); }
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); g.drawImage(graph, 0, 0); g.setTransform(d,0,0,d,0,0); g.fillStyle = '#fff'; g.beginPath(); g.arc(X(t), Y(Math.max(-40, 90 - Math.abs(phi(t, lon)))), 4, 0, 7); g.fill(); }
+
+const COMMON = ``;
+const CARD = {
+ cielo:['Desde el suelo', () => `<h3>Un amanecer que se arrepiente</h3>
+  <div class="live" id="live"></div>
+  <p>En Mercurio, el Sol avanza por el cielo, <b>se detiene, retrocede</b> y vuelve a avanzar. Pasa en cada vuelta, cuando el planeta está más cerca del Sol.</p>
+  <p>Desde ciertos lugares eso ocurre justo en el horizonte: el Sol asoma, se vuelve a esconder y sale otra vez. Es un <b>doble amanecer</b>. En el otro lado del planeta hay un <b>doble atardecer</b>.</p>
+  <div class="kv"><span>Va hacia atrás</span><b>${nf(2*REAL.dt)} días de la Tierra</b><span>Retrocede</span><b>${nf(REAL.ang, 2)}° en total</b><span>Ancho del Sol entonces</span><b>${nf(2*rad(0), 2)}° (en la Tierra, 0,53°)</b><span>Franja del doble amanecer</span><b>≈ ${Math.round(BAND)} km de ancho</b></div>
+  <div class="note"><b>Fíjate:</b> el retroceso (${nf(REAL.ang, 2)}°) es menor que el ancho del Sol (${nf(2*rad(0), 2)}°). Por eso el Sol <b>nunca sale completo</b> antes de esconderse: se asoma un poco más de la mitad y vuelve a bajar.</div>
+  <p>Prueba <b>La órbita: excentricidad</b>. Si la órbita fuera casi redonda, el Sol nunca iría hacia atrás.</p>
+  <p class="note">El Sol tiene su tamaño real en el cielo. El suelo está dibujado: no es un lugar concreto, y las montañas reales cambiarían el instante exacto.</p>`],
+ orbita:['Desde arriba', () => `<h3>Tres giros cada dos vueltas</h3>
+  <div class="live" id="live"></div>
+  <p>Mercurio gira sobre sí mismo <b>3 veces</b> mientras da <b>2 vueltas</b> al Sol. Sigue al muñequito amarillo: entre un mediodía y el siguiente pasan <b>176 días</b>, justo <b>dos años de Mercurio</b>. ¡El día dura más que el año!</p>
+  <h4>¿Por qué retrocede el Sol?</h4><p>Hay dos movimientos. El <b>giro</b> del planeta, siempre igual de rápido, lleva al Sol de este a oeste. La <b>vuelta</b> alrededor del Sol lo lleva al revés. Casi siempre gana el giro.</p>
+  <p>Pero la órbita es un óvalo, y cerca del Sol Mercurio corre más (59 km/s contra 39 km/s lejos). Durante unos ${nf(2*REAL.dt, 0)} días la vuelta le gana al giro, y el Sol va hacia atrás.</p>
+  <h4>¿Por qué 3 y 2?</h4><p>Durante décadas se creyó que Mercurio mostraba siempre la misma cara al Sol, como la Luna a la Tierra. En <b>1965</b>, Pettengill y Dyce le mandaron ondas de radar desde Arecibo, en Puerto Rico, y midieron un giro de unos 59 días. El italiano <b>Giuseppe Colombo</b> se dio cuenta de que eso era justo dos tercios del año. La nave BepiColombo lleva su nombre.</p>
+  <p>Las mareas del Sol frenaron su giro, y la órbita ovalada lo dejó «enganchado» en 3:2.</p><p class="note">El Sol, Mercurio y el muñequito están agrandados. La forma de la órbita es la real.</p>`],
+ calor:['Polos calientes', () => `<h3>Dos lugares siempre más calientes</h3>
+  <p>Como el giro y la vuelta están enganchados, cuando Mercurio pasa más cerca del Sol siempre le toca el mediodía a <b>uno de los mismos dos lugares</b>: las longitudes <b>0°</b> y <b>180°</b>. Se llaman <b>polos calientes</b>, aunque están en el ecuador.</p>
+  <p>Allí, además, el Sol se queda casi quieto en lo más alto. A 90° y 270° el mediodía siempre llega con el Sol lejos.</p>
+  <div class="kv"><span>Máxima a 0° y 180°</span><b>≈ ${Math.round(TSUB(.30749975)/10)*10} °C (cálculo)</b><span>Máxima a 90° y 270°</span><b>≈ ${Math.round(NOON[90]/10)*10} °C (cálculo)</b><span>Máxima medida</span><b>430 °C</b><span>Mínima medida</span><b>−223 °C, en cráteres oscuros de los polos</b></div>
+  <p>Al pasar cerca recibe <b>${nf(Math.pow((1+E0)/(1-E0), 2))} veces</b> más luz que cuando está lejos.</p>
+  <p class="note">Los colores son un cálculo sencillo: la temperatura a la que el suelo devuelve todo el calor que recibe con el Sol en su punto más fuerte (refleja 7 %, emisividad 0,9). No es un mapa medido.</p>`],
+ datos:['Datos', () => `<h3>Cómo se calcula</h3><p>La página resuelve la ecuación de Kepler con la órbita de JPL y un giro uniforme de 2/3 del año. Todo lo demás sale solo: los ${nf(2*REAL.dt)} días de retroceso, los ${nf(REAL.ang, 2)}° y los 176 días del día solar.</p>
+  <div class="kv"><span>Año</span><b>87,969 días</b><span>Giro</span><b>58,646 días</b><span>De mediodía a mediodía</span><b>175,94 días</b><span>Excentricidad</span><b>0,2056</b><span>Distancia al Sol</span><b>46,0 a 69,8 millones de km</b></div>
+  <h4>Simplificado</h4><p>El eje se toma vertical (se inclina solo ~0,03°), el observador está en el ecuador y no se cuentan los pequeños vaivenes del giro. Mercurio casi no tiene aire: el cielo es negro de día y nada desvía la luz del Sol.</p>
+  <p>Al mover la excentricidad se mantiene el enganche 3:2. Es un experimento: con una órbita redonda, Mercurio probablemente mostraría siempre la misma cara.</p>
+  <p class="src">Fuentes: <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL · órbitas de los planetas</a>; <a href="https://ytliu0.github.io/Mercury-SpinOrbitResonance/mercury.html" target="_blank" rel="noopener">Y. T. Liu · la resonancia 3:2</a> (da los mismos 8 días y 1,1°); <a href="https://arxiv.org/pdf/1710.09686" target="_blank" rel="noopener">Stark et al. · el sistema de coordenadas de Mercurio</a> (Pettengill y Dyce, Colombo); <a href="https://www.engr.colostate.edu/~hillger/pdf/Planetary_Environments_Part-3_Mercury.pdf" target="_blank" rel="noopener">Toth y Hillger · Mercurio</a> (Arecibo, polos calientes, temperaturas); <a href="https://arxiv.org/pdf/1307.0136" target="_blank" rel="noopener">Noyelles et al. (2013) · cómo quedó en 3:2</a>. Textura: Solar System Scope (CC BY 4.0).</p>`],
+};
+function setView(v){ view = v; press('#views .chip', b => b.dataset.v === v); history.replaceState(null, '', '#' + v); $('ckick').textContent = CARD[v][0]; $('body').innerHTML = CARD[v][1](); $('body').scrollTop = 0; $('ctl').hidden = v === 'calor' || v === 'datos'; look = null; graph = null;
+  controls.enabled = v !== 'cielo'; const k = innerWidth < 900 ? 1.7 : 1; camera.fov = 40;
+  if (v === 'orbita' || v === 'datos'){ const q = innerWidth < 900 ? 2.3 : 1.2; controls.target.set(-2.4, 0, 0); camera.position.set(-2.4, 27*q, 17*q); controls.minDistance = 4; controls.maxDistance = 90; }
+  if (v === 'calor'){ controls.target.set(0,0,0); camera.position.copy(lonv(18, 40).multiplyScalar(4.2*k)); controls.minDistance = 1.6; controls.maxDistance = 12; }
+  resize(); }
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+function resize(){ const w = innerWidth, h = innerHeight, m = w <= 900; renderer.setSize(w, h, false); camera.aspect = w/h; camera.setViewOffset(w, h, m ? 0 : 210, m ? h*.2 : view === 'calor' ? 0 : h*.12, w, h); camera.updateProjectionMatrix(); graph = null; }
+addEventListener('resize', resize);
+function lbl(el, p, html){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1){ el.style.display = 'none'; return; } el.style.display = 'block'; el.innerHTML = html; el.style.transform = `translate(${(q.x+1)/2*innerWidth+10}px,${(1-q.y)/2*innerHeight-8}px)`; }
+let last = performance.now();
+function loop(now){ const dt = Math.min(.1, (now - last)/1000); last = now;
+  if (playing && !$('ctl').hidden || playing && view === 'datos'){ t += dt*spd; if (t > 220) t -= 176; }
+  $('tl').value = t; const f = phi(t, lon), alt = 90 - Math.abs(f), v = vel(t), k = kep(t), R = rad(t);
+  if (view === 'cielo'){
+    const d = new THREE.Vector3(Math.sin(f*D2R), Math.cos(f*D2R), 0); sSun.position.copy(d).multiplyScalar(4000); sSun.scale.setScalar(4000*Math.tan(R*D2R)); halo.position.copy(d).multiplyScalar(3995); halo.scale.setScalar(4000*Math.tan(R*D2R)*7);
+    lit.position.copy(d); lit.intensity = 2.4*Math.max(0, Math.min(1, (alt + R)/(2*R))); amb.intensity = alt > -R ? .3 : .12; halo.visible = alt > -R; halo.material.opacity = .3 + .25*Math.min(1, Math.max(0, alt + R)/2);
+    skStars.rotation.z = -(2*Math.PI*t/ROT);
+    const kp = Math.round(t/P)*P, near = Math.abs(t - kp) < 14, base = tele && near ? phi(kp, lon) : f, want = tele ? base : Math.max(-78, Math.min(78, f)); 
+    look = look === null || Math.abs(look - want) > 60 ? want : look + (want - look)*Math.min(1, dt*3);
+    const el = 90 - Math.abs(look), lift = tele ? (el < 3 ? 1.1 : 0) : 8, a = look*D2R - Math.sign(look || 1)*lift*D2R; camera.position.set(0,0,0); camera.up.set(0, 1, 0); if (Math.abs(look) < 30) camera.up.set(0, 0, -1);
+    camera.fov = tele ? (innerWidth < 900 ? 13 : 9) : 62; camera.lookAt(Math.sin(a), Math.cos(a), 0); camera.updateProjectionMatrix(); 
+    renderer.render(sk, camera);
+    lbl($('l1'), alt > -R ? d.clone().multiplyScalar(4000).add(new THREE.Vector3(0, 0, 4000*Math.tan(R*D2R))) : null, v < 0 ? '◀ hacia atrás' : Math.abs(v) < .12 ? 'casi quieto' : ''); lbl($('l2'), null);
+  } else if (view === 'calor'){ controls.update(); renderer.render(sc, camera); const cd = camera.position.clone().normalize(), a = lonv(0, 0), b = lonv(0, 90);
+    lbl($('l1'), a.dot(cd) > .2 ? a : null, '0° · polo caliente'); lbl($('l2'), b.dot(cd) > .2 ? b : null, '90° · más templado');
+  } else { const pos = new THREE.Vector3(k.r*U*Math.cos(k.nu), 0, -k.r*U*Math.sin(k.nu)); globe.position.copy(pos); globe.rotation.y = Math.PI + 2*Math.PI*t/ROT; const rp = ray.geometry.attributes.position; rp.setXYZ(1, pos.x, 0, pos.z); rp.needsUpdate = true;
+    camera.up.set(0,1,0); controls.update(); renderer.render(so, camera); lbl($('l1'), pos.clone().add(new THREE.Vector3(0, 1.6, 0)), 'Mercurio'); lbl($('l2'), new THREE.Vector3(A*(1-ecc)*U, 0, 0), 'más cerca'); }
+  const L = $('live'); if (L) L.innerHTML = view === 'cielo' ? `Día ${nf(t - 44, 1)} de 176<br>Sol: ${alt + R <= 0 ? 'bajo el horizonte' : alt < R ? `asoma el ${Math.round((alt + R)/(2*R)*100)} % de su alto` : `a ${nf(alt, 1)}° de altura`}<br>Se mueve: ${v < 0 ? `<b style="color:#ff8a7a">hacia atrás, ${nf(-v, 2)}° por día</b>` : nf(v, 2) + '° por día'}`
+    : `Día ${nf(t - 44, 1)} de 176<br>Al Sol: ${nf(k.r*149.5979, 1)} millones de km<br>Vuelta: ${nf(2*Math.PI/P*Math.sqrt(1-ecc*ecc)*Math.pow(A/k.r, 2)/D2R, 2)}°/día · Giro: ${nf(360/ROT, 2)}°/día${v < 0 ? '<br><b style="color:#ff8a7a">Gana la vuelta: el Sol retrocede</b>' : ''}`;
+  if (!$('ctl').hidden) drawGraph(); requestAnimationFrame(loop); }
+setEcc(E0); setPre('amanecer'); { const h = location.hash.slice(1); setView(CARD[h] ? h : 'cielo'); if (PRE[h]) setPre(h); }
+window.__me = { set t(v){ t = v; }, get t(){ return t; }, pause(){ playing = false; }, setPre, setView, setEcc, REAL, BAND, LON_AM, phi, rad, vel, state:() => ({ t, lon, alt:90 - Math.abs(phi(t, lon)), R:rad(t) }) };
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

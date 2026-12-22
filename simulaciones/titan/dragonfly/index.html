@@ -77,12 +77,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="title panel"><div class="kick">Titán · NASA, llegada en 2034</div><h1>Dragonfly, un dron en Titán</h1></div>
   <div class="views panel" id="views">
     <button class="chip" data-v="vuelo" aria-pressed="true">1 · El vuelo</button>
-    <button class="chip" data-v="fisica">2 · ¿Por qué volar ahí?</button>
-    <button class="chip" data-v="donde">3 · ¿Dónde?</button>
+    <button class="chip" data-v="llegada">2 · La llegada</button>
+    <button class="chip" data-v="ruta">3 · El recorrido</button>
+    <button class="chip" data-v="fisica">4 · ¿Por qué volar ahí?</button>
+    <button class="chip" data-v="donde">5 · ¿Dónde?</button>
     <button class="chip" data-v="mision">La misión</button>
   </div>
 </div>
-<div class="ctl panel" id="ctl"><div class="rowx"><button class="chip" id="play">❚❚ Pausa</button><span class="t" id="hud" style="min-width:0">—</span></div><small>Vuelo ilustrativo: la forma del salto, la altura y la velocidad no son datos de la misión.</small></div>
+<div class="ctl panel" id="ctl"><div class="rowx"><button class="chip" id="play">❚❚ Pausa</button><span class="t" id="hud" style="min-width:0">—</span></div><div class="rowx" id="tlr" hidden style="margin-top:6px"><input type="range" id="tls" min="0" max="1000" step="0.1" aria-label="Momento"></div><small id="nota">Vuelo ilustrativo: la forma del salto, la altura y la velocidad no son datos de la misión.</small></div>
 <div class="card panel" id="card"><div class="chead"><b id="ckick">El vuelo</b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
 <div id="labels"></div>
 
@@ -155,10 +157,74 @@ const MK = MARKS.map(([n, la, lo, d, c]) => { const v = lonlat(la, lo); const s 
 { const v = lonlat(7, 199), r = 40 / 2575; const ring = new THREE.Mesh(new THREE.RingGeometry(r * .8, r, 40), new THREE.MeshBasicMaterial({ color: 0xffc94a, side: THREE.DoubleSide }));
   ring.position.copy(v.clone().multiplyScalar(1.003)); ring.lookAt(v.clone().multiplyScalar(2)); titan.add(ring); }
 
+// ---------- escena 3: la llegada (metros; la cápsula siempre cerca del origen) ----------
+/* Datos del plan de la NASA (Wright y colegas, SciTech 2026), en segundos desde la entrada: 1 270 km, 7,41 km/s, −46,8°; coeficiente balístico
+   110 kg/m². Paracaídas frenador (8,25 m) a E+401 s y 145 km, Mach 1,5; principal (16,67 m) hacia E+113 min y 3,7 km; suelta el escudo a
+   E+115 min; el dron se suelta a E+129 min, a ~1 km. Atmósfera de Titán: la misma de la página de Huygens. La entrada se integra con gravedad y
+   aire: a los 401 s da 145,4 km y Mach 1,50, como el plan. Lo que frena cada paracaídas se ajusta a las horas del plan. */
+const ATM = [[0,93.14,1467.9],[5,87.51,1142.9],[10,83.36,864.7],[20,76.86,488.7],[30,72.18,265.4],[44,70.20,110.6],[50,70.57,75.95],[60,75.41,41.44],[80,124.5,17.65],[100,140.8,9.36],[120,150.6,5.29],[140,156.6,3.10],[250,187,.3]];
+function atm(h){ if (h > 250) return { T:h < 300 ? 187 - (h - 250)*.34 : 170, P:.3*Math.exp(-(h - 250)*1000*.028/(8.314*170)) }; h = Math.max(0, h); for (let k=0;k<ATM.length-1;k++) if (h <= ATM[k+1][0]){ const a = ATM[k], b = ATM[k+1], f = (h - a[0])/(b[0] - a[0]); return { T:a[1] + (b[1] - a[1])*f, P:a[2]*Math.pow(b[2]/a[2], f) }; } }
+const rhoT = h => { const a = atm(h/1000); return a.P*100*.028/(8.314*a.T); }, RTi = 2574.76e3, gT = h => 8978.1371e9/((RTi + h)*(RTi + h));
+const T_DR = 401, T_MA = 113*60, T_SH = 115*60, T_REL = 129*60, T_TD = T_REL + 25*60, EDL = [];
+{ let h = 1270e3, v = 7410, g = -46.8*D2R, t = 0; for (let k=0; t<T_DR; k++){ const d = rhoT(h)*v*v/220; if (k % 20 === 0) EDL.push([t, h, v, d]); v += (-d - gT(h)*Math.sin(g))*.05; g += (-gT(h)/v + v/(RTi + h))*Math.cos(g)*.05; h += v*Math.sin(g)*.05; t += .05; }
+  for (const [b, end] of [[57.514, T_MA], [14.213, T_REL]]) while (t < end){ v = Math.sqrt(2*b*gT(h)/rhoT(h)); EDL.push([t, h, v, 0]); h -= v*2; t += 2; }
+  // vuelo con motores: baja, busca un sitio a ~110 m y aterriza (duración prevista: 20–40 min; aquí 25, ilustrativo)
+  EDL.push([T_REL, h, 3, 0], [T_REL + 120, 400, 6, 0], [T_REL + 300, 110, 10, 0], [T_TD - 120, 110, 10, 0], [T_TD - 30, 12, 2, 0], [T_TD, 0, .4, 0], [T_TD + 120, 0, 0, 0]); }
+function edl(t){ if (t <= 0) return { h:1270e3 - t*7410*Math.sin(46.8*D2R), v:7410, a:0 }; let lo = 0, hi = EDL.length - 1; if (t >= EDL[hi][0]) return { h:0, v:0, a:0 }; while (hi - lo > 1){ const m = (lo + hi) >> 1; EDL[m][0] <= t ? lo = m : hi = m; } const a = EDL[lo], b = EDL[hi], f = (t - a[0])/(b[0] - a[0] || 1); return { h:a[1] + (b[1] - a[1])*f, v:a[2] + (b[2] - a[2])*f, a:a[3] + (b[3] - a[3])*f }; }
+const sEdl = new THREE.Scene(); sEdl.background = new THREE.Color(0x05060c); sEdl.fog = new THREE.FogExp2(0xc98a3c, .003); const eHemi = new THREE.HemisphereLight(0xffe0b0, 0x4a3018, 1.3), eSun = new THREE.DirectionalLight(0xfff0d8, 1.2); eSun.position.set(3, 4, 5); sEdl.add(eHemi, eSun);
+const shieldM = new THREE.MeshStandardMaterial({ color:0x6b5138, roughness:.9, emissive:0xff5a10, emissiveIntensity:0 }), shellM = new THREE.MeshStandardMaterial({ color:0xd9d2c4, roughness:.6, side:THREE.DoubleSide });
+const lathe = (pts, m) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 56), m);
+const shieldE = lathe([[0,-.95],[.5,-.9],[2.25,0],[2.2,.12]], shieldM), shellE = lathe([[2.2,.1],[2.1,.5],[1.1,2.3],[.7,2.45],[0,2.45]], shellM); const cap = new THREE.Group(); cap.add(shieldE, shellE); sEdl.add(cap);
+const eDrone = drone.clone(); eDrone.scale.setScalar(.63); sEdl.add(eDrone);
+const eRot = []; eDrone.traverse(o => { if (o.isGroup && o !== eDrone && o.children.length === 3) eRot.push(o); });
+const ln = new THREE.LineBasicMaterial({ color:0xf0e6d4 });
+function para(D, y, col){ const g = new THREE.Group(), r = D/2, c = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 12, 0, 6.2832, 0, 1.25), new THREE.MeshStandardMaterial({ color:col, side:THREE.DoubleSide, roughness:.9 })); c.position.y = y; g.add(c); const q = []; for (let k=0;k<20;k++){ const a = k/20*6.2832; q.push(new THREE.Vector3(Math.cos(a)*r*Math.sin(1.25), y + r*Math.cos(1.25), Math.sin(a)*r*Math.sin(1.25)), new THREE.Vector3(0, 2.4, 0)); } g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(q), ln)); sEdl.add(g); return g; }
+const pDr = para(8.25, 15, 0xe07a3a), pMa = para(16.67, 24, 0xf2ede2);
+const eGr = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ roughness:1, map:(() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); for (let y=0;y<512;y++){ const k = Math.pow(Math.abs(Math.sin(y/512*Math.PI*8)), 2); g.fillStyle = `rgb(${95 - 50*k|0},${64 - 34*k|0},${38 - 20*k|0})`; g.fillRect(0, y, 512, 1); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); t.colorSpace = THREE.SRGBColorSpace; return t; })() })); eGr.rotation.x = -Math.PI/2; sEdl.add(eGr);
+const plasma = lathe([[0,-1.35],[.7,-1.2],[2.55,-.1],[2.4,.35]], new THREE.MeshBasicMaterial({ color:0xffa050, side:THREE.DoubleSide, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false })); sEdl.add(plasma);
+const faseE = t => t < 0 ? 'Llegando a Titán a 7,4 km/s' : t < T_DR ? 'Entrada: el escudo frena y se calienta' : t < T_MA ? 'Colgado del paracaídas frenador (8,25 m)' : t < T_SH ? 'Se abre el paracaídas principal (16,7 m)' : t < T_REL - 660 ? 'Cae el escudo: el dron queda al aire' : t < T_REL ? 'Las hélices empiezan a girar' : t < T_REL + 300 ? '¡Suelto! Ya vuela con sus hélices' : t < T_TD ? 'Busca un lugar plano a unos 110 m de altura' : 'En el suelo de Titán';
+const ritmo = t => t < T_DR ? 25 : t < T_MA - 60 ? 450 : t < T_REL - 60 ? 60 : t < T_REL + 60 ? 12 : t < T_TD - 60 ? 80 : 15;
+
+// ---------- escena 4: el recorrido (km; centro = centro de la zona de aterrizaje, 3,7° N 161,8° E; norte = −z) ----------
+const KMG = 2*Math.PI*2574.76/360, SELK = [ (161 - 161.8)*KMG*Math.cos(5.35*D2R), (7 - 3.7)*KMG ], SR = 40;     // Selk: 80–90 km de ancho
+const sMap = new THREE.Scene(); sMap.background = new THREE.Color(0x1a1009); sMap.add(new THREE.HemisphereLight(0xffe0b0, 0x40280f, 1.25)); { const l = new THREE.DirectionalLight(0xffe8c0, 1.9); l.position.set(-120, 70, 60); sMap.add(l); }
+const hz = (x, y) => .5*Math.sin(x*.31 + 1.7*Math.sin(y*.11)) + .35*Math.sin(y*.43 - x*.12) + .2*Math.sin(x*1.1 + y*.9);
+function mapH(x, y){ const d = Math.hypot(x - SELK[0], y - SELK[1]), dune = Math.max(0, Math.min(1, (d - SR*1.75)/22)), rim = 5*Math.exp(-Math.pow((d - SR)/5, 2)), bowl = d < SR ? -2.4*(1 - Math.pow(d/SR, 6)) : 0, ej = d > SR ? 2.2*Math.exp(-(d - SR)/16)*(1 + .35*hz(x, y)) : 0;
+  return { h:rim*(1 + .2*hz(x*1.4, y*1.4)) + bowl + ej + dune*.8*Math.pow(Math.abs(Math.sin((y + 2.2*Math.sin(x*.07))*.62)), 3), dune, d }; }
+{ const g = new THREE.PlaneGeometry(320, 320, 420, 420); g.rotateX(-Math.PI/2); g.translate(0, 0, -75); const p = g.attributes.position, c = new Float32Array(p.count*3); for (let i=0;i<p.count;i++){ const x = p.getX(i), y = -p.getZ(i), m = mapH(x, y); p.setY(i, m.h); const k = m.dune, r = Math.pow(Math.abs(Math.sin((y + 2.2*Math.sin(x*.07))*.62)), 3)*.35, n = .06*hz(x*.8, y*.8); c.set([(.62 + n)*(1-k) + (.34 - r*.4)*k, (.45 + n)*(1-k) + (.22 - r*.28)*k, (.28 + n)*(1-k) + (.12 - r*.15)*k], i*3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); sMap.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1 }))); }
+const V3 = (x, y, up = .5) => new THREE.Vector3(x, mapH(x, y).h + up, -y);
+{ const q = []; for (let i=0;i<=160;i++){ const a = i/160*6.2832; q.push(V3(74.5*Math.cos(a), 36*Math.sin(a), .9)); } sMap.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q), new THREE.LineBasicMaterial({ color:0x7fd8ff }))); }
+// ruta ilustrativa: 24 saltos, 115 km en total, de las dunas al borde de Selk
+const NSIT = 25, SIT = []; { const d = Math.hypot(...SELK) - SR - 1, ux = SELK[0]/Math.hypot(...SELK), uy = SELK[1]/Math.hypot(...SELK), mk = w => { const o = []; for (let i=0;i<NSIT;i++){ const f = i/(NSIT-1), s = w*Math.sin(f*13)*Math.sin(f*Math.PI); o.push([ux*d*f - uy*s, uy*d*f + ux*s]); } return o; }, len = o => o.slice(1).reduce((a, p, i) => a + Math.hypot(p[0]-o[i][0], p[1]-o[i][1]), 0); let a = 0, b = 12; for (let i=0;i<40;i++){ const m = (a+b)/2; len(mk(m)) < 115 ? a = m : b = m; } SIT.push(...mk(a)); }
+const CUM = [0]; for (let i=1;i<NSIT;i++) CUM.push(CUM[i-1] + Math.hypot(SIT[i][0]-SIT[i-1][0], SIT[i][1]-SIT[i-1][1]));
+const pins = SIT.map(([x, y]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.75, 14, 8), new THREE.MeshBasicMaterial({ color:0x6b5a40 })); m.position.copy(V3(x, y, .9)); sMap.add(m); return m; });
+const done = new THREE.Line(new THREE.BufferGeometry().setFromPoints(SIT.map(([x, y]) => V3(x, y, 1))), new THREE.LineBasicMaterial({ color:0xffc94a })); sMap.add(done);
+const scout = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length:41 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:.75 })); scout.frustumCulled = false; sMap.add(scout);
+const mDrone = drone.clone(); mDrone.scale.setScalar(1.3); sMap.add(mDrone); const mRot = []; mDrone.traverse(o => { if (o.isGroup && o !== mDrone && o.children.length === 3) mRot.push(o); });
+const lerpS = (i, f) => { const a = SIT[Math.min(NSIT-1, i)], b = SIT[Math.min(NSIT-1, i+1)]; return [a[0] + (b[0]-a[0])*f, a[1] + (b[1]-a[1])*f]; };
+// un vuelo «de avanzada»: pasa sobre el sitio siguiente (ya revisado), explora el que sigue y vuelve a bajar en el siguiente
+function legPos(i, u){ const last = i >= NSIT - 2, tot = last ? 1 : 3, s = u*tot, k = s < 2 ? Math.min(s, last ? 1 : 2) : 4 - s; const j = Math.floor(Math.min(k, 1.9999)); return lerpS(i + j, k - j); }
+const zona = i => { const d = mapH(...SIT[i]).d; return d < SR + 5 ? 'el borde del cráter Selk' : d < SR*1.75 ? 'los restos que lanzó el impacto' : d < SR*1.75 + 22 ? 'donde acaban las dunas' : 'las dunas'; };
+const elx = () => { const e = document.createElement('div'); e.className = 'lbl'; lblDiv.appendChild(e); return e; }, ML = [['Cráter Selk', 'el destino', V3(...SELK, 3), elx()], ['Zona de aterrizaje', '149 × 72 km', V3(-40, 30, 2), elx()]], dLbl = elx();
+
 // ---------- fichas ----------
 const pw = (n, x, col) => `<div class="pw"><span>${n}</span><div class="b"><i style="width:${Math.min(100, x / 2 * 100)}%;background:${col}"></i></div><span>${x < .1 ? x.toFixed(3).replace('.', ',') : x.toFixed(2).replace('.', ',')}×</span></div>`;
 const hov = k => { const [g, r] = G[k], [g0, r0] = G.Tierra; return Math.pow(g / g0, 1.5) * Math.sqrt(r0 / r); };
 const CARD = {
+  llegada: ['La llegada', `<h3>Dos horas y media para bajar</h3><p>Será una llegada distinta a las demás: el dron <b>nunca toca el suelo colgado del paracaídas</b>. Se suelta en el aire y su primer vuelo es también su aterrizaje.</p>
+    <ol style="padding-left:18px;margin:6px 0"><li><b>Entrada</b> · 1 270 km de altura, 7,4 km/s. El escudo frena con unas 9 veces la gravedad de la Tierra (cálculo; el límite de diseño es 11).</li>
+    <li><b>Minuto 7</b> · 145 km. A 1,5 veces la velocidad del sonido se abre el paracaídas <b>frenador</b>, de 8,25 m.</li>
+    <li><b>Una hora y tres cuartos colgado.</b> El aire de Titán es tan espeso y su gravedad tan débil que cae cada vez más lento: al final, a unos 6–7 m/s.</li>
+    <li><b>Minuto 113</b> · unos 4 km. Se abre el <b>principal</b>, de 16,7 m, y dos minutos después cae el escudo.</li>
+    <li><b>Minuto 129</b> · cerca de 1 km. El dron se <b>suelta</b> y vuela solo.</li>
+    <li><b>Busca</b> un lugar plano a unos 110 m de altura y baja. Este primer vuelo dura de 20 a 40 minutos.</li></ol>
+    <p>Todo lo hace <b>solo</b>: la señal de radio tarda más de una hora en ir de Titán a la Tierra.</p>
+    <div class="note">Aún no ha pasado: es el plan que la NASA publicó en 2026. La entrada está calculada con la gravedad y el aire de Titán, y da lo mismo que el plan: 145 km y 1,5 veces la velocidad del sonido a los 401 s. El último tramo (altura y tiempo) y los dibujos son ilustrativos.</div>`],
+  ruta: ['El recorrido', `<h3>De las dunas al cráter</h3><div class="live" id="rlive"></div><p>Dragonfly bajará en un mar de dunas que desde abril de 2026 tiene nombre propio: <b>Ahmakiq Undae</b>, por un espíritu maya que calma los vientos. De ahí irá al <b>norte</b>, salto a salto, hacia el <b>cráter Selk</b>.</p>
+    <p>En las dunas estudiará los granos orgánicos. Cerca de Selk, los restos del impacto: ahí el hielo se derritió y hubo agua líquida junto a esos compuestos. Ese es el <b>objetivo principal</b>.</p>
+    <h4>Nunca aterriza a ciegas</h4><p>Volará «a saltos de rana»: pasa por encima del siguiente sitio, que ya conoce, sigue hasta <b>explorar el que viene después</b>, y regresa para bajar en el conocido. Míralo en la línea blanca.</p>
+    <div class="kv"><span>Un vuelo</span><b>unos 30 min, hasta ~16 km por carga</b><span>Velocidad</span><b>≈ 10 m/s (36 km/h)</b><span>Cada cuánto</span><b>1 o 2 días de Titán (16 a 32 de la Tierra)</b><span>Zona de aterrizaje</span><b>149 × 72 km</b><span>Hasta el centro de Selk</span><b>≈ ${Math.round(Math.hypot(...SELK))} km (cálculo)</b><span>En total</span><b>20–30 sitios, ≈ 115 km</b></div>
+    <div class="note">La ruta exacta <b>no existe todavía</b>: se decidirá allá, vuelo a vuelo. Esta es ilustrativa, con 25 sitios y 115 km. Las fuentes no coinciden en el total: una charla del equipo en 2022 habla de «varias decenas de kilómetros», y con eso no llegaría al borde. El relieve está dibujado y muy exagerado, y el dron es gigante para que se vea.</div>`],
   vuelo: ['El vuelo', `<h3>Un laboratorio que salta</h3><p>Dragonfly es un <b>octocóptero</b>: 8 hélices en 4 pares, una arriba de otra. Es del tamaño del rover Perseverance de Marte y lleva un laboratorio químico completo.</p>
     <p>No vuela todo el tiempo: un <b>generador nuclear</b> (la pieza con aletas atrás) carga despacio una batería grande, y con esa batería vuela unos <b>30 minutos</b> cada par de días de Titán (un día de Titán dura casi 16 días de la Tierra). Aterriza, estudia el suelo, vuelve a cargar y salta al siguiente sitio.</p>
     <p>Visitará <b>más de 20 lugares</b>: dunas, el suelo entre dunas y el cráter Selk, en una misión de <b>3,3 años</b>.</p>
@@ -175,15 +241,24 @@ const CARD = {
   mision: ['La misión', `<h3>De Florida a Titán</h3><div class="kv"><span>Despegue</span><b>julio de 2028, Falcon Heavy, Florida</b><span>Llegada</span><b>2034</b><span>En Titán</span><b>3,3 años (plan básico)</b><span>Energía</span><b>generador de radioisótopos (MMRTG) + batería</b><span>Costo</span><b>3 350 millones de dólares</b><span>Construye</span><b>Laboratorio de Física Aplicada Johns Hopkins (APL)</b></div>
     <p>La NASA la eligió en 2019 para salir en 2026. Por recortes de presupuesto y la pandemia se atrasó a julio de 2028; para no perder tiempo pagó un cohete más potente que acorta el viaje.</p>
     <h4>Qué va a buscar</h4><p>Química «prebiótica»: los pasos que podrían llevar a la vida. También medirá el clima, buscará sismos con un sismómetro y analizará el suelo con un espectrómetro de masas.</p>
+    <h4>El camino hasta allá</h4><p>La ventana de lanzamiento va del <b>5 al 25 de julio de 2028</b>. Dará <b>un solo sobrevuelo: el de la propia Tierra</b>, para ganar velocidad con su gravedad, y llegará a Titán a finales de 2034.</p><h4>Cómo va (diciembre de 2026)</h4><p>El dron de vuelo se está armando. En julio de 2026 recibió su cableado, y en noviembre se instalaron sus cámaras.</p>
     <p>Será la <b>segunda nave que vuele en otro mundo</b>, después del helicóptero Ingenuity en Marte (2021–2024).</p>`],
 };
-const COMMON = `<p class="src">Fuentes: <a href="https://science.nasa.gov/missions/dragonfly/nasas-dragonfly-rotorcraft-mission-to-saturns-moon-titan-confirmed/" target="_blank" rel="noopener">NASA · Dragonfly confirmada (2024)</a>; <a href="https://meetingorganizer.copernicus.org/EPSC-DPS2025/EPSC-DPS2025-209.html" target="_blank" rel="noopener">Barnes et al., EPSC‑DPS 2025</a>; <a href="https://meetingorganizer.copernicus.org/EPSC2024/EPSC2024-125.html" target="_blank" rel="noopener">Lorenz, EPSC 2024</a>; <a href="https://www.astronomy.com/space-exploration/nasa-gives-ok-to-build-drone-that-will-fly-on-saturns-moon-titan/" target="_blank" rel="noopener">Astronomy · Falcon Heavy</a>. Mapa de Titán: Cassini (NASA/JPL).</p>`;
+const COMMON = `<p class="src">Fuentes: <a href="https://ntrs.nasa.gov/api/citations/20250011718/downloads/2026_SciTech_Dragonfly_EDL_Wright%20Paper_v2.pdf?attachment=true" target="_blank" rel="noopener">NASA · Plan de llegada de Dragonfly (Wright et al., 2026)</a>; <a href="https://academieairespace.com/wp-content/uploads/2023/06/Lorenz.pdf" target="_blank" rel="noopener">Lorenz · Dragonfly 101 (2022)</a>; <a href="https://astrobites.org/2021/09/11/dragonfly-landing-site/" target="_blank" rel="noopener">Astrobites · El sitio de aterrizaje</a>; <a href="https://www.clarksvilleonline.com/2026/09/07/nasa-dragonfly-rotorcraft-prepares-for-titan-mission-as-landing-area-is-officially-named/" target="_blank" rel="noopener">NASA/APL · Ahmakiq Undae (sep 2026)</a>; <a href="https://en.wikipedia.org/wiki/Dragonfly_(Titan_space_probe)" target="_blank" rel="noopener">Wikipedia · Dragonfly</a> (115 km, ventana, sobrevuelo); <a href="https://science.nasa.gov/missions/dragonfly/nasas-dragonfly-rotorcraft-mission-to-saturns-moon-titan-confirmed/" target="_blank" rel="noopener">NASA · Dragonfly confirmada (2024)</a>; <a href="https://meetingorganizer.copernicus.org/EPSC-DPS2025/EPSC-DPS2025-209.html" target="_blank" rel="noopener">Barnes et al., EPSC‑DPS 2025</a>; <a href="https://meetingorganizer.copernicus.org/EPSC2024/EPSC2024-125.html" target="_blank" rel="noopener">Lorenz, EPSC 2024</a>; <a href="https://www.astronomy.com/space-exploration/nasa-gives-ok-to-build-drone-that-will-fly-on-saturns-moon-titan/" target="_blank" rel="noopener">Astronomy · Falcon Heavy</a>. Mapa de Titán: Cassini (NASA/JPL).</p>`;
+let tE = -20, tR = 0; $('tls').oninput = () => { const f = +$('tls').value/1000; if (view === 'llegada') tE = eT(f); else tR = f*RTOT; };
+// la barra dedica más espacio a los momentos cortos
+const EBR = [[0,-20],[.2,T_DR],[.4,T_MA],[.65,T_REL],[1,T_TD + 90]], eT = f => { for (let i=0;i<4;i++) if (f <= EBR[i+1][0]) return EBR[i][1] + (EBR[i+1][1]-EBR[i][1])*(f-EBR[i][0])/(EBR[i+1][0]-EBR[i][0]); return T_TD + 90; }, eF = t => { for (let i=0;i<4;i++) if (t <= EBR[i+1][1]) return EBR[i][0] + (EBR[i+1][0]-EBR[i][0])*(t-EBR[i][1])/(EBR[i+1][1]-EBR[i][1]); return 1; };
+const LEG = 4, RTOT = (NSIT - 1)*LEG + 2;
 let view = 'vuelo', playing = true, tH = 0;
 function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === v)); history.replaceState(null, '', '#' + v);
-  $('ckick').textContent = CARD[v][0]; $('body').innerHTML = CARD[v][1] + COMMON; $('ctl').hidden = v !== 'vuelo';
+  $('ckick').textContent = CARD[v][0]; $('body').innerHTML = CARD[v][1] + COMMON; const ct = v === 'llegada' || v === 'ruta'; $('ctl').hidden = v !== 'vuelo' && !ct; $('tlr').hidden = !ct; if (v === 'llegada') tE = -20; if (v === 'ruta') tR = 0;
+  $('nota').textContent = v === 'vuelo' ? 'Vuelo ilustrativo: la forma del salto, la altura y la velocidad no son datos de la misión.' : v === 'llegada' ? 'Plan de la NASA, todavía no ha ocurrido. El tiempo va más rápido en la parte larga.' : 'Ruta ilustrativa: la verdadera se decidirá en Titán. Arrastra para girar el mapa.'; const kz = innerWidth <= 900 ? 1.7 : 1;
   const globe = v === 'donde';
   if (globe){ controls.target.set(0, 0, 0); camera.position.copy(lonlat(5, 190).multiplyScalar(3.2)); camera.near = .01; camera.far = 100; controls.minDistance = 1.3; controls.maxDistance = 8; }
   else { camera.near = .1; camera.far = 6000; controls.minDistance = 4; controls.maxDistance = 400; camera.position.set(start.x - 18, 14, start.z + 26); controls.target.set(start.x, 4, start.z); }
+  if (v === 'llegada'){ controls.minDistance = 6; controls.maxDistance = 150; const ty = kz > 1 ? .8 : 5; controls.target.set(0, ty, 0); camera.position.set(14*kz, ty + 2*kz, 26*kz); }
+  if (v === 'ruta'){ controls.minDistance = 15; controls.maxDistance = 420; controls.target.set(-15, 0, -72); camera.position.set(75*kz, 105*kz, -72 + 165*kz); }
+  ML.forEach(m => m[3].style.display = 'none'); dLbl.style.display = 'none';
   camera.updateProjectionMatrix(); MK.forEach(m => m.el.style.display = 'none'); }
 $('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
 $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Seguir'; };
@@ -196,6 +271,27 @@ function loop(now){
   if (view === 'donde'){ titan.rotation.y += dt * .03; controls.update(); renderer.render(sGlobe, camera);
     const w = innerWidth, h = innerHeight, cd = camera.position.clone().normalize();
     for (const m of MK){ const p = m.v.clone().applyMatrix4(titan.matrixWorld); if (p.clone().normalize().dot(cd) < .2){ m.el.style.display = 'none'; continue; } tmp.copy(p).project(camera); m.el.style.display = 'block'; m.el.style.transform = `translate(${(tmp.x + 1) / 2 * w + 8}px,${(1 - tmp.y) / 2 * h - 10}px)`; }
+  } else if (view === 'llegada'){
+    if (playing) tE = Math.min(T_TD + 90, tE + dt*ritmo(tE)); $('tls').value = eF(tE)*1000; const s = edl(tE), km = s.h/1000, free = tE >= T_REL, th = tE - T_REL;
+    const hot = tE < T_DR ? Math.min(1, s.a/70) : 0; shieldM.emissiveIntensity = hot*2.2; plasma.material.opacity = hot*.5; plasma.visible = hot > .02;
+    const drop = tE > T_SH ? (tE - T_SH)*1.2 : 0; shieldE.visible = drop < 260; shieldE.position.y = -drop*1.4; shieldE.rotation.x = drop*.02;
+    pDr.visible = tE >= T_DR && tE < T_MA; pDr.scale.setScalar(Math.min(1, .15 + (tE - T_DR)/120)); pMa.visible = tE >= T_MA && th < 90; pMa.scale.setScalar(Math.min(1, .15 + (tE - T_MA)/60));
+    const up = free ? th*2.2 : 0; shellE.position.y = up; if (free) pMa.position.y = up; else pMa.position.y = 0; shellE.visible = th < 90;
+    eDrone.visible = tE > T_SH - 20; eDrone.position.set(0, free ? -.6 : -.25 - .8*Math.max(0, Math.min(1, (tE - 117*60)/30)), 0);
+    const w = tE > T_REL - 660 ? (tE < T_TD + 10 ? 34 : 0) : 0; eRot.forEach((r, i) => r.rotation.y += (i % 2 ? -1 : 1)*w*dt); eDrone.rotation.z = free && th > 200 && tE < T_TD - 120 ? -.13 : 0;
+    eGr.position.y = -s.h + (free ? -.65 : -1); eGr.visible = s.h < 4000; if (free && playing && th > 200 && tE < T_TD - 120) eGr.material.map.offset.x += dt*.02;
+    const f = km > 600 ? 0 : km > 100 ? (600 - km)/500*.75 : .75 + (100 - km)/400; sEdl.background.setRGB(.02 + .6*f*f, .024 + .36*f*f, .047 + .1*f*f); sEdl.fog.color.copy(sEdl.background); sEdl.fog.density = km < 5 ? .00035 : .0001;
+    $('hud').textContent = `${faseE(tE)} · ${km >= 10 ? Math.round(km) + ' km' : km >= 1 ? km.toFixed(1).replace('.', ',') + ' km' : Math.round(s.h) + ' m'} · ${s.v >= 1000 ? (s.v/1000).toFixed(1).replace('.', ',') + ' km/s' : s.v < 20 ? s.v.toFixed(1).replace('.', ',') + ' m/s' : Math.round(s.v) + ' m/s'}${s.a > 2 ? ' · ' + (s.a/9.807).toFixed(1).replace('.', ',') + ' g' : ''} · ${tE < 0 ? 'antes de entrar' : 'minuto ' + Math.floor(tE/60)}`;
+    controls.update(); renderer.render(sEdl, camera);
+  } else if (view === 'ruta'){
+    if (playing) tR = Math.min(RTOT, tR + dt); $('tls').value = tR/RTOT*1000; const i = Math.min(NSIT - 1, Math.floor(tR/LEG)), q = tR - i*LEG, fly = i < NSIT - 1 ? Math.max(0, Math.min(1, (q - .8)/(LEG - .8))) : 0, xy = i < NSIT - 1 ? legPos(i, fly) : SIT[NSIT-1], air = fly > 0 && fly < 1;
+    mDrone.position.copy(V3(...xy, 1 + 3.5*Math.sin(Math.PI*Math.min(1, fly*6)*.5)*(fly > .85 ? (1 - fly)/.15 : 1)*(air ? 1 : 0))); if (air){ const n = legPos(i, Math.min(1, fly + .01)), dx = n[0]-xy[0], dy = n[1]-xy[1]; if (Math.hypot(dx, dy) > .001) mDrone.rotation.y = Math.atan2(dy, dx); } mRot.forEach((r, k) => r.rotation.y += (k % 2 ? -1 : 1)*(air ? 30 : 0)*dt);
+    pins.forEach((m, k) => m.material.color.setHex(k <= i ? 0xffc94a : k === i + 1 ? 0xffffff : 0x6b5a40)); done.geometry.setDrawRange(0, i + 1);
+    const a = scout.geometry.attributes.position; for (let k=0;k<=40;k++){ const p = i < NSIT - 1 ? legPos(i, fly*k/40) : SIT[NSIT-1], v = V3(...p, 3.2); a.setXYZ(k, v.x, v.y, v.z); } a.needsUpdate = true; scout.visible = air;
+    const yr = i/(NSIT - 1)*3.3; $('hud').textContent = air ? (i >= NSIT - 2 ? 'Último salto' : fly < .667 ? `Vuelo ${i + 1}: explora el sitio ${i + 3}` : `Vuelo ${i + 1}: vuelve a bajar en el sitio ${i + 2}`) : `Sitio ${i + 1} de ${NSIT}: estudia el suelo y recarga`;
+    const L = $('rlive'); if (L) L.innerHTML = `Sitio ${i + 1} de ${NSIT} · ${Math.round(CUM[i])} km recorridos<br>Tiempo en Titán: ≈ ${yr.toFixed(1).replace('.', ',')} años<br>Está en: ${zona(i)}`;
+    controls.update(); renderer.render(sMap, camera);
+    for (const [n, d, p, e] of ML){ tmp.copy(p).project(camera); e.style.display = tmp.z < 1 ? 'block' : 'none'; e.innerHTML = `${n}<i>${d}</i>`; e.style.transform = `translate(${(tmp.x+1)/2*innerWidth+6}px,${(1-tmp.y)/2*innerHeight-10}px)`; }
   } else {
     if (playing) tH += dt;
     const cyc = HOP.T + 6, u = Math.min(1, Math.max(0, ((tH % cyc) - 3) / HOP.T)), leg = Math.floor(tH / cyc);
@@ -213,7 +309,7 @@ function loop(now){
 { const h = location.hash.slice(1); if (CARD[h]) view = h; }
 drone.position.set(start.x, duneH(start.x, start.z), start.z);
 setView(view); requestAnimationFrame(loop);
-window.dragonfly = { setView };
+window.dragonfly = { setView, set tE(v){ tE = v; }, set tR(v){ tR = v; }, pause(){ playing = false; }, SIT, CUM, SELK, edl, T_REL, T_TD };
 </script>
 </body>
 </html>

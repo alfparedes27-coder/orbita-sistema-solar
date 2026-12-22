@@ -112,6 +112,7 @@ td.n{font-family:var(--f-data);white-space:nowrap}
 #scan .done{position:absolute;top:0;bottom:0;left:0;-webkit-backdrop-filter:grayscale(1) contrast(1.1);backdrop-filter:grayscale(1) contrast(1.1)}
 #scan .todo{position:absolute;top:0;bottom:0;right:0;background:#000}
 #scan .line{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,220,160,.8)}
+.game .go[aria-pressed=true]{color:var(--acc-ink)}
 @media (max-width:980px){ .mini.long{display:none} }
 </style>
 </head>
@@ -123,6 +124,7 @@ td.n{font-family:var(--f-data);white-space:nowrap}
   <a class="back panel" href="../../../#ver=venus">← Venus</a>
   <div class="title panel"><div class="kick">Venus · 1 de marzo de 1982</div><h1>Venera 13: 127 minutos en Venus</h1></div>
   <div class="views panel" role="group" aria-label="Vista">
+    <button class="chip" data-view="baj" aria-pressed="false">La bajada</button>
     <button class="chip" data-view="sup" aria-pressed="true">En la superficie</button>
     <button class="chip" data-view="foto" aria-pressed="false">La foto</button>
     <button class="chip" data-view="venus" aria-pressed="false">Dónde aterrizó</button>
@@ -151,8 +153,33 @@ td.n{font-family:var(--f-data);white-space:nowrap}
   <div class="mini long" id="evt">—</div>
 </section>
 
+<section class="ctl panel" aria-label="La bajada" id="ctlb" hidden>
+  <h2>La bajada</h2>
+  <div class="clock" id="bclock">—</div>
+  <div class="phase" id="bphase">—</div>
+  <input type="range" id="btl" min="0" max="1000" step="0.1" aria-label="Momento de la bajada">
+  <div class="row" role="group" aria-label="Velocidad del tiempo">
+    <button class="chip" id="bplay" aria-pressed="true">Pausa</button>
+    <button class="chip" data-bspd="10" aria-pressed="false">×10</button>
+    <button class="chip" data-bspd="60" aria-pressed="true">×60</button>
+    <button class="chip" data-bspd="240" aria-pressed="false">×240</button>
+  </div>
+  <div class="tm">
+    <div class="t h"><b>Altura</b><div class="n" id="bh">—</div></div>
+    <div class="t"><b>Velocidad</b><div class="n" id="bv">—</div></div>
+    <div class="t g"><b>Afuera</b><div class="n" id="bT">—</div></div>
+    <div class="t"><b>Presión</b><div class="n" id="bP">—</div></div>
+  </div>
+  <div class="game">
+    <span class="mini long">¿Y si <b>no suelta</b> el paracaídas a los 47 km?</span>
+    <button class="chip go" id="bkeep" aria-pressed="false">Quedarse con el paracaídas</button>
+    <div class="res" id="bres"></div>
+  </div>
+</section>
+
 <aside class="card panel" aria-label="Explicación">
   <div class="tabs" role="tablist">
+    <button data-tab="baj" aria-pressed="false">La bajada</button>
     <button data-tab="sup" aria-pressed="true">Aguantar</button>
     <button data-tab="foto" aria-pressed="false">Las fotos</button>
     <button data-tab="suelo" aria-pressed="false">El taladro</button>
@@ -246,17 +273,62 @@ const site = (lat, lon) => new THREE.Vector3(Math.cos(lat*D2R)*Math.cos(lon*D2R)
 const pin = new THREE.Mesh(new THREE.SphereGeometry(70, 16, 8), new THREE.MeshBasicMaterial({ color:0xffb45a })); pin.position.copy(site(-7.5, 303)); space.add(pin);
 const pin14 = new THREE.Mesh(new THREE.SphereGeometry(50, 16, 8), new THREE.MeshBasicMaterial({ color:0xc0c0c0 })); pin14.position.copy(site(-13.25, 310.1)); space.add(pin14);
 
+/* ---------- La bajada ----------
+   Paracaídas abierto a 63 km y suelto a 47 km (NSSDC, vía Astronautix, y LPI; otras fuentes dicen «unos 50 km»). Toque a 7–8 m/s: aquí 7,5.
+   Atmósfera: valores de la VIRA (COSPAR): [km, K, bar, kg/m³]. Con aire tan espeso la nave cae siempre a su velocidad límite,
+   v = √(2·β·g/ρ). β del disco sale de los 7,5 m/s en el suelo; β del paracaídas, de los 50 m/s a 63 km (dato de la Venera 9).
+   La duración no se impone: salen 65 min; las fuentes dicen «cerca de una hora». La entrada anterior no se dibuja. */
+const VIRA = [[0,735.3,92.1,64.79],[5,696.8,66.65,49.87],[10,658.2,47.39,37.72],[15,620.8,33.04,27.95],[20,580.7,22.52,20.39],[25,539.2,14.93,14.57],[30,496.9,9.851,10.15],[35,455.5,5.917,6.831],[40,417.6,3.501,4.404],[45,385.4,1.979,2.693],[50,350.5,1.066,1.594],[55,302.3,.5314,.9207],[60,262.8,.2357,.4694],[65,243.2,.09765,.2086],[70,229.8,.0369,.0839]];
+function vat(hm){ const h = Math.max(0, hm/1000); for (let i=0;i<VIRA.length-1;i++) if (h <= VIRA[i+1][0]){ const a = VIRA[i], b = VIRA[i+1], f = (h - a[0])/(b[0] - a[0]); return { T:a[1] + (b[1] - a[1])*f, P:a[2]*Math.pow(b[2]/a[2], f), rho:a[3]*Math.pow(b[3]/a[3], f) }; } }
+const GV = 8.87, B_DISC = 7.5*7.5*64.79/(2*GV), B_CH = 50*50*vat(63000).rho/(2*GV);
+function bajada(rel){ const o = []; let h = 63000, t = 0; while (h > 0){ const v = Math.sqrt(2*(h > rel ? B_CH : B_DISC)*GV/vat(h).rho); o.push([t, h, v]); h -= v; t++; } o.push([t, 0, o[o.length-1][2]]); return o; }
+const DN = bajada(47000), DK = bajada(-1); let D = DN, bt = 0, bspd = 60, bplay = true, bkeep = false, bsaid = 0;
+const desc = new THREE.Scene(); desc.fog = new THREE.FogExp2(0xe0b070, .01); desc.background = new THREE.Color(0xe0b070);
+desc.add(new THREE.HemisphereLight(0xfff0d0, 0x6a4420, 1.5)); { const l = new THREE.DirectionalLight(0xffe2b8, 1.1); l.position.set(.4, 1, .3); desc.add(l); }
+const dl = lander.clone(); desc.add(dl);
+const chute = new THREE.Group(); { const R = 4.2, c = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 14, 0, Math.PI*2, 0, Math.PI*.42), new THREE.MeshStandardMaterial({ color:0xe9e2d2, side:THREE.DoubleSide, roughness:.9 })); c.position.y = 11; chute.add(c);
+  const q = []; for (let k=0;k<20;k++){ const a = k/20*Math.PI*2, y = 11 + R*Math.cos(Math.PI*.42), r = R*Math.sin(Math.PI*.42); q.push(new THREE.Vector3(Math.cos(a)*r, y, Math.sin(a)*r), new THREE.Vector3(0, 2.4, 0)); }
+  chute.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(q), new THREE.LineBasicMaterial({ color:0xf4ead6 }))); desc.add(chute); }
+const NS = 260, dust = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color:0xfff0d6, transparent:true, opacity:.35 })); { const r = rnd(9), p = new Float32Array(NS*6); for (let i=0;i<NS;i++){ const x = (r() - .5)*44, y = (r() - .5)*44, z = (r() - .5)*44; p.set([x, y, z, x, y + .3, z], i*6); } dust.geometry.setAttribute('position', new THREE.BufferAttribute(p, 3)); dust.frustumCulled = false; desc.add(dust); }
+const gnd = new THREE.Mesh(new THREE.CircleGeometry(9000, 64), new THREE.MeshStandardMaterial({ roughness:1, map:(() => { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), r = rnd(5); g.fillStyle = '#7a5c40'; g.fillRect(0,0,1024,1024); for (let i=0;i<2600;i++){ g.fillStyle = `rgba(${r() < .5 ? '40,26,16' : '170,130,92'},${.05 + r()*.12})`; g.beginPath(); g.ellipse(r()*1024, r()*1024, 3 + r()*44, 2 + r()*20, r()*3, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); t.colorSpace = THREE.SRGBColorSpace; return t; })() })); gnd.rotation.x = -Math.PI/2; desc.add(gnd);
+const bAt = t => { const i = Math.min(D.length - 2, Math.max(0, Math.floor(t))), a = D[i], b = D[i+1], f = Math.min(1, t - i); return { h:a[1] + (b[1] - a[1])*f, v:b[2] }; };
+const BEV = [[63000, 'A 63 km se abre el <b>paracaídas</b>. Está dentro de las nubes, y afuera hace unos −20 °C.'], [48000, 'Sale por <b>debajo de las nubes</b>. Son de ácido sulfúrico, no de agua.'], [46900, 'Suelta el paracaídas. Desde aquí la frena solo un <b>disco</b> de metal.'], [30000, 'Bajo los 30 km el aire queda limpio, pero ya hay más de <b>220 °C</b>.'], [10000, 'El aire ya es tan espeso que la nave cae a unos <b>10 m/s</b>.']];
+function stepB(rdt){
+  const end = D.length - 1; if (bplay && bt < end) bt = Math.min(end, bt + rdt*bspd);
+  const q = bAt(bt), h = q.h, v = q.v, a = vat(h), open = bkeep || h > 47000; $('btl').value = bt/end*1000;
+  while (bsaid < BEV.length && h <= BEV[bsaid][0]){ if (!(bkeep && bsaid === 2)) toast(BEV[bsaid][1]); bsaid++; }
+  chute.visible = open || h > 46300; chute.position.y = open ? 0 : (47000 - h)*.05; chute.scale.setScalar(Math.min(1, .3 + bt*.03));
+  dl.rotation.y += rdt*.25; dl.rotation.z = Math.sin(performance.now()*.0011)*.03;
+  const p = dust.geometry.attributes.position, L = Math.min(5, v*.09); for (let i=0;i<NS;i++){ let y = p.getY(i*2) + rdt*Math.min(60, v*1.2)*(bplay && bt < end ? 1 : 0); if (y > 22) y -= 44; p.setY(i*2, y); p.setY(i*2+1, y - L); } p.needsUpdate = true;
+  const cloud = h > 47500 ? 1 : h > 31000 ? (h - 31000)/16500*.35 : 0, low = 1 - Math.min(1, h/47000), col = new THREE.Color(0xf3e3b8).lerp(new THREE.Color(0xc07a34), Math.min(1, low*1.1)); desc.background.copy(col); desc.fog.color.copy(col); desc.fog.density = h > 47500 ? .02 : .0016*cloud + .00016 + .00012*low;
+  gnd.position.y = -h; gnd.visible = h < 12000; dust.material.opacity = h > 47500 ? .45 : .18;
+  $('bclock').textContent = `${bkeep ? 'Bajada imaginaria' : hhmmss(T_LAND - (end - bt)*1000) + ' UT (aprox.)'} · faltan ${Math.ceil((end - bt)/60)} min`;
+  $('bphase').textContent = bt >= end ? '¡Aterrizaje!' : h > 47500 ? 'Entre las nubes, con paracaídas' : open ? 'Colgada del paracaídas' : 'Frenando solo con el disco';
+  $('bh').textContent = h > 10000 ? nf(h/1000, 0) + ' km' : h > 1000 ? nf(h/1000, 1) + ' km' : nf(h, 0) + ' m'; $('bv').textContent = nf(v, v < 20 ? 1 : 0) + ' m/s'; $('bT').textContent = nf(a.T - 273.15, 0).replace('-', '−') + ' °C'; $('bP').textContent = nf(a.P, a.P < 10 ? 1 : 0) + ' bar';
+  if (view !== lastView){ lastView = view; const k = innerWidth < 980 ? 2.1 : 1.15; controls.enabled = true; controls.target.set(0, 5, 0); camera.position.set(9*k, 9*k, 15*k); controls.minDistance = 4; controls.maxDistance = 60; camera.fov = 50; camera.updateProjectionMatrix(); }
+  if (!open && h < 46000 && controls.target.y > 1.2){ const d = Math.min(controls.target.y - 1.2, rdt*2.5); controls.target.y -= d; camera.position.y -= d; }
+  label(LB[0], new THREE.Vector3(1.3, 1.9, 0), open ? '' : 'disco de frenado'); [1,2,3].forEach(i => label(LB[i], null));
+  controls.update(); renderer.render(desc, camera);
+  if (bt >= end && !bkeep && bplay){ M = 0; evI = 0; spd = 60; playing = true; setView('sup'); showTab('sup'); }
+}
+function resetB(t0 = 0){ bt = t0; bsaid = BEV.findIndex(e => bAt(bt).h > e[0]); bsaid = t0 === 0 ? 0 : bsaid; const q = bAt(bt).h; bsaid = BEV.filter(e => e[0] > q).length; }
+
 /* ---------- Tiempo y vistas ---------- */
 let M = 0, spd = 60, playing = true, view = 'sup', lastT = performance.now(), lastView = '', evI = 0;
 $('tl').oninput = () => { M = +$('tl').value; evI = EV.findIndex(e => e[0] > M); if (evI < 0) evI = EV.length; };
 $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pausa' : 'Seguir'; $('play').setAttribute('aria-pressed', playing); };
 function setSpd(v){ spd = v; document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.spd === v)); }
 document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => setSpd(+b.dataset.spd));
-function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v)); lastView = ''; $('scan').hidden = v !== 'foto'; if (v === 'foto') showTab('foto'); }
+function setView(v){ view = v; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v)); lastView = ''; $('scan').hidden = v !== 'foto'; $('ctl').hidden = v === 'baj'; $('ctlb').hidden = v !== 'baj'; if (v === 'foto') showTab('foto'); if (v === 'baj'){ resetB(); showTab('baj'); } resize(); }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('btl').oninput = () => resetB(+$('btl').value/1000*(D.length - 1));
+$('bplay').onclick = () => { bplay = !bplay; $('bplay').textContent = bplay ? 'Pausa' : 'Seguir'; $('bplay').setAttribute('aria-pressed', bplay); };
+document.querySelectorAll('[data-bspd]').forEach(b => b.onclick = () => { bspd = +b.dataset.bspd; document.querySelectorAll('[data-bspd]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('bkeep').onclick = () => { bkeep = !bkeep; const h = bAt(bt).h; D = bkeep ? DK : DN; $('bkeep').setAttribute('aria-pressed', bkeep); resetB(D.findIndex(e => e[1] <= h)); lastView = '';
+  $('bres').innerHTML = bkeep ? `Tocaría más suave (${nf(DK[DK.length-1][2])} m/s), pero tardaría <b>${nf((DK.length-1)/60, 0)} min</b> en vez de ${nf((DN.length-1)/60, 0)}: más de una hora extra calentándose antes de empezar a trabajar.` : ''; };
 $('rho').textContent = nf(RHO, 0) + ' kg/m³';
 $('lm').style.left = (DESIGN/LIFE*100) + '%';
-function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = (b + 6) + 'px'; } else $('ctl').style.top = '';
+function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top').getBoundingClientRect().bottom; $('ctl').style.top = $('ctlb').style.top = (b + 6) + 'px'; } else $('ctl').style.top = $('ctlb').style.top = '';
   renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const LB = ['l1','l2','l3','l4'].map($);
@@ -266,6 +338,7 @@ const hhmmss = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0
 const camEye = new THREE.Vector3(.75, .85, 0);
 function step(){
   const now = performance.now(), rdt = Math.min(.1, (now - lastT)/1000); lastT = now;
+  if (view === 'baj'){ stepB(rdt); requestAnimationFrame(step); return; }
   if (playing && M < LIFE){ M += rdt*spd/60; if (M >= LIFE) M = LIFE; }
   while (evI < EV.length && M >= EV[evI][0]){ toast(EV[evI][1]); evI++; }
   $('tl').value = M;
@@ -296,6 +369,14 @@ function step(){
 
 /* ---------- Textos ---------- */
 const TXT = {
+baj: () => `<h3>Caer despacio en un aire espeso</h3>
+<p>La cápsula llegó a Venus a unos <b>11 km/s</b> y el aire la frenó en segundos. A <b>63 km</b> de altura abrió el paracaídas, dentro de las nubes. Aquí empieza esta vista.</p>
+<ol><li><b>63 a 47 km · con paracaídas.</b> Cruza las nubes de ácido sulfúrico en unos ${nf(DN.findIndex(e => e[1] <= 47000)/60, 0)} minutos. A unos 55 km hay cerca de 30 °C y media atmósfera: el lugar más parecido a la Tierra fuera de la Tierra.</li>
+<li><b>47 km · ¡suelta el paracaídas!</b> Parece una locura, pero es el truco: había que llegar rápido al suelo antes de que el calor entrara en la nave.</li>
+<li><b>47 a 0 km · solo con un disco.</b> El aire se vuelve tan espeso que un disco de metal en la parte de arriba basta para frenarla.</li>
+<li><b>Suelo.</b> Toca a unos <b>7–8 m/s</b>, como caer desde 3 m de altura en la Tierra. El anillo de abajo se aplasta y absorbe el golpe.</li></ol>
+<p>Prueba <b>Quedarse con el paracaídas</b> y mira cuánto tardaría.</p>
+<p class="note">La nave cae con la gravedad y el aire reales de Venus. Solo se ajustaron dos números: lo que frena el disco (para tocar a 7,5 m/s) y lo que frena el paracaídas (con un dato de la Venera 9: 50 m/s a 63 km). La duración sale sola: ${nf((DN.length-1)/60, 0)} minutos; las fuentes dicen «cerca de una hora». El tamaño del paracaídas y los colores son ilustrativos.</p>`,
 sup: () => `<h3>Aguantar en un horno a presión</h3>
 <p>En la superficie de Venus hace <b>457 °C</b>: más que en un horno de pizza, y suficiente para derretir el plomo. El aire pesa tanto que la presión es <b>89 veces</b> la de la Tierra, como estar a casi 900 m bajo el mar.</p>
 <p>Ese aire es casi todo dióxido de carbono. Con esa presión y esa temperatura, cada metro cúbico pesa unos <b>${nf(RHO, 0)} kg</b>: ${nf(RHO/RHO_EARTH, 0)} veces más que el aire que respiras.</p>
@@ -340,11 +421,13 @@ datos: () => `<h3>Datos y fuentes</h3>
 <h4>Cómo se calcula</h4>
 <ul><li>Densidad del aire: gas ideal de dióxido de carbono con 9,0 MPa y 457 °C. Sale ${nf(RHO, 1)} kg/m³, ${nf(RHO/RHO_EARTH, 0)} veces la del aire a nivel del mar en la Tierra (1,225 kg/m³).</li>
 <li>El reloj usa la hora real de aterrizaje y los 127 minutos de señal. El momento de cada trabajo (cámaras, taladro, penetrómetro) es ilustrativo.</li>
+<li>La bajada usa la atmósfera de referencia VIRA (COSPAR). El paracaídas se suelta a 47 km (NSSDC y LPI); Wikipedia dice «unos 50 km». La velocidad de entrada, 11,2 km/s, es la publicada para sus hermanas Venera 11 y 12.</li>
 <li>La nave es un modelo aproximado; el terreno, una recreación inspirada en los panoramas.</li>
 <li>El lugar de la Venera 14 en el globo (13,25° S, 310,1° E) es aproximado. El mapa de Venus es ilustrativo.</li>
 <li>Una página de la web da una fecha de lanzamiento equivocada (la de la Venera 11); aquí se usa la del NSSDC y de Siddiqi.</li></ul>
 <h4>Fuentes</h4>
 <ul class="src">
+<li><a href="https://www.lpi.usra.edu/vexag/russian_plan_miss.pdf" target="_blank" rel="noopener">LPI · Resumen de las naves rusas</a> y <a href="https://astronautix.com/v/venera4v-1.html" target="_blank" rel="noopener">Astronautix · Venera 4V‑1</a> (63 y 47 km, una hora de bajada)</li>
 <li><a href="https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1981-106D" target="_blank" rel="noopener">NSSDC · Venera 13 (cápsula de aterrizaje)</a></li>
 <li><a href="https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/v13_vg261_262.html" target="_blank" rel="noopener">NSSDC · Panorama en color de la Venera 13</a></li>
 <li><a href="https://heasarc.gsfc.nasa.gov/docs/heasarc/missions/venera1314.html" target="_blank" rel="noopener">HEASARC · Venera 13 y 14</a></li>
@@ -357,7 +440,8 @@ function showTab(k){ document.querySelectorAll('[data-tab]').forEach(b => b.setA
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 showTab('sup');
 let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 5200); }
-window.__v13 = { setView, set M(v){ M = v; }, get M(){ return M; }, pause(){ playing = false; }, play(){ playing = true; }, RHO };
+{ const h = location.hash.slice(1), v = { bajada:'baj', suelo:'sup', foto:'foto', venus:'venus' }[h] || 'baj'; setView(v); }
+window.__v13 = { resetB, get bt(){ return bt; }, pauseB(){ bplay = false; }, DN, DK, setView, set M(v){ M = v; }, get M(){ return M; }, pause(){ playing = false; }, play(){ playing = true; }, RHO };
 requestAnimationFrame(step);
 </script>
 </body>

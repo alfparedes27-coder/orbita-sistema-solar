@@ -132,6 +132,11 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   y órbitas de cada fase con la GM real (LAMO de Vesta 4,3 h y de Ceres 5,5 h, como reporta la NASA). Modelos de Vesta y Ceres procedurales.
 - `simulaciones/venus/venera13/`: Venera 13 en la superficie de Venus (1 mar 1982): reloj de 127 min frente a los 32 de diseño, 457 °C y 89 atm,
   densidad del aire como gas ideal de CO₂; nave y terreno aproximados; el orden de los trabajos en el reloj es ilustrativo.
+- `simulaciones/mercurio/dia/`: el Sol que da marcha atrás: Kepler con los elementos de JPL y giro uniforme de 2/3 del año; salen solos los 8,1 días y 1,11° de
+  retroceso, el doble amanecer (franja de ~47 km), los 176 días del día solar y los polos calientes (temperatura de equilibrio). Excentricidad ajustable.
+- `simulaciones/venus/venera13/`: `#bajada` (de 63 km al suelo con la atmósfera VIRA; dos coeficientes ajustados, dura 65 min), `#suelo`, `#foto` y `#venus`.
+- `simulaciones/titan/dragonfly/`: `#llegada` (plan de la NASA, Wright y colegas 2026; la entrada se integra y da 145 km y Mach 1,5 a los 401 s) y `#ruta`
+  (25 sitios y 115 km hacia el cráter Selk, ruta ilustrativa), además de `#vuelo`, `#fisica`, `#donde` y `#mision`.
 - `modelos/naves.js`: modelos 3D de las 15 naves y satélites del mapa principal (James Webb, Hubble, ISS, Tiangong, GPS, GOES-19,
   Voyager, Pioneer, New Horizons, Cassini con Huygens, Juno, Parker y Europa Clipper). Al enfocar uno, el punto se convierte en el modelo
   con un acercamiento continuo; se orienta como vuela de verdad y lo ilumina el Sol real. Enlace directo: `#ver=jwst`.
