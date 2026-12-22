@@ -254,9 +254,11 @@ export function buildInterior(opts = {}){
   }
   // ventanas (agujeros con vidrio por donde se ve la Tierra)
   // ventanas del módulo base (la grande del piso y las de las kayutas) y la escotilla de caminatas de Kvant‑2
-  openings.base.push({ kind:'radial', pos:-3.2, dir:V(0,-1,0), win:true }, { kind:'radial', pos:-.5, dir:V(0,0,1), win:true }, { kind:'radial', pos:-.5, dir:V(0,0,-1), win:true });
-  openings.priroda.push({ kind:'radial', pos:-1.0, dir:V(0,-1,0), win:true });
-  openings.kvant2.push({ kind:'radial', pos:-4.6, dir:V(0,0,1), inter:true });
+  if (openings.base) openings.base.push({ kind:'radial', pos:-3.2, dir:V(0,-1,0), win:true }, { kind:'radial', pos:-.5, dir:V(0,0,1), win:true }, { kind:'radial', pos:-.5, dir:V(0,0,-1), win:true });
+  if (openings.priroda) openings.priroda.push({ kind:'radial', pos:-1.0, dir:V(0,-1,0), win:true });
+  if (openings.kvant2) openings.kvant2.push({ kind:'radial', pos:-4.6, dir:V(0,0,1), inter:true });
+  // las Saliut (../saliut/) usan este mismo interior: sus ventanas vienen en los datos, m.ventanas = [[posición, [dx,dy,dz]], …]
+  for (const m of MODS) for (const [pos, d] of m.ventanas || []) openings[m.id].push({ kind:'radial', pos, dir:V(...d), win:true });
   // punto de la abertura en coordenadas locales del módulo
   const openPt = (m, o) => {
     if (o.kind === 'axial'){ const x = o.pos; return V(x, 0, 0); }
@@ -508,13 +510,14 @@ export function buildInterior(opts = {}){
   const IA = addInteractive({ M, local, vols, solids, info, HW, FW, RW, apo, half, laptop, ctb, handrail, holed, hatchRing, ruMat, cqFaces, suits, MOD });
   // objetos que flotan (cámara, bolígrafo, bolsa de comida, botella)
   const floaters = [];
-  for (const [mid, sx, kind] of [['base',.3,'food'],['base',.62,'pen'],['kvant2',.5,'bottle'],['kristall',.6,'cam'],['priroda',.4,'pen'],['spektr',.5,'bottle']]){
+  for (const [mid, sx, kind] of [['base',.3,'food'],['base',.62,'pen'],['kvant2',.5,'bottle'],['kristall',.6,'cam'],['priroda',.4,'pen'],['spektr',.5,'bottle'],['trabajo',.7,'food'],['trabajo',.4,'pen'],['trabajo',.55,'bottle']]){
+    if (!MOD[mid]) continue;
     const m = MOD[mid], o = new THREE.Group();
     if (kind === 'cam'){ o.add(new THREE.Mesh(new THREE.BoxGeometry(.14, .1, .08), M.laptop)); const l = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .09, 16), M.dark); l.rotation.x = Math.PI/2; l.position.z = .08; o.add(l); }
     if (kind === 'pen') o.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .14, 8), M.blue));
     if (kind === 'food') o.add(new THREE.Mesh(new THREE.BoxGeometry(.12, .02, .16), M.food[r()*5|0]));
     if (kind === 'bottle') o.add(new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .18, 12), M.bag[1]));
-    const hl = half(m), p = V(-hl + sx*2*hl, (r()-.5)*.6, (r()-.5)*.6).applyMatrix4(local[mid].mat);
+    const hl = half(m), lejos = mid === 'trabajo' ? 1.7 : .6, p = V(-hl + sx*2*hl, (r()-.5)*lejos, (r() < .5 ? -1 : 1)*(lejos > 1 ? .55 : r()*.3)).applyMatrix4(local[mid].mat);
     o.position.copy(p); o.userData = { p0:p.clone(), w:V(r()-.5, r()-.5, r()-.5).multiplyScalar(.6), ph:r()*6 }; root.add(o); floaters.push(o);
   }
 

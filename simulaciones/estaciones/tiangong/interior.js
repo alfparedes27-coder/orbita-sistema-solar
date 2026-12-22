@@ -104,7 +104,7 @@ function rackTex(kind, seed){
 function ruTex(kind, seed){
   const W = 512, H = 512, [c, g] = canvas(W, H), [h, gh] = canvas(W, H), [e, ge] = canvas(W, H), r = rng(seed);
   ge.fillStyle = '#000'; ge.fillRect(0,0,W,H); gh.fillStyle = '#808080'; gh.fillRect(0,0,W,H);
-  const RU = ['储物','环控','电源','通信','注意','实验柜','照明','供水','氧气','天和','问天','梦天','舱门','通风'];
+  const RU = ['储物','环控','电源','通信','注意','实验柜','照明','供水','氧气',...(MOD.lab ? ['天宫','实验舱','资源舱'] : ['天和','问天','梦天']),'舱门','通风'];
   if (kind === 'floor'){
     g.fillStyle = '#5d6b78'; g.fillRect(0,0,W,H);
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++){ const k = (r()-.5)*14; g.fillStyle = `rgb(${92+k},${106+k},${120+k})`; g.fillRect(i*64+2, j*64+2, 60, 60); }
@@ -255,9 +255,11 @@ export function buildInterior(opts = {}){
   }
   // ventanas (agujeros con vidrio por donde se ve la Tierra)
   // ventanas de Tianhe (piso y costado) y la escotilla de caminatas de la esclusa de Wentian (arriba)
-  openings.tianhe.push({ kind:'radial', pos:-1.6, dir:V(0,-1,0), win:true }, { kind:'radial', pos:1.0, dir:V(0,0,1), win:true });
-  openings.mengtian.push({ kind:'radial', pos:-1.2, dir:V(0,-1,0), win:true });
-  openings.wentian.push({ kind:'radial', pos:-5.7, dir:V(0,1,0), inter:true });
+  if (openings.tianhe) openings.tianhe.push({ kind:'radial', pos:-1.6, dir:V(0,-1,0), win:true }, { kind:'radial', pos:1.0, dir:V(0,0,1), win:true });
+  if (openings.mengtian) openings.mengtian.push({ kind:'radial', pos:-1.2, dir:V(0,-1,0), win:true });
+  if (openings.wentian) openings.wentian.push({ kind:'radial', pos:-5.7, dir:V(0,1,0), inter:true });
+  // Tiangong‑1 y 2 (../tiangong-1-2/) usan este mismo interior: sus ventanas vienen en los datos, m.ventanas = [[posición, [dx,dy,dz]], …]
+  for (const m of MODS) for (const [pos, d] of m.ventanas || []) openings[m.id].push({ kind:'radial', pos, dir:V(...d), win:true });
   // punto de la abertura en coordenadas locales del módulo
   const openPt = (m, o) => {
     if (o.kind === 'axial'){ const x = o.pos; return V(x, 0, 0); }
@@ -392,7 +394,7 @@ export function buildInterior(opts = {}){
           else tunnelFrom(m, hole, V(hole.pos, 0, 0).addScaledVector(nrm, am));
         }
         if (!hole && (k === 2 || k === 6) && r() < .55){ const h = handrail(.55, M.railRu); h.quaternion.copy(mesh.quaternion); h.position.copy(mesh.position).addScaledVector(nrm, -.06); g.add(h); }
-        if (!hole && k !== 4 && k !== 0 && r() < .22){ const b = ctb(.8); b.quaternion.copy(mesh.quaternion); b.position.copy(mesh.position).addScaledVector(nrm, -.14); b.rotateZ(r()); g.add(b); }
+        if (!hole && k !== 4 && k !== 0 && r() < .22 && !(m.id === 'lab' && xm > -2)){ const b = ctb(.8); b.quaternion.copy(mesh.quaternion); b.position.copy(mesh.position).addScaledVector(nrm, -.14); b.rotateZ(r()); g.add(b); }
       }
     }
     if (fab){ // BEAM: cilindro de tela con mamparos
@@ -515,13 +517,14 @@ export function buildInterior(opts = {}){
   const IA = addInteractive({ M, local, vols, solids, info, HW, FW, RW, apo, half, laptop, ctb, handrail, holed, hatchRing, ruMat, cqFaces, suits, MOD });
   // objetos que flotan (cámara, bolígrafo, bolsa de comida, botella)
   const floaters = [];
-  for (const [mid, sx, kind] of [['tianhe',.3,'food'],['tianhe',.62,'pen'],['wentian',.55,'bottle'],['mengtian',.6,'cam'],['wentian',.8,'pen'],['nodo',.5,'bottle']]){
+  for (const [mid, sx, kind] of [['tianhe',.3,'food'],['tianhe',.62,'pen'],['wentian',.55,'bottle'],['mengtian',.6,'cam'],['wentian',.8,'pen'],['nodo',.5,'bottle'],['lab',.35,'pen'],['lab',.7,'food']]){
+    if (!MOD[mid]) continue;
     const m = MOD[mid], o = new THREE.Group();
     if (kind === 'cam'){ o.add(new THREE.Mesh(new THREE.BoxGeometry(.14, .1, .08), M.laptop)); const l = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .09, 16), M.dark); l.rotation.x = Math.PI/2; l.position.z = .08; o.add(l); }
     if (kind === 'pen') o.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .14, 8), M.blue));
     if (kind === 'food') o.add(new THREE.Mesh(new THREE.BoxGeometry(.12, .02, .16), M.food[r()*5|0]));
     if (kind === 'bottle') o.add(new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .18, 12), M.bag[1]));
-    const hl = half(m), p = V(-hl + sx*2*hl, (r()-.5)*.6, (r()-.5)*.6).applyMatrix4(local[mid].mat);
+    const hl = half(m), lejos = mid === 'lab' ? 1.7 : .6, p = V(-hl + sx*2*hl, (r()-.5)*lejos, (r() < .5 ? -1 : 1)*(lejos > 1 ? .55 : r()*.3)).applyMatrix4(local[mid].mat);
     o.position.copy(p); o.userData = { p0:p.clone(), w:V(r()-.5, r()-.5, r()-.5).multiplyScalar(.6), ph:r()*6 }; root.add(o); floaters.push(o);
   }
 

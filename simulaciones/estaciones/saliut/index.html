@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Saliut 1 a 7 · Órbita</title>
+<meta name="description" content="Las siete estaciones espaciales Saliut en 3D (1971–1991): su órbita, recorrido por dentro, despegue en el cohete Protón, el cañón de la Saliut 3, el primer reabastecimiento, el rescate de la Saliut 7 congelada y sus caídas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../comun/pagina.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Estación espacial en 3D"></canvas>
+<div id="pts"></div>
+<div class="cross" id="cross" hidden></div>
+<div id="tinte"></div><div id="frio"></div><div id="mascara"></div>
+<div class="ldg" id="ldg">Preparando la estación…</div>
+<div class="top">
+  <a class="back panel" href="../">← Estaciones</a>
+  <div class="title panel"><div class="kick" id="t-k"></div><h1 id="t-h"></h1></div>
+  <nav class="eds panel" id="eds" aria-label="Elegir estación"></nav>
+  <div class="tabs panel" role="tablist">
+    <button class="tab" role="tab" data-mode="orbita" aria-selected="true">🌍 Su órbita</button>
+    <button class="tab" role="tab" data-mode="dentro" aria-selected="false">🧑‍🚀 Por dentro</button>
+    <button class="tab" role="tab" data-mode="despegue" aria-selected="false">🚀 Despegue</button>
+  </div>
+</div>
+<div class="hud panel" id="hud"></div>
+<div class="where panel" id="where" hidden></div>
+<div class="lnch panel" id="lnch" hidden><div class="t" id="l-t">T+00:00</div><div class="ev" id="l-ev"></div><div class="tel"><span>Altura <b id="l-h">0 km</b></span><span>Velocidad <b id="l-v">0 km/h</b></span></div></div>
+<div class="move" id="move" hidden>
+  <span></span><button data-k="up" aria-label="Subir">⤒</button><span></span>
+  <button data-k="left" aria-label="Izquierda">◀</button><button data-k="fwd" aria-label="Avanzar">▲</button><button data-k="right" aria-label="Derecha">▶</button>
+  <span></span><button data-k="back" aria-label="Retroceder">▼</button><button data-k="down" aria-label="Bajar">⤓</button>
+</div>
+<div class="bar panel" id="bar"></div>
+<aside class="side panel" id="side"><button class="sideT" id="sideT" aria-controls="side"></button><div class="hd" id="hd"></div><div class="bd" id="bd"></div></aside>
+
+<script src="../comun/satellite.min.js"></script>
+<!-- El interior y los cohetes son los motores de mir/: aquí solo se les cambian los datos, el modelo y los experimentos. -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+"../mir/datos.js":"./datos.js","../mir/modelo.js":"./modelo.js","../mir/interactivo.js":"./interactivo.js",
+"estacion/datos":"./datos.js","estacion/modelo":"./modelo.js","estacion/escenas":"./escenas.js","estacion/interior":"../mir/interior.js","estacion/lanzamiento":"../mir/lanzamiento.js"}}</script>
+<script type="module" src="../comun/pagina.js"></script>
+</body>
+</html>
