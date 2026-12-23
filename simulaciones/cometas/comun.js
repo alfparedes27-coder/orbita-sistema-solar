@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { encuadrar, alCambiarPaneles } from '../comun/encuadre.js';
 import { fbm, ruido, radio, relieve } from './nucleo.js';
 export const $ = (id) => document.getElementById(id), D2R = Math.PI/180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const num = (v, d = 0) => v.toLocaleString('es-EC', { minimumFractionDigits:d, maximumFractionDigits:d, useGrouping:Math.abs(v) >= 1e4 });
@@ -13,11 +14,11 @@ export function motor(){
   const cv = $('cv'), r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, powerPreference:'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.autoClear = false;
   const cams = []; const ajusta = () => { r.setSize(innerWidth, innerHeight, false); cams.forEach(encuadra); };
   // la ficha tapa parte de la pantalla: se corre el encuadre hacia el lado libre
-  function encuadra(c){ const w = innerWidth, h = innerHeight, min = $('card').classList.contains('min'); c.aspect = w/h; if (min && !chico()) c.clearViewOffset(); else if (chico()) c.setViewOffset(w, h, 0, min ? h*.03 : h*.2, w, h); else c.setViewOffset(w, h, 215, 0, w, h); c.updateProjectionMatrix(); }
+  function encuadra(c){ const w = innerWidth, h = innerHeight, min = $('card').classList.contains('min'); if (chico()) return encuadrar(c); c.zoom = 1; c.aspect = w/h; if (min) c.clearViewOffset(); else c.setViewOffset(w, h, 215, 0, w, h); c.updateProjectionMatrix(); }
   const camara = (fov, near, far) => { const c = new THREE.PerspectiveCamera(fov, 1, near, far); cams.push(c); encuadra(c); return c; };
   const orbita = (c, min, max) => { const o = new OrbitControls(c, cv); o.enableDamping = true; o.dampingFactor = .08; o.minDistance = min; o.maxDistance = max; o.enabled = false; return o; };
   addEventListener('resize', ajusta); $('mini').addEventListener('click', () => { const m = $('card').classList.toggle('min'); document.body.classList.toggle('cmin', m); rotulo(); ajusta(); }); const rotulo = () => $('mini').textContent = $('card').classList.contains('min') ? (chico() ? 'Leer la historia' : '+') : chico() ? 'Cerrar' : '–'; if (chico()){ $('card').classList.add('min'); document.body.classList.add('cmin'); } rotulo();
-  { const tp = document.querySelector('.top'); new ResizeObserver(() => document.body.style.setProperty('--topH', tp.offsetHeight + 'px')).observe(tp); } ajusta();
+  { const tp = document.querySelector('.top'); new ResizeObserver(() => document.body.style.setProperty('--topH', tp.offsetHeight + 'px')).observe(tp); } alCambiarPaneles(() => { if (chico()) cams.forEach(encuadra); }); ajusta();
   return { r, camara, orbita, ajusta };
 }
 export function pestanas(alCambiar){ const bs = [...document.querySelectorAll('#views [data-v]')], ids = bs.map(b => b.dataset.v); let act = null;

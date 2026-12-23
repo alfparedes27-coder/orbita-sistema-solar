@@ -74,3 +74,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   .msg{font-size:12.5px;padding:7px 11px;top:calc(var(--topH,96px) + 16px + var(--top))}
   body:not(.cmin) .msg{display:none}
 }
+/* teléfono acostado: los mandos (o la historia) en una columna a la izquierda y la escena a la derecha */
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape){
+  .top{flex-wrap:nowrap}.title{flex:0 1 auto}.title .kick{display:none}.title h1{font-size:14px;line-height:1.5;white-space:nowrap}.views{width:auto;flex:1;min-width:0}
+  .ctl,body.cmin .ctl{right:auto;width:min(350px,46vw);bottom:calc(10px + var(--bot));max-height:calc(100vh - 82px);overflow:auto;scrollbar-width:thin}
+  .card{width:min(400px,50vw);height:auto;top:calc(66px + var(--top));bottom:calc(10px + var(--bot))}
+  .card.min{left:auto;right:var(--gr);width:auto;top:auto}.card.min .chead b{display:none}.card.min .chead{padding:6px}
+  body:not(.cmin) .ctl{display:none}
+  .msg{left:auto;right:var(--gr);max-width:min(330px,42vw)}
+}
