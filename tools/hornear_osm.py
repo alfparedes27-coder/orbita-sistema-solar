@@ -19,6 +19,7 @@ SITES = {
     'simulaciones/cabo-canaveral/edificios-osm.bin': ['28.44,-80.72,28.65,-80.53', '28.398,-80.64,28.42,-80.595'],
     'simulaciones/baikonur/edificios-osm.bin': ['45.90,63.27,46.02,63.60', '46.02,62.95,46.09,63.07', '45.59,63.26,45.65,63.37'],
     'simulaciones/starbase/ciudad/edificios-osm.bin': ['25.955,-97.215,26.012,-97.14'],
+    'simulaciones/vandenberg/edificios-osm.bin': ['34.565,-120.655,34.66,-120.57', '34.74,-120.64,34.775,-120.59'],
 }
 
 def empaquetar(doc):

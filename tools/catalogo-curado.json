@@ -101,6 +101,7 @@
     "simulaciones/meteoros": "asteroides",
     "simulaciones/baikonur": "tierra",
     "simulaciones/vostochny": "tierra",
+    "simulaciones/vandenberg": "tierra",
     "simulaciones/jiuquan": "tierra",
     "simulaciones/kourou": "tierra",
     "simulaciones/tanegashima": "tierra",
@@ -2898,6 +2899,34 @@
           "¿Cuántos satélites Starlink hay?",
           "cuantos",
           "constelacion inclinacion astronomos"
+        ]
+      ]
+    },
+    "simulaciones/vandenberg": {
+      "palabras": [
+        "vandenberg",
+        "california",
+        "falcon 9",
+        "aterrizaje",
+        "lz-4",
+        "slc-4e",
+        "slc-6",
+        "orbita polar",
+        "transbordador",
+        "enterprise",
+        "firefly",
+        "alpha",
+        "vulcan",
+        "delta iv",
+        "titan",
+        "satelites espia",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Un Falcon 9 que despega y vuelve a tierra",
+          "despegue-falcon",
+          "lz-4 aterrizaje primera etapa trueno sonico"
         ]
       ]
     }

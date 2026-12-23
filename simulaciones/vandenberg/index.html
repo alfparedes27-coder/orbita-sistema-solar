@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Vandenberg 3D</title>
+<meta name="description" content="Recorrido 3D de la base espacial Vandenberg, en la costa de California: la plataforma del Falcon 9, la zona donde aterriza su primera etapa, la plataforma que esperó al transbordador y la que ahora prepara SpaceX, sobre el mapa satelital real, con un despegue hacia el sur y su regreso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D de la base espacial Vandenberg"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>California · Estados Unidos</b><span>Base espacial Vandenberg</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=california" title="Volver a California">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía · 12:30</option><option value="tarde">Atardecer · 16:30</option><option value="noche">Noche · 19:00</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Vandenberg…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio, distM } from '../sitio/motor.js';
+import { crearDespegue, recursos, pchip } from '../sitio/despegue.js';
+import { primera, segunda, cofia, PIE } from '../comun/falcon9.js';
+
+// centro de la escena: la plataforma del Falcon 9
+const SITE = { lat: 34.6321, lon: -120.6106 };
+
+// =====================================================================
+// 1. Lugares (coordenadas: Wikipedia; estado a diciembre de 2026)
+// =====================================================================
+// op: spacex · obra (en obras) · otros (otras empresas) · hist (histórico) · pub (abierto al público)
+const PLACES = [
+  { id: 'slc4e', label: 'SLC‑4E · Falcon 9', name: 'Plataforma 4 Este (SLC‑4E)', short: 'La plataforma del Falcon 9 en el Pacífico', ops: ['spacex'], link: { href: '#despegue-falcon', label: 'Ver un despegue y su regreso →' },
+    lat: 34.6321, lon: -120.6106, lh: 85, view: { dist: 520, el: 0.24, az: 4.1 }, major: true,
+    desc: 'Casi todo lo que despega de California sale de aquí. Antes fue la casa de los cohetes Atlas y Titan, que ponían satélites espía. SpaceX la reconstruyó en dos años y lanzó su primer Falcon 9 el 29 de septiembre de 2013. En 2025 salieron de esta plataforma 64 Falcon 9: más de uno por semana. El último hasta ahora fue el 16 de diciembre de 2026 por la noche, con satélites secretos de la Fuerza Espacial.',
+    spec: [['Operador', 'SpaceX'], ['Cohete', 'Falcon 9'], ['Primer Falcon 9', '29 sep. 2013'], ['Falcon 9 en 2025', '64'], ['Antes', 'Atlas‑Agena y Titan (1964–2005)'], ['Despegue reciente', '16 dic. 2026 (USSF‑491)']] },
+  { id: 'lz4', label: 'LZ‑4 · aterrizaje', name: 'Zona de aterrizaje 4 (LZ‑4)', short: 'Donde la primera etapa vuelve a tierra', ops: ['spacex'], link: { href: '#despegue-falcon', label: 'Ver cómo vuelve →' },
+    lat: 34.6330, lon: -120.6152, lh: 40, view: { dist: 420, el: 0.34, az: 2.2 }, major: true,
+    desc: 'A solo 400 metros de donde despega. Cuando la carga es liviana, a la primera etapa le sobra combustible para dar la vuelta y aterrizar aquí. Si la carga es pesada, como con los Starlink, baja en un barco en medio del Pacífico. Era la plataforma 4 Oeste, de los cohetes Titan. El primer aterrizaje fue el 7 de octubre de 2018 y el número 40, el 11 de diciembre de 2026. Al bajar rompe la barrera del sonido, y en los pueblos cercanos se oye un trueno doble.',
+    spec: [['Operador', 'SpaceX'], ['Primer aterrizaje', '7 oct. 2018 (SAOCOM 1A)'], ['Aterrizajes', '40 (11 dic. 2026)'], ['Distancia a la plataforma', '≈ 430 m'], ['Tiempo de vuelo', 'casi 8 minutos']] },
+  { id: 'slc6', label: 'SLC‑6 · en obras', name: 'Plataforma 6 (SLC‑6)', short: 'Esperó al transbordador, que nunca llegó', ops: ['obra'], lat: 34.5813, lon: -120.6266, lh: 45, view: { dist: 900, el: 0.32, az: 3.9 }, major: true,
+    desc: 'La plataforma con peor suerte. En 1966 se empezó a construir para una estación militar con astronautas, que se canceló en 1969. Después se gastaron más de 4 000 millones de dólares para lanzar desde aquí el transbordador: en 1985 pusieron de pie al Enterprise para probar que todo encajaba. En enero de 1986 explotó el Challenger y ese vuelo nunca salió. Luego despegaron cohetes Athena y diez Delta IV, hasta 2022. El 16 de junio de 2026 SpaceX tumbó las torres viejas con explosivos. Quiere lanzar desde aquí el Falcon 9 y el Falcon Heavy, y hacer dos zonas de aterrizaje. En el mapa todavía pueden verse los edificios viejos: la foto es anterior.',
+    spec: [['Operador', 'SpaceX, desde 2023'], ['Estado', 'en obras'], ['Prueba con el Enterprise', 'nov. 1984 – may. 1985'], ['Último despegue', '24 sep. 2022 (Delta IV Heavy)'], ['Demolición', '16 jun. 2026'], ['Primer Falcon', 'previsto desde 2027']] },
+  { id: 'slc3', label: 'SLC‑3E · Vulcan', name: 'Plataforma 3 Este (SLC‑3E)', short: 'Se prepara para el cohete Vulcan', ops: ['otros'], lat: 34.6431, lon: -120.5886, lh: 90, view: { dist: 640, el: 0.26, az: 3.6 }, major: true,
+    desc: 'De aquí salió en noviembre de 2022 el último cohete Atlas de California, con un satélite del clima y un escudo inflable de la NASA llamado LOFTID, que volvió entero. La empresa ULA la está cambiando para su cohete nuevo, el Vulcan, y espera el primer despegue a comienzos de 2027.',
+    spec: [['Operador', 'ULA'], ['Cohete', 'Vulcan (antes, Atlas V)'], ['Primer despegue', '12 jul. 1961 (MIDAS 3)'], ['Último Atlas V', '10 nov. 2022'], ['Primer Vulcan', 'previsto a comienzos de 2027']] },
+  { id: 'slc2', label: 'SLC‑2W · Firefly', name: 'Plataforma 2 Oeste (SLC‑2W)', short: 'El cohete pequeño Alpha, de Firefly', ops: ['otros'], lat: 34.7545, lon: -120.6198, lh: 50, view: { dist: 480, el: 0.26, az: 3.9 }, major: true,
+    desc: 'Junto a ella, en la plataforma gemela del este, empezó todo: en diciembre de 1958 despegó un misil Thor, el primer lanzamiento de la base. Durante décadas salieron de aquí los Delta II, con satélites de la NASA que miden la Tierra; el último, ICESat‑2, en septiembre de 2018. Hoy la usa la empresa Firefly con su cohete Alpha, de 29 metros. El séptimo voló el 12 de marzo de 2026.',
+    spec: [['Operador', 'Firefly Aerospace'], ['Cohete', 'Alpha (29 m)'], ['Primer lanzamiento de la base', 'dic. 1958, un misil Thor'], ['Último Delta II', 'sep. 2018 (ICESat‑2)'], ['Séptimo Alpha', '12 mar. 2026']] },
+  { id: 'slc10', label: 'SLC‑10', name: 'Plataforma 10 (SLC‑10)', short: 'Monumento de los primeros cohetes', ops: ['hist'], lat: 34.76528, lon: -120.62222, lh: 25, view: { dist: 420, el: 0.32, az: 3.4 }, minor: true,
+    desc: 'Se construyó en 1958 para enseñar a manejar los misiles Thor; los primeros en lanzarlos fueron equipos de la fuerza aérea británica. Es la mejor conservada de aquella época y desde 1986 es Monumento Histórico Nacional. Se puede visitar, pero hay que pedirlo antes.',
+    spec: [['Construida', '1958'], ['Primeros lanzamientos', 'jun. y ago. 1959'], ['Último', '15 jul. 1980'], ['Monumento', '23 jun. 1986']] },
+  { id: 'surf', label: 'Playa Surf', name: 'Playa y estación de tren Surf', short: 'Un tren, una playa y un pajarito', ops: ['pub'], lat: 34.6827, lon: -120.6053, lh: 20, view: { dist: 900, el: 0.3, az: 1.9 }, minor: true,
+    desc: 'Entre la base y el mar pasa el tren que une Los Ángeles con el norte, y para en esta playa. Del 1 de marzo al 30 de septiembre se cierran partes de la arena para que haga su nido el chorlito nevado, un pájaro del tamaño de un gorrión que está en peligro.',
+    spec: [['Trenes', 'Pacific Surfliner'], ['Se cierra en parte', '1 mar. – 30 sep.'], ['Por quién', 'el chorlito nevado']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+const CFG = {
+  short: 'Vandenberg',
+  decl: -23.4, eot: 1.5, tzMer: -120,            // 23 de diciembre; California usa UTC−8 (meridiano 120° O)
+  tod: { dia: { hour: 12.5 }, tarde: { hour: 16.5 }, noche: { hour: 19 } },
+  osmBoxes: ['34.565,-120.655,34.66,-120.57', '34.74,-120.64,34.775,-120.59'],
+  modelClear: [['slc4e', 0, 0, 60], ['lz4', 0, 0, 75], ['slc6', 0, 0, 170], ['slc3', 0, 0, 55], ['slc2', 0, 0, 40]],
+  home: { lat: 34.63, lon: -120.612, az: 4.0, el: 0.42, dist: 9000 },
+  ops: { spacex: { name: 'SpaceX', color: '#ffffff' }, obra: { name: 'En obras', color: '#e8c27a' }, otros: { name: 'Otras empresas', short: 'Otros', color: '#5fb4d9' }, hist: { name: 'Histórico', color: '#8d99b0' }, pub: { name: 'Abierto al público', short: 'Público', color: '#7ee2a8' } },
+  groups: [['spacex', 'SpaceX'], ['obra', 'SpaceX · en obras'], ['otros', 'Otras empresas'], ['hist', 'Histórico'], ['pub', 'Abierto al público']],
+  opMain: p => p.ops[0],
+  cabin: { href: '#despegue-falcon', label: 'Ver ese vuelo →' },
+  tours: [
+    { id: 'sur', title: '¿Por qué lanzar hacia el sur?', steps: [
+      { p: 'slc4e', t: 'En Florida los cohetes salen hacia el este, para aprovechar el giro de la Tierra. En California no se puede: al este hay ciudades.' },
+      { p: 'surf', t: 'Pero hacia el sur solo hay mar, hasta la Antártida. Y eso sirve para algo especial: una órbita que pasa por encima de los polos.' },
+      { p: 'slc4e', t: 'Mientras el satélite da vueltas de norte a sur, la Tierra gira por debajo. Así, en un día, ve pasar el planeta entero. Es perfecta para mirar el clima, los hielos, los cultivos… y también para espiar.' },
+      { p: 'slc2', t: 'El 28 de febrero de 1959 salió de esta base el Discoverer 1, el primer satélite lanzado hacia una órbita por los polos.' },
+      { p: 'slc4e', t: 'En 2025 hubo aquí 71 lanzamientos, un récord. En 2026 lo rompieron el 27 de octubre, y para el 13 de diciembre ya iban 84.', cabin: true },
+    ] },
+    { id: 'vuelve', title: 'El cohete que vuelve a casa', steps: [
+      { p: 'slc4e', t: '11 de diciembre de 2026, 6 de la mañana. Un Falcon 9 despega con un satélite secreto. Su primera etapa ya había volado 14 veces.' },
+      { p: 'lz4', t: 'A los dos minutos y medio se separa, da la vuelta, frena con sus motores y regresa. Casi 8 minutos después de salir está parada aquí, a 400 metros de donde empezó.' },
+      { p: 'surf', t: 'En los pueblos de alrededor se oye un trueno doble. No es una explosión: es el aire que la etapa empuja porque viene más rápido que el sonido.' },
+      { p: 'slc4e', t: 'Toca «Despegue» para verlo sobre el mapa.', cabin: true },
+    ] },
+    { id: 'slick', title: 'La plataforma con mala suerte', steps: [
+      { p: 'slc6', t: '1966. Aquí se empieza a construir una plataforma para una estación espacial militar con astronautas. Tres años después se cancela, y queda guardada.' },
+      { p: 'slc6', t: '1984. Se rehace para el transbordador. Traen al Enterprise, el de pruebas, y lo ponen de pie con su tanque y sus cohetes. Todo encaja.' },
+      { p: 'slc6', t: 'El primer vuelo estaba previsto para octubre de 1986. Pero en enero se perdió el Challenger, con sus siete astronautas, y el transbordador nunca voló desde California.' },
+      { p: 'slc6', t: '16 de junio de 2026. SpaceX tumba las torres. Ahora empieza otra historia: quiere que de aquí salga el Falcon Heavy.' },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 2. El despegue: un Falcon 9 hacia el sur cuya primera etapa vuelve a la LZ‑4
+// =====================================================================
+const TSEP = 141, TLZ = 470;
+const D = crearDespegue({ THREE, CFG, sitio: 'Vandenberg', escenas: {
+  falcon: { boton: 'Falcon 9 · ida y vuelta', titulo: 'Un Falcon 9 que vuelve a casa', etiqueta: 'Falcon 9', t0: -12, t1: 484, rumbo: 190, vista: { az: 4.1, el: 0.14 },
+    vuelta: { lat: PLACE.lz4.lat, lon: PLACE.lz4.lon, view: PLACE.lz4.view },
+    nota: 'Recrea un vuelo como el del 11 de diciembre de 2026 (NROL‑53). Publicado: la plataforma, la hora y que la etapa volvió a la LZ‑4 en casi 8 minutos. Los demás tiempos son los típicos de estos vuelos. Aproximados: el rumbo, la altura, la distancia y cómo se ve la plataforma; no es la telemetría.',
+    fuentes: [['Times of Defence · NROL‑53', 'https://www.timesofdefence.com.tr/spacex-falcon-9-launches-classified-nrol-53-reconnaissance-mission-from-vandenberg-space-force-base/'], ['Wikipedia · SLC‑4', 'https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4'], ['Wikipedia · SLC‑6', 'https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_6'], ['NeoTeo · el récord de 2026', 'https://www.neoteo.com/en/vandenbergs-72nd-launch-marked-a-reported-california-record']],
+    perfil: [[0, 0, 0], [6, 0, 0.09], [12, 0.01, 0.38], [20, 0.06, 1.2], [40, 0.6, 4.8], [60, 2.6, 10.2], [80, 7, 18], [100, 15, 30], [120, 27, 45.5], [TSEP, 44, 66], [170, 82, 92], [220, 170, 128], [300, 360, 165], [400, 680, 192], [484, 1010, 202]],
+    eventos: [[-12, 'La torre que sostiene al cohete ya se inclinó. Está amaneciendo sobre el Pacífico.'], [-2, 'Se encienden los nueve motores. Las pinzas lo sujetan hasta que todos empujan bien.'], [0, '¡Despegue! Sube derecho y enseguida se inclina hacia el sur, sobre el mar.'], [68, 'El momento de más esfuerzo del aire.'], [138, 'Los nueve motores se apagan.'], [TSEP, 'Las dos etapas se separan. Ahora hay dos vuelos a la vez: seguimos a la primera.'], [155, 'Da la vuelta y enciende tres motores para volver. Viajaba hacia el sur; ahora va hacia la costa.'], [208, 'Motores apagados. Sube un poco más, a unos 120 km: está en el espacio.'], [260, 'Empieza a caer de pie. La segunda etapa sigue con el satélite, muy lejos.'], [330, 'Abre las cuatro rejillas de arriba. Con ellas apunta, como un dardo.'], [375, 'Frena con tres motores para no quemarse al entrar en el aire.'], [396, 'Cae apuntando con las rejillas. Viene más rápido que el sonido: por eso el trueno doble.'], [447, 'Último encendido, con un solo motor.'], [460, 'Abre las cuatro patas.'], [TLZ, '¡En tierra! Aterrizó a 400 metros de donde salió, casi 8 minutos después.']] },
+} });
+window.__d = D;
+
+// =====================================================================
+// 3. Modelos: plataforma 4E con su torre, la LZ‑4 y las demás (disposición aproximada)
+// =====================================================================
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, M_WHITE, lattice, placeAt, redLight, flood, cables, canvasTex }) {
+  const R = recursos(THREE, canvasTex), V3 = THREE.Vector3, M_PIT = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 }), M_TIE = new THREE.MeshStandardMaterial({ color: 0x9a8a72, roughness: 1 });
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+
+  // ===== LZ‑4: un círculo de concreto con aros (sin letreros) =====
+  const lz = new THREE.Group();
+  { mesh(new THREE.CylinderGeometry(58, 60, 1.2, 72), M_CONC, lz, 0, 0.6, 0);
+    const pin = (r0, r1, c) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 72), new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.rotation.x = -Math.PI / 2; m.position.y = 1.26; m.receiveShadow = true; lz.add(m); };
+    pin(0, 26, 0x4a4d52); pin(26, 27.5, 0xe9ecee); pin(10, 11.2, 0xe9ecee); pin(0, 1.4, 0xe9ecee); pin(50, 51, 0xd9b04a);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.6; flood(lz, Math.cos(a) * 78, 14, Math.sin(a) * 78, 0, 6, 0, 2600); }
+    placeAt(lz, PLACE.lz4.lat, PLACE.lz4.lon); }
+
+  // ===== SLC‑4E =====
+  { const g = new THREE.Group(), Y0 = 9;
+    mesh(new THREE.BoxGeometry(78, 2, 96), M_CONC, g, 6, 1, 10);
+    mesh(new THREE.BoxGeometry(20, Y0 - 2, 20), M_CONC, g, 0, 2 + (Y0 - 2) / 2, 0); mesh(new THREE.BoxGeometry(12, 0.8, 12), M_STEEL, g, 0, Y0 + 0.2, 0);
+    const pm = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 60), M_PIT); pm.position.set(0, 2.06, -34); g.add(pm);
+    // torre que acuesta y levanta al cohete: se inclina hacia atrás al despegar
+    const te = new THREE.Group(); te.position.set(0, 3, 9); g.add(te);
+    { const t = new THREE.Mesh(lattice(5, 58, 9, 0.5, 0.24, 0.55), M_STEEL); t.castShadow = true; t.position.set(0, Y0 - 3, -3.4); te.add(t); for (const y of [16, 40, 52]) for (const k of [-1, 1]) mesh(new THREE.BoxGeometry(0.5, 0.8, 3.2), M_STEEL, te, k * 2, y + 4, -5.6); mesh(new THREE.BoxGeometry(6, 2, 7), M_DARK, te, 0, 5, 0); }
+    // vía hacia el hangar, tanque de agua, pararrayos y luces
+    for (const k of [-1, 1]) mesh(new THREE.BoxGeometry(0.6, 0.5, 120), M_STEEL, g, k * 4, 2.3, 80);
+    { const w = new THREE.Group(); w.position.set(48, 2, 34); g.add(w); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; mesh(new THREE.CylinderGeometry(0.4, 0.4, 30, 8), M_WHITE, w, Math.cos(a) * 4.5, 15, Math.sin(a) * 4.5); } mesh(new THREE.SphereGeometry(7, 28, 18), M_WHITE, w, 0, 34, 0); }
+    for (const [x, z] of [[-42, -30], [42, -30], [-42, 34]]) { const t = new THREE.Mesh(lattice(4, 92, 6, 0.42, 0.2, 0.25), M_STEEL); t.position.set(x, 2, z); t.castShadow = true; g.add(t); redLight(g, x, 95, z); }
+    cables(g, [[[-42, 92, -30], [42, 92, -30]], [[-42, 92, -30], [-42, 92, 34]]]);
+    for (const [x, z] of [[-38, 50], [38, 50], [44, 0]]) flood(g, x, 24, z, 0, 30, 0, 6000);
+    for (let i = 0; i < 3; i++) { const t = mesh(new THREE.CapsuleGeometry(2.4, 14, 8, 20), M_WHITE, g, -34 + i * 7, 5.4, 58); t.rotation.x = Math.PI / 2; }
+
+    // el cohete: la «pila» es la segunda etapa con la cofia; la primera va aparte porque vuelve
+    const BASE = Y0 + 1.2, H1 = 41.2, pila = new THREE.Group(), S2 = segunda(), CF = cofia(), P1 = primera({ usado: true }), prop = new THREE.Group();
+    pila.position.set(0, BASE + H1, 0); S2.position.y = 0; CF.position.y = 13.8; pila.add(S2, CF); prop.add(P1); g.add(pila, prop); prop.position.set(0, BASE, 0); P1.userData.patas(0); P1.userData.rejillas(0);
+    for (const q of [pila, prop]) q.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    const f1 = R.flame(2.2, 62), f2 = R.flame(1.5, 26); f1.position.y = 0.2; prop.add(f1); f2.position.y = 0.6; pila.add(f2);
+    // regreso: [t, distancia en km hacia el sur, altura en km]
+    const vuelta = pchip([[TSEP, 44, 66], [155, 56, 79], [175, 64, 95], [207, 60.5, 112], [252, 47.5, 121], [300, 33, 109], [340, 21, 82], [375, 11, 47], [396, 6.6, 29], [420, 2.9, 13.5], [440, 1.1, 5.6], [452, 0.36, 2.3], [461, 0.07, 0.62], [467, 0.008, 0.085], [TLZ, 0, 0]]);
+    const dir = new V3(Math.sin(190 * Math.PI / 180), 0, -Math.cos(190 * Math.PI / 180)), eje = new V3(dir.z, 0, -dir.x), q0 = new THREE.Quaternion(), off = new V3(); let est = null;
+    const llama = (k, a, L = 1) => { f1.visible = k > 0.01; if (f1.visible) f1.scale.set(a, f1.userData.L * L * (0.9 + Math.random() * 0.2), a); };
+    const alPaso = t => {
+      te.rotation.x = 0.03 + 0.42 * sm((t + 0.5) / 5); CF.visible = true;
+      if (t < TSEP) { prop.quaternion.copy(pila.quaternion); prop.position.copy(new V3(0, -H1, 0).applyQuaternion(pila.quaternion)).add(pila.position); P1.userData.patas(0); P1.userData.rejillas(0); llama(t > -2 && t < 138 ? 1 : 0, 1, 1 + Math.max(0, t - 40) / 160); est = null; return; }
+      const T = Math.min(t, TLZ), [d, h] = vuelta(T), [d2, h2] = vuelta(Math.min(TLZ, T + 0.5)), vx = (d2 - d) / 0.5, vh = (h2 - h) / 0.5, cae = Math.atan2(-vx, -vh); let th;
+      if (t < 158) th = 0.75 + (-1.3 - 0.75) * sm((t - TSEP - 1) / 14); else if (t < 210) th = -1.3; else if (t < 262) th = -1.3 + (cae + 1.3) * sm((t - 210) / 52); else th = t > 452 ? cae * (1 - sm((t - 452) / 9)) : cae;
+      off.copy(lz.position).sub(g.position).multiplyScalar(sm((t - 215) / 200)); const pie = PIE + 1.25;
+      prop.position.copy(dir).multiplyScalar(d * 1000).add(off); prop.position.y = (off.y || 0) + pie + h * 1000 + (BASE - pie) * (1 - sm((t - TSEP) / 60)) ; prop.quaternion.copy(q0.setFromAxisAngle(eje, -th));
+      P1.userData.rejillas(sm((t - 326) / 6)); P1.userData.patas(sm((t - 459) / 5));
+      const k = t >= 156 && t < 207 ? [1, 0.7, 0.8] : t >= 375 && t < 396 ? [1, 0.8, 0.9] : t >= 447 && t < TLZ ? [1, 0.42, 0.55] : [0, 1, 1]; llama(...k);
+      est = { obj: prop, h, d, v: t >= TLZ ? 0 : Math.hypot(vx, vh) * 3600, etiqueta: 'Primera etapa' };
+    };
+    const [c1, c2] = CF.userData.mitades;
+    placeAt(g, PLACE.slc4e.lat, PLACE.slc4e.lon);
+    D.registrarMontaje('falcon', { pad: g, pila, piezas: [{ obj: c1, t: 172, empuje: [5, 2, 0], giro: 0.9 }, { obj: c2, t: 172, empuje: [-5, 2, 0], giro: 0.9 }], llamas: [{ obj: f2, on: t => t > 149 ? 1 : 0 }], rec: R, humoDir: [0, -1], alPaso, foco: () => est });
+  }
+
+  // ===== SLC‑6: el terreno despejado, con el foso =====
+  { const g = new THREE.Group(); mesh(new THREE.BoxGeometry(190, 1.6, 150), M_CONC, g, 0, 0.4, 0); mesh(new THREE.BoxGeometry(150, 0.4, 60), M_TIE, g, 10, 1.4, 30); const f = new THREE.Mesh(new THREE.BoxGeometry(22, 0.2, 70), M_PIT); f.position.set(-40, 1.35, -30); g.add(f);
+    for (const [x, z] of [[40, 20], [70, -30]]) { const c = new THREE.Mesh(lattice(2.6, 48, 3, 0.3, 0.16), new THREE.MeshStandardMaterial({ color: 0xd8a02c, roughness: 0.6 })); c.position.set(x, 1, z); c.rotation.z = 0.32; c.castShadow = true; g.add(c); mesh(new THREE.BoxGeometry(7, 3.4, 5), M_DARK, g, x, 3, z); }
+    placeAt(g, PLACE.slc6.lat, PLACE.slc6.lon); }
+  // ===== SLC‑3E: torre móvil y torre de cables =====
+  { const g = new THREE.Group(); mesh(new THREE.BoxGeometry(70, 2, 70), M_CONC, g, 0, 1, 0); mesh(new THREE.BoxGeometry(20, 74, 24), M_WHITE, g, 0, 39, 24); mesh(new THREE.BoxGeometry(12, 66, 0.4), M_PIT, g, 0, 35, 11.9); const u = new THREE.Mesh(lattice(7, 66, 7, 0.5, 0.24), M_STEEL); u.position.set(0, 2, -14); u.castShadow = true; g.add(u); redLight(g, 0, 78, 24); redLight(g, 0, 70, -14); placeAt(g, PLACE.slc3.lat, PLACE.slc3.lon); }
+  // ===== SLC‑2W: Alpha, 29 m, con su torre =====
+  { const g = new THREE.Group(); mesh(new THREE.BoxGeometry(44, 1.6, 44), M_CONC, g, 0, 0.8, 0); mesh(new THREE.BoxGeometry(8, 3, 8), M_STEEL, g, 0, 3, 0); mesh(new THREE.CylinderGeometry(0.9, 0.9, 22, 28), M_DARK, g, 0, 15.5, 0); mesh(new THREE.LatheGeometry([[0.9, 0], [1.1, 0.7], [1.1, 4.4], [0.7, 6.1], [0.02, 7]].map(p => new THREE.Vector2(...p)), 28), M_WHITE, g, 0, 26.5, 0); const u = new THREE.Mesh(lattice(3, 32, 4, 0.3, 0.16), M_STEEL); u.position.set(0, 1.6, 5); g.add(u); placeAt(g, PLACE.slc2.lat, PLACE.slc2.lon); }
+};
+
+// arranque: el motor compartido dibuja el terreno, los edificios, la luz y la interfaz con estos datos
+iniciarSitio({ SITE, PLACES, CFG });
+</script>
+</body>
+</html>
