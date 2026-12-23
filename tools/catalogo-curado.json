@@ -200,7 +200,10 @@
     "andromeda": "mas-alla",
     "chorros": "mas-alla",
     "galaxias-apuros": "mas-alla",
-    "galaxias-fantasma": "mas-alla"
+    "galaxias-fantasma": "mas-alla",
+    "simulaciones/hangar": "tierra",
+    "simulaciones/marte/retrogrado": "marte",
+    "simulaciones/tierra/estaciones": "tierra"
   },
   "paginas": {
     "simulaciones": {
@@ -4048,10 +4051,96 @@
           "enana bala ngc 1052"
         ]
       ]
+    },
+    "simulaciones/hangar": {
+      "palabras": [
+        "hangar",
+        "cohetes",
+        "comparar cohetes",
+        "escala",
+        "v-2",
+        "saturno v",
+        "starship",
+        "n1",
+        "falcon 9",
+        "falcon heavy",
+        "sls",
+        "ariane",
+        "electron",
+        "new glenn",
+        "h3",
+        "titan",
+        "delta iv",
+        "carrera",
+        "el cohete mas grande"
+      ]
+    },
+    "simulaciones/marte/retrogrado": {
+      "palabras": [
+        "marte",
+        "retrogrado",
+        "retroceso",
+        "oposicion",
+        "hacia atras",
+        "lazo",
+        "leo",
+        "copernico",
+        "2027",
+        "2035"
+      ]
+    },
+    "simulaciones/tierra/estaciones": {
+      "palabras": [
+        "estaciones del año",
+        "verano",
+        "invierno",
+        "solsticio",
+        "equinoccio",
+        "sombra",
+        "dia sin sombra",
+        "cenit",
+        "mitad del mundo",
+        "ecuador",
+        "guayaquil",
+        "quito",
+        "tropico",
+        "eje inclinado"
+      ]
     }
   },
   "_nota_anclas": "'anclas' son enlaces directos dentro de una página: [título, ancla, palabras]. Si el ancla empieza por '?' se usa tal cual. 'parecidos' alimenta el buscador cuando piden algo que el sitio todavía no tiene: 'claves' (cómo lo escribiría alguien), 'dato' (una frase con un hecho comprobado) e 'ids' (páginas, 'obj:<cuerpo del mapa>', 'vista:<eclipses|momentos>') en orden de cercanía.",
   "parecidos": [
+    {
+      "claves": [
+        "marte retrogrado",
+        "oposicion de marte"
+      ],
+      "dato": "Marte estará en oposición el 19 de febrero de 2027, a 101 millones de km; parece ir hacia atrás del 10 de enero al 1 de abril.",
+      "ids": [
+        "simulaciones/marte/retrogrado"
+      ]
+    },
+    {
+      "claves": [
+        "dia sin sombra",
+        "sol en el cenit",
+        "equinoccio"
+      ],
+      "dato": "El Sol pasa por encima de Guayaquil el 15 de marzo y el 28 de septiembre, y de Quito el 20 de marzo y el 23 de septiembre.",
+      "ids": [
+        "simulaciones/tierra/estaciones"
+      ]
+    },
+    {
+      "claves": [
+        "cohete mas grande",
+        "cohete mas alto"
+      ],
+      "dato": "El Starship V3, con 124,4 metros, es el cohete más alto que ha volado.",
+      "ids": [
+        "simulaciones/hangar"
+      ]
+    },
     {
       "claves": [
         "bennu",

@@ -1,0 +1,13 @@
+// Dónde está el Sol en el cielo (fórmulas de baja precisión del Almanaque Astronómico: error menor que 0,02° en estos años).
+const D = Math.PI/180, m360 = (x) => ((x % 360) + 360) % 360;
+export const EPS = 23.436;
+export const jd = (a, m, d, h = 0) => Date.UTC(a, m - 1, d)/864e5 + 2440587.5 + h/24;
+export function sol(j){ const n = j - 2451545, L = m360(280.460 + .9856474*n), g = m360(357.528 + .9856003*n)*D, lam = L + 1.915*Math.sin(g) + .02*Math.sin(2*g), e = (23.439 - 4e-7*n)*D, ra = Math.atan2(Math.cos(e)*Math.sin(lam*D), Math.cos(lam*D))/D, dec = Math.asin(Math.sin(e)*Math.sin(lam*D))/D; return { lam:m360(lam), ra:m360(ra), dec, eot:(((L - ra + 540) % 360 + 360) % 360 - 180)*4, r:1.00014 - .01671*Math.cos(g) - .00014*Math.cos(2*g), gmst:m360(280.46062 + 360.98564737*n) }; }
+// altura y dirección (x = este, y = arriba, z = sur) desde una ciudad; j = día juliano UT
+export function cielo(j, lat, lon){ const s = sol(j), H = (s.gmst + lon - s.ra)*D, f = lat*D, d = s.dec*D, x = -Math.cos(d)*Math.sin(H), y = Math.sin(d)*Math.sin(f) + Math.cos(d)*Math.cos(H)*Math.cos(f), n = Math.sin(d)*Math.cos(f) - Math.cos(d)*Math.cos(H)*Math.sin(f); return { x, y, z:-n, alt:Math.asin(y)/D }; }
+export const mediodia = (j0, lon) => { let j = Math.floor(j0 - .5) + .5 + (12 - lon/15)/24; for (let k = 0; k < 3; k++) j = Math.floor(j0 - .5) + .5 + (12 - lon/15 - sol(j).eot/60)/24; return j; };   // j0: medianoche UT del día
+export function dia(j0, lat, lon){ const m = mediodia(j0, lon), s = sol(m), c = (Math.sin(-.833*D) - Math.sin(lat*D)*Math.sin(s.dec*D))/(Math.cos(lat*D)*Math.cos(s.dec*D)), h = c <= -1 ? 24 : c >= 1 ? 0 : 2*Math.acos(c)/D/15; return { m, horas:h, dec:s.dec, alt:90 - Math.abs(lat - s.dec), sur:lat > s.dec }; }
+export function cenit(a, lat, lon){ const L = []; let p = null; for (let k = 0; k < 366; k++){ const j0 = jd(a, 1, 1) + k, d = sol(mediodia(j0, lon)).dec - lat; if (p !== null && (p > 0) !== (d > 0)) L.push(Math.abs(d) < Math.abs(p) ? j0 : j0 - 1); p = d; } return L; }
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const fecha = (j) => { const d = new Date((j - 2440587.5)*864e5); return `${d.getUTCDate()} de ${MES[d.getUTCMonth()]}`; };
+export const CIUDADES = { guayaquil:['Guayaquil', -2.19, -79.89, -5], quito:['Quito', -.18, -78.47, -5], cuenca:['Cuenca', -2.9, -79, -5], galapagos:['Galápagos', -.74, -90.31, -6], esmeraldas:['Esmeraldas', .97, -79.65, -5], madrid:['Madrid', 40.42, -3.7, 1], ushuaia:['Ushuaia (Argentina)', -54.8, -68.3, -3], polo:['Polo Norte', 89.99, 0, 0] };

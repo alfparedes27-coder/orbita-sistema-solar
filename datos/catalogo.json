@@ -136,19 +136,6 @@
    ]
   },
   {
-   "id": "simulaciones/satelites",
-   "ruta": "simulaciones/satelites/",
-   "titulo": "Todos los satélites, en vivo",
-   "resumen": "Casi 20 000 satélites y pedazos de basura espacial en su lugar real, ahora mismo. Toca uno y mira quién es, descubre cuáles pasan sobre Ecuador, mira cómo se llenó el cielo desde 1957 y las nubes que dejaron los choques.",
-   "mundo": "inicio",
-   "tipo": "simulacion",
-   "padre": "simulaciones",
-   "palabras": [
-    "simulaciones",
-    "satelites"
-   ]
-  },
-  {
    "id": "simulaciones/sol",
    "ruta": "simulaciones/sol/",
    "titulo": "El Sol activo · manchas, ciclo, tormentas y Parker",
@@ -616,6 +603,37 @@
      "demo",
      "sts-133 demostracion piloto automatico"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/hangar",
+   "ruta": "simulaciones/hangar/",
+   "titulo": "Hangar de cohetes a escala",
+   "resumen": "26 cohetes a la misma escala, del V-2 al Starship: compáralos, ordénalos y mira cuál despega más rápido.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "hangar",
+    "cohetes",
+    "comparar cohetes",
+    "escala",
+    "v-2",
+    "saturno v",
+    "starship",
+    "n1",
+    "falcon 9",
+    "falcon heavy",
+    "sls",
+    "ariane",
+    "electron",
+    "new glenn",
+    "h3",
+    "titan",
+    "delta iv",
+    "carrera",
+    "el cohete mas grande"
    ]
   },
   {
@@ -1331,6 +1349,34 @@
    ]
   },
   {
+   "id": "simulaciones/tierra/estaciones",
+   "ruta": "simulaciones/tierra/estaciones/",
+   "titulo": "Las estaciones y la mitad del mundo",
+   "resumen": "Por qué hay estaciones, los días sin sombra de Guayaquil y Quito y el camino del Sol en cada ciudad.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "estaciones",
+    "estaciones del año",
+    "verano",
+    "invierno",
+    "solsticio",
+    "equinoccio",
+    "sombra",
+    "dia sin sombra",
+    "cenit",
+    "mitad del mundo",
+    "ecuador",
+    "guayaquil",
+    "quito",
+    "tropico",
+    "eje inclinado"
+   ]
+  },
+  {
    "id": "simulaciones/vandenberg",
    "ruta": "simulaciones/vandenberg/",
    "titulo": "Vandenberg 3D",
@@ -1927,6 +1973,28 @@
      "programa",
      "ruta mapa waypoints"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/marte/retrogrado",
+   "ruta": "simulaciones/marte/retrogrado/",
+   "titulo": "Por qué Marte camina hacia atrás",
+   "resumen": "La Tierra rebasa a Marte y por eso parece retroceder entre las estrellas. Oposición del 19 de febrero de 2027.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "retrogrado",
+    "retroceso",
+    "oposicion",
+    "hacia atras",
+    "lazo",
+    "leo",
+    "copernico",
+    "2027",
+    "2035"
    ]
   },
   {
@@ -5496,6 +5564,37 @@
   }
  ],
  "parecidos": [
+  {
+   "claves": [
+    "marte retrogrado",
+    "oposicion de marte"
+   ],
+   "dato": "Marte estará en oposición el 19 de febrero de 2027, a 101 millones de km; parece ir hacia atrás del 10 de enero al 1 de abril.",
+   "ids": [
+    "simulaciones/marte/retrogrado"
+   ]
+  },
+  {
+   "claves": [
+    "dia sin sombra",
+    "sol en el cenit",
+    "equinoccio"
+   ],
+   "dato": "El Sol pasa por encima de Guayaquil el 15 de marzo y el 28 de septiembre, y de Quito el 20 de marzo y el 23 de septiembre.",
+   "ids": [
+    "simulaciones/tierra/estaciones"
+   ]
+  },
+  {
+   "claves": [
+    "cohete mas grande",
+    "cohete mas alto"
+   ],
+   "dato": "El Starship V3, con 124,4 metros, es el cohete más alto que ha volado.",
+   "ids": [
+    "simulaciones/hangar"
+   ]
+  },
   {
    "claves": [
     "bennu",

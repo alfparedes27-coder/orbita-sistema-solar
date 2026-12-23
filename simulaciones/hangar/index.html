@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Hangar de cohetes a escala · Órbita</title>
+<meta name="description" content="26 cohetes a la misma escala, del V-2 al Starship: compáralos, ordénalos y mira cuál despega más rápido.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Hangar de cohetes, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Simulaciones</a>
+  <div class="title panel"><div class="kick">De 1942 a hoy</div><h1>Hangar de cohetes</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="fila">1 · Todos en fila</button><button class="chip" data-v="dos">2 · Comparar dos</button><button class="chip" data-v="carrera">3 · Carrera</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { THREE, $, V, num, kv, nota, fuentes, mas, pagina, escena, linea, mesh, caja, cil, lim, llama } from '../sriharikota/misiones.js';
+import { LISTA, C, construye } from './cohetes.js';
+const S = escena({ sol:[-.55, .6, .8], luz:3.1, cielo:1.1, fondo:0x121a2c, astros:9000 }); S.fog = new THREE.Fog(0x121a2c, 900, 2600);
+const piso = mesh(new THREE.CircleGeometry(3000, 64).rotateX(-Math.PI/2), new THREE.MeshStandardMaterial({ color:0x2a303a, roughness:1 }), S, 0, -.05, 0); piso.castShadow = false;
+const GIRO = { shuttle:-.95, energia:-.95, heavy:1.35, delta:1.35, sls:1.3, ariane5:1.3, ariane6:.4, starship:-.5, lvm3:.3, newglenn:.3 };
+const POR = Object.fromEntries(LISTA.map(d => [d.id, d])); for (const d of LISTA){ d.g = new THREE.Group(); d.m3 = construye(d); d.m3.rotation.y = GIRO[d.id] || 0; d.g.add(d.m3); S.add(d.g); const b = mesh(new THREE.CylinderGeometry(d.w/2 + 1.6, d.w/2 + 1.9, .5, 48), new THREE.MeshStandardMaterial({ color:0x39414e, roughness:.9 }), S, 0, .2, 0); d.base = b; d.x = 0; d.z = 0; d.y = 0; d.f = llama(Math.max(.5, d.w*.17), Math.max(6, d.h*.62), 0xffc27a); d.f.position.y = .4; d.g.add(d.f); }
+// regla de alturas
+const REG = new THREE.Group(); S.add(REG); for (let y = 10; y <= 130; y += 10) REG.add(linea([V(-600, y, -26), V(600, y, -26)], y % 50 ? 0x3b4a66 : 0x7f95bf, y % 50 ? .35 : .8));
+// persona de 1,70 m, bus y The Point (137 m) para comparar
+const persona = (p, x, z) => { const g = new THREE.Group(); g.position.set(x, 0, z); p.add(g); cil(.2, .17, .85, C.az, g, 0, .43, 0, 10); cil(.2, .24, .6, C.nar, g, 0, 1.15, 0, 10); mesh(new THREE.SphereGeometry(.13, 14, 10), C.h, g, 0, 1.57, 0); return g; };
+const GENTE = LISTA.map(d => { const g = persona(S, 0, 0); return g; }), torre = new THREE.Group(); S.add(torre); { const vid = new THREE.MeshStandardMaterial({ color:0x6f8fae, roughness:.2, metalness:.6 }), n = 36; for (let i = 0; i < n; i++){ const s = caja(24, 3.3, 24, vid, torre, 0, 1.9 + i*3.8, 0); s.rotation.y = i*.045; const c = caja(25, .5, 25, C.b, torre, 0, 3.8 + i*3.8, 0); c.rotation.y = i*.045; } }
+let orden = 'an', sel = POR.saturno, A = POR.saturno, B = POR.starship, vista = 'fila', api = null, cajaX = 60; const ORD = { an:'Por año', h:'Por alto', F:'Por fuerza', c:'Por carga' };
+const fila = () => [...LISTA].sort((a, b) => a[orden] - b[orden] || a.an - b.an);
+function acomoda(ya){ const L = vista === 'dos' ? [A, B] : fila(); let x = 0; if (vista === 'dos'){ const sep = Math.max(16, (A.w + B.w)/2 + 9); A.tx = -sep/2; B.tx = A === B ? A.tx : sep/2; } else { for (const d of L){ x += d.w/2 + 5; d.tx = x; x += d.w/2 + 5; } L.forEach(d => d.tx -= x/2); cajaX = x/2; } for (const d of LISTA){ const v = L.includes(d); d.g.visible = d.base.visible = v; if (ya){ d.x = d.tx; d.y = 0; } } GENTE.forEach((g, i) => { g.visible = LISTA[i].g.visible; }); torre.visible = vista === 'fila'; torre.position.set(cajaX + 30, 0, -4); }
+const encuadra = (d, ya) => { const D = Math.max(26, d.h*1.8); api.mira({ t:[d.tx, d.h*.53, 0], p:[d.tx + D*.3, d.h*.42 + 2, D], near:.3, far:12000, min:3, max:1500, k:1.25 }, ya); };
+const dato = (d) => kv({ 'Primer vuelo':d.an, Alto:num(d.h, d.h % 1 ? 1 : 0) + ' m', 'Peso al despegar':(d.est ? '≈ ' : '') + num(d.m, d.m < 100 && d.m % 1 ? 1 : 0) + ' t', 'Fuerza al despegar':num(d.F*101.97, 0) + ' t', 'Lleva a órbita baja':d.ct || num(d.c, d.c % 1 ? 1 : 0) + ' t', País:d.p, Estado:d.e });
+const NOTA = nota('El alto, el peso, la fuerza y la carga son cifras publicadas; varían un poco según la fuente y la versión. Los cohetes están a la misma escala, con su número de motores y su pintura, pero los detalles pequeños son sencillos.');
+const F = fuentes([['NASA', 'https://www.nasa.gov/reference/space-launch-system/'], ['SpaceX', 'https://www.spacex.com/vehicles/starship'], ['CNES · Ariane 6', 'https://cnes.fr/en/news/new-ariane-6-four-booster-a64-variant-changes-game'], ['Blue Origin', 'https://www.blueorigin.com/new-glenn'], ['ISRO', 'https://www.isro.gov.in/']]);
+function ficha(){ if (vista === 'fila'){ $('body').innerHTML = `<h2>${sel.n}</h2><p>${sel.q}</p>${dato(sel)}<p>Empuja con ${num(sel.F*1000/(sel.m*9.81), 2)} veces su propio peso. Por eso ${sel.F*1000/(sel.m*9.81) < 1.25 ? 'sale despacio, como si dudara' : sel.F*1000/(sel.m*9.81) > 1.6 ? 'sale disparado' : 'sale con calma y va ganando velocidad'}.</p>${sel.est ? `<p>${sel.est}</p>` : ''}${NOTA}${F}`; api.msg(sel.n, `${num(sel.h, sel.h % 1 ? 1 : 0)} m · ${sel.an} · ${sel.p}. La persona a su lado mide 1,70 m.`); }
+  else if (vista === 'dos'){ const [a, b] = A.h >= B.h ? [A, B] : [B, A]; $('body').innerHTML = `<h2>${A.n} y ${B.n}</h2><p>${a === b ? 'Elige dos distintos.' : `El ${a.n} mide ${num(a.h/b.h, 1)} veces lo que el ${b.n}.`}</p><h3>${A.n}</h3>${dato(A)}<h3>${B.n}</h3>${dato(B)}${NOTA}`; api.msg(`${A.n} · ${B.n}`, `${num(A.h, A.h % 1 ? 1 : 0)} m contra ${num(B.h, B.h % 1 ? 1 : 0)} m. Fuerza: ${num(A.F*101.97)} t contra ${num(B.F*101.97)} t.`); } }
+const elige = (d) => { sel = d; $('hs').value = d.id; ficha(); encuadra(d); };
+const opc = (s) => fila().map(d => `<option value="${d.id}"${d === s ? ' selected' : ''}>${d.n}</option>`).join('');
+const sale = (d, t) => { const g = 9.81, md = d.F*1e6/(d.isp*g), m0 = d.m*1000, n = Math.max(1, Math.ceil(t/.1)), dt = t/n; let v = 0, y = 0; for (let i = 0; i < n; i++){ v += (d.F*1e6/(m0 - md*dt*(i + .5)) - g)*dt; y += v*dt; } return [y, v]; };
+for (const d of LISTA){ let t = 0; while (sale(d, t)[0] < d.h && t < 30) t += .1; d.libra = t; }
+const rank = [...LISTA].sort((a, b) => a.libra - b.libra);
+const etq = LISTA.map(d => [d.n, vistaTxt(d), () => V(d.x, d.y + d.h + 2, 0), () => { if (!d.g.visible) return false; if (vista === 'dos') return true; const D = api.cam.position.distanceTo(V(d.x, d.h/2, 0)); return d === sel && vista === 'fila' || D < (innerWidth < 700 ? 90 : 150) || vista === 'fila' && D < 420 && innerWidth > 900 && d.h > 50 && false; }, -20]);
+function vistaTxt(d){ return `${num(d.h, d.h % 1 ? 1 : 0)} m`; }
+const E2 = [...etq, ['The Point, Guayaquil', '137 m', () => V(torre.position.x, 139, 0), () => torre.visible, -30], ...[50, 100].map(y => [`${y} m`, '', () => V(vista === 'dos' ? -34 : lim(api.cam.position.x - 60, -cajaX - 10, cajaX), y, -26), null, 0])];
+const paso = (dt) => { const k = 1 - Math.exp(-dt*3.5); for (const d of LISTA){ d.x += (d.tx - d.x)*k; d.g.position.set(d.x, d.y + .45, 0); d.base.position.x = d.x; if (vista !== 'carrera'){ d.y = 0; d.f.visible = false; } } GENTE.forEach((g, i) => { const d = LISTA[i]; g.position.set(d.x + d.w/2 + 2.6, 0, 2); }); };
+api = pagina({
+  fila:{ S, k:'Hangar', brillo:.5, html:'', v:{ t:[0, 40, 0], p:[60, 50, 160], near:.3, far:12000, min:3, max:1500 }, etq:E2, paso, entra(){ vista = 'fila'; acomoda(true); ficha(); encuadra(sel, true); },
+    mandos:`<div class="rowx"><button class="chip" id="ha" aria-label="Anterior">◀</button><select id="hs" class="chip" style="flex:1;min-width:0" aria-label="Elegir cohete"></select><button class="chip" id="hb" aria-label="Siguiente">▶</button><button class="chip" id="ht">Ver todos</button></div><div class="rowx" id="ho" style="margin-top:8px">${Object.entries(ORD).map(([k, t]) => `<button class="chip" data-o="${k}">${t}</button>`).join('')}</div>`,
+    liga(){ const s = $('hs'); s.innerHTML = opc(sel); s.onchange = () => elige(POR[s.value]); const mv = (k) => { const L = fila(); elige(L[(L.indexOf(sel) + k + L.length) % L.length]); }; $('ha').onclick = () => mv(-1); $('hb').onclick = () => mv(1); $('ht').onclick = () => { api.msg('Todos juntos, a la misma escala', `${LISTA.length} cohetes, ${ORD[orden].toLowerCase()}. Al final, el edificio The Point de Guayaquil.`); const w = cajaX + 25, a = Math.tan(21*Math.PI/180)*Math.min(innerWidth/innerHeight, 1.75), D = w/a*(innerWidth > innerHeight ? 1.5 : .75); api.mira({ t:[10, 50, 0], p:[-D*.35, 60 + D*.1, D*.9], near:1, far:12000, min:3, max:2400, k:1 }); };
+      const pinta = () => document.querySelectorAll('#ho [data-o]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === orden))); document.querySelectorAll('#ho [data-o]').forEach(b => b.onclick = () => { orden = b.dataset.o; acomoda(); s.innerHTML = opc(sel); pinta(); encuadra(sel); }); pinta(); } },
+  dos:{ S, k:'Dos frente a frente', brillo:.5, html:'', v:{ t:[0, 60, 0], p:[30, 55, 190], near:.3, far:12000, min:3, max:1500 }, etq:E2, paso, entra(){ vista = 'dos'; acomoda(true); ficha(); this.ve(true); }, ve(ya){ const h = Math.max(A.h, B.h), D = Math.max(h*1.8, Math.abs(A.tx - B.tx)*2.2); api.mira({ t:[0, h*.54, 0], p:[D*.2, h*.42, D], near:.3, far:12000, min:3, max:1500, k:1.2 }, ya); },
+    mandos:'<div class="rowx"><select id="d1" class="chip" style="flex:1;min-width:0" aria-label="Primer cohete"></select><select id="d2" class="chip" style="flex:1;min-width:0" aria-label="Segundo cohete"></select></div>', liga(){ const c = () => { A = POR[$('d1').value]; B = POR[$('d2').value]; acomoda(true); ficha(); this.ve(); }; $('d1').innerHTML = opc(A); $('d2').innerHTML = opc(B); $('d1').onchange = $('d2').onchange = c; } },
+  carrera:{ S, k:'La carrera del despegue', brillo:.5, v:{ t:[0, 80, 0], p:[-120, 90, 480], near:1, far:12000, min:3, max:2400, k:1.5 }, etq:E2, entra(){ vista = 'carrera'; orden = 'an'; acomoda(true); },
+    html:`<h2>¿Quién sale más rápido?</h2><p>Todos encienden a la vez. Gana altura primero el que empuja más <b>por cada tonelada que pesa</b>, no el más grande. El Saturno V empujaba solo 1,2 veces su peso: tardaba unos ${num(POR.saturno.libra)} segundos en subir su propia altura.</p><h3>Segundos en subir su propia altura</h3>${kv(Object.fromEntries(rank.map(d => [d.n, num(d.libra, 1) + ' s'])))}<p>Los pequeños ganan aquí también porque tienen que subir menos metros.</p>${nota('Es un cálculo: fuerza publicada, peso publicado y el combustible que se va gastando, subiendo recto y sin contar el aire. La fuerza real de los cohetes sólidos cambia segundo a segundo. Los pesos de New Glenn y Starship son aproximados.')}`,
+    paso, tl:{ fin:20, vel:1, reloj:(t) => t < 2 ? `T − ${num(2 - t, 1)} s` : `T + ${num(t - 2, 1)} s`, pasos:[[0, 'Todos listos', `${LISTA.length} cohetes en fila, del más antiguo al más nuevo.`], [2, '¡Despegue!', 'Mira a los que se quedan: los gigantes de combustible líquido salen despacio.'], [7, 'Cinco segundos', 'Los de cohetes laterales sólidos ya van arriba. El Saturno V todavía no pasa su torre.'], [13, 'Once segundos', 'El peso baja porque se quema combustible, así que cada segundo aceleran más.']],
+      al(t){ const u = Math.max(0, t - 2); for (const d of LISTA){ d.y = sale(d, u)[0]; d.f.visible = t > 1.2; const p = .85 + .15*Math.sin(t*70 + d.x); d.f.scale.set(1, p*lim((t - 1.2)/.8, 0, 1), 1); } if (api && api.act === 'carrera' && api.T.corre && !api.vuelo){ const y = 80 + u*u*1.1; api.cam.position.y += y - api.o.target.y; api.o.target.y = y; } } } }
+}, 'fila');
+</script>
+</body>
+</html>

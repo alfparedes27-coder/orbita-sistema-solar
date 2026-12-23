@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Por qué Marte camina hacia atrás · Órbita</title>
+<meta name="description" content="La Tierra rebasa a Marte y por eso parece retroceder entre las estrellas. Oposición del 19 de febrero de 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Marte hacia atrás, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Marte</a>
+  <div class="title panel"><div class="kick">Oposición · 19 feb 2027</div><h1>Marte hacia atrás</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="arriba">1 · Desde arriba</button><button class="chip" data-v="cielo">2 · En el cielo</button><button class="chip" data-v="tamanos">3 · Grande o chico</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { THREE, $, V, D2R, num, kv, nota, fuentes, mas, pagina, escena, linea, punto, mundo, mesh, lim, lerp, llama } from '../../sriharikota/misiones.js';
+import { pos, ve, OPS, fecha, dif } from './calculo.js';
+const E = (p, k = 1) => V(p[0]*k, p[2]*k, -p[1]*k), dirL = (lo, la = 0, R = 1) => V(R*Math.cos(la*D2R)*Math.cos(lo*D2R), R*Math.sin(la*D2R), -R*Math.cos(la*D2R)*Math.sin(lo*D2R));
+let O = OPS[1]; const ANTES = 135, FIN = 290, dia = (t) => O.op - ANTES + t, PARED = 7;
+// ---- 1: desde arriba
+const S1 = escena({ astros:9000, luz:0, cielo:1.2 }); { const s = punto(0xffd27a, .9, true); S1.add(s, new THREE.PointLight(0xfff2dd, 4, 0, 0)); mesh(new THREE.SphereGeometry(.09, 32, 16), new THREE.MeshBasicMaterial({ color:0xffdf9a }), S1).castShadow = false; }
+const orb = (c, col) => { const L = [], P = c === 'tierra' ? 365.256 : 686.98; for (let i = 0; i <= 200; i++) L.push(E(pos(c, 2461000 + P*i/200))); S1.add(linea(L, col, .6)); }; orb('tierra', 0x6fb2ff); orb('marte', 0xff8a5c);
+const tie = mundo('tierra-dia.webp', .07, { seg:48 }), mar = mundo('marte.webp', .055, { seg:48 }); S1.add(tie, mar); const G1 = new THREE.Group(); S1.add(G1); const vista = linea([V(0,0,0), V(1,0,0)], 0xffe08a, .95), marca = punto(0xff7a48, .55, true); S1.add(vista, marca); let rast = null;
+const cruce = (q) => { const t = E(q.t), v = E(q.v), b = t.dot(v), s = -b + Math.sqrt(b*b - t.lengthSq() + PARED*PARED); return t.addScaledVector(v, s); };
+const tinta = (q) => q ? new THREE.Color(0xff5a4a) : new THREE.Color(0xffd9a0);
+function trazo(P, malo){ const g = new THREE.BufferGeometry().setFromPoints(P), c = new Float32Array(P.length*3); P.forEach((_, i) => tinta(malo(i)).toArray(c, i*3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors:true })); l.frustumCulled = false; return l; }
+const atras = (j) => j > O.ini && j < O.fin;
+// ---- 2: el cielo, con las estrellas reales
+const S2 = new THREE.Scene(); S2.background = new THREE.Color(0x050812); const e0 = 23.4393*D2R, ecl = (ra, de) => { const a = ra*D2R, d = de*D2R, x = Math.cos(d)*Math.cos(a), y = Math.cos(d)*Math.sin(a), z = Math.sin(d); return [x, y*Math.cos(e0) + z*Math.sin(e0), -y*Math.sin(e0) + z*Math.cos(e0)]; };
+const puntosM = new THREE.PointsMaterial({ size:1, vertexColors:true, transparent:true, sizeAttenuation:false }); let NOM = [];
+const G2 = new THREE.Group(); S2.add(G2); const marte2 = punto(0xff8a55, .05, true); S2.add(marte2);
+fetch(new URL('../../../datos/cielo.json', location.href)).then(r => r.json()).then(d => { const n = d.stars.length/4, p = new Float32Array(n*3), s = new Float32Array(n), c = new Float32Array(n*3); for (let i = 0; i < n; i++){ const [ra, de, m, bv] = d.stars.slice(i*4, i*4 + 4); E(ecl(ra, de), 100).toArray(p, i*3); s[i] = Math.max(2.2, 12 - 1.8*m); const k = lim(1.3 - m*.13, .5, 1), w = lim(bv, -.2, 1.6); c.set([k*lim(.85 + w*.15, 0, 1), k*.95, k*lim(1.08 - w*.25, .5, 1)], i*3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('t', new THREE.BufferAttribute(s, 1)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); const m = new THREE.ShaderMaterial({ vertexColors:true, transparent:true, depthWrite:false, uniforms:{ k:{ value:Math.min(devicePixelRatio, 2) } }, vertexShader:'attribute float t; uniform float k; varying vec3 c; void main(){ c = color; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); gl_PointSize = t*k; }', fragmentShader:'varying vec3 c; void main(){ float a = smoothstep(.5, .1, length(gl_PointCoord - .5)); gl_FragColor = vec4(c*a, a); }' }); const o = new THREE.Points(g, m); o.frustumCulled = false; S2.add(o);
+  const L = []; for (const q of d.lines){ for (let i = 0; i < q.length - 2; i += 2) L.push(E(ecl(q[i], q[i + 1]), 99), E(ecl(q[i + 2], q[i + 3]), 99)); } const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(L), new THREE.LineBasicMaterial({ color:0x4d6da8, transparent:true, opacity:.55 })); l.frustumCulled = false; S2.add(l);
+  for (const [t, ra, de] of d.names) nombre(t, E(ecl(ra, de), 99)); for (const [t, ra, de] of d.cnames) nombre(t, E(ecl(ra, de), 99), 1); });
+{ const L = []; for (let i = 0; i <= 180; i++) L.push(dirL(i*2, 0, 99)); S2.add(linea(L, 0x7a6a3a, .55, 1.2)); }
+const mira2 = V(0, 0, 0); function nombre(t, p, c){ const e = document.createElement('canvas'); e.width = 512; e.height = 64; const x = e.getContext('2d'); x.font = `${c ? 500 : 600} ${c ? 32 : 27}px "IBM Plex Sans",sans-serif`; x.fillStyle = c ? 'rgba(140,170,230,.75)' : 'rgba(235,238,246,.9)'; x.textBaseline = 'middle'; x.textAlign = c ? 'center' : 'left'; x.fillText(t, c ? 256 : 270, 32); const m = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(e), transparent:true, depthWrite:false, toneMapped:false })); m.position.copy(p); m.scale.set(22, 2.75, 1); S2.add(m); }
+let r2 = null; function rehace(){ G1.clear(); G2.clear(); const A = [], B = [], C = []; for (let t = 0; t <= FIN; t++){ const q = ve(dia(t)); A.push(cruce(q)); B.push(E(q.v, 95)); } const m = (i) => atras(dia(i)); rast = trazo(A, m); G1.add(rast); r2 = trazo(B, m); G2.add(r2); const c0 = A[Math.round(ANTES)], a0 = Math.atan2(-c0.z, c0.x), ar = []; for (let i = -50; i <= 50; i++) ar.push(V(PARED*Math.cos(a0 + i*.016), 0, -PARED*Math.sin(a0 + i*.016))); G1.add(linea(ar, 0x4d6da8, .7)); for (let i = 0; i < 90; i++){ const a = a0 + (Math.random() - .5)*1.6, s = punto(0xcfdcff, .04 + Math.random()*.09, true); s.position.set(PARED*1.02*Math.cos(a), (Math.random() - .5)*2.2, -PARED*1.02*Math.sin(a)); G1.add(s); } }
+function pon(t){ const q = ve(dia(t)); tie.position.copy(E(q.t)); mar.position.copy(E(q.m)); const p = cruce(q); marca.position.copy(p); const a = vista.geometry.attributes.position; a.setXYZ(0, ...tie.position.toArray()); a.setXYZ(1, ...p.toArray()); a.needsUpdate = true; tie.rotation.y += .05; mar.rotation.y += .045; marte2.position.copy(E(q.v, 94)); marte2.scale.setScalar(1.6 + 2.6*(.68/q.d)); rast.geometry.setDrawRange(0, Math.round(t) + 1); r2.geometry.setDrawRange(0, Math.round(t) + 1); dato = q; }
+let dato = ve(O.op), api = null;
+const reloj = (t) => { const j = dia(t); return `${fecha(j)} · ${num(dato.km)} millones de km${atras(j) ? ' · hacia atrás' : ''}`; };
+const pasos = () => [[0, 'Marte avanza', 'Noche tras noche se corre hacia el este entre las estrellas, como siempre.'], [Math.max(1, O.ini - O.op + ANTES), 'Se detiene y da la vuelta', `Desde el ${fecha(O.ini)} parece ir hacia atrás. Marte no frenó: la Tierra lo está alcanzando por dentro.`], [ANTES - 4, 'Oposición', `${fecha(O.op)}: la Tierra pasa justo entre el Sol y Marte. Se lo ve toda la noche.`], [O.fin - O.op + ANTES, 'Vuelve a avanzar', `Desde el ${fecha(O.fin)} sigue su camino normal. Dibujó un lazo de ${num(O.grados)}° en el cielo.`]];
+const tl = { fin:FIN, vel:13, reloj, pasos:pasos(), al(t){ if (rast) pon(t); } };
+const mandos = `<div class="rowx" style="margin-top:8px"><span class="t" style="flex:none">Oposición de</span><select id="op" class="chip" style="flex:1;min-width:0" aria-label="Elegir oposición">${OPS.map((o, i) => `<option value="${i}">${o.a}</option>`).join('')}</select></div>`;
+const encuadre1 = () => { const c = E(O.min.m).setY(0).normalize(), t = c.clone().multiplyScalar(3.4); return { t:[t.x, 0, t.z], p:[t.x - c.x*5, 14, t.z - c.z*5], near:.02, far:3e4, min:.4, max:60, k:1.5 }; }, encuadre2 = () => { const d = E(O.min.v); return { t:[0, 0, 0], p:[-d.x*.02, -d.y*.02, -d.z*.02], near:.005, far:400, min:.019, max:.021, k:1 }; };
+const texto = () => `<h2>El lazo de ${O.a}</h2><p>Imagina que vas en una autopista y rebasas a un camión. Por un momento el camión parece irse hacia atrás frente a las montañas. Sigue avanzando: eres tú el que va más rápido.</p><p>La Tierra da su vuelta en 365 días y Marte en 687. Cada 26 meses, más o menos, lo rebasamos por dentro. Eso es una <b>oposición</b>.</p>${kv({ 'Empieza a retroceder':fecha(O.ini), Oposición:fecha(O.op), 'Más cerca de nosotros':`${fecha(O.cerca)}, a ${num(O.min.km, 1)} millones de km`, 'Vuelve a avanzar':fecha(O.fin), 'Tamaño en el telescopio':num(O.min.seg, 1) + ' segundos de arco' })}<p>Durante siglos se explicó con círculos dentro de círculos, con la Tierra quieta en el centro. Copérnico lo resolvió poniendo el Sol en medio.</p>`;
+const FU = fuentes([['ALPO: Marte 2026‑2027', 'https://alpo-astronomy.org/jbeish/2027_MARS.htm'], ['JPL: elementos de los planetas', 'https://ssd.jpl.nasa.gov/planets/approx_pos.html']]);
+const h1 = () => texto() + nota('Las posiciones de la Tierra y Marte y las fechas se calculan con los elementos de JPL; coinciden con las publicadas para 2027. Los planetas están agrandados. Aquí la pared de estrellas está muchísimo más cerca que en la realidad, por eso el lazo se ve más chico; el de verdad está en la pestaña 2.') + FU, h2 = () => `<h2>Míralo tú, de noche</h2><p>Este es el cielo real, con sus estrellas en su sitio. Arrastra para mirar alrededor.</p>${O.a === 2027 ? '<p>El 19 de febrero de 2027 Marte estará en <b>Leo</b>. Desde Ecuador sale por el este cuando anochece y a medianoche está muy alto, hacia el norte. Es el punto rojizo que no titila.</p><p>Haz la prueba: dibuja en un papel las estrellas de al lado cada semana, de enero a abril. Verás el lazo con tus propios ojos.</p>' : ''}<p>La línea se pone <b style="color:#ff6a58">roja</b> mientras Marte va hacia atrás. La línea amarilla punteada es el camino del Sol.</p>` + nota('Las estrellas son las de verdad hasta la magnitud 6, más o menos lo que se ve sin luces. El punto de Marte está agrandado, y su brillo no está medido.') + FU;
+const cambia = () => { $('op').value = OPS.indexOf(O); $('op').onchange = () => { O = OPS[+$('op').value]; tl.pasos = pasos(); rehace(); api.T.t = 0; api.T.corre = true; api.T.k = -1; const a = api.act; $('body').innerHTML = a === 'cielo' ? h2() : h1(); api.mira(a === 'cielo' ? encuadre2() : encuadre1(), a === 'cielo'); }; };
+// ---- 3: seis oposiciones
+const S3 = escena({ sol:[.1, .15, 1], luz:3.2, cielo:.25, astros:6000 }), D3 = OPS.map((o, i) => { const r = o.min.seg/20, m = mundo('marte.webp', r, { seg:64 }); m.position.set((i - 2.5)*2.75, 0, 0); m.rotation.y = 1.2; S3.add(m); return { o, m, r }; });
+const alto = (v) => { const p = innerWidth < innerHeight; api.cam.fov = v && p ? 62 : 42; api.cam.updateProjectionMatrix(); };
+rehace();
+api = pagina({
+  arriba:{ S:S1, k:'Desde arriba', brillo:0, html:h1(), v:encuadre1(), tl, mandos, liga:cambia, entra(){ tl.vel = 13; $('body').innerHTML = h1(); alto(0); api?.mira(encuadre1(), true); }, etq:[['Sol', '', V(0, 0, 0)], ['Tierra', '', () => tie.position], ['Marte', '', () => mar.position], ['Dónde lo vemos', 'entre las estrellas', () => marca.position]] },
+  cielo:{ S:S2, k:'En el cielo', brillo:0, html:h2(), v:encuadre2(), tl, mandos, liga:cambia, entra(){ $('body').innerHTML = h2(); alto(1); api?.mira(encuadre2(), true); }, etq:[['Marte', '', () => marte2.position]] },
+  tamanos:{ S:S3, k:'Unas veces grande, otras chico', brillo:0, v:{ t:[0, 0, 0], p:[0, 1.2, 22], near:.1, far:3e4, min:3, max:70, k:1.75 }, entra(){ alto(0); }, paso(dt){ for (const d of D3) d.m.rotation.y += dt*.12; }, etq:D3.map(d => [`${d.o.a}`, `${num(d.o.min.seg, 1)}″`, () => V(d.m.position.x, -d.r - .55, 0), null, -14]),
+    html:`<h2>¿Por qué 2027 es una de las chicas?</h2><p>La órbita de Marte es un óvalo bien marcado. Si lo rebasamos cuando está en su parte cercana al Sol, pasa a 56 millones de km. Si está en la parte lejana, a más de 100.</p><p>En 2027 toca la parte lejana: <b>${num(OPS[1].min.km, 1)} millones de km</b>. Hay que esperar a septiembre de <b>2035</b> para verlo casi el doble de grande.</p>${kv(Object.fromEntries(OPS.map(o => [fecha(o.op), `${num(o.min.km, 1)} M km · ${num(o.min.seg, 1)}″`])))}<p>A simple vista siempre es un punto. Aun en 2035 medirá lo mismo que una moneda de un dólar vista a 220 metros: para ver su disco hace falta un telescopio.</p>${nota('Los seis Martes están dibujados al mismo aumento, así que se pueden comparar. La cara que muestra cada uno no es la de esa noche.')}${FU}` }
+}, 'arriba');
+</script>
+</body>
+</html>

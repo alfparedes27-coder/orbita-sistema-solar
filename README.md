@@ -183,6 +183,9 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   El punto de choque está ahora en las nubes del Júpiter achatado (69 120 km del centro a 44° S) y la sombra también es la del Júpiter achatado: el penacho
   asoma a los 2,9 min (observado 5–8). Tamaños de las manchas que no son G: aproximados.
 - `modelos/asteroides.js` + `datos/asteroides/`: los asteroides del mapa son reales (899 774 del Minor Planet Center, en 4 tramos por brillo; formato en `tools/hornear_asteroides.py`; se rehacen con la acción «Asteroides reales del Minor Planet Center»). Kepler en la tarjeta gráfica; al tocar, `toca()` busca el más cercano en el procesador. Troyanos, Hilda y plutinos llevan la vuelta de su planeta para no salirse de la resonancia. Los puntos al azar quedan solo para la copia sin internet.
+- `simulaciones/hangar/`: `cohetes.js` trae los 26 cohetes a escala (1 unidad = 1 m) y la tabla `LISTA` (alto, peso, empuje, carga, impulso). Pestañas `#fila`, `#dos`, `#carrera` (F/m − g, sin aire). Pesos de New Glenn y Starship V3: estimados.
+- `simulaciones/marte/retrogrado/`: `calculo.js` (elementos de JPL) saca oposición, retroceso y distancia; comprobado con ALPO para 2027. `#arriba`, `#cielo` (estrellas de `datos/cielo.json`), `#tamanos`.
+- `simulaciones/tierra/estaciones/`: primera página de la Tierra como planeta. `sol.js` da el Sol para cualquier ciudad y día (`cenit()` = días sin sombra). `#ciudad`, `#globo`, `#anio`.
 - `simulaciones/cinturon/`: los huecos de Kirkwood. `datos.json` trae el histograma del semieje de 869 927 asteroides numerados del MPCORB del
   Minor Planet Center (7 dic 2026) y 4 000 con sus elementos para el 3D (órbitas de Kepler; «ordenar por semieje» hace visibles los huecos);
   los tirones de Júpiter: conjunciones exactas que en las resonancias 3:1, 5:2, 7:3 y 2:1 caen siempre en los mismos puntos.
