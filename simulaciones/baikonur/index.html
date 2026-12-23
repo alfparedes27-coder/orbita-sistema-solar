@@ -76,6 +76,7 @@
 import * as THREE from 'three';
 import { iniciarSitio } from '../sitio/motor.js';
 import { materiales as matVenus, makeMolniya, makeProton } from '../venus/naves.js';
+import { crearDespegue, recursos } from '../sitio/despegue.js';
 
 // centro de la escena: entre el Arranque de Gagarin, el Sitio 31 y las plataformas del Protón
 const SITE = { lat: 45.95, lon: 63.33 };
@@ -129,7 +130,7 @@ const CFG = {
       { p: 'site31', t: 'El cohete se arma acostado, en un edificio de montaje, y la nave Soyuz se coloca en la punta, bajo la cofia. Dos días antes del lanzamiento sale acostado sobre un vagón de tren, y en la plataforma una máquina lo pone de pie.' },
       { p: 'site31', t: 'El cohete no se apoya en el suelo: cuelga de cuatro brazos que lo sujetan por arriba de los cohetes laterales, sobre un foso de llamas. Al despegar, los brazos se abren como los pétalos de un tulipán.' },
       { p: 'site31', t: 'La tripulación sube unas dos horas y media antes por el ascensor de la torre de servicio. Antes del despegue la torre se abre en dos mitades y se baja.' },
-      { p: 'site31', t: 'Despegue. A los dos minutos se sueltan los cuatro laterales y se abren en una figura que se llama «la cruz de Koroliov». A los 8 minutos y 49 segundos la nave se suelta de la tercera etapa, y unas tres horas después se acopla a la Estación Espacial. Para probarlo desde adentro, abre la cabina de la Soyuz.', cabin: true },
+      { p: 'site31', t: 'Despegue. A los dos minutos se sueltan los cuatro laterales y se abren en una figura que se llama «la cruz de Koroliov». A los 8 minutos y 49 segundos la nave se suelta de la tercera etapa, y unas tres horas después se acopla a la Estación Espacial. Para verlo sobre el mapa, abre «Despegue» y elige la Soyuz MS‑29; para vivirlo desde adentro, abre la cabina de la Soyuz.', cabin: true },
     ] },
     { id: 'historia', title: 'Del Sputnik al Buran', steps: [
       { p: 'gagarin', t: '4 de octubre de 1957: un cohete R‑7 lanza desde aquí el Sputnik 1, una esfera de 58 cm que emitía un «bip» por radio. Empieza la era espacial.' },
@@ -144,9 +145,31 @@ const CFG = {
       { p: 'gagarin', t: '12 de junio de 1967: la Venera 4 despega de esta plataforma. Cuatro meses después su cápsula entra en la atmósfera de Venus y descubre que es casi toda dióxido de carbono. Las Venera 5 y 6 salieron de aquí mismo en enero de 1969.' },
       { p: 'site81', t: 'Desde 1975 las naves pesaban unos 5 000 kg y hizo falta el Protón‑K con Bloque D. Las Venera 9 y 10 salieron de este sitio en junio de 1975 y mandaron las primeras fotos tomadas en la superficie de otro planeta.' },
       { p: 'site200', t: 'Del Sitio 200 salieron las Venera 13 y 14 (1981), con las primeras fotos en color del suelo de Venus, las Venera 15 y 16 (1983), con radar, y las Vega 1 y 2 (1984), que siguieron hacia el cometa Halley. Toca cada sitio para abrir la órbita que hizo su nave hasta Venus.' },
+      { p: 'site81', t: 'Abre «Despegue» y elige el Protón‑K para ver salir a la Venera 9 desde el Sitio 81: la primera etapa se suelta a los 2 minutos y la tercera deja al Bloque D en órbita a los 10.' },
     ] },
   ],
 };
+
+// =====================================================================
+// 1b. Despegues sobre el mapa: perfiles aproximados de altura y distancia (no son la telemetría real)
+// =====================================================================
+// Soyuz MS‑29 (14 jul. 2026, 19:47 hora de Baikonur): rumbo ≈ 62°, calculado para la órbita de la Estación (51,6°).
+// Tiempos de la Soyuz con tripulación (RussianSpaceWeb y Spaceflight101): torre de escape 114 s, laterales 118 s,
+// cofia 157 s, núcleo 287 s, apagado de la 3.ª etapa 525 s, separación de la nave ≈ 528 s.
+// Protón‑K con la Venera 9 (8 jun. 1975, plataforma 81/24): tiempos típicos de un Protón, aproximados.
+const D = crearDespegue({ THREE, CFG, sitio: 'Baikonur', escenas: {
+  soyuz: { boton: 'Soyuz MS‑29 · Sitio 31', titulo: 'Despegue de la Soyuz MS‑29 con tripulación', etiqueta: 'Soyuz MS‑29', t0: -12, t1: 560, rumbo: 62, vista: { az: 2.3, el: 0.16 },
+    vuelta: { lat: PLACE.site31.lat, lon: PLACE.site31.lon, view: PLACE.site31.view },
+    nota: 'Soyuz MS‑29, 14 jul. 2026, con Pyotr Dubrov, Anna Kikina y Anil Menon. Los tiempos de cada separación son los publicados para las Soyuz con tripulación. El rumbo (≈ 62°) está calculado para la órbita de la Estación Espacial; la altura y la distancia son aproximadas.',
+    fuentes: [['NASA: lanzamiento de la MS‑29', 'https://www.nasa.gov/blogs/spacestation/2026/07/14/soyuz-spacecraft-launches-new-crew-for-station-arrival-today/'], ['RussianSpaceWeb: tiempos de la Soyuz', 'https://russianspaceweb.com/soyuz_launch.html']],
+    perfil: [[0, 0, 0], [30, 0.3, 1.8], [60, 2.5, 8.5], [90, 12, 22], [118, 30, 42], [160, 75, 72], [220, 170, 115], [287, 330, 165], [400, 800, 205], [528, 1600, 220], [560, 1800, 222]],
+    eventos: [[-12, 'La torre de servicio ya se abrió en dos mitades. Los tres tripulantes están acostados en sus asientos, en la cápsula bajo la cofia.'], [-5, 'Encendido: 20 motores principales y 12 toberas pequeñas para dirigir el cohete.'], [0, '¡Despegue! Los cuatro brazos se abren hacia afuera como los pétalos de un tulipán.'], [10, 'El cohete gira hacia el noreste, en la dirección en que se mueve la Estación Espacial.'], [114, 'T+1:54 · se suelta la torre de escape: ya no hará falta.'], [118, 'T+1:58 · se sueltan los cuatro laterales y se abren en cruz: la «cruz de Koroliov».'], [157, 'T+2:37 · se suelta la cofia: por la ventanilla ya se ve el cielo negro.'], [287, 'T+4:47 · se suelta el núcleo y enciende la tercera etapa.'], [525, 'T+8:45 · se apaga la tercera etapa: ya están en órbita.'], [528, 'T+8:48 · la nave Soyuz se suelta y abre sus paneles solares. Unas tres horas después se acopla a la Estación.']] },
+  proton: { boton: 'Protón‑K · Venera 9 · Sitio 81', titulo: 'Despegue del Protón‑K con la Venera 9', etiqueta: 'Protón‑K', t0: -8, t1: 600, rumbo: 62, vista: { az: 2.3, el: 0.16 },
+    vuelta: { lat: PLACE.site81.lat, lon: PLACE.site81.lon, view: PLACE.site81.view },
+    nota: 'Venera 9, 8 jun. 1975, desde la plataforma 81/24. Los tiempos son los típicos de un Protón y el rumbo es aproximado (órbita de espera de ≈ 51,5°); la altura y la distancia también son aproximadas. Después, el Bloque D la mandó hacia Venus.',
+    perfil: [[0, 0, 0], [30, 0.2, 1.5], [60, 2, 7], [90, 9, 17], [123, 30, 42], [180, 80, 80], [250, 200, 120], [334, 420, 160], [450, 1000, 180], [588, 2000, 190], [600, 2100, 190]],
+    eventos: [[-8, 'El Protón está de pie sobre su mesa, con la Venera 9 y el Bloque D bajo la cofia.'], [-2, 'Se encienden los seis motores RD‑253 de la primera etapa.'], [0, '¡Despegue! Un Protón pesa unas 690 toneladas.'], [123, '≈ T+2:03 · se suelta la primera etapa y enciende la segunda (aproximado).'], [334, '≈ T+5:34 · se suelta la segunda etapa y enciende la tercera (aproximado).'], [345, '≈ T+5:45 · se suelta la cofia (aproximado).'], [588, '≈ T+9:48 · se apaga la tercera etapa. El Bloque D y la Venera 9 quedan en órbita; al rato el Bloque D se enciende y la manda hacia Venus.']] },
+} });
 
 // =====================================================================
 // 2. Modelos: Soyuz‑2.1a en la plataforma 31 y el Arranque de Gagarin
@@ -158,28 +181,56 @@ const M_SOYD = new THREE.MeshStandardMaterial({ color: 0x5d6a58, roughness: 0.7,
 const M_FAIR = new THREE.MeshStandardMaterial({ color: 0xf2f3f1, roughness: 0.45, metalness: 0.05 });
 const M_GANTRY = new THREE.MeshStandardMaterial({ color: 0xc8582f, roughness: 0.6, metalness: 0.35 });
 function lathe2(pts, seg = 40) { return new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg); }
-function makeSoyuz() {
-  const g = new THREE.Group();
-  const add = (geo, mat, y = 0) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-  // núcleo (bloque A): angosto abajo, ancho arriba
-  add(lathe2([[1.0, 0], [1.03, 2], [1.15, 8], [1.35, 16], [1.47, 21], [1.475, 27.1], [0, 27.1]]), M_SOY);
-  // laterales (bloques B, V, G, D): cónicos, apoyados contra el núcleo
+// la Soyuz por piezas, para el despegue: núcleo, 4 laterales, tercera etapa, cofia en dos mitades y torre de escape
+function makeSoyuzPiezas(R) {
+  const pila = new THREE.Group(), mk = (geo, mat, parent, y = 0) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const core = new THREE.Group(); pila.add(core);
+  mk(lathe2([[1.0, 0], [1.03, 2], [1.15, 8], [1.35, 16], [1.47, 21], [1.475, 27.1], [0, 27.1]]), M_SOY, core);
+  mk(new THREE.CylinderGeometry(1.33, 1.42, 1.3, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x2b2e31, roughness: 0.6, metalness: 0.5, wireframe: true }), core, 27.75);
+  const coreFl = R.flame(1.2, 40); coreFl.position.y = -0.3; core.add(coreFl);
+  const lat = [];
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2 + Math.PI / 4, b = new THREE.Group();
-    b.add(new THREE.Mesh(lathe2([[1.34, 0], [1.3, 4], [1.05, 10], [0.72, 15], [0.42, 18.6], [0, 19.6]]), M_SOY));
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.36, 1.2, 40, 1, true), M_SOYD); band.position.y = 3; b.add(band);
+    mk(lathe2([[1.34, 0], [1.3, 4], [1.05, 10], [0.72, 15], [0.42, 18.6], [0, 19.6]]), M_SOY, b);
+    mk(new THREE.CylinderGeometry(1.36, 1.36, 1.2, 40, 1, true), M_SOYD, b, 3);
+    const fl = R.flame(1.5, 34); fl.position.y = -0.3; b.add(fl);
     b.position.set(Math.cos(a) * 2.25, 0, Math.sin(a) * 2.25); b.rotation.set(Math.sin(a) * 0.035, 0, -Math.cos(a) * 0.035);
-    b.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(b);
+    pila.add(b); lat.push({ obj: b, a, fl });
   }
-  // celosía entre etapas y tercera etapa (bloque I)
-  add(new THREE.CylinderGeometry(1.33, 1.42, 1.3, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x2b2e31, roughness: 0.6, metalness: 0.5, wireframe: true }), 27.75);
-  add(new THREE.CylinderGeometry(1.33, 1.33, 6.7, 40), M_SOY, 28.4 + 3.35);
-  // cofia con la nave y sus aletas de rejilla; torre de escape arriba
-  add(lathe2([[1.5, 0], [1.5, 6.6], [1.32, 8.2], [0.9, 9.6], [0.45, 10.5], [0, 10.7]]), M_FAIR, 35.1);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, f = add(new THREE.BoxGeometry(0.15, 1.3, 1.1), M_SOYD, 36.2); f.position.x = Math.cos(a) * 1.75; f.position.z = Math.sin(a) * 1.75; f.rotation.y = -a; }
-  add(new THREE.CylinderGeometry(0.12, 0.42, 4.6, 16), M_SOYD, 45.8 + 2.3);
-  add(new THREE.CylinderGeometry(0.3, 0.3, 1.2, 16), M_SOYD, 47.6);
-  return g;
+  const ter = new THREE.Group(); ter.position.y = 28.4; pila.add(ter);
+  mk(new THREE.CylinderGeometry(1.33, 1.33, 6.7, 40), M_SOY, ter, 3.35);
+  const terFl = R.flame(1.0, 26); terFl.position.y = -0.2; ter.add(terFl);
+  const cof = [0, 1].map(k => { const h = new THREE.Group(); h.position.y = 6.7; ter.add(h);
+    mk(new THREE.LatheGeometry([[1.5, 0], [1.5, 6.6], [1.32, 8.2], [0.9, 9.6], [0.45, 10.5], [0, 10.7]].map(p => new THREE.Vector2(p[0], p[1])), 32, k * Math.PI, Math.PI), M_FAIR, h);
+    for (const j of [0, 1]) { const a = k * Math.PI + (j + 0.5) * Math.PI / 2, f = mk(new THREE.BoxGeometry(0.15, 1.3, 1.1), M_SOYD, h, 1.1); f.position.x = Math.sin(a) * 1.75; f.position.z = Math.cos(a) * 1.75; f.rotation.y = a; }
+    return h; });
+  const torre = new THREE.Group(); torre.position.y = 6.7 + 10.7; ter.add(torre);
+  mk(new THREE.CylinderGeometry(0.12, 0.42, 4.6, 16), M_SOYD, torre, 2.3); mk(new THREE.CylinderGeometry(0.3, 0.3, 1.2, 16), M_SOYD, torre, 4.1);
+  const torreFl = R.flame(0.35, 7); torreFl.position.y = 3.2; torre.add(torreFl);
+  return { pila, core, coreFl, lat, ter, terFl, cof, torre, torreFl };
+}
+// el Protón‑K por piezas: 1.ª etapa (tanque central y 6 tanques con su motor), 2.ª y 3.ª etapas y cofia en dos mitades
+function makeProtonPiezas(R, MV) {
+  const pila = new THREE.Group(), mk = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const e1 = new THREE.Group(); pila.add(e1);
+  mk(new THREE.CylinderGeometry(2.075, 2.075, 20.5, 48), MV.blanco, e1, 0, 10.75); mk(new THREE.SphereGeometry(2.075, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), MV.blanco, e1, 0, 21);
+  const fl1 = [];
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, x = Math.cos(a) * 2.875, z = Math.sin(a) * 2.875;
+    mk(new THREE.CylinderGeometry(0.8, 0.8, 18.2, 28), MV.blanco, e1, x, 10.1, z); mk(new THREE.SphereGeometry(0.8, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), MV.blanco, e1, x, 19.2, z);
+    mk(new THREE.CylinderGeometry(0.82, 0.82, 0.8, 28), MV.oscuro, e1, x, 1.4, z); mk(new THREE.CylinderGeometry(0.35, 0.6, 1.4, 20), MV.tobera, e1, x, 0.1, z);
+    const f = R.flame(0.9, 30); f.position.set(x, -0.6, z); e1.add(f); fl1.push(f);
+  }
+  mk(new THREE.CylinderGeometry(2.075, 2.075, 1.2, 16, 1, true), MV.rejilla, e1, 0, 21.6);
+  const e2 = new THREE.Group(); e2.position.y = 22.2; pila.add(e2);
+  mk(new THREE.CylinderGeometry(2.075, 2.075, 13.3, 48), MV.blanco, e2, 0, 6.65); mk(new THREE.CylinderGeometry(2.09, 2.09, 0.6, 48), MV.oscuro, e2, 0, 13.3);
+  const fl2 = R.flame(1.2, 26); e2.add(fl2);
+  const e3 = new THREE.Group(); e3.position.y = 35.8; pila.add(e3);
+  mk(new THREE.CylinderGeometry(2.075, 2.075, 6.0, 48), MV.blanco, e3, 0, 3.0); mk(new THREE.CylinderGeometry(2.09, 2.09, 0.5, 48), MV.oscuro, e3, 0, 6.2);
+  const fl3 = R.flame(1.0, 20); e3.add(fl3);
+  const cof = [0, 1].map(k => { const h = new THREE.Group(); h.position.y = 6.4; e3.add(h);
+    mk(new THREE.LatheGeometry([[2.2, 0], [2.2, 9.5], [1.85, 11.6], [1.1, 13.6], [0.35, 14.8], [0, 15.0]].map(p => new THREE.Vector2(p[0], p[1])), 32, k * Math.PI, Math.PI), MV.blanco, h); return h; });
+  return { pila, e1, e2, e3, fl1, fl2, fl3, cof };
 }
 CFG.models = function ({ THREE, M_STEEL, M_DARK, M_RED, M_CONC, M_WHITE, M_WHITE_PLAIN, M_BLACK, M_SOOT, M_PANEL, M_CABLE, lattice, placeAt, redLight, flood, cables, makeF9, PLACE, distM, canvasTex, maxAniso, TEX_BODY_N, lerp, clamp, smooth, DEG }) {
   // relieve de paneles y soldaduras del motor compartido, también en el casco de la Soyuz
@@ -191,12 +242,25 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_RED, M_CONC, M_WHITE, M_WHITE
     const g = new THREE.Group();
     const deck = new THREE.Mesh(new THREE.BoxGeometry(40, 2, 46), M_CONC); deck.position.y = 1; deck.receiveShadow = true; g.add(deck);
     const pit = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 60), new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 })); pit.position.set(0, 2.05, 18); g.add(pit);
-    const soy = makeSoyuz(); soy.position.y = 4.5; g.add(soy);
-    for (let i = 0; i < 4; i++) { // brazos de sujeción («tulipán»)
+    const R = recursos(THREE, canvasTex), S = makeSoyuzPiezas(R); S.pila.position.y = 4.5; g.add(S.pila);
+    const brazos = [];
+    for (let i = 0; i < 4; i++) { // brazos de sujeción («tulipán»): giran hacia afuera al despegar
       const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
-      const arm = new THREE.Mesh(lattice(1.6, 16, 2, 0.35, 0.18), M_STEEL); arm.position.set(c * 6.5, 2, s * 6.5);
-      arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-c * 3.4, 15, -s * 3.4).normalize()); arm.castShadow = true; g.add(arm);
+      const piv = new THREE.Group(); piv.position.set(c * 6.5, 2, s * 6.5); g.add(piv);
+      const arm = new THREE.Mesh(lattice(1.6, 16, 2, 0.35, 0.18), M_STEEL);
+      arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-c * 3.4, 15, -s * 3.4).normalize()); arm.castShadow = true; piv.add(arm);
+      brazos.push({ piv, ax: new THREE.Vector3(-s, 0, c) });
     }
+    const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
+    D.registrarMontaje('soyuz', { pad: g, pila: S.pila, rec: R, humoDir: [0, 1],
+      piezas: [
+        { obj: S.torre, t: 114, empuje: [0, 30, 0], giro: 0.5, vida: 30 },
+        ...S.lat.map(L => ({ obj: L.obj, t: 118, empuje: [Math.cos(L.a) * 9, 3, Math.sin(L.a) * 9], giro: 0.9 })),
+        ...S.cof.map((h, k) => ({ obj: h, t: 157, empuje: [0, 2, k ? 6 : -6], giro: 1.2, vida: 25 })),
+        { obj: S.core, t: 287, empuje: [0, -4, 0], giro: 0.25 },
+      ],
+      llamas: [...S.lat.map(L => ({ obj: L.fl, on: ON(-5, 118) })), { obj: S.coreFl, on: ON(-5, 287) }, { obj: S.terFl, on: ON(287.5, 525) }, { obj: S.torreFl, on: ON(113.8, 115.5) }],
+      alPaso(t) { const k = Math.min(1, Math.max(0, t / 1.2)); for (const b of brazos) b.piv.quaternion.setFromAxisAngle(b.ax, -0.55 * k * k); } });
     for (const k of [-1, 1]) { // dos mitades de la torre de servicio, abiertas hacia los lados
       const half = new THREE.Mesh(lattice(7, 46, 5, 0.6, 0.3), M_GANTRY); half.castShadow = true;
       const piv = new THREE.Group(); piv.position.set(k * 9, 2, 0); piv.rotation.z = -k * 0.42; half.position.set(k * 3.8, 0, 0); piv.add(half); g.add(piv);
@@ -222,12 +286,19 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_RED, M_CONC, M_WHITE, M_WHITE
     placeAt(g, PLACE.gagarin.lat, PLACE.gagarin.lon);
   }
   // --- Sitios 81 y 200: Protón‑K con Bloque D como los de las Venera 9 a 16 y las Vega; torre de servicio retirada ---
+  const RP = recursos(THREE, canvasTex);
   for (const id of ['site81', 'site200']) {
     const g = new THREE.Group();
     const deck = new THREE.Mesh(new THREE.BoxGeometry(36, 2, 36), M_CONC); deck.position.y = 1; deck.receiveShadow = true; g.add(deck);
     const pit = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 50), new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 })); pit.position.set(0, 2.05, 22); g.add(pit);
     const ped = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 2.4, 32, 1, true), M_STEEL); ped.position.y = 3.2; g.add(ped);   // mesa de lanzamiento
-    const pr = makeProton(THREE, MV); pr.position.y = 4.6; pr.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(pr);
+    if (id === 'site81') {   // en el Sitio 81 el Protón está armado por piezas, para el despegue de la Venera 9
+      const P = makeProtonPiezas(RP, MV); P.pila.position.y = 4.6; g.add(P.pila);
+      const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
+      D.registrarMontaje('proton', { pad: g, pila: P.pila, rec: RP, humoDir: [0, 1],
+        piezas: [{ obj: P.e1, t: 123, empuje: [0, -4, 0], giro: 0.25 }, { obj: P.e2, t: 334, empuje: [0, -4, 0], giro: 0.25 }, ...P.cof.map((h, k) => ({ obj: h, t: 345, empuje: [0, 2, k ? 6 : -6], giro: 1.1, vida: 25 }))],
+        llamas: [...P.fl1.map(f => ({ obj: f, on: ON(-2, 123) })), { obj: P.fl2, on: ON(121, 334) }, { obj: P.fl3, on: ON(334.5, 588) }] });
+    } else { const pr = makeProton(THREE, MV); pr.position.y = 4.6; pr.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(pr); }
     const tower = new THREE.Mesh(lattice(14, 62, 5, 0.7, 0.35), M_GANTRY); tower.position.set(0, 2, -70); tower.castShadow = true; g.add(tower);  // torre de servicio, retirada sobre sus rieles
     for (const k of [-1, 1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 90), M_STEEL); rail.position.set(k * 6, 2.2, -45); g.add(rail); }
     redLight(g, 0, 63, 0); flood(g, 26, 20, 26, 0, 25, 0, 6000); flood(g, -26, 20, 26, 0, 25, 0, 6000);
