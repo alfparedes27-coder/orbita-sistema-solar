@@ -86,7 +86,7 @@ const SITE = { lat: 5.249, lon: -52.778 };
 // op: act (en servicio) · hist (historia) · pub (ciudad y centro técnico)
 const PLACES = [
   { id: 'ela4', label: 'ELA‑4 · Ariane 6', name: 'ELA‑4 · plataforma del Ariane 6', short: 'El cohete europeo más grande (desde 2024)', ops: ['act'], link: { href: '#despegue-ariane64', label: 'Ver el despegue de un Ariane 64 aquí →' },
-    lat: 5.26258, lon: -52.79074, lh: 100, view: { dist: 520, el: 0.22, az: 1.9 }, major: true,
+    lat: 5.265, lon: -52.792, lh: 100, view: { dist: 520, el: 0.22, az: 1.9 }, major: true,
     desc: 'La plataforma del Ariane 6, terminada en 2021 después de ocho años de obra. El cohete se arma dentro de una torre móvil de 90 m de alto que pesa 8 200 toneladas, más que la Torre Eiffel. Unas horas antes del despegue, la torre se aparta 120 m sobre rieles en unos 20 minutos. Bajo la mesa de lanzamiento hay deflectores de acero y túneles por donde salen las llamas. Alrededor hay cuatro mástiles pararrayos y una torre de agua para mojar la plataforma al despegar. El edificio donde se unen las dos etapas, acostadas, está a 1 km.',
     spec: [['Cohete', 'Ariane 62 (2 propulsores) y Ariane 64 (4)'], ['Primer despegue', '9 jul. 2024'], ['Primer Ariane 64', '12 feb. 2026, 32 satélites Amazon Leo'], ['Despegues', '10 (hasta el 24 nov. 2026)'], ['Torre móvil', '90 m, 8 200 t, se aparta 120 m'], ['Altura del cohete', '56 o 62 m'], ['Peso al despegar', '540 t (A62) o 870 t (A64)']] },
   { id: 'elv', label: 'ELV · Vega‑C', name: 'ELV · plataforma del Vega‑C', short: 'El cohete europeo pequeño', ops: ['act'],
@@ -163,7 +163,7 @@ const CFG = {
 // Amazon Leo usa órbitas de 51,9° de inclinación: desde 5,26° N el rumbo es ≈ 38° (noreste), como dijo NASASpaceflight.
 // Tiempos: propulsores 137 s (ESA, primer vuelo), núcleo ≈ 7 min 41 s; la cofia, aproximada.
 const D = crearDespegue({ THREE, CFG, sitio: 'Kourou', escenas: {
-  ariane64: { boton: 'Ariane 64 · 12 feb. 2026', titulo: 'Despegue del primer Ariane 64', etiqueta: 'Ariane 64', t0: -10, t1: 560, rumbo: 38, vista: { az: 2.4, el: 0.16 },
+  ariane64: { boton: 'Ariane 64 · 12 feb. 2026', titulo: 'Despegue del primer Ariane 64', etiqueta: 'Ariane 64', t0: -10, t1: 560, rumbo: 38 + 27.6 /* la plataforma está girada −27,6° */, vista: { az: 2.4, el: 0.16 },
     vuelta: { lat: PLACE.ela4.lat, lon: PLACE.ela4.lon, view: PLACE.ela4.view },
     nota: 'Vuelo VA267, 12 feb. 2026, 13:45 hora de Kourou, con 32 satélites de Amazon Leo. El rumbo (noreste, ≈ 38°) está calculado para órbitas de 51,9°. Los tiempos de los propulsores y del núcleo son los publicados por la ESA para el Ariane 6; la cofia, la altura y la distancia son aproximadas.',
     fuentes: [['ESA: Ariane 6', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_6_the_launch_zone'], ['CNES: Ariane 64', 'https://cnes.fr/en/news/new-ariane-6-four-booster-a64-variant-changes-game']],
@@ -220,7 +220,7 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, lattice, placeAt, redLi
     const vinci = R.flame(1.0, 22); vinci.position.y = 0.5; sup.add(vinci);
     const cof = cofia2(sup, 11, 2.7, 20, M_AR);
     // torre móvil de 90 m, apartada 120 m sobre sus rieles; mástil umbilical junto al cohete
-    const gan = new THREE.Group(); gan.position.z = -120; g.add(gan);
+    const gan = new THREE.Group(); gan.position.z = -129; g.add(gan);
     mesh(new THREE.BoxGeometry(34, 90, 30), M_GAN, gan, 0, 47, 0);
     mesh(new THREE.BoxGeometry(34.2, 3, 30.2), M_GANB, gan, 0, 80, 0);
     mesh(new THREE.BoxGeometry(12, 70, 0.4), M_PIT, gan, 0, 42, 15.1);
@@ -240,7 +240,7 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, lattice, placeAt, redLi
     const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
     const llamas = [...prop.map(P => ({ obj: P.fl, on: ON(0, 137) })), { obj: coreFl, on: ON(-7, 455) }, { obj: vinci, on: ON(470, 900) }];
     sombra(core); sombra(sup);
-    placeAt(g, PLACE.ela4.lat, PLACE.ela4.lon);
+    placeAt(g, PLACE.ela4.lat, PLACE.ela4.lon, -27.6);   // la torre móvil real («Portique Mobile» en OpenStreetMap) está a ≈ 129 m, al noroeste
     D.registrarMontaje('ariane64', { pad: g, pila, piezas, llamas, rec: R, humoDir: [1, 0] });
   }
 

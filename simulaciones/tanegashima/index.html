@@ -119,10 +119,10 @@ const CFG = {
   ops: { act: { name: 'En servicio', color: '#ff8a7a' }, hist: { name: 'Historia', color: '#e8c27a' }, pub: { name: 'La isla', color: '#7ee2a8' } },
   groups: [['act', 'En servicio'], ['hist', 'Historia'], ['pub', 'La isla']],
   opMain: p => p.ops[0],
-  // el VAB mide 64 × 34,5 m (≈ 2 200 m²) y 81 m de alto: OpenStreetMap no siempre trae la altura
+  // el VAB está en OpenStreetMap con su nombre, pero sin altura: mide 81 m
   heightHint(b, A) {
     const d = distM(b.cla, b.clo, PLACE.lp2.lat, PLACE.lp2.lon);
-    if (d > 150 && d < 900 && A > 1700 && A < 3200) { VAB.cand.push({ la: b.cla, lo: b.clo, d }); VAB.at = performance.now(); return { h: 81, ind: true }; }
+    if (d < 900 && /VAB/.test(b.name || '')) { VAB.cand.push({ la: b.cla, lo: b.clo, d }); VAB.at = performance.now(); return { h: 81, ind: true }; }
     return null;
   },
   cabin: { href: '#despegue-mmx', label: 'Ver el despegue de la sonda MMX →' },
