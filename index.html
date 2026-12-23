@@ -183,7 +183,7 @@ button{cursor:pointer}
 .z-rusia .ecu:not(#sm-rusia),.z-china .ecu:not(#sm-china),.z-kazajistan .ecu:not(#sm-kazajistan),.z-japon .ecu:not(#sm-japon),.z-guayana .ecu:not(#sm-guayana){fill:#1a2639;fill-opacity:1;filter:none}
 .z-guayana .ecu,.z-japon .ecu{stroke-width:.07}.z-guayana .cland,.z-japon .cland{stroke-width:.05}.z-guayana .cbord,.z-japon .cbord{stroke-width:.06}.z-guayana .city text,.z-japon .city text{stroke-width:.2px}.z-guayana .city circle,.z-japon .city circle{stroke-width:.1}
 .z-rusia .ecu{stroke-width:.14}.z-rusia .cland{stroke-width:.1}.z-rusia .cbord{stroke-width:.12}.z-rusia .city text{stroke-width:.4px}.z-rusia .city circle{stroke-width:.2}
-.z-china .ecu{stroke-width:.1}.z-china .cland{stroke-width:.08}.z-china .cbord{stroke-width:.1}.z-china .city text{stroke-width:.28px}.z-china .city circle{stroke-width:.15}
+.z-china .ecu{stroke-width:.25}.z-china .cland{stroke-width:.2}.z-china .city text{stroke-width:.9px}.z-china .city circle{stroke-width:.35}
 .smtabs{display:flex;gap:4px;justify-content:center}.smtabs button{border:1px solid var(--line-strong);background:none;color:var(--dim);border-radius:99px;padding:7px 14px;font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.smtabs button[aria-selected="true"]{border-color:var(--sol);color:var(--sol);background:rgba(255,181,71,.1)}
 .eqline{fill:none;stroke:#8fa6cc;stroke-width:.25;stroke-dasharray:1.2 .8;opacity:.8}
 .zoomed .cland:not(.nbz){stroke-width:.15}.nbz{stroke-width:.2}
@@ -2413,6 +2413,9 @@ const SIMS = {
       desc:'El puerto espacial principal de Japón, en una isla al sur de Kyushu: las plataformas del H3 y del H‑IIA, el edificio de montaje de 81 m y la torre de Osaki. Mira despegar el H3 con la sonda MMX, que va a traer un pedazo de Fobos, una luna de Marte.' },
   ],
   china: [
+    { id:'wenchang', path:'simulaciones/wenchang/', title:'Puerto espacial de Wenchang',
+      kind:'Recorrido 3D · lugares reales · despegues',
+      desc:'En la isla tropical de Hainan, el puerto de los cohetes más grandes de China: de aquí salen las sondas a la Luna y a Marte, y la torre blanca que espera a los astronautas. Mira salir a la Chang’e 6 y al Long March 10B, cuya primera etapa cayó en una red sobre un barco.' },
     { id:'jiuquan', path:'simulaciones/jiuquan/', title:'Centro de Lanzamiento de Jiuquan',
       kind:'Recorrido 3D · lugares reales · despegue',
       desc:'El puerto espacial más grande y antiguo de China, en el desierto de Gobi: la plataforma de las Shenzhou con astronautas, las de los cohetes privados y el sitio del primer satélite chino (1970). Mira despegar una Shenzhou hacia la estación Tiangong.' },
@@ -2428,7 +2431,7 @@ const COUNTRY = {
   rusia:{ name:'Rusia', area:'Lejano Oriente ruso', view:'asia', path:'rus', box:'rb', blurb:'Vostochny es el cosmódromo que Rusia construyó en su propio territorio, en la taiga de la región de Amur, a unos 5 500 km de Moscú y cerca de la frontera con China. Despegó por primera vez en 2016; en invierno allí hace −40 °C.' },
   guayana:{ name:'Guayana Francesa', area:'Sudamérica · Francia y Europa', view:'america', path:'guf', box:'gfb', blurb:'La Guayana Francesa está en Sudamérica, pero es parte de Francia y de la Unión Europea. Allí, en Kourou, está el puerto espacial de Europa: a 5° del ecuador, con el océano Atlántico al este y al norte. De allí salieron el Ariane 5 con el telescopio James Webb y hoy salen el Ariane 6 y el Vega‑C.' },
   japon:{ name:'Japón', area:'Asia Oriental', view:'asia', path:'jpn', box:'jb', blurb:'El puerto espacial principal de Japón está en Tanegashima, una isla al sur de Kyushu. Allí despegan los cohetes H3 de la agencia JAXA, como el que lanzó en octubre de 2026 la sonda MMX hacia las lunas de Marte. Japón tiene otro, más pequeño, en Uchinoura.' },
-  china:{ name:'China', area:'Asia Oriental', view:'asia', path:'chn', box:'chb', blurb:'Jiuquan es el puerto espacial más antiguo (1958) y más grande de China: unos 2 800 km² en el desierto de Gobi. De allí salió el primer satélite chino en 1970 y de allí salen todos los astronautas chinos. Es también el que más cohetes lanza en China.' },
+  china:{ name:'China', area:'Asia Oriental', view:'asia', path:'chn', box:'chb', blurb:'Jiuquan es el puerto espacial más antiguo (1958) y más grande de China: unos 2 800 km² en el desierto de Gobi. De allí salió el primer satélite chino en 1970 y de allí salen todos los astronautas chinos. Es también el que más cohetes lanza en China. En la otra punta, en la isla de Hainan, está Wenchang (2016): de allí salen los cohetes más grandes, rumbo a la Luna, a Marte y a la estación Tiangong.' },
 };
 const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas','california','guayana'] }, asia:{ name:'Europa y Asia', regions:['kazajistan','rusia','china','japon'] } };
 const simCount = () => Object.values(SIMS).reduce((n,a)=>n+a.length,0);
@@ -2504,9 +2507,9 @@ function drawView(view){
       ${c('blag','Blagovéshchensk',{dim:1,r:.3,fs:1.1,dx:.7,dy:.9})}${c('vla','Vladivostok',{dim:1,r:.3,fs:1.1,dx:-.7,dy:.4,end:1})}
       <text class="mlbl" x="${L.vost[0]-14}" y="${L.vost[1]-8}" style="font-size:1.5px">Rusia</text><text class="mlbl" x="${L.blag[0]+2}" y="${L.blag[1]+9}" style="font-size:1.5px">China</text></g>
     <g class="city c-china">
-      ${c('jsl','Centro de Lanzamiento de Jiuquan',{r:.32,col:'var(--sol)',fs:1,dx:.6,dy:-.2})}${c('jqc','Ciudad de Jiuquan',{dim:1,r:.22,fs:.8,dx:.5,dy:.3})}
-      ${c('lan','Lanzhou',{dim:1,r:.22,fs:.8,dx:-.5,dy:.3,end:1})}
-      <text class="mlbl" x="${L.jsl[0]-9}" y="${L.jsl[1]-5}" style="font-size:.9px">Desierto de Gobi</text><text class="mlbl" x="${L.jsl[0]+2}" y="${L.jsl[1]-12.5}" style="font-size:1px">Mongolia</text></g>
+      ${c('jsl','Jiuquan',{r:.95,col:'var(--sol)',fs:4,dx:1.9,dy:.2})}<text x="${L.jsl[0]+1.9}" y="${L.jsl[1]+3.6}" style="font-size:2.7px">Desierto de Gobi · 1958</text>
+      ${c('wen','Wenchang',{r:.95,col:'var(--sol)',fs:4,dx:3,dy:1.6})}<text x="${L.wen[0]+3}" y="${L.wen[1]+5}" style="font-size:2.7px">Hainan · 2016</text>
+      ${c('pek','Pekín',{dim:1,r:.6,fs:2.8})}${c('can','Cantón',{dim:1,r:.6,fs:2.8,dx:-1.6,end:1})}${c('lan','Lanzhou',{dim:1,r:.6,fs:2.8})}</g>
     <g class="city c-kazajistan">
       ${c('cosmo','Cosmódromo de Baikonur',{r:1.1,col:'var(--sol)',fs:2.9})}${c('baik','Ciudad de Baikonur',{dim:1,r:.6,fs:2.1,dy:2.4})}
       ${c('astana','Astaná',{dim:1,r:.6,fs:2.2})}${c('almaty','Almaty',{dim:1,r:.6,fs:2.2})}${c('moscu','Moscú',{dim:1,r:.6,fs:2.2})}
@@ -2535,8 +2538,8 @@ function showSimIntro(){
   const asia = smView === 'asia';
   $('sm-hint').innerHTML = asia ? 'Toca <b style="color:var(--sol)">Kazajistán</b>, <b style="color:var(--sol)">Rusia</b>, <b style="color:var(--sol)">China</b> o <b style="color:var(--sol)">Japón</b> en el mapa' : 'Toca <b style="color:var(--sol)">Ecuador</b>, <b style="color:var(--sol)">Florida</b>, <b style="color:var(--sol)">Texas</b>, <b style="color:var(--sol)">California</b> o la <b style="color:var(--sol)">Guayana Francesa</b> en el mapa';
   $('sm-list').innerHTML = (asia
-    ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. En <b style="color:var(--ink)">Rusia</b>, en el Lejano Oriente, está Vostochny, el cosmódromo nuevo, en <b style="color:var(--ink)">China</b>, Jiuquan, de donde salen todos sus astronautas, y en <b style="color:var(--ink)">Japón</b>, Tanegashima. El puerto de Europa, Kourou, está en Sudamérica: búscalo en la pestaña «América». Toca un país que parpadea.</p>`
-    : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b>, en <b style="color:var(--ink)">Florida</b>, en <b style="color:var(--ink)">Texas</b> y en <b style="color:var(--ink)">California</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. El puerto espacial de Europa también está aquí, en la <b style="color:var(--ink)">Guayana Francesa</b>. Para Baikonur, Vostochny, Jiuquan y Tanegashima, gira el globo con la pestaña «Europa y Asia».</p>`) + `
+    ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. En <b style="color:var(--ink)">Rusia</b>, en el Lejano Oriente, está Vostochny, el cosmódromo nuevo, en <b style="color:var(--ink)">China</b>, Jiuquan, de donde salen todos sus astronautas, y Wenchang, el de las sondas a la Luna; y en <b style="color:var(--ink)">Japón</b>, Tanegashima. El puerto de Europa, Kourou, está en Sudamérica: búscalo en la pestaña «América». Toca un país que parpadea.</p>`
+    : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b>, en <b style="color:var(--ink)">Florida</b>, en <b style="color:var(--ink)">Texas</b> y en <b style="color:var(--ink)">California</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. El puerto espacial de Europa también está aquí, en la <b style="color:var(--ink)">Guayana Francesa</b>. Para Baikonur, Vostochny, Jiuquan, Wenchang y Tanegashima, gira el globo con la pestaña «Europa y Asia».</p>`) + `
     <h4>En órbita</h4>
     ${simTile('simulaciones/estaciones/iss/', '<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/>', 'Estaciones espaciales · órbita real', 'Estación Espacial Internacional', 'Dónde está ahora, recorrido por dentro de sus 18 módulos (cabinas, caminata espacial, laboratorios) y su armado con el despegue de cada pieza.', '')}
     ${simTile('simulaciones/estaciones/mir/', '<circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>', 'Estaciones espaciales · 1986 – 2001', 'Mir', 'Su órbita año por año, por dentro con el traje Orlan, el incendio y el choque de 1997, la caída al Pacífico y su armado con cada Protón.', '')}
@@ -3406,7 +3409,7 @@ const IR = OrbitaNav.crear({
   alAbrir: () => { stopSpeak(); },
   acciones: [
     { id:'cielo', t:'Ver el cielo desde la Tierra', corto:'Ver el cielo', d:'Planetas, estrellas y constelaciones desde Ecuador', p:['cielo','noche','constelaciones','estrellas','planetario','horizonte','quito guayaquil cuenca galapagos'], ico:'cielo', atajo:true, ir:() => enterSky() },
-    { id:'sims', t:'Mapa de lanzamientos', d:'Ecuador, Florida, Texas, California, Guayana Francesa, Kazajistán, Rusia, China y Japón: toca un lugar', m:'tierra', p:['mapa','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur','kourou','tanegashima','vandenberg'], ir:() => openSims() },
+    { id:'sims', t:'Mapa de lanzamientos', d:'Ecuador, Florida, Texas, California, Guayana Francesa, Kazajistán, Rusia, China y Japón: toca un lugar', m:'tierra', p:['mapa','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur','kourou','tanegashima','vandenberg','wenchang'], ir:() => openSims() },
     { id:'marte', t:'Mapa de aterrizajes en Marte', d:'Dónde se posó cada nave', m:'marte', p:['mapa','aterrizaje','amartizaje'], ir:() => openMarsSims() },
     { id:'luna', t:'Mapa de alunizajes', d:'La cara visible con cada lugar de llegada', m:'luna', p:['mapa','alunizaje','aterrizaje'], ir:() => openMoonSims() },
     { id:'hoy', t:'Volver a hoy', d:'Pone el reloj del mapa en este momento', p:['ahora','fecha','reloj','hoy'], ir:() => $('now').click() }

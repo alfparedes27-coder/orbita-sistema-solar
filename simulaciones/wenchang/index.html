@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Wenchang 3D</title>
+<meta name="description" content="Recorrido 3D del puerto espacial de Wenchang (China), en la isla tropical de Hainan: la plataforma del Long March 5 que manda sondas a la Luna, la torre del Long March 10 para los astronautas y el puerto comercial. Mira salir a la Chang’e 6 y al cohete que cayó en una red.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D del puerto espacial de Wenchang"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>China · CMSA y CASC</b><span>Puerto espacial de Wenchang</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=china" title="Volver a China">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía · 12:35</option><option value="tarde">Atardecer · 17:27</option><option value="noche">Noche · 19:30</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Wenchang…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio } from '../sitio/motor.js';
+import { crearDespegue, recursos, pchip } from '../sitio/despegue.js';
+
+// centro de la escena: entre las plataformas del gobierno y las comerciales
+const SITE = { lat: 19.608, lon: 110.945 };
+
+// =====================================================================
+// 1. Lugares (coordenadas: Launch Library 2; estado a diciembre de 2026)
+// =====================================================================
+// op: cnsa (plataformas del gobierno) · com (puerto comercial de Hainan) · obra (en obras) · pub (pueblo)
+const PLACES = [
+  { id: 'lc101', label: '101 · Long March 5', name: 'Plataforma 101 · Long March 5', short: 'El cohete más grande de China en servicio', ops: ['cnsa'], link: { href: '#despegue-luna', label: 'Ver salir a la Chang’e 6 hacia la Luna →' },
+    lat: 19.614334, lon: 110.951011, lh: 100, view: { dist: 430, el: 0.22, az: 1.9 }, major: true,
+    desc: 'De aquí sale lo más pesado que lanza China: las sondas a la Luna Chang’e 5 y 6, la sonda a Marte Tianwen‑1 y los tres módulos de la estación Tiangong. El Long March 5 mide 57 m y tiene un cuerpo de 5 m de ancho. No cabe en los trenes ni en los túneles chinos: por eso se hizo un puerto espacial junto al mar, donde los cohetes llegan en barco. La Chang’e 7 debía salir de aquí en agosto de 2026 hacia el polo sur de la Luna; el cohete ya estaba en la plataforma, pero se aplazó hasta 2027.',
+    spec: [['Cohete', 'Long March 5 y 5B'], ['Primer despegue', '3 nov. 2016'], ['Despegues', '18'], ['Marte: Tianwen‑1', '23 jul. 2020'], ['Tiangong: Tianhe', '29 abr. 2021'], ['Chang’e 6', '3 may. 2024'], ['Chang’e 7', 'aplazada a 2027']] },
+  { id: 'lc201', label: '201 · Long March 7', name: 'Plataforma 201 · Long March 7', short: 'Las naves de carga de la estación Tiangong', ops: ['cnsa'],
+    lat: 19.618452, lon: 110.955356, lh: 85, view: { dist: 360, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La primera plataforma que se usó en Wenchang, en junio de 2016. De aquí salen las naves Tianzhou, los «camiones» que llevan comida, agua, combustible y experimentos a la estación Tiangong. También despegó de aquí el satélite Queqiao‑2, que hace de antena para hablar con la cara oculta de la Luna. El 10 de agosto de 2026 un Long March 7A se rompió en el aire antes de cumplir minuto y medio de vuelo.',
+    spec: [['Cohetes', 'Long March 7, 7A y 8'], ['Primer despegue', '25 jun. 2016'], ['Despegues', '33'], ['Tianzhou 10', '11 may. 2026'], ['Falla', '10 ago. 2026 (Long March 7A)']] },
+  { id: 'lc301', label: '301 · a la Luna con astronautas', name: 'Plataforma 301 · Long March 10', short: 'Hecha para llevar astronautas a la Luna', ops: ['cnsa'],
+    lat: 19.610019, lon: 110.944443, lh: 135, view: { dist: 520, el: 0.2, az: 1.9 }, major: true,
+    desc: 'La torre blanca más alta de China, de unos 120 m. Se levantó en menos de dos años para el Long March 10, el cohete de 92,5 m con el que China quiere llevar astronautas a la Luna antes de 2030. El 11 de febrero de 2026 tuvo su estreno: un cohete más corto subió, la cápsula Mengzhou se escapó en pleno vuelo para probar que puede salvar a la tripulación, y la primera etapa bajó con control al mar. El Long March 10 completo todavía no ha volado: el del modelo muestra cómo se verá.',
+    spec: [['Cohete', 'Long March 10 (92,5 m)'], ['Motores al despegar', '21'], ['Torre', '≈ 120 m'], ['Foso de llamas', '≈ 30 m de hondo'], ['Estreno', '11 feb. 2026 (prueba)'], ['Meta', 'astronautas en la Luna antes de 2030']] },
+  { id: 'com2', label: 'Comercial 2 · la red', name: 'Plataforma comercial 2 · Long March 10B', short: 'Su cohete volvió y cayó en una red', ops: ['com'], link: { href: '#despegue-red', label: 'Ver el cohete que se atrapa con una red →' },
+    lat: 19.59755, lon: 110.936481, lh: 95, view: { dist: 420, el: 0.22, az: 1.9 }, major: true,
+    desc: 'El 10 de julio de 2026 despegó de aquí el primer Long March 10B. Puso un satélite en órbita y su primera etapa volvió sola: bajó de pie sobre un barco, a 430 km, y se colgó de una red de cables. Fue la primera vez que China recuperó un cohete que iba a la órbita, y la primera vez en el mundo que se atrapó uno con una red. En esta plataforma también vuela el Long March 12.',
+    spec: [['Cohetes', 'Long March 12 y 10B'], ['Primer despegue', '30 nov. 2024'], ['Despegues', '12'], ['Primera red', '10 jul. 2026'], ['Barco', 'Linghangzhe («el que abre camino»)']] },
+  { id: 'com1', label: 'Comercial 1 · Long March 8', name: 'Plataforma comercial 1 · Long March 8', short: 'Satélites de internet, uno tras otro', ops: ['com'],
+    lat: 19.597275, lon: 110.930753, lh: 95, view: { dist: 360, el: 0.22, az: 1.9 },
+    desc: 'La plataforma del Long March 8 y del 8A. Lanza sobre todo grupos de satélites para las redes de internet chinas, parecidas a Starlink. Tiene una torre de 83 m y, alrededor, cuatro torres delgadas que atraen los rayos: en Hainan hay muchas tormentas.',
+    spec: [['Cohetes', 'Long March 8 y 8A (≈ 50 m)'], ['Primer despegue', '11 mar. 2025'], ['Despegues', '17'], ['Torre', '83 m']] },
+  { id: 'com3', label: 'Comerciales 3 y 4', name: 'Plataformas comerciales 3 y 4', short: 'Todavía no han lanzado nada', ops: ['obra'], minor: true,
+    lat: 19.588295, lon: 110.918467, lh: 40, view: { dist: 900, el: 0.4, az: 1.9 },
+    desc: 'Aquí crece el puerto comercial: dos plataformas más, para lanzar todavía más seguido. La foto satelital puede ser anterior a las obras.',
+    spec: [['Despegues', 'ninguno todavía']] },
+  { id: 'long', label: 'Longlou', name: 'Pueblo de Longlou', short: 'El pueblo de los cohetes', ops: ['pub'],
+    lat: 19.652, lon: 110.964, lh: 40, view: { dist: 3000, el: 0.45, az: 2.0 },
+    desc: 'El pueblo más cercano. Cuando hay un despegue, miles de personas llenan las playas y las azoteas para verlo. Hainan es una isla tropical, con cocoteros y tifones: los edificios del puerto espacial se hicieron para aguantarlos. El punto es aproximado.',
+    spec: [['Isla', 'Hainan'], ['Latitud', '19,6° N'], ['Hora', 'UTC+8 (la de Pekín)']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+const CFG = {
+  short: 'Wenchang',
+  decl: -23.4, eot: 1.5, tzMer: 120,            // 23 de diciembre; hora de Pekín (UTC+8)
+  tod: { dia: { hour: 12.6 }, tarde: { hour: 17.45 }, noche: { hour: 19.5 } },
+  osmBoxes: ['19.575,110.905,19.665,110.98'],
+  modelClear: [['lc101', 0, 0, 75], ['lc201', 0, 0, 65], ['lc301', 0, 0, 75], ['com1', 0, 0, 65], ['com2', 0, 0, 65]],
+  home: { lat: 19.605, lon: 110.943, az: 2.1, el: 0.45, dist: 9000 },
+  ops: { cnsa: { name: 'Plataformas del gobierno', short: 'Gobierno', color: '#ffb547' }, com: { name: 'Puerto comercial', short: 'Comercial', color: '#7fc8ff' }, obra: { name: 'En obras', color: '#c9b8a0' }, pub: { name: 'Pueblo', color: '#7ee2a8' } },
+  groups: [['cnsa', 'Plataformas del gobierno'], ['com', 'Puerto comercial de Hainan'], ['obra', 'En obras'], ['pub', 'Pueblo']],
+  opMain: p => p.ops[0],
+  heightHint: null,
+  cabin: { href: '#despegue-luna', label: 'Ver los despegues →' },
+  tours: [
+    { id: 'mar', title: '¿Por qué un puerto espacial en una isla?', steps: [
+      { p: 'lc101', t: 'Los otros puertos espaciales chinos están tierra adentro y los cohetes llegan en tren. Pero un cohete de 5 m de ancho no pasa por los túneles. Aquí llega por mar, en dos barcos hechos para eso.' },
+      { p: 'long', t: 'Hainan es lo más cerca del ecuador que tiene China: 19,6° de latitud. El suelo se mueve aquí a unos 1 570 km/h por el giro de la Tierra, y el cohete se lleva ese impulso gratis. En Jiuquan son unos 1 260 km/h. En Guayaquil, casi 1 670.' },
+      { p: 'lc201', t: 'Y adelante solo hay mar. En los puertos de tierra adentro, a veces caen pedazos de cohete cerca de los pueblos. Aquí caen al agua.' },
+    ] },
+    { id: 'luna', title: 'China y la Luna', steps: [
+      { p: 'lc101', t: 'Diciembre de 2020: la Chang’e 5, que salió de esta plataforma, trajo piedras y polvo de la Luna. Hacía 44 años que nadie lo hacía.' },
+      { p: 'lc201', t: 'Desde la cara oculta de la Luna no se puede hablar con la Tierra: la propia Luna tapa la señal. En marzo de 2024 salió de aquí el Queqiao‑2, un satélite que pasa los mensajes. Su nombre significa «puente de urracas».' },
+      { p: 'lc101', t: '3 de mayo de 2024: despega la Chang’e 6. Se posó en la cara oculta el 2 de junio y volvió el 25 de junio con casi 2 kilos de muestras, las primeras de ese lado. Abre «Despegue» para verla salir.', cabin: true },
+      { p: 'lc301', t: 'Lo que sigue es llevar personas. El plan usa dos cohetes Long March 10: uno con la nave Mengzhou y otro con el módulo Lanyue. Se encuentran alrededor de la Luna y dos astronautas bajan. China quiere lograrlo antes de 2030.' },
+    ] },
+    { id: 'red', title: 'Atrapar un cohete con una red', steps: [
+      { p: 'com2', t: 'La primera etapa es la parte más cara de un cohete. SpaceX la recupera con patas o con los brazos de una torre. China probó otra idea: que baje de pie sobre un barco y se cuelgue de unos cables.' },
+      { p: 'com2', t: 'La ventaja es que el cohete no carga patas: solo unos ganchos cerca de la punta. Pesa menos y puede llevar más carga.' },
+      { p: 'com2', t: 'La dificultad: el barco se mueve con las olas y el cohete tiene que llegar justo al centro. El 10 de julio de 2026 salió bien al primer intento. Abre «Despegue» y elige la red.', cabin: true },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 2. Despegues
+// =====================================================================
+// Long March 5: tiempos del primer vuelo (Spaceflight Now y Spaceflight101): laterales 173 s a 72 km, cofia 285 s a 147 km, 1.ª etapa 475 s.
+// Long March 10B: separación ≈ 150 s; apogeo de la primera etapa a los 260 s, a ≈ 110 km y ≈ 1,48 km/s; 365 s; red ≈ 6 min después de
+// separarse (Starpath); barco a 430 km (36Kr). El resto de la curva se calculó con esos puntos y la gravedad: con el apogeo publicado,
+// la separación queda a ≈ 53 km. Global Times escribió «unos 100 km»; las dos cifras no pueden ser ciertas a la vez.
+const TSEP = 150, TRED = 512, RUM = 137, DRED = 430;
+const D = crearDespegue({ THREE, CFG, sitio: 'Wenchang', escenas: {
+  luna: { boton: 'Long March 5 · Chang’e 6', titulo: 'La Chang’e 6 sale hacia la Luna', etiqueta: 'Long March 5', t0: -10, t1: 520, rumbo: 100, vista: { az: 2.3, el: 0.16 },
+    vuelta: { lat: PLACE.lc101.lat, lon: PLACE.lc101.lon, view: PLACE.lc101.view },
+    nota: 'Chang’e 6, 3 may. 2024, 17:27 hora de Pekín. Los tiempos y las alturas al soltarse los laterales (72 km) y la cofia (147 km) son los publicados del primer vuelo del Long March 5; en este vuelo pudieron cambiar unos segundos. Aproximados: el rumbo, la distancia, el resto de la curva y cómo se ve la plataforma.',
+    fuentes: [['Spaceflight Now · primer Long March 5', 'https://spaceflightnow.com/2016/11/03/china-launches-long-march-5-one-of-the-worlds-most-powerful-rockets/'], ['Academia China de Ciencias · Chang’e 6', 'https://english.cas.cn/newsroom/news--archives/2024/cas-in-media/202405/t20240506_1129362.shtml']],
+    perfil: [[0, 0, 0], [30, 0.2, 1.6], [60, 2.2, 7.5], [100, 18, 25], [140, 62, 50], [173, 118, 72], [230, 250, 115], [285, 405, 147], [380, 740, 180], [475, 1200, 195], [520, 1480, 198]],
+    eventos: [[-10, 'El cohete más grande de China está listo. En la punta va la Chang’e 6, que pesa más de 8 toneladas.'], [-6, 'Se encienden los dos motores del centro, que queman hidrógeno.'], [-1, 'Se encienden los ocho motores de los laterales.'], [0, '¡Despegue! Pesa unas 850 toneladas.'], [15, 'Se inclina hacia el este, sobre el mar.'], [173, 'T+2:53 · a 72 km se sueltan los cuatro laterales.'], [285, 'T+4:45 · a 147 km se abre la cofia: ya no hay aire que dañe a la sonda.'], [475, 'T+7:55 · se suelta la primera etapa y sigue la segunda. A los 37 minutos soltará a la Chang’e 6, ya camino a la Luna.']] },
+  red: { boton: 'Long March 10B · la red', titulo: 'El cohete que cae en una red', etiqueta: 'Long March 10B', t0: -10, t1: 530, rumbo: RUM, vista: { az: 2.5, el: 0.14 },
+    vuelta: { lat: PLACE.com2.lat, lon: PLACE.com2.lon, view: PLACE.com2.view },
+    nota: 'Primer vuelo del Long March 10B, 10 jul. 2026, 12:15 hora de Pekín. Publicado: que se separó a los 150 s; que la etapa llegó a lo más alto a los 260 s, a unos 110 km; que cayó en la red unos 6 minutos después de separarse, y que el barco estaba a 430 km. Las demás alturas se calcularon con esos datos y la gravedad. Otro medio dijo que se separó a 100 km de altura: no cuadra con lo anterior, y aquí se usa la cuenta. Aproximados: el rumbo al sureste, los encendidos y la forma del barco y de la red.',
+    fuentes: [['Starpath · el vuelo del 10B', 'https://starpath.global/news/in-depth-look-at-the-long-march-10b-launch-vehicle/'], ['36Kr · la red a 430 km', 'https://eu.36kr.com/en/p/3889384542845704'], ['Space.com', 'https://www.space.com/space-exploration/launches-spacecraft/making-history-china-lands-rocket-during-an-orbital-launch-for-1st-time-ever']],
+    perfil: [[0, 0, 0], [30, 0.3, 1.9], [60, 3, 8.5], [90, 13, 20], [120, 32, 36], [TSEP, 62, 53], [200, 150, 88], [260, 290, 122], [350, 580, 160], [450, 1020, 185], [530, 1480, 197]],
+    eventos: [[-10, 'Primer vuelo de este cohete. En el mar, a 430 km, espera el barco con la red.'], [-2, 'Se encienden los siete motores.'], [0, '¡Despegue!'], [15, 'Se inclina hacia el sureste, sobre el mar.'], [144, 'Se apagan los siete motores.'], [TSEP, 'T+2:30 · las dos etapas se separan. La segunda sigue a la órbita; nosotros seguimos a la primera.'], [165, 'Sin motores, sigue subiendo por el impulso, como una piedra lanzada al aire. Mientras tanto se da la vuelta.'], [260, 'T+4:20 · el punto más alto: unos 110 km. Está en el espacio.'], [300, 'Abre las cuatro rejillas de arriba: con ellas apunta.'], [365, 'T+6:05 · enciende motores para frenar antes de entrar en el aire denso.'], [392, 'Ahora la frena el aire. Las rejillas la llevan hacia el barco.'], [484, 'Último encendido. Baja de pie, cada vez más despacio.'], [500, 'Saca los ganchos de la punta. Los cables de la red se cierran a su alrededor.'], [TRED, '¡Atrapada! Queda colgada de los cables, sin tocar el piso del barco.']] },
+} });
+
+// =====================================================================
+// 3. Modelos (medidas publicadas de los cohetes; torres y plataformas, aproximadas)
+// =====================================================================
+const M_LM = new THREE.MeshStandardMaterial({ color: 0xf2f3f1, roughness: 0.48, metalness: 0.08 });
+const M_GR = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.6, metalness: 0.3 });
+const M_AZ = new THREE.MeshStandardMaterial({ color: 0x2a5b9e, roughness: 0.55, metalness: 0.15 });
+const M_TW = new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.55, metalness: 0.3 });
+const M_TB = new THREE.MeshStandardMaterial({ color: 0x5d86ad, roughness: 0.55, metalness: 0.35 });
+const M_RJ = new THREE.MeshStandardMaterial({ color: 0xc8372a, roughness: 0.6, metalness: 0.15 });
+const lathe2 = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg);
+const sombra = g => g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, lattice, placeAt, redLight, flood, canvasTex, TEX_BODY_N }) {
+  M_LM.normalMap = TEX_BODY_N; M_LM.normalScale.set(0.3, 0.3); M_LM.needsUpdate = true;
+  const R = recursos(THREE, canvasTex), V3 = THREE.Vector3;
+  const M_PIT = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 });
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const cil = (r, h, mat, parent, y, r2 = r) => mesh(new THREE.CylinderGeometry(r2, r, h, 40), mat, parent, 0, y + h / 2, 0);
+  const caja = (w, h, d, mat, p, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), mat, p, x, y, z);
+  const ojiva = (r, L) => [[r * 0.97, 0], [r, L * 0.06], [r, L * 0.55], [r * 0.84, L * 0.74], [r * 0.5, L * 0.91], [r * 0.16, L * 0.99], [0, L]];
+  const cofia2 = (parent, y, r, L) => [0, 1].map(k => { const h = new THREE.Group(); h.position.y = y; parent.add(h);
+    mesh(new THREE.LatheGeometry(ojiva(r, L).map(p => new THREE.Vector2(p[0], p[1])), 32, k * Math.PI, Math.PI), M_LM, h); return h; });
+  const tobera = (p, x, y, z, r = 0.7) => mesh(lathe2([[r * 0.35, 0], [r, -r * 1.9]], 20), M_GR, p, x, y, z);
+  // plataforma con foso, torre de servicio con pisos y brazos, pararrayos y luces
+  const base = (torreH, { mat = M_TW, w = 11, x = -15, rayos = 110, Y0 = 9, pisos = 5 } = {}) => {
+    const g = new THREE.Group();
+    caja(84, 2, 84, M_CONC, g, 0, 1, 0); caja(15, 0.3, 60, M_PIT, g, 0, 2.06, 34);
+    caja(26, Y0 - 2, 22, M_DARK, g, 0, 2 + (Y0 - 2) / 2, 0);                                        // mesa móvil: el cohete llega de pie sobre ella
+    for (const k of [-1, 1]) caja(0.7, 0.5, 90, M_STEEL, g, k * 9, 2.25, -45);
+    const t = new THREE.Mesh(lattice(w, torreH, 5, 0.65, 0.3), mat); t.position.set(x, 2, 0); t.castShadow = true; g.add(t);
+    caja(w * 0.55, torreH, w * 0.55, mat, g, x, 2 + torreH / 2, 0); caja(w + 1, 4, w + 1, mat, g, x, torreH + 3, 0); redLight(g, x, torreH + 7, 0);
+    for (let i = 1; i <= pisos; i++) caja(w + 0.6, 0.6, w + 0.6, mat, g, x, 2 + torreH * i / (pisos + 1), 0);
+    for (const [a, b] of [[-48, -44], [48, -44], [-48, 44], [48, 44]]) { const l = new THREE.Mesh(lattice(3.6, rayos, 6, 0.42, 0.2, 0.28), M_STEEL); l.position.set(a, 2, b); l.castShadow = true; g.add(l); redLight(g, a, rayos + 3, b); }
+    for (const [a, b] of [[40, 12], [-36, 30]]) flood(g, a, 34, b, 0, 34, 0, 7000);
+    return g;
+  };
+  // brazos de la torre que se apartan al despegar
+  const brazos = (g, x, w, ys, L) => ys.map(y => { const p = new THREE.Group(); p.position.set(x + w / 2, y, 2.4); g.add(p); caja(L, 1.6, 1.8, M_TB, p, L / 2, 0, 0); return p; });
+  const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
+
+  // ===== 101 · Long March 5 con la Chang’e 6: núcleo de 33,2 × 5 m, 4 laterales de 27,6 × 3,35 m, 2.ª etapa de 11,5 m, cofia de 5,2 m =====
+  { const Y0 = 9, g = base(76, { Y0 }), pila = new THREE.Group(); pila.position.y = Y0 + 0.4; g.add(pila);
+    const br = brazos(g, -15, 11, [Y0 + 30, Y0 + 40], 6.4);
+    const core = new THREE.Group(); pila.add(core); cil(2.5, 33.2, M_LM, core, 0); cil(2.52, 1.2, M_AZ, core, 27.5);
+    for (const k of [-1, 1]) tobera(core, k * 1.1, 0, 0, 0.75);
+    const cf = R.flame(1.7, 44); cf.position.y = -1.4; core.add(cf);
+    const lat = [];
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, b = new THREE.Group();
+      cil(1.675, 22.6, M_LM, b, 0); mesh(lathe2([[1.675, 0], [1.5, 1.6], [0.9, 3.8], [0.3, 4.8], [0, 5]]), M_LM, b, 0, 22.6, 0); cil(1.69, 0.9, M_AZ, b, 19.5);
+      for (const k of [-1, 1]) tobera(b, k * 0.75, 0, 0, 0.62);
+      const f = R.flame(1.8, 44); f.position.y = -1.2; b.add(f); b.position.set(Math.cos(a) * 4.3, 0, Math.sin(a) * 4.3); pila.add(b); lat.push({ b, a, f }); }
+    const sup = new THREE.Group(); sup.position.y = 33.2; pila.add(sup); cil(2.5, 2, M_GR, sup, 0); cil(2.5, 9.3, M_LM, sup, 2);
+    const sf = R.flame(1.1, 24); sf.position.y = 0.3; sup.add(sf);
+    // la sonda, visible cuando se abre la cofia
+    const ce = new THREE.Group(); ce.position.y = 11.3; sup.add(ce); cil(1.4, 2.6, new THREE.MeshStandardMaterial({ color: 0xd9a63c, roughness: 0.35, metalness: 0.7 }), ce, 0); cil(1.0, 2.8, M_TW, ce, 2.6); mesh(new THREE.SphereGeometry(0.7, 20, 14), M_GR, ce, 0, 5.8, 0);
+    const cof = cofia2(sup, 11.3, 2.6, 12.4); sombra(pila);
+    placeAt(g, PLACE.lc101.lat, PLACE.lc101.lon);
+    D.registrarMontaje('luna', { pad: g, pila, rec: R, humoDir: [0, 1],
+      piezas: [...lat.map(L => ({ obj: L.b, t: 173, empuje: [Math.cos(L.a) * 9, 2, Math.sin(L.a) * 9], giro: 0.6 })), ...cof.map((h, k) => ({ obj: h, t: 285, empuje: [0, 2, k ? 6 : -6], giro: 1, vida: 25 })), { obj: core, t: 475, empuje: [0, -4, 0], giro: 0.2 }],
+      llamas: [...lat.map(L => ({ obj: L.f, on: ON(-1, 173) })), { obj: cf, on: ON(-6, 472) }, { obj: sf, on: ON(477, 900) }],
+      alPaso: t => br.forEach(p => { p.rotation.y = 1.45 * sm((t + 6) / 5); }) }); }
+
+  // ===== 201 · Long March 7 con una Tianzhou: 53 m, núcleo de 3,35 m y 4 laterales de 2,25 m =====
+  { const g = base(66), r = new THREE.Group(); r.position.y = 9.4; g.add(r); brazos(g, -15, 11, [38, 48], 7);
+    cil(1.675, 26, M_LM, r, 0); cil(1.69, 1, M_AZ, r, 21); cil(1.675, 1.6, M_GR, r, 26); cil(1.675, 9.8, M_LM, r, 27.6); mesh(lathe2([[1.675, 0], [2.1, 1.4], ...ojiva(2.1, 14).slice(2).map(([a, b]) => [a, b + 1])]), M_LM, r, 0, 37.4, 0);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, b = new THREE.Group(); cil(1.125, 23, M_LM, b, 0); mesh(lathe2([[1.125, 0], [0.7, 2.2], [0, 3.6]]), M_LM, b, 0, 23, 0); b.position.set(Math.cos(a) * 2.9, 0, Math.sin(a) * 2.9); r.add(b); }
+    sombra(r); placeAt(g, PLACE.lc201.lat, PLACE.lc201.lon); }
+
+  // ===== 301 · torre blanca de 120 m y el Long March 10 como se verá: tres cuerpos de 5 m, 92,5 m de alto =====
+  { const g = base(118, { w: 14, x: -21, rayos: 150, Y0: 10, pisos: 9 }), r = new THREE.Group(); r.position.y = 10.4; g.add(r); brazos(g, -21, 14, [58, 74, 88], 11);
+    cil(2.5, 46, M_LM, r, 0); cil(2.52, 1.4, M_AZ, r, 40); cil(2.5, 2, M_GR, r, 46); cil(2.5, 14, M_LM, r, 48); cil(2.5, 1.5, M_GR, r, 62); cil(2.5, 9, M_LM, r, 63.5);
+    mesh(lathe2([[2.5, 0], [2.6, 1], [2.6, 5], [1.6, 9.5], [0.7, 11.5], [0.45, 12]]), M_LM, r, 0, 72.5, 0); cil(0.42, 7, M_LM, r, 84.5); mesh(lathe2([[0.42, 0], [0, 1]]), M_RJ, r, 0, 91.5, 0);
+    for (const k of [-1, 1]) { const b = new THREE.Group(); cil(2.5, 42, M_LM, b, 0); mesh(lathe2([[2.5, 0], [2.1, 2.4], [1.1, 5], [0, 6.4]]), M_LM, b, 0, 42, 0); cil(2.52, 1.4, M_AZ, b, 37); b.position.z = k * 5.4; r.add(b); }
+    sombra(r); placeAt(g, PLACE.lc301.lat, PLACE.lc301.lon); }
+
+  // ===== Comercial 1 · Long March 8A, 50 m =====
+  { const g = base(81, { mat: M_TB, rayos: 118 }), r = new THREE.Group(); r.position.y = 9.4; g.add(r); brazos(g, -15, 11, [36, 46], 7.2);
+    cil(1.675, 26, M_LM, r, 0); cil(1.675, 1.6, M_GR, r, 26); cil(1.675, 8.4, M_LM, r, 27.6); mesh(lathe2([[1.675, 0], [2.6, 1.6], ...ojiva(2.6, 13).slice(2).map(([a, b]) => [a, b + 1])]), M_LM, r, 0, 36, 0);
+    for (const k of [-1, 1]) { const b = new THREE.Group(); cil(1.125, 23, M_LM, b, 0); mesh(lathe2([[1.125, 0], [0.7, 2.2], [0, 3.6]]), M_LM, b, 0, 23, 0); b.position.z = k * 2.9; r.add(b); }
+    sombra(r); placeAt(g, PLACE.com1.lat, PLACE.com1.lon); }
+
+  // ===== Barco con la red, a 430 km: aparece donde termina la trayectoria (forma aproximada) =====
+  const barco = new THREE.Group(), YC = 52, cab = [];
+  { const casco = new THREE.Shape([[-78, -24], [60, -24], [84, 0], [60, 24], [-78, 24]].map(p => new THREE.Vector2(...p)));
+    const h = mesh(new THREE.ExtrudeGeometry(casco, { depth: 13, bevelEnabled: false }), M_AZ, barco, 0, 8, 0); h.rotation.x = Math.PI / 2;
+    const d = mesh(new THREE.ShapeGeometry(casco), M_ML(), barco, 0, 8.06, 0); d.rotation.x = -Math.PI / 2;
+    caja(16, 16, 30, M_TW, barco, -66, 16, 0); caja(12, 5, 24, M_GR, barco, -66, 26.5, 0);
+    for (const x of [-22, 22]) for (const z of [-20, 20]) { const l = new THREE.Mesh(lattice(4, YC - 6, 5, 0.6, 0.3), M_RJ); l.position.set(x, 8, z); l.castShadow = true; barco.add(l); }
+    for (const z of [-20, 20]) caja(48, 2, 2.4, M_RJ, barco, 0, YC + 3, z); for (const x of [-22, 22]) caja(2.4, 2, 42, M_RJ, barco, x, YC + 3, 0);
+    for (const k of [-1, 1]) for (const e of ['x', 'z']) { const c = mesh(new THREE.CylinderGeometry(0.16, 0.16, e === 'x' ? 40 : 44, 8), M_GR, barco, 0, YC, 0); if (e === 'x') c.rotation.x = Math.PI / 2; else c.rotation.z = Math.PI / 2; cab.push({ c, e, k }); }
+    for (const [x, z] of [[-30, 22], [30, -22]]) flood(barco, x, 40, z, 0, 20, 0, 5000); }
+  function M_ML() { return new THREE.MeshStandardMaterial({ color: 0x59636b, roughness: 0.9 }); }
+  { // punto a 430 km de la plataforma con el rumbo del vuelo
+    const r = Math.PI / 180, a = DRED / 6371, b = RUM * r, la = PLACE.com2.lat * r, la2 = Math.asin(Math.sin(la) * Math.cos(a) + Math.cos(la) * Math.sin(a) * Math.cos(b)), lo2 = PLACE.com2.lon * r + Math.atan2(Math.sin(b) * Math.sin(a) * Math.cos(la), Math.cos(a) - Math.sin(la) * Math.sin(la2));
+    placeAt(barco, la2 / r, lo2 / r, 20); }
+
+  // ===== Comercial 2 · Long March 10B: primera etapa que vuelve (≈ 43 m, 7 motores) y segunda con el satélite =====
+  { const Y0 = 9, BASE = Y0 + 1.6, H1 = 43, g = base(78, { mat: M_TB, Y0, rayos: 118 }), br = brazos(g, -15, 11, [Y0 + 40, Y0 + 52], 6.4);
+    const pila = new THREE.Group(), prop = new THREE.Group(); pila.position.y = BASE + H1; prop.position.y = BASE; g.add(pila, prop);
+    cil(2.5, H1 - 4, M_LM, prop, 0); cil(2.52, 4, M_GR, prop, H1 - 4); cil(2.53, 1.2, M_AZ, prop, 30);
+    tobera(prop, 0, 0, 0, 0.62); for (let i = 0; i < 6; i++) tobera(prop, Math.cos(i * Math.PI / 3) * 1.65, 0, Math.sin(i * Math.PI / 3) * 1.65, 0.62);
+    const rej = [], gan = [];
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, p = new THREE.Group(); p.position.set(Math.cos(a) * 2.5, H1 - 1.8, Math.sin(a) * 2.5); p.rotation.y = -a; prop.add(p); const q = new THREE.Group(); p.add(q); const m = mesh(new THREE.BoxGeometry(2.6, 0.35, 2.2, 5, 1, 4), M_GR, q, 1.3, 0, 0); m.castShadow = true; rej.push(q);
+      const b = i * Math.PI / 2, u = new THREE.Group(); u.position.set(Math.cos(b) * 2.45, H1 - 6, Math.sin(b) * 2.45); u.rotation.y = -b; prop.add(u); const v = new THREE.Group(); u.add(v); caja(3.4, 0.45, 0.6, M_RJ, v, 1.7, 0, 0); caja(0.5, 1.3, 0.6, M_RJ, v, 3.2, -0.5, 0); gan.push(v); }
+    cil(2.5, 9.5, M_LM, pila, 0); const cof = cofia2(pila, 9.5, 2.6, 11.5); mesh(new THREE.BoxGeometry(1.8, 3, 1.8), M_TW, pila, 0, 11.2, 0);
+    const f1 = R.flame(2.4, 62), f2 = R.flame(1.3, 26); f1.position.y = -1; prop.add(f1); pila.add(f2); sombra(pila); sombra(prop);
+    const YF = YC + 0.8 - (H1 - 6);                                                                 // altura de la base cuando los ganchos descansan en los cables
+    const reg = pchip([[TSEP, 62, 53], [200, 136, 93], [260, 225, 110], [310, 299, 98], [365, 380, 57.6], [392, 411, 36], [420, 424, 17], [450, 428.4, 6.6], [484, 429.8, 1.25], [500, 429.98, 0.16], [TRED, DRED, 0]]);
+    const dir = new V3(Math.sin(RUM * Math.PI / 180), 0, -Math.cos(RUM * Math.PI / 180)), eje = new V3(dir.z, 0, -dir.x), fin = new V3(), q0 = new THREE.Quaternion(), tmp = new V3(); let est = null;
+    const llama = (k, a = 1, L = 1) => { f1.visible = k > 0.01; if (f1.visible) f1.scale.set(a * k, f1.userData.L * L * (0.9 + Math.random() * 0.2), a * k); };
+    const alPaso = t => {
+      br.forEach(p => { p.rotation.y = 1.45 * sm((t + 6) / 5); });
+      const cierra = sm((t - 500) / 10); for (const { c, e, k } of cab) c.position[e] = k * (13 - 9.9 * cierra);
+      rej.forEach(q => { q.rotation.z = 1.5 * (1 - sm((t - 298) / 6)); }); gan.forEach(v => { v.rotation.z = 1.5 * (1 - sm((t - 498) / 5)); });
+      if (t < TSEP) { prop.quaternion.copy(pila.quaternion); prop.position.copy(tmp.set(0, -H1, 0).applyQuaternion(pila.quaternion)).add(pila.position); llama(t > -2 && t < 144 ? 1 : 0, 1, 1 + Math.max(0, t - 40) / 160); est = null; return; }
+      const T = Math.min(t, TRED), [d, h] = reg(T), [d2, h2] = reg(Math.min(TRED, T + 0.5)), vx = (d2 - d) / 0.5, vh = (h2 - h) / 0.5, cae = Math.atan2(-vx, Math.max(-vh, 0.05));
+      // el mar se curva: a 430 km queda unos 14 km por debajo del plano de la plataforma
+      g.updateWorldMatrix(true, false); fin.copy(barco.position); g.worldToLocal(fin); const u = d / DRED, k = sm((t - TSEP) / 60);
+      prop.position.copy(dir).multiplyScalar(d * 1000); prop.position.x += (fin.x - dir.x * DRED * 1000) * u * k; prop.position.z += (fin.z - dir.z * DRED * 1000) * u * k;
+      prop.position.y = h * 1000 + fin.y * u * u * k + BASE + (YF - BASE) * k;
+      let th; if (t < 230) th = 0.86 + (-1.05 - 0.86) * sm((t - TSEP - 4) / 60); else if (t < 365) th = -1.05 + (cae + 1.05) * sm((t - 300) / 55); else th = cae * (1 - sm((t - 484) / 12));
+      prop.quaternion.copy(q0.setFromAxisAngle(eje, -(th + d / 6371)));
+      if (t >= 365 && t < 392) llama(1, 0.75, 0.9); else if (t >= 484 && t < TRED) llama(1, 0.45, 0.5); else llama(0);
+      est = { obj: prop, h, d, v: t >= TRED ? 0 : Math.hypot(vx, vh) * 3600, etiqueta: 'Primera etapa', dist: 210 + 260 * sm((t - 158) / 30) * (1 - sm((t - 440) / 45)) };
+    };
+    placeAt(g, PLACE.com2.lat, PLACE.com2.lon);
+    D.registrarMontaje('red', { pad: g, pila, rec: R, humoDir: [0, 1], alPaso, foco: () => est, piezas: cof.map((h, k) => ({ obj: h, t: 215, empuje: [0, 2, k ? 6 : -6], giro: 1, vida: 25 })), llamas: [{ obj: f2, on: ON(153, 900) }] }); }
+};
+
+iniciarSitio({ SITE, PLACES, CFG });
+</script>
+</body>
+</html>

@@ -78,7 +78,7 @@ const nf = (x, d = 0) => x.toLocaleString('es', { maximumFractionDigits: d, mini
  *   hijo de pad, con su base en y = base), base, piezas:[{obj, t, empuje:[x,y,z] m/s, giro}], llamas:[{obj, on:(t)=>0..1}],
  *   alPaso(t) (opcional: brazos, torres), rec (lo que devuelve recursos()), humoDir [x, z] (hacia donde sale el foso) }
  *   llamando a registrarMontaje(id, montaje).
- *   foco(t) (opcional): { obj, h, d, v, etiqueta } de lo que hay que seguir en ese momento, si no es la pila (p. ej. un propulsor que vuelve).
+ *   foco(t) (opcional; con dist, la cámara va pegada a esa distancia en metros): { obj, h, d, v, etiqueta, dist } de lo que hay que seguir en ese momento, si no es la pila (p. ej. un propulsor que vuelve).
  */
 export function crearDespegue({ THREE, CFG, sitio, escenas }) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -183,7 +183,7 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
     if (SIM.t < 1 || s.h < 0.05) return;
     const l = m.estela, n = l.userData.n, a = l.geometry.attributes.position.array; if (n >= 4000) return;
     ob.getWorldPosition(_w); m.pad.worldToLocal(_w);
-    if (n > 0 && Math.hypot(a[n * 3 - 3] - _w.x, a[n * 3 - 2] - _w.y, a[n * 3 - 1] - _w.z) < 30) return;
+    if (n > 0 && Math.hypot(a[n * 3 - 3] - _w.x, a[n * 3 - 2] - _w.y, a[n * 3 - 1] - _w.z) < 30 + s.d) return;   // lejos, puntos más separados: la estela alcanza para vuelos largos
     a[n * 3] = _w.x; a[n * 3 + 1] = _w.y; a[n * 3 + 2] = _w.z; l.userData.n = n + 1; l.geometry.setDrawRange(0, n + 1); l.geometry.attributes.position.needsUpdate = true;
   }
   function limpiar(m) { m.estela.userData.n = 0; m.estela.geometry.setDrawRange(0, 0); m.humo.material.opacity = 0; m.brillo.visible = false; const a = m.humo.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) a[i] = -500; m.humo.geometry.attributes.position.needsUpdate = true; }
@@ -251,11 +251,12 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
     if (SIM.follow) {
       ob.getWorldPosition(_w); _w.y += 25;
       const C = api.CAM; C.fly = null;
-      C.tgt.lerp(_w, 1 - Math.exp(-dt * (SIM.play ? 12 : 5)));
+      if (F && F.dist) C.tgt.copy(_w); else C.tgt.lerp(_w, 1 - Math.exp(-dt * (SIM.play ? 12 : 5)));
       if (SIM.lastDist && Math.abs(C.dist - SIM.lastDist) > 0.5) SIM.zoomK *= C.dist / SIM.lastDist;
       // cerca de cada separación la cámara se acerca para que se vea cómo se sueltan las piezas
       let cerca = 0; for (const pz of m.piezas || []) { const u = SIM.t - pz.t; if (u > -6 && u < 14) cerca = Math.max(cerca, u < -3 ? (u + 6) / 3 : u > 9 ? (14 - u) / 5 : 1); }
-      const lejosD = Math.min(160000, Math.max(220, 240 + s.h * 550 + s.d * 160));
+      if (F && F.dist) cerca = 0;
+      const lejosD = F && F.dist ? F.dist : Math.min(160000, Math.max(220, 240 + s.h * 550 + s.d * 160));
       const want = lejosD * Math.pow(260 / lejosD, cerca) * SIM.zoomK;
       C.dist += (want - C.dist) * (1 - Math.exp(-dt * (SIM.play ? 3 : 5))); SIM.lastDist = C.dist;
     }

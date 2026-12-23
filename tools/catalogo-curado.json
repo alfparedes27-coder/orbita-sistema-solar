@@ -103,6 +103,7 @@
     "simulaciones/vostochny": "tierra",
     "simulaciones/vandenberg": "tierra",
     "simulaciones/jiuquan": "tierra",
+    "simulaciones/wenchang": "tierra",
     "simulaciones/kourou": "tierra",
     "simulaciones/tanegashima": "tierra",
     "simulaciones/cabo-canaveral": "tierra",
@@ -988,6 +989,26 @@
         "zhuque",
         "despegue",
         "yang liwei"
+      ]
+    },
+    "simulaciones/wenchang": {
+      "palabras": [
+        "cohete",
+        "lanzamiento",
+        "china",
+        "larga marcha",
+        "long march",
+        "chang’e",
+        "change 6",
+        "luna",
+        "mengzhou",
+        "hainan",
+        "red",
+        "barco",
+        "tianzhou",
+        "tianwen",
+        "despegue",
+        "puerto espacial"
       ]
     },
     "simulaciones/kourou": {
@@ -3288,6 +3309,21 @@
       "dato": "Los cohetes grandes de Japón despegan de Tanegashima; el 20 de octubre de 2026 un H3 lanzó desde allí la sonda MMX hacia Fobos, una luna de Marte.",
       "ids": [
         "simulaciones/tanegashima"
+      ]
+    },
+    {
+      "claves": [
+        "wenchang",
+        "hainan",
+        "chang’e 6",
+        "change 6",
+        "long march 10",
+        "long march 5"
+      ],
+      "dato": "De Wenchang, en la isla de Hainan, salió la Chang’e 6 el 3 de mayo de 2024: trajo las primeras muestras de la cara oculta de la Luna.",
+      "ids": [
+        "simulaciones/wenchang",
+        "simulaciones/luna"
       ]
     }
   ]

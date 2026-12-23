@@ -20,6 +20,11 @@ SITES = {
     'simulaciones/baikonur/edificios-osm.bin': ['45.90,63.27,46.02,63.60', '46.02,62.95,46.09,63.07', '45.59,63.26,45.65,63.37'],
     'simulaciones/starbase/ciudad/edificios-osm.bin': ['25.955,-97.215,26.012,-97.14'],
     'simulaciones/vandenberg/edificios-osm.bin': ['34.565,-120.655,34.66,-120.57', '34.74,-120.64,34.775,-120.59'],
+    'simulaciones/vostochny/edificios-osm.bin': ['51.80,128.22,51.91,128.42', '51.73,128.07,51.79,128.17'],
+    'simulaciones/jiuquan/edificios-osm.bin': ['40.80,100.17,40.99,100.33', '41.29,100.29,41.33,100.34'],
+    'simulaciones/kourou/edificios-osm.bin': ['5.22,-52.81,5.28,-52.75', '5.29,-52.85,5.32,-52.82', '5.14,-52.70,5.18,-52.63'],
+    'simulaciones/tanegashima/edificios-osm.bin': ['30.39,130.96,30.415,130.99'],
+    'simulaciones/wenchang/edificios-osm.bin': ['19.575,110.905,19.665,110.98'],
 }
 
 def empaquetar(doc):
