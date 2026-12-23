@@ -507,7 +507,7 @@ $('c-min').onclick = () => $('card').classList.toggle('min');
 
 /* ---------- lista de capas ---------- */
 $('laylist').innerHTML = LAYERS.map(l => `<div class="lay" data-id="${l.id}" style="--c:${l.c}"><span class="n">${l.n}</span><span><b>${l.name}</b><small>${l.small}</small></span><input type="checkbox" aria-label="Mostrar ${l.name}"></div>`).join('')
-  + `<div class="sep">Para volver</div><a class="lay" href="../laniakea/" style="--c:#ffd27a;text-decoration:none;color:inherit"><span class="n">←</span><span><b>Laniakea</b><small>Nuestro supercúmulo</small></span><span class="tag">abrir</span></a>`;
+  + `<div class="sep">Cómo lo sabemos</div><a class="lay" href="../medir-universo/" style="--c:#8fe0b0;text-decoration:none;color:inherit"><span class="n">📏</span><span><b>Cómo se mide el universo</b><small>Cinco retos con los trucos de los astrónomos</small></span><span class="tag">abrir</span></a><div class="sep">Para volver</div><a class="lay" href="../laniakea/" style="--c:#ffd27a;text-decoration:none;color:inherit"><span class="n">←</span><span><b>Laniakea</b><small>Nuestro supercúmulo</small></span><span class="tag">abrir</span></a>`;
 const rowOf = id => document.querySelector(`.lay[data-id="${id}"]`);
 function setOn(l, on){ l.on = on; rowOf(l.id).querySelector('input').checked = on; }
 $('laylist').addEventListener('click', e => {

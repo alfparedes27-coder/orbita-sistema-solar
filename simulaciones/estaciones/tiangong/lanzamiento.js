@@ -111,7 +111,7 @@ function cz5b(payloadId){
   const mod = MOD[payloadId]; if (mod){ const m = buildModule(mod); m.rotation.z = Math.PI/2; m.scale.setScalar(Math.min(1, 17.5/mod.L)); m.position.y = 33.6 + Math.min(mod.L, 17.5)/2; pl.add(m); }
   R.g.add(pl); fairing(R, 2.6, 33.2, 12, 8.5, 195);
   R.parts.push({ o:core, drop:494, kick:V(0,-1,0) });
-  R.payload = pl; R.top = 54; return R;
+  R.payload = pl; R.top = 54; R.vista = [46, 14]; return R;
 }
 // Larga Marcha 2F: dos etapas de 3,35 m, 4 laterales de 2,25 m y torre de escape para la tripulación
 function cz2f(){
@@ -129,7 +129,7 @@ function cz2f(){
   for (let i = 0; i < 4; i++){ const a = i*Math.PI/2 + Math.PI/4; tw.add(at(bell(.06, .14, .4), Math.cos(a)*.3, 55.0, Math.sin(a)*.3)); }
   R.g.add(tw);
   R.parts.push({ o:tw, drop:120, kick:V(.3, 1, 0).normalize(), spin:V(0, 0, .8) }, { o:s1, drop:159, kick:V(0,-1,0) }, { o:s2, drop:577, kick:V(0,-1,0) });
-  R.payload = pl; R.top = 58.3; return R;
+  R.payload = pl; R.top = 58.3; R.vista = [50, 14]; return R;
 }
 // Larga Marcha 7: dos etapas de 3,35 m y 4 laterales de 2,25 m, todo con queroseno
 function cz7(){
@@ -142,7 +142,7 @@ function cz7(){
   const tz = buildVehicle('tianzhou', true); tz.rotation.z = -Math.PI/2; tz.position.y = 49.3; tz.scale.setScalar(.96); pl.add(tz); R.g.add(pl);
   fairing(R, 2.1, 38.5, 10, 4.6, 210);
   R.parts.push({ o:s1, drop:180, kick:V(0,-1,0) }, { o:s2, drop:600, kick:V(0,-1,0) });
-  R.payload = pl; R.top = 53.1; return R;
+  R.payload = pl; R.top = 53.1; R.vista = [46, 12]; return R;
 }
 function buildRocket(f){
   if (f.veh === 'cz5b') return cz5b(f.add.find(id => MOD[id]));
@@ -292,9 +292,10 @@ export class Launch {
     } else if (this.camMode === 1){ // persecución
       const side = this.axis.clone().cross(this.up).normalize(); if (side.lengthSq() < .5) side.set(1,0,0);
       c.position.copy(this.axis).multiplyScalar(-55).addScaledVector(side, 42).addScaledVector(this.up, 14); c.up.copy(this.up); c.lookAt(this.axis.clone().multiplyScalar(this.R.top*.5)); c.fov = 38;
-    } else { // a bordo, mirando hacia atrás y abajo
+    } else { // desde adelante, mirando hacia atrás: la carga, el chorro y la Tierra
       const side = this.axis.clone().cross(this.up).normalize(); if (side.lengthSq() < .5) side.set(1,0,0);
-      c.position.copy(this.axis).multiplyScalar(this.R.top*.62).addScaledVector(side, 3.2); c.up.copy(side); c.lookAt(this.axis.clone().multiplyScalar(-40).addScaledVector(side, 3.4)); c.fov = 75;
+      const [y, d] = this.R.vista, q = innerWidth < innerHeight ? 1.7 : 1;
+      c.position.copy(this.axis).multiplyScalar(y + 1.15*d*q).addScaledVector(side, .95*d*q).addScaledVector(this.up, .5*d*q); c.up.copy(this.up); c.lookAt(this.axis.clone().multiplyScalar(y)); c.fov = 45;
     }
     c.aspect = innerWidth/innerHeight; c.updateProjectionMatrix();
     // fondo: la Tierra real debajo del sitio de lanzamiento
@@ -309,8 +310,9 @@ export class Launch {
   render(){
     const r = this.ctx.renderer;
     if (this.phase === 'orb'){ this.ctx.draw(); return; }
-    r.clear(); const hKm = this.posKm ? this.posKm.length() - RE : 0;
-    if (hKm > 2) r.render(this.sky.scene, this.sky.cam);
+    r.clear(); const hKm = this.posKm ? Math.hypot(this.posKm.x, this.posKm.y + RE, this.posKm.z) - RE : 0;   // el centro de la Tierra está en (0, −RE, 0)
+    const S = this.sky.scene.children; S[2].material.opacity = Math.min(1, Math.max(0, (hKm - 35)/60))*.8; S[3].position.copy(this.sky.cam.position).addScaledVector(this.sunDir, 2.5e5);
+    if (hKm > 20) r.render(this.sky.scene, this.sky.cam);
     r.clearDepth(); r.render(this.scene, this.cam);
   }
   // ---------- llegada a la estación ----------

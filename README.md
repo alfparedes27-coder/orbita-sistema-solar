@@ -25,6 +25,12 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `voyager/`: modelo procedural propio (`nave.js`) con medidas de NASA/JPL; posiciones de las piezas tomadas de «Voyager Probe (B)», NASA 3D Resources (dominio público). Datos técnicos cotejados con MSreeGaneshNaik/voyager-anatomy (MIT) y estado de los instrumentos de NASA (15 oct 2026).
 - `disco-de-oro/`: tapa redibujada a partir de NASA y de la lectura del mapa de púlsares de W. R. Johnston; los saludos y los sonidos se reproducen desde la cuenta oficial de la NASA en SoundCloud (no se copian). Los comienzos sintetizados son de obras de dominio público: la gavota de Bach se transcribió de Mutopia (Hajo Dezelski, CC BY-SA 4.0) y «The Fairie Round» de la edición de Allen Garvin.
 - `pulsares/`: catálogo ATNF de púlsares (Manchester et al. 2005, v2.9.0 a través de Stellarium y la copia de PRESTO); `pulsares.json` une los dos y corrige periodos con la unidad equivocada. Magnetares: arXiv 2603.09608 y Kaspi y Beloborodov 2017.
+- `supernovas/`: fechas, duraciones y brillos de Green y Stephenson 2003; cielos calculados con Astronomy Engine. Las nubes están esculpidas por nosotros con su tamaño medido.
+- `t-coronae/`: órbita y masas publicadas; ventanas de la próxima explosión de arXiv 2607.15245. **Si explota, cambiar los textos de esta página.**
+- `ondas-gravitacionales/`: parámetros de LIGO/Virgo/KAGRA; la espiral usa la fórmula de Einstein simplificada, sin giro de los agujeros.
+- `lentes/`: masas calculadas con el radio de Einstein y las distancias publicadas; las galaxias son dibujos deformados por la lente.
+- `medir-universo/`: paralajes y magnitudes publicadas; constante de Hubble de la Red de Distancias Locales (A&A 708, A166, 2026).
+- `atomos/`: orígenes aproximados según Johnson 2019 (Science) y Kobayashi et al. 2020 (arXiv 2008.04660).
 - `agujeros-negros/`: Gaia Collaboration, Mazeh et al. 2026 (arXiv 2612.04279) y las fuentes citadas en la página; mapa de Ecuador de Natural Earth (dominio público).
 - Estrellas y constelaciones: [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD), catálogo Hipparcos.
 - Gráficos 3D: [three.js](https://threejs.org) (MIT).
@@ -211,7 +217,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   Todos usan `simulaciones/comun/partida.js`, que pone el menú, los niveles, el reloj, la demostración y el resultado. `comun/satelite.js` pone fotos de Esri sobre un suelo dibujado y `marte/comun/suelo.js` genera el terreno marciano.
 - `tools/hornear_osm.py`: descarga los edificios de OpenStreetMap y los guarda en `edificios-osm.bin` (formato compacto OSB2);
   un flujo de GitHub Actions lo ejecuta una vez al mes.
-- `datos/incrustado.js`: copia de datos y texturas para abrir `index.html` con doble clic (sin servidor). En la web no se descarga.
+- `datos/incrustado.js`: copia de datos y texturas para abrir `index.html` con doble clic (sin servidor). En la web no se descarga. Se rehace con `python tools/generar-incrustado.py`.
+- `comun-mas/`: piezas compartidas por seis páginas del «Más allá» (`supernovas/`, `t-coronae/`, `ondas-gravitacionales/`, `lentes/`, `medir-universo/`, `atomos/`): `plano.js` (lienzo 2D, deslizadores y botones) y `noche.js` (el cielo real de cualquier fecha y lugar).
 
 ## Uso sin internet
 

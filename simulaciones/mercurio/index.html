@@ -218,15 +218,15 @@ const EV = [
     txt:'ESA: el 21 de noviembre de 2026 a las 18:24 UTC BepiColombo entró en órbita de Mercurio con una «captura débil», llegando más despacio de lo normal. El encendido terminó antes de tiempo por un fallo de software: la nave quedó en una órbita de 75 horas en vez de 58, pero ESA dice que la misión está a salvo y en camino.' },
   { id:'sep', t:T('2026-12-09T22:47Z'), body:null, short:'Sep.', name:'Separación de MPO y Mio', when:'9 dic 2026', col:'#7ee2a8', ok:true,
     txt:'ESA: Mio (Japón) y MPO (Europa) se separaron el 9 de diciembre de 2026 a las 22:47 UTC (17:47 en Ecuador), a 8847 km de la superficie de Mercurio. BepiColombo es la primera misión con dos naves en órbita de Mercurio.' },
-  { id:'mosif', t:T('2026-12-16T12:00Z'), body:null, short:'MOSIF', name:'Se suelta el escudo MOSIF', when:'16 dic 2026', col:'#f0f0f0', plan:true,
-    txt:'MPO suelta el escudo que protegía a Mio del Sol.' },
+  { id:'mosif', t:T('2026-12-16T12:00Z'), body:null, short:'MOSIF', name:'El escudo MOSIF no se soltó', when:'16 dic 2026', col:'#f0f0f0',
+    txt:'ESA: MPO intentó soltar el escudo que protegía a Mio. Las primeras señales decían que había salido bien, pero el 18 de diciembre el equipo concluyó que sigue pegado. La nave está a salvo; decidirán qué hacer después de la conjunción con el Sol.' },
   { id:'mpoorb', t:T('2027-03-15T00:00Z'), body:null, short:'MPO', name:'MPO llega a su órbita científica', when:'marzo de 2027', col:'#7fc8ff', plan:true,
     txt:'ESA: MPO termina de bajar hasta su órbita de 480 × 1500 km de altura.' },
   { id:'sci', t:T('2027-04-01T00:00Z'), body:null, short:'Ciencia', name:'Comienza la ciencia', when:'abril de 2027', col:'#7fc8ff', plan:true,
     txt:'MPO ya en su órbita baja y Mio en la suya: empieza la misión científica (un año, con un año más posible).' },
 ];
 const EVI = Object.fromEntries(EV.map(e => [e.id, e]));
-const T0 = EVI.lan.t, MOI = EVI.moi.t, SEP = EVI.sep.t, MOSIF = EVI.mosif.t, MPOORB = EVI.mpoorb.t, SCI = EVI.sci.t;
+const T0 = EVI.lan.t, MOI = EVI.moi.t, SEP = EVI.sep.t, MOSIF = Infinity /* sigue pegado (ESA, 18 dic 2026); poner la fecha si se suelta */, MPOORB = EVI.mpoorb.t, SCI = EVI.sci.t;
 const TEND = Math.max(T('2027-06-01T00:00Z'), Date.now() + 30*DAY);
 
 // Mercurio y las órbitas científicas (ESA, ficha «BepiColombo orbits»; JAXA da 400 × 12 000 km para Mio)
@@ -619,7 +619,7 @@ const PIECES = {
     <p>Su ala solar de 7,5 m mezcla celdas con <b>espejos</b>, para no recalentarse. La antena parabólica manda los datos a la Tierra.</p>` },
   mosif: { t:'MOSIF · el parasol de Mio', h:`<p>El <b>MOSIF</b> (escudo y estructura de interfaz) es un cono blanco de 1,8 × 3 m construido por ESA.</p>
     <p>Mio está diseñada para girar sobre sí misma para repartir el calor del Sol, pero mientras va pegada a MPO no puede girar. El MOSIF la protege del Sol durante el viaje y la conecta (mecánica y eléctricamente) con MPO.</p>
-    <p>Mio se separó el <b>9 de diciembre de 2026</b>. Después MPO suelta el MOSIF. Fecha planificada: <b>16 de diciembre de 2026</b>.</p>` },
+    <p>Mio se separó el <b>9 de diciembre de 2026</b>. El <b>16 de diciembre</b> MPO intentó soltar el MOSIF. Las primeras señales decían que sí, pero el 18 la ESA concluyó que <b>sigue pegado</b>. La nave está a salvo y el equipo decidirá qué hacer cuando Mercurio deje de estar detrás del Sol.</p>` },
   mio: { t:'Mio · Japón (JAXA)', h:`<p><b style="color:var(--mio)">Mio</b> (antes llamada MMO, Mercury Magnetospheric Orbiter) es un prisma de <b>8 caras</b>, de 1,8 m de ancho y 1,1 m de alto, de unos 255 kg (45 kg de instrumentos).</p>
     <p>Estudia el <b>campo magnético</b> de Mercurio, el viento del Sol y la delgadísima atmósfera de sodio. Por eso va en una órbita muy alargada, que la lleva lejos del planeta.</p>
     <p>Gira <b>15 veces por minuto</b>. Ya sola, desplegará dos mástiles de 5 m y cuatro antenas de cable de 15 m (en la vista «En Mercurio», después de la separación).</p>` },
@@ -651,7 +651,7 @@ const TABS = {
     <h4>${Date.now() < SEP ? 'Lo que viene (previsto)' : 'Después de la llegada'}</h4>
     <ul>
       <li><b style="color:var(--mio)">${EVI.sep.when}</b>: separación de MPO y Mio a las 22:47 UTC (17:47 en Ecuador), a 8847 km de la superficie ${status(EVI.sep)}. Desde ese momento BepiColombo son dos naves en órbita de Mercurio.</li>
-      <li><b>${EVI.mosif.when}</b>: MPO suelta el escudo MOSIF ${status(EVI.mosif)}.</li>
+      <li><b>${EVI.mosif.when}</b>: MPO intentó soltar el escudo MOSIF, pero <b>sigue pegado</b> (ESA, 18 dic 2026). La agencia prometió novedades para mediados de enero.</li>
       <li><b style="color:var(--mpo)">${EVI.mpoorb.when}</b>: MPO llega a su órbita de 480 × 1500 km ${status(EVI.mpoorb)}.</li>
       <li><b style="color:var(--mpo)">${EVI.sci.when}</b>: comienza la ciencia ${status(EVI.sci)}. Misión de un año, con uno más posible.</li>
     </ul>
@@ -685,8 +685,8 @@ const TABS = {
     </ul>
     <h4>Fuentes</h4>
     <ul class="src">
-      <li><a href="https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury" target="_blank" rel="noopener">ESA · Latest updates: BepiColombo's arrival at Mercury</a>: separación del MTM, corrección del 24 sep, entrada en órbita del 21 nov 2026 y fechas de separación y MOSIF.</li>
-      <li><a href="https://www.esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury" target="_blank" rel="noopener">ESA · Arrival: BepiColombo becomes first two-spacecraft mission at Mercury</a>: separación del 9 dic 2026 (23:47 CET, a 8847 km), MOSIF el 16 dic, órbita de MPO en marzo de 2027 y ciencia en abril de 2027.</li>
+      <li><a href="https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury" target="_blank" rel="noopener">ESA · Latest updates: BepiColombo's arrival at Mercury</a>: separación del MTM, corrección del 24 sep, entrada en órbita del 21 nov 2026, separación, y el escudo MOSIF que sigue pegado (consultado el 23 dic 2026).</li>
+      <li><a href="https://www.esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury" target="_blank" rel="noopener">ESA · Arrival: BepiColombo becomes first two-spacecraft mission at Mercury</a>: separación del 9 dic 2026 (23:47 CET, a 8847 km), órbita de MPO en marzo de 2027 y ciencia en abril de 2027.</li>
       <li><a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_factsheet" target="_blank" rel="noopener">ESA · BepiColombo factsheet</a>: masas, medidas y calendario.</li>
       <li><a href="https://esa.int/ESA_Multimedia/Images/2017/04/BepiColombo_orbits" target="_blank" rel="noopener">ESA · BepiColombo orbits</a>: 480 × 1500 km / 2,3 h y 590 × 11 640 km / 9,3 h.</li>
       <li><a href="https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Mercury_Magnetospheric_Orbiter_Mio" target="_blank" rel="noopener">ESA · Mercury Magnetospheric Orbiter Mio</a>: Mio, su giro de 15 rpm y el MOSIF.</li>

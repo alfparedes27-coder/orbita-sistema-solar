@@ -693,7 +693,7 @@ const MOONS = [
  {id:'rea', name:'Rea', parent:'saturno', a:527108, P:4.518212, R:763.8, shade:{type:1,c1:'#8a8884',c2:'#c2c0bc',c3:'#e4e2de',freq:2.5,feat:0}, fact:'La segunda luna más grande de Saturno.', data:{Diámetro:'1 527 km','Una vuelta':'4,5 días'}},
  {id:'titan', name:'Titán', parent:'saturno', a:1221870, P:15.945421, R:2574.7, shade:{type:1,c1:'#b07a2e',c2:'#d9a24e',c3:'#e8b866',freq:1.5,feat:8}, fact:'Tiene una atmósfera más densa que la de la Tierra y lagos de metano líquido. La sonda Huygens se posó allí en 2005.', data:{Diámetro:'5 149 km','Una vuelta':'15,9 días'}},
  {id:'japeto', name:'Jápeto', parent:'saturno', a:3560854, P:79.3215, R:734.5, shade:{type:1,c1:'#2a2420',c2:'#d6d2ca',c3:'#efebe4',freq:1.2,feat:0}, fact:'Tiene un hemisferio negro como el carbón y otro blanco como la nieve.', data:{Diámetro:'1 469 km','Una vuelta':'79 días'}},
- {id:'miranda', name:'Miranda', parent:'urano', a:129900, P:1.413479, R:235.8, shade:{type:1,c1:'#7c7a78',c2:'#b4b2b0',c3:'#d8d6d4',freq:3,feat:0}, fact:'Tiene el acantilado más alto conocido: Verona Rupes, de unos 20 km.', data:{Diámetro:'472 km','Una vuelta':'1,4 días'}},
+ {id:'miranda', name:'Miranda', parent:'urano', a:129900, P:1.413479, R:235.8, shade:{type:1,c1:'#7c7a78',c2:'#b4b2b0',c3:'#d8d6d4',freq:3,feat:0}, fact:'Tiene uno de los acantilados más altos conocidos: Verona Rupes. Nadie lo ha medido bien: los estudios dan entre 5 y 20 km.', data:{Diámetro:'472 km','Una vuelta':'1,4 días'}},
  {id:'ariel', name:'Ariel', parent:'urano', a:190900, P:2.520379, R:578.9, shade:{type:1,c1:'#8a8886',c2:'#c4c2c0',c3:'#e2e0de',freq:2.5,feat:0}, fact:'La luna más brillante de Urano.', data:{Diámetro:'1 158 km','Una vuelta':'2,5 días'}},
  {id:'umbriel', name:'Umbriel', parent:'urano', a:266000, P:4.144177, R:584.7, shade:{type:1,c1:'#3c3a38',c2:'#6a6866',c3:'#8a8886',freq:2.5,feat:0}, fact:'La más oscura de las grandes lunas de Urano.', data:{Diámetro:'1 169 km','Una vuelta':'4,1 días'}},
  {id:'titania', name:'Titania', parent:'urano', a:436300, P:8.705872, R:788.9, shade:{type:1,c1:'#7a7470',c2:'#b2aca8',c3:'#d6d0cc',freq:2.5,feat:0}, fact:'La luna más grande de Urano.', data:{Diámetro:'1 578 km','Una vuelta':'8,7 días'}},
@@ -1338,12 +1338,13 @@ const REAL_MAPS = { mercurio:'mercurio.webp', venus:'venus.webp', jupiter:'jupit
   io:'io.webp', europa:'europa.webp', ganimedes:'ganimedes.webp', calisto:'calisto.webp', titan:'titan.webp', encelado:'encelado.webp', triton:'triton.webp', caronte:'caronte.webp' };
 const ringTex = { value: null }, hasRingTex = { value: 0 };
 function loadRealMaps(){
-  if (EMBED) return;
   for (const [id, file] of Object.entries(REAL_MAPS)){
+    if (EMBED && !EMBED.tex[id]) continue;
     const b = byId[id]; if (!b || !b.obj) continue; const u = b.obj.children[0].material.uniforms;
     u.uSurf.value = texFile(file, id, () => { u.uHasSurf.value = 1; });
   }
   // anillos de Saturno: color y transparencia reales (Cassini, vía Solar System Scope) a lo largo del radio
+  if (EMBED && !EMBED.tex.anillos) return;
   ringTex.value = texFile('anillos-saturno.png', 'anillos', () => { hasRingTex.value = 1; });
 }
 
