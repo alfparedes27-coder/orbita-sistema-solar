@@ -108,6 +108,15 @@
     "simulaciones/tanegashima": "tierra",
     "simulaciones/sriharikota": "tierra",
     "simulaciones/sriharikota/cohetes": "tierra",
+    "simulaciones/sriharikota/chandrayaan-1": "luna",
+    "simulaciones/sriharikota/vikram-2": "luna",
+    "simulaciones/sriharikota/chandrayaan-3": "luna",
+    "simulaciones/sriharikota/pragyan": "luna",
+    "simulaciones/sriharikota/camino-barato": "luna",
+    "simulaciones/sriharikota/mangalyaan": "marte",
+    "simulaciones/sriharikota/aditya": "sol",
+    "simulaciones/sriharikota/spadex": "tierra",
+    "simulaciones/sriharikota/nisar": "tierra",
     "simulaciones/cabo-canaveral": "tierra",
     "simulaciones/cabo-canaveral/marte": "marte",
     "simulaciones/puerto-espacial-guayaquil": "tierra",
@@ -1122,6 +1131,134 @@
         "cartosat",
         "por piezas",
         "etapas"
+      ]
+    },
+    "simulaciones/sriharikota/chandrayaan-1": {
+      "palabras": [
+        "india",
+        "isro",
+        "chandrayaan-1",
+        "agua en la luna",
+        "m3",
+        "sonda de impacto",
+        "shackleton",
+        "hielo",
+        "2008"
+      ]
+    },
+    "simulaciones/sriharikota/vikram-2": {
+      "palabras": [
+        "india",
+        "isro",
+        "chandrayaan-2",
+        "vikram",
+        "choque",
+        "falla",
+        "accidente",
+        "2019",
+        "somanath"
+      ]
+    },
+    "simulaciones/sriharikota/chandrayaan-3": {
+      "palabras": [
+        "india",
+        "isro",
+        "chandrayaan-3",
+        "vikram",
+        "alunizaje",
+        "alunizar",
+        "minijuego",
+        "juego",
+        "pilotar",
+        "polo sur",
+        "2023"
+      ]
+    },
+    "simulaciones/sriharikota/pragyan": {
+      "palabras": [
+        "india",
+        "isro",
+        "pragyan",
+        "rover",
+        "chandrayaan-3",
+        "azufre",
+        "laser",
+        "salto",
+        "temperatura",
+        "juego",
+        "manejar"
+      ]
+    },
+    "simulaciones/sriharikota/camino-barato": {
+      "palabras": [
+        "india",
+        "isro",
+        "chandrayaan-3",
+        "costo",
+        "barato",
+        "crore",
+        "orbita",
+        "combustible",
+        "viaje a la luna",
+        "interstellar",
+        "perigeo"
+      ]
+    },
+    "simulaciones/sriharikota/mangalyaan": {
+      "palabras": [
+        "india",
+        "isro",
+        "mangalyaan",
+        "mom",
+        "mars orbiter mission",
+        "marte",
+        "india",
+        "2014",
+        "insercion orbital"
+      ]
+    },
+    "simulaciones/sriharikota/aditya": {
+      "palabras": [
+        "india",
+        "isro",
+        "aditya",
+        "aditya-l1",
+        "sol",
+        "l1",
+        "lagrange",
+        "corona",
+        "halo",
+        "llamarada",
+        "ultravioleta"
+      ]
+    },
+    "simulaciones/sriharikota/spadex": {
+      "palabras": [
+        "india",
+        "isro",
+        "spadex",
+        "acoplamiento",
+        "acoplar",
+        "docking",
+        "satelites",
+        "minijuego",
+        "juego",
+        "2025"
+      ]
+    },
+    "simulaciones/sriharikota/nisar": {
+      "palabras": [
+        "india",
+        "isro",
+        "nisar",
+        "radar",
+        "antena",
+        "nasa",
+        "tierra",
+        "ciudad de mexico",
+        "hundimiento",
+        "terremoto",
+        "satelite"
       ]
     },
     "simulaciones/cabo-canaveral": {
@@ -4173,6 +4310,66 @@
       "dato": "El 15 de febrero de 2017 un cohete PSLV de India soltó 104 satélites en un solo vuelo.",
       "ids": [
         "simulaciones/sriharikota/cohetes"
+      ]
+    },
+    {
+      "claves": [
+        "chandrayaan-3",
+        "vikram",
+        "polo sur de la luna"
+      ],
+      "dato": "El 23 de agosto de 2023 la Chandrayaan‑3 de India se posó cerca del polo sur de la Luna: fue el cuarto país en alunizar.",
+      "ids": [
+        "simulaciones/sriharikota/chandrayaan-3",
+        "simulaciones/sriharikota/pragyan",
+        "simulaciones/sriharikota/camino-barato"
+      ]
+    },
+    {
+      "claves": [
+        "chandrayaan-2"
+      ],
+      "dato": "El módulo Vikram de la Chandrayaan‑2 se estrelló en la Luna el 6 de septiembre de 2019; caía a unos 59 metros por segundo en sus últimos datos.",
+      "ids": [
+        "simulaciones/sriharikota/vikram-2"
+      ]
+    },
+    {
+      "claves": [
+        "mangalyaan",
+        "mars orbiter mission"
+      ],
+      "dato": "Mangalyaan entró en la órbita de Marte el 24 de septiembre de 2014; India fue el primer país en lograrlo al primer intento.",
+      "ids": [
+        "simulaciones/sriharikota/mangalyaan"
+      ]
+    },
+    {
+      "claves": [
+        "aditya",
+        "aditya-l1"
+      ],
+      "dato": "Aditya‑L1 vigila el Sol desde un punto a 1,5 millones de kilómetros de la Tierra; llegó el 6 de enero de 2024.",
+      "ids": [
+        "simulaciones/sriharikota/aditya"
+      ]
+    },
+    {
+      "claves": [
+        "spadex"
+      ],
+      "dato": "El 16 de enero de 2025 India acopló dos satélites en órbita: fue el cuarto país en lograrlo.",
+      "ids": [
+        "simulaciones/sriharikota/spadex"
+      ]
+    },
+    {
+      "claves": [
+        "nisar"
+      ],
+      "dato": "NISAR, de la NASA e India, mide casi todo el suelo de la Tierra dos veces cada 12 días con una antena de 12 metros.",
+      "ids": [
+        "simulaciones/sriharikota/nisar"
       ]
     },
     {

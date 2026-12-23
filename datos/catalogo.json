@@ -193,6 +193,30 @@
    ]
   },
   {
+   "id": "simulaciones/sriharikota/aditya",
+   "ruta": "simulaciones/sriharikota/aditya/",
+   "titulo": "Aditya‑L1: mirar el Sol sin parpadear",
+   "resumen": "La nave de India que vigila el Sol desde un punto a un millón y medio de kilómetros de la Tierra. Busca tú el punto de equilibrio, mira su órbita y observa el Sol con sus distintos ojos.",
+   "mundo": "sol",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "aditya",
+    "india",
+    "isro",
+    "aditya-l1",
+    "sol",
+    "l1",
+    "lagrange",
+    "corona",
+    "halo",
+    "llamarada",
+    "ultravioleta"
+   ]
+  },
+  {
    "id": "simulaciones/mercurio",
    "ruta": "simulaciones/mercurio/",
    "titulo": "BepiColombo llega a Mercurio",
@@ -821,6 +845,53 @@
     "cartosat",
     "por piezas",
     "etapas"
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/nisar",
+   "ruta": "simulaciones/sriharikota/nisar/",
+   "titulo": "NISAR: el radar que ve hundirse ciudades",
+   "resumen": "El satélite de la NASA y de India que mide el suelo de toda la Tierra cada 12 días, de noche y con nubes. Mira cómo abrió su antena de 12 metros, cómo barre el planeta y cómo nota que una ciudad se hunde unos centímetros.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "nisar",
+    "india",
+    "isro",
+    "radar",
+    "antena",
+    "nasa",
+    "tierra",
+    "ciudad de mexico",
+    "hundimiento",
+    "terremoto",
+    "satelite"
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/spadex",
+   "ruta": "simulaciones/sriharikota/spadex/",
+   "titulo": "SpaDeX: acopla dos naves",
+   "resumen": "En enero de 2025 India unió dos satélites en el espacio y fue el cuarto país en lograrlo. Hazlo tú: acerca uno al otro a la velocidad de un caracol, sin chocar.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "spadex",
+    "india",
+    "isro",
+    "acoplamiento",
+    "acoplar",
+    "docking",
+    "satelites",
+    "minijuego",
+    "juego",
+    "2025"
    ]
   },
   {
@@ -1600,6 +1671,128 @@
    ]
   },
   {
+   "id": "simulaciones/sriharikota/camino-barato",
+   "ruta": "simulaciones/sriharikota/camino-barato/",
+   "titulo": "El camino barato a la Luna",
+   "resumen": "La Chandrayaan‑3 tardó 40 días en llegar a la Luna; el Apolo 11, tres. Mira su camino real, órbita por órbita, y descubre por qué dar más vueltas permite usar un cohete mucho más pequeño.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "camino",
+    "barato",
+    "india",
+    "isro",
+    "chandrayaan-3",
+    "costo",
+    "crore",
+    "orbita",
+    "combustible",
+    "viaje a la luna",
+    "interstellar",
+    "perigeo"
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/chandrayaan-1",
+   "ruta": "simulaciones/sriharikota/chandrayaan-1/",
+   "titulo": "Chandrayaan‑1: el agua de la Luna",
+   "resumen": "La primera misión de India a la Luna. Mira cómo recorrió la Luna de polo a polo, cómo soltó una sonda que chocó a propósito junto al polo sur y cómo la luz delató que allí hay agua.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "chandrayaan",
+    "1",
+    "india",
+    "isro",
+    "chandrayaan-1",
+    "agua en la luna",
+    "m3",
+    "sonda de impacto",
+    "shackleton",
+    "hielo",
+    "2008"
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/chandrayaan-3",
+   "ruta": "simulaciones/sriharikota/chandrayaan-3/",
+   "titulo": "Aluniza el Vikram · Chandrayaan‑3",
+   "resumen": "Minijuego con física real: estás a 150 metros sobre el polo sur de la Luna con el módulo Vikram de India. Mira el mapa de peligros, encuentra un lugar llano y pósate antes de que se acabe el combustible.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "chandrayaan",
+    "3",
+    "india",
+    "isro",
+    "chandrayaan-3",
+    "vikram",
+    "alunizaje",
+    "alunizar",
+    "minijuego",
+    "juego",
+    "pilotar",
+    "polo sur",
+    "2023"
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/pragyan",
+   "ruta": "simulaciones/sriharikota/pragyan/",
+   "titulo": "Maneja el rover Pragyan",
+   "resumen": "Baja la rampa del módulo Vikram y maneja a Pragyan, el rover de 26 kg que India llevó cerca del polo sur de la Luna. Dispara su láser, mide el calor del suelo y mira el salto del Vikram.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "pragyan",
+    "india",
+    "isro",
+    "rover",
+    "chandrayaan-3",
+    "azufre",
+    "laser",
+    "salto",
+    "temperatura",
+    "juego",
+    "manejar"
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/vikram-2",
+   "ruta": "simulaciones/sriharikota/vikram-2/",
+   "titulo": "Chandrayaan‑2: por qué se estrelló el Vikram",
+   "resumen": "El 6 de septiembre de 2019 el módulo Vikram se estrelló en la Luna. Mira sus últimos segundos junto al vuelo que debía hacer, prueba cuánto daño hace un error pequeño y descubre qué cambió India para la siguiente.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "vikram",
+    "2",
+    "india",
+    "isro",
+    "chandrayaan-2",
+    "choque",
+    "falla",
+    "accidente",
+    "2019",
+    "somanath"
+   ]
+  },
+  {
    "id": "simulaciones/cabo-canaveral/marte",
    "ruta": "simulaciones/cabo-canaveral/marte/",
    "titulo": "Rumbo a Marte",
@@ -1721,6 +1914,27 @@
      "programa",
      "ruta mapa waypoints"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/mangalyaan",
+   "ruta": "simulaciones/sriharikota/mangalyaan/",
+   "titulo": "Mangalyaan: a Marte al primer intento",
+   "resumen": "En 2014 India puso una nave alrededor de Marte al primer intento. Mira cómo tomó impulso en la Tierra, sus 298 días de viaje y los 24 minutos de frenado detrás de Marte.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "mangalyaan",
+    "india",
+    "isro",
+    "mom",
+    "mars orbiter mission",
+    "marte",
+    "2014",
+    "insercion orbital"
    ]
   },
   {
@@ -5495,6 +5709,66 @@
    "dato": "El 15 de febrero de 2017 un cohete PSLV de India soltó 104 satélites en un solo vuelo.",
    "ids": [
     "simulaciones/sriharikota/cohetes"
+   ]
+  },
+  {
+   "claves": [
+    "chandrayaan-3",
+    "vikram",
+    "polo sur de la luna"
+   ],
+   "dato": "El 23 de agosto de 2023 la Chandrayaan‑3 de India se posó cerca del polo sur de la Luna: fue el cuarto país en alunizar.",
+   "ids": [
+    "simulaciones/sriharikota/chandrayaan-3",
+    "simulaciones/sriharikota/pragyan",
+    "simulaciones/sriharikota/camino-barato"
+   ]
+  },
+  {
+   "claves": [
+    "chandrayaan-2"
+   ],
+   "dato": "El módulo Vikram de la Chandrayaan‑2 se estrelló en la Luna el 6 de septiembre de 2019; caía a unos 59 metros por segundo en sus últimos datos.",
+   "ids": [
+    "simulaciones/sriharikota/vikram-2"
+   ]
+  },
+  {
+   "claves": [
+    "mangalyaan",
+    "mars orbiter mission"
+   ],
+   "dato": "Mangalyaan entró en la órbita de Marte el 24 de septiembre de 2014; India fue el primer país en lograrlo al primer intento.",
+   "ids": [
+    "simulaciones/sriharikota/mangalyaan"
+   ]
+  },
+  {
+   "claves": [
+    "aditya",
+    "aditya-l1"
+   ],
+   "dato": "Aditya‑L1 vigila el Sol desde un punto a 1,5 millones de kilómetros de la Tierra; llegó el 6 de enero de 2024.",
+   "ids": [
+    "simulaciones/sriharikota/aditya"
+   ]
+  },
+  {
+   "claves": [
+    "spadex"
+   ],
+   "dato": "El 16 de enero de 2025 India acopló dos satélites en órbita: fue el cuarto país en lograrlo.",
+   "ids": [
+    "simulaciones/sriharikota/spadex"
+   ]
+  },
+  {
+   "claves": [
+    "nisar"
+   ],
+   "dato": "NISAR, de la NASA e India, mide casi todo el suelo de la Tierra dos veces cada 12 días con una antena de 12 metros.",
+   "ids": [
+    "simulaciones/sriharikota/nisar"
    ]
   },
   {

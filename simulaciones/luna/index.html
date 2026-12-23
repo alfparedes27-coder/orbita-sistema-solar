@@ -729,6 +729,7 @@ function openCard(s){
   let h=tab==='how'?I.how:tab==='story'?I.story+(I.src?`<p style="font-size:11.5px;color:var(--faint)">Fuentes: ${I.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--dim)">${n}</a>`).join(' · ')}</p>`:''):`<div class="kv">${I.launch.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}<span>Coordenadas</span><b>${coords}</b></div>
     <button class="go" id="play" style="width:100%;border:0;cursor:pointer">▶ Ver la animación ${I.kind==='hit'?'del impacto':'del alunizaje'}</button>
     ${s.id==='luna17'?`<a class="go" href="lunojod/">🎛 Manejar el Lunojod 1 desde la Tierra, con el retraso de la señal →</a>`:''}
+    ${s.id==='ch3'?`<a class="go" href="../sriharikota/chandrayaan-3/">🕹️ Aluniza el Vikram: pilotas tú →</a><a class="go" href="../sriharikota/pragyan/">🚙 Manejar el rover Pragyan →</a>`:s.id==='vikram2'?`<a class="go" href="../sriharikota/vikram-2/">💥 Por qué se estrelló: sus últimos 72 segundos →</a>`:''}
     ${s.id==='a11'?`<a class="go" href="eagle/">🕹️ Alunizar el Eagle: los últimos dos minutos, pilotas tú →</a><a class="go" href="reentrada/">🔥 Pilotar la reentrada: de la Luna al mar →</a><a class="go" href="paseo/">🚶 Caminar por Tranquility Base en primera persona →</a>`:''}
     ${s.id==='a17'?`<a class="go" href="paseo/?m=a17">🚙 Manejar el rover lunar por el valle Taurus‑Littrow →</a>`:''}
     ${REVS[s.id]?`<a class="go alt" href="apollo/#${s.id}">Ver la misión completa: Saturn V, viaje, ${REVS[s.id]} vueltas y regreso →</a>`:''}

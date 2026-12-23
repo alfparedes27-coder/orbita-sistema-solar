@@ -2420,6 +2420,33 @@ const SIMS = {
     { id:'cohetes-india', path:'simulaciones/sriharikota/cohetes/', title:'Los cohetes de India',
       kind:'Galería 3D · a escala',
       desc:'Siete cohetes uno al lado del otro, del SLV‑3 de 22 m al LVM3. Sepáralos por piezas y mira cómo un PSLV soltó 104 satélites en unos 12 minutos.' },
+    { id:'chandrayaan-1', path:'simulaciones/sriharikota/chandrayaan-1/', title:'Chandrayaan‑1: el agua de la Luna',
+      kind:'Simulación · 2008',
+      desc:'La primera nave de India a la Luna: su mapa de polo a polo, la sonda que chocó a propósito junto al polo sur y cómo la luz delató que allí hay agua.' },
+    { id:'vikram-2', path:'simulaciones/sriharikota/vikram-2/', title:'Por qué se estrelló el Vikram',
+      kind:'Simulación · 6 sep. 2019',
+      desc:'Los últimos 72 segundos de la Chandrayaan‑2 junto al vuelo que debía hacer, cuánto daño hace un error del 1 % y qué cambiaron para la siguiente.' },
+    { id:'chandrayaan-3', path:'simulaciones/sriharikota/chandrayaan-3/', title:'Aluniza el Vikram',
+      kind:'Minijuego · pilotas tú',
+      desc:'A 150 metros sobre el polo sur de la Luna: mira el mapa de peligros, encuentra un lugar llano y pósate antes de quedarte sin combustible.' },
+    { id:'pragyan', path:'simulaciones/sriharikota/pragyan/', title:'Maneja el rover Pragyan',
+      kind:'Simulación · manejas tú',
+      desc:'Baja la rampa, rueda hasta una piedra, dispárale el láser y esquiva un cráter. Además: la temperatura bajo el suelo y el salto del Vikram.' },
+    { id:'camino-barato', path:'simulaciones/sriharikota/camino-barato/', title:'El camino barato a la Luna',
+      kind:'Simulación · 40 días',
+      desc:'El viaje real de la Chandrayaan‑3, órbita por órbita, por qué conviene ir a empujones y cuánto costó.' },
+    { id:'mangalyaan', path:'simulaciones/sriharikota/mangalyaan/', title:'Mangalyaan: a Marte al primer intento',
+      kind:'Simulación · 2013 a 2022',
+      desc:'Cómo tomó impulso en la Tierra, sus 298 días de viaje y los 24 minutos de frenado detrás de Marte.' },
+    { id:'aditya', path:'simulaciones/sriharikota/aditya/', title:'Aditya‑L1: mirar el Sol sin parpadear',
+      kind:'Simulación · desde 2023',
+      desc:'Busca tú el punto donde la Tierra y el Sol se equilibran, mira la órbita alrededor de nada y observa el Sol con cuatro ojos distintos.' },
+    { id:'spadex', path:'simulaciones/sriharikota/spadex/', title:'SpaDeX: acopla dos naves',
+      kind:'Minijuego · 16 ene. 2025',
+      desc:'Une dos satélites a la velocidad de un caracol, sin chocar, y mira cómo lo hizo India.' },
+    { id:'nisar', path:'simulaciones/sriharikota/nisar/', title:'NISAR: el radar que ve hundirse ciudades',
+      kind:'Simulación · NASA e India',
+      desc:'Abre su antena de 12 metros, mira cómo barre la Tierra en 12 días y cómo nota que una ciudad baja unos centímetros.' },
   ],
   china: [
     { id:'wenchang', path:'simulaciones/wenchang/', title:'Puerto espacial de Wenchang',
@@ -2740,6 +2767,8 @@ function pickMoon(id){
   $('sm-list').innerHTML = `<p>Llegó el <b style="color:var(--ink)">${s.date}</b> · ${Math.abs(s.lat).toFixed(2)}° ${s.lat>=0?'N':'S'}, ${Math.abs(s.lon).toFixed(2)}° ${s.lon>=0?'E':'O'}</p>` +
     tile(base, 'Modelo 3D · ficha', 'Cómo funciona e historia', crew ? 'El módulo lunar en 3D, la tripulación, el cohete y lo que encontraron' : s.g==='hit' ? 'La nave en 3D, para qué iba y qué pasó' : 'La sonda en 3D, cómo bajó sola y lo que descubrió') +
     (crew ? tile(SIM_BASE + 'simulaciones/luna/apollo/#' + s.id, 'Simulación · misión completa', 'Del despegue al amerizaje', 'Saturn V desde LC‑39A, viaje de 3 días, ' + {a11:30,a12:45,a14:34,a15:74,a16:64,a17:75}[s.id] + ' vueltas a la Luna y regreso') : '') +
+    (s.id==='ch3' ? tile(SIM_BASE + 'simulaciones/sriharikota/chandrayaan-3/', 'Minijuego · pilotas tú', 'Aluniza el Vikram', 'Busca un lugar llano desde 150 metros de altura y pósate') + tile(SIM_BASE + 'simulaciones/sriharikota/pragyan/', 'Manejas tú', 'El rover Pragyan', 'Baja la rampa, dispara el láser y esquiva un cráter') + tile(SIM_BASE + 'simulaciones/sriharikota/camino-barato/', 'Simulación', 'El camino barato a la Luna', 'Sus 40 días de viaje, órbita por órbita') : '') +
+    (s.id==='vikram2' ? tile(SIM_BASE + 'simulaciones/sriharikota/vikram-2/', 'Simulación', 'Por qué se estrelló el Vikram', 'Los últimos 72 segundos y lo que India cambió después') : '') +
     (s.id==='a11' ? tile(SIM_BASE + 'simulaciones/luna/eagle/', 'Minijuego · pilotas tú', 'Aluniza el Eagle', 'Toma el mando a 125 metros del suelo, como Armstrong, y busca dónde posarte') + tile(SIM_BASE + 'simulaciones/luna/reentrada/', 'Minijuego · pilotas tú', 'La reentrada del Apolo', 'El regreso: de 11 km por segundo a un chapuzón junto al barco') : '') +
     tile(base + '/alunizaje', 'Animación · ×1 a ×50', s.g==='hit' ? 'Animación del impacto' : 'Animación del alunizaje', crew ? 'Los 12 minutos del descenso, desde 15 km de altura hasta el contacto' : s.g==='hit' ? 'La caída, minuto a minuto, hasta el choque' : 'La bajada desde la órbita o el viaje hasta tocar el suelo') +
     `<button class="btn" type="button" id="sm-back">← Volver al mapa de la Luna</button>`;
@@ -3423,7 +3452,7 @@ const IR = OrbitaNav.crear({
   alAbrir: () => { stopSpeak(); },
   acciones: [
     { id:'cielo', t:'Ver el cielo desde la Tierra', corto:'Ver el cielo', d:'Planetas, estrellas y constelaciones desde Ecuador', p:['cielo','noche','constelaciones','estrellas','planetario','horizonte','quito guayaquil cuenca galapagos'], ico:'cielo', atajo:true, ir:() => enterSky() },
-    { id:'sims', t:'Mapa de lanzamientos', d:'Ecuador, Florida, Texas, California, Guayana Francesa, Kazajistán, Rusia, China, Japón e India: toca un lugar', m:'tierra', p:['mapa','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur','kourou','tanegashima','vandenberg','wenchang','sriharikota','india','chandrayaan'], ir:() => openSims() },
+    { id:'sims', t:'Mapa de lanzamientos', d:'Ecuador, Florida, Texas, California, Guayana Francesa, Kazajistán, Rusia, China, Japón e India: toca un lugar', m:'tierra', p:['mapa','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur','kourou','tanegashima','vandenberg','wenchang','sriharikota','india','chandrayaan','mangalyaan','aditya','spadex','nisar'], ir:() => openSims() },
     { id:'marte', t:'Mapa de aterrizajes en Marte', d:'Dónde se posó cada nave', m:'marte', p:['mapa','aterrizaje','amartizaje'], ir:() => openMarsSims() },
     { id:'luna', t:'Mapa de alunizajes', d:'La cara visible con cada lugar de llegada', m:'luna', p:['mapa','alunizaje','aterrizaje'], ir:() => openMoonSims() },
     { id:'hoy', t:'Volver a hoy', d:'Pone el reloj del mapa en este momento', p:['ahora','fecha','reloj','hoy'], ir:() => $('now').click() }
