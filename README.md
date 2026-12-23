@@ -82,6 +82,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   cámara, etiquetas; `serie()` junta un modelo y lo repite, así 24 vehículos se dibujan en unas 40 llamadas) y la ficha de `cometas/comun.css` y `comun.js`.
   Publicado: puestos, mesa giratoria, orden y anillos de las secciones, altura, 24 puestos, pasillos y fechas. Supuesto: anchos, plataformas, puesto de cada nave y
   la maniobra de acostar el Booster 24. La pestaña «Cuando esté llena» es una proyección. Las fechas de la Gigabay (`HITOS`) hay que ponerlas al día.
+  `starbase/reabastecer/` (`#porque`, `#encuentro`, `#trasvase`, `#cuenta`): el trasvase de propelente en órbita, previsto para 2027. `cuentas.js` tiene los tanques, la ecuación del cohete y los
+  viajes con evaporación; la Tierra del fondo es `planeta()` de `starbase/comun/orbita.js` con su propia cámara. Los tiempos, el peso vacío y la evaporación son supuestos.
 - `simulaciones/y-si/`: sección «¿Y si…?» de simulaciones hipotéticas (botón en el mapa principal y tarjeta en la galería). Primera: `y-si/apophis-impacto/`,
   Apophis chocando (no va a pasar) con las fórmulas del Earth Impact Effects Program (Collins et al. 2005): ≈ 1 000 Mt, cráter ≈ 4,6 km, anillos de efectos.
 - `simulaciones/apophis/`: el paso de Apophis del 13 abr 2029. Hipérbola geocéntrica ajustada a dos vectores de JPL Horizons (38 003 km del centro, 10 km
