@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Cuásares: el motor más brillante · Más allá</title>
+<meta name="description" content="Alimenta un agujero negro gigante y enciende un cuásar. Míralo de lado, inclinado o de frente, y descubre por qué tres objetos distintos eran el mismo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../simulaciones/cometas/comun.css">
+<style>:root{--acc:#9fc2ff;--acc-ink:#06142e}</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Cuásares"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Más allá</a>
+  <div class="title panel"><div class="kick">El motor más brillante del universo</div><h1>Cuásares</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="motor">1 · Enciéndelo</button>
+    <button class="chip" data-v="angulo">2 · Míralo de otro lado</button>
+    <button class="chip" data-v="brillo">3 · Cuánto brilla</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script src="../viaje/volver.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { THREE, $, V, num, kv, chico, motor, etiqueta, estrellas, D2R, brillo, plano, dedo, boton, fila, chips, rango, hueco, msg, azar, gauss, mezcla, acota, puntos, pantalla, pagina } from '../comun-mas/base.js';
+const { r:ren, camara, orbita } = motor(), cv = $('cv');
+const P = plano(); P.c.style.pointerEvents = 'none';
+let M = 9, com = 0, inc = 62, giraA = true; const LEd = () => 3.2e4*10**M, Lum = () => com <= 0 ? 0 : Math.min(1.47e12*com, LEd()*1.0), sobra = () => 1.47e12*com > LEd(), pot = () => acota((Math.log10(Math.max(1, Lum())) - 8.5)/5.2);
+/* Disco, rosquilla de polvo y chorros, con el tamaño comprimido (radio logarítmico) */
+const Z = pantalla(`uniform float inc, pot, giro, zo; mat3 rx(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,-s, 0.,s,c); }
+vec3 est(vec3 d){ vec3 o = vec3(0.); vec3 p = d*42., c = floor(p); if (h3(c) > .975){ vec3 f = fract(p) - .5; o += exp(-dot(f, f)*50.)*vec3(.8, .85, 1.); } return o; }
+float ros(vec3 p){ float R = length(p.xz), h = abs(p.y); float d = length(vec2((R - 2.55)/1.05, h/.95)); return smoothstep(1., .62, d); }
+void main(){ vec2 q = (gl_FragCoord.xy - ce)/es*zo; float a = radians(90. - inc); vec3 ro = vec3(0., 0., 11.), rd = normalize(vec3(q*.42, -1.)); mat3 m = rx(-a); ro = m*ro; rd = m*rd; float cg = cos(giro), sg = sin(giro); mat3 ry = mat3(cg,0.,sg, 0.,1.,0., -sg,0.,cg); ro = ry*ro; rd = ry*rd;
+ vec3 col = vec3(0.); float al = 1., s0 = 4.6, ds = .085; float jit = h1(gl_FragCoord.xy + fract(t))*ds; vec3 L = vec3(0.); vec3 o1 = normalize(ro);
+ for (int i = 0; i < 150; i++){ float s = s0 + jit + float(i)*ds; vec3 p = ro + rd*s; float R = length(p.xz), h = abs(p.y);
+  float jr = .1 + .1*h; float jet = exp(-R*R/(jr*jr))*smoothstep(.12, .5, h)*exp(-h*.23)*(.55 + .75*fb(vec3(p.xz*5., p.y*1.7 - t*sign(p.y)*1.6))); float be = .96, dop = pow(1./(1. - be*sign(p.y)*o1.y)*.28, 2.2); col += al*jet*pot*vec3(.5, .68, 1.)*(.12 + dop)*ds*1.7;
+  if (h < .11 && R < 1.5 && R > .1){ float f = exp(-h*h/.0022)*smoothstep(1.5, .5, R)*smoothstep(.1, .16, R); float an = atan(p.z, p.x) - t*1.3/pow(R + .1, 1.5); float te = .5 + fb(vec3(R*9., cos(an)*3., sin(an)*3.)); float dp = 1. + .55*dot(normalize(vec3(-p.z, 0., p.x)), -rd)/sqrt(R*6. + .4)*2.; col += al*f*pot*te*pow(max(dp, .1), 3.)*mix(vec3(.65, .8, 1.), vec3(1., .62, .3), smoothstep(.1, 1.2, R))*ds*20.*pow(.32/(R + .12), 1.1); al *= 1. - .5*f; }
+  float d = ros(p); if (d > .01){ float n = fb(p*2.6 + vec3(t*.02)), de = d*smoothstep(.32, .62, n)*3.4; float cal = pot*exp(-(length(p) - 1.3)*1.5); vec3 c = vec3(.34, .2, .13)*(.12 + .25*n) + vec3(1., .48, .2)*cal*1.5; float w = 1. - exp(-de*ds*2.6); col += al*c*w; al *= 1. - w; }
+  if (al < .02) break; }
+ float r0 = length(q); float fre = smoothstep(14., 0., inc)*pot; col += (vec3(.75, .86, 1.)*(exp(-r0*r0*30.)*4. + .5*exp(-r0*3.)))*fre*2.2; vec3 ce0 = vec3(.72, .84, 1.)*pot*exp(-r0*6.)*smoothstep(72., 45., inc)*1.1; col += ce0; col += al*est(rd)*.8; gl_FragColor = vec4(tono(col*1.25), 1.); }`, { inc:{ value:62 }, pot:{ value:0 }, giro:{ value:0 }, zo:{ value:1.25 } }); ren.setPixelRatio(Math.min(devicePixelRatio, .9)); P.ver(false);
+dedo(cv, { mueve:(x, y) => { if (X.act === 'brillo') return; Z.U.giro.value -= x*.006; inc = acota(inc - y*.35, 0, 90); rI?.pon(inc); }, rueda:k => { Z.U.zo.value = acota(Z.U.zo.value*k, .4, 2.4); } }); let rI = null, pv = 0;
+const lu = L => L >= 1e12 ? num(L/1e12, L < 1e13 ? 1 : 0) + ' billones de soles' : L >= 1e9 ? num(L/1e9, 0) + ' mil millones de soles' : L > 1e6 ? num(L/1e6, 0) + ' millones de soles' : 'apagado'; const pinta = (dt, t) => { pv += (pot() - pv)*Math.min(1, dt*2.5); Z.U.pot.value = pv; Z.U.inc.value = inc; Z.dib(ren, hueco(), t); }; const FU = [['ESO · El cuásar más brillante (J0529−4351)','https://www.eso.org/public/news/eso2402/'],['NASA · Galaxias activas','https://science.nasa.gov/universe/galaxies/types/active-galaxies/'],['Urry y Padovani 1995 · Un solo modelo','https://arxiv.org/abs/astro-ph/9506063']];
+const tipo = () => inc > 70 ? ['Radiogalaxia', 'La rosquilla de polvo tapa el centro. Solo se ven los chorros.'] : inc > 13 ? ['Cuásar', 'Asomas por encima del polvo y ves el disco encendido.'] : ['Blázar', 'El chorro te apunta. Parece miles de veces más brillante y cambia en horas.'];
+const X = pagina(ren, {
+ motor:{ k:'Enciéndelo', h:() => `<h3>Dale de comer</h3><p>Un agujero negro no brilla. Lo que brilla es el gas que cae: gira cada vez más rápido, roza y se calienta hasta alumbrar más que <b>todas las estrellas de su galaxia juntas</b>.</p><p>Sube la comida. Con un sol al año ya tienes un cuásar.</p><p><b>El tope.</b> Si das demasiado, la luz es tan fuerte que empuja al gas hacia afuera y le quita la comida. Se llama límite de Eddington.</p><p>El de nuestra galaxia está casi apagado: hoy no tiene qué comer.</p><div class="note"><b>Calculado:</b> el brillo (una décima parte de la masa que cae se vuelve luz) y el tope. <b>No está a escala:</b> el disco mide como el sistema solar y la rosquilla de polvo, miles de veces más. Dibujado con ruido.</div>`,
+  entra(){ if (com === 0) com = 0; }, ctl:() => [rango(0, 1, .005, com ? (Math.log10(com) + 3)/5.8 : 0, v => { com = v < .01 ? 0 : 10**(v*5.8 - 3); }, 'Comida', v => { const c = v < .01 ? 0 : 10**(v*5.8 - 3); return c ? (c >= 1 ? num(c, c < 10 ? 1 : 0) + ' soles/año' : c > .01 ? num(c, 2) + ' soles/año' : 'migajas') : 'nada'; }), rango(6, 10.6, .05, M, v => { M = v; }, 'Agujero', v => { const m = 10**v; return m >= 1e9 ? num(m/1e9, 1) + ' mil mill.' : num(m/1e6, 0) + ' mill.'; }), fila(boton('Encender', () => { com = 2.5; M = 9; X.mandos(); }), boton('Como la Vía Láctea', () => { com = 0; M = 6.6; X.mandos(); }))],
+  paso:pinta, msg:() => [com <= 0 ? 'Apagado' : sobra() ? 'Al tope: el gas sale empujado' : Lum() > 1e12 ? 'Es un cuásar' : 'Encendido', com <= 0 ? 'Mueve «Comida».' : `Brilla como ${lu(Lum())}${Lum() > 3e10 ? `, unas ${num(Lum()/3e10, Lum() < 3e11 ? 1 : 0)} Vías Lácteas` : ''}.`] },
+ angulo:{ k:'Míralo de otro lado', h:() => `<h3>Tres nombres para lo mismo</h3><p>Durante décadas se catalogaron como cosas distintas. Después se entendió que casi todo depende de <b>desde dónde miramos</b>.</p><ul><li><b>De lado: radiogalaxia.</b> El polvo tapa el centro.</li><li><b>Inclinado: cuásar.</b> Se ve el disco.</li><li><b>De frente: blázar.</b> El chorro viene hacia nosotros casi a la velocidad de la luz, y eso multiplica su brillo.</li></ul><p>Los chorros pueden medir millones de años luz. No todos los cuásares los tienen.</p><div class="note"><b>Calculado:</b> cuánto aumenta el chorro que se acerca y cuánto se apaga el que se aleja. El modelo único explica casi todo, no todo.</div>`,
+  entra(){ if (com < .5) com = 2.5; }, ctl:() => [rI = rango(0, 90, .5, inc, v => { inc = v; }, 'Ángulo', v => num(v, 0) + '°'), fila(boton('Radiogalaxia', () => { inc = 84; rI.pon(84); }), boton('Cuásar', () => { inc = 48; rI.pon(48); }), boton('Blázar', () => { inc = 3; rI.pon(3); }))], paso:pinta, msg:tipo },
+ brillo:{ k:'Cuánto brilla', h:() => `<h3>Cada paso es diez veces más</h3><p><b>3C 273</b> fue el primero que se entendió, en 1963. Está a 2 400 millones de años luz y se ve con un telescopio de aficionado.</p><p><b>J0529−4351</b> es el más luminoso que se conoce: su agujero pesa unos 17 000 millones de soles y se come <b>uno al día</b>. Su luz viajó 12 000 millones de años.</p><p>Había muchos más cuásares cuando el universo era joven. Hoy casi todos se quedaron sin gas, y sus agujeros siguen ahí, a oscuras.</p><div class="note">Brillos publicados, redondeados. El de J0529 lo dio la ESO en 2024.</div>`,
+  entra(){ P.ver(true); }, sale(){ P.ver(false); }, paso(dt, t){ const g = P.empieza(), L = [['El Sol', 0, '#ffe08a'], ['Betelgeuse', 5, '#ff9a5a'], ['Una supernova', 9.7, '#ffd0a0'], ['La Vía Láctea', 10.5, '#cfe0ff'], ['Cuásar 3C 273', 12.6, '#9fc2ff'], ['J0529−4351', 14.7, '#ffffff']], x0 = P.x0 + 16, w = P.lx - 32, h = Math.min(56, (P.ly - 30)/L.length), y0 = P.cy - h*L.length/2; L.forEach(([n, l, c], i) => { const y = y0 + i*h + h*.62, k = acota((t % 9)*1.2 - i*.5); g.fillStyle = 'rgba(150,170,220,.13)'; g.fillRect(x0, y, w, h*.26); g.fillStyle = c; g.fillRect(x0, y, Math.max(3, w*l/15)*k, h*.26); P.brillo(x0 + Math.max(3, w*l/15)*k, y + h*.13, 16, '255,255,255', .7*k); P.txt(n, x0, y - 9, { b:600, t:12.5 }); P.txt(l < 1 ? '1' : l < 6 ? 'cien mil soles' : l < 10 ? '5 mil millones' : l < 11 ? '30 mil millones' : l < 13 ? '4 billones' : '500 billones', x0 + w, y - 9, { a:'right', t:11.5, c:'#aab2c8' }); }); } }
+}, FU);
+</script>
+</body>
+</html>

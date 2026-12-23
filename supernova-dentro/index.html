@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Una supernova por dentro · Más allá</title>
+<meta name="description" content="Un viaje al centro de una estrella gigante en su último día: capas de cebolla, un derrumbe a un cuarto de la velocidad de la luz, el rebote y la explosión, segundo a segundo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../simulaciones/cometas/comun.css">
+<style>:root{--acc:#ffb066;--acc-ink:#2a1200}</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Una supernova por dentro"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Más allá</a>
+  <div class="title panel"><div class="kick">El último segundo de una estrella</div><h1>Una supernova por dentro</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="dentro">1 · Segundo a segundo</button>
+    <button class="chip" data-v="cebolla">2 · Las capas</button>
+    <button class="chip" data-v="energia">3 · A dónde va la energía</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script src="../viaje/volver.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { THREE, $, V, num, kv, chico, motor, etiqueta, estrellas, D2R, brillo, plano, dedo, boton, fila, chips, rango, hueco, msg, azar, gauss, mezcla, acota, puntos, pantalla, pagina } from '../comun-mas/base.js';
+const { r:ren, camara, orbita } = motor(), cv = $('cv');
+const P = plano(); P.c.style.pointerEvents = 'none';
+/* línea del tiempo: s = segundos desde el derrumbe */
+const HI = [[-86400,'El último día','Se quema el silicio y se llena el centro de hierro. El hierro ya no da energía.',3000],[-.3,'El centro no aguanta','Pesa 1,4 soles y mide lo que la Luna. Los electrones ya no lo sostienen.',1700],[-.1,'Cae','Se hunde a un cuarto de la velocidad de la luz: 70 000 km por segundo.',600],[0,'El rebote','La materia llega a ser tan densa como un núcleo de átomo. Se para en seco y rebota.',60],[.02,'La onda se atasca','Sale una onda de choque, pero la materia que sigue cayendo la frena a unos 150 km.',150],[.25,'Los neutrinos empujan','Una pequeña parte de los neutrinos calienta el gas por debajo. Hierve.',200],[.6,'¡Revive!','La onda vuelve a avanzar. La estrella ya está condenada, y afuera nadie lo nota.',2000],[10,'Nace una estrella de neutrones','El centro se enfría soltando neutrinos. Mide unos 20 km de ancho.',1e5],[3600,'La onda sube','Atraviesa el oxígeno, el carbono y el helio. En el camino fabrica átomos nuevos.',3e7],[80000,'Sale a la luz','Un día después la onda llega a la superficie. Ahora sí, alguien la ve.',5e8]]; let id = 0, t0 = 0, auto = true, rS = 3000, rot = 0;
+const Z = pantalla(`uniform float fa, k, lr0, lr1, sh, ce1, hier; vec3 temp(float x){ return vec3(smoothstep(0., .45, x), smoothstep(.2, .8, x)*.95, smoothstep(.55, 1.1, x)); }
+void main(){ vec2 q = (gl_FragCoord.xy - ce)/es*1.12; float R = length(q), a = atan(q.y, q.x); if (R > 1.25){ gl_FragColor = vec4(.01, .012, .025, 1.); return; } float l = mix(lr0, lr1, clamp(R, 0., 1.25)); vec3 dir = vec3(q/max(R, .001), 0.); float n = fb(vec3(q*3.4, t*.18)), n2 = fb(vec3(dir.xy*3., l*2.2 - t*fa*1.3)); vec3 c;
+ float lay = l + (n - .5)*.14; float he = smoothstep(3.18, 3.12, lay); c = mix(vec3(.75, .2, .12), vec3(.95, .42, .14), smoothstep(8.2, 6.5, lay)); c = mix(c, vec3(.98, .68, .2), smoothstep(5.6, 5.45, lay)); c = mix(c, vec3(.55, .85, .5), smoothstep(4.75, 4.6, lay)); c = mix(c, vec3(.35, .7, .95), smoothstep(4.2, 4.1, lay)); c = mix(c, vec3(.75, .6, 1.), smoothstep(3.62, 3.52, lay)); c = mix(c, vec3(.62, .66, .74), he*hier); c *= .3 + .62*n2 + .25*n;
+ if (fa > .5) c *= .72 + .5*smoothstep(.45, .7, fb(vec3(dir.xy*6., l*5. + t*2.6)));
+ float inS = smoothstep(sh + .012, sh - .03, l + (n - .5)*.10*step(1.5, hier + 2.)); float bo = fb(vec3(q*6., t*.9)); vec3 ho = temp(-.25 + 1.55*bo + .3*smoothstep(sh, sh - 1.2, l)); c = mix(c, ho*(.35 + .7*bo), inS*step(.5, k)); float fr = exp(-pow((l - sh)*26., 2.)); c += vec3(1., .85, .6)*fr*1.6*step(.5, k);
+ float cn = smoothstep(ce1 + .05, ce1 - .02, l); c = mix(c, vec3(.75, .88, 1.)*(1.1 + .5*no(vec3(q*18., t))), cn*step(.5, k)); c *= smoothstep(1.22, 1.1, R); gl_FragColor = vec4(tono(c*1.05), 1.); }`, { fa:{ value:0 }, k:{ value:0 }, lr0:{ value:2.4 }, lr1:{ value:9 }, sh:{ value:0 }, ce1:{ value:1.3 }, hier:{ value:1 } }); ren.setPixelRatio(Math.min(devicePixelRatio, 1.2));
+const VI = [[2.2, 9.05, 0, 0, 0],[2.4, 3.7, 1, 0, 0],[1.6, 3.7, 1, 0, 0],[.9, 3, 1, 1, 1.5],[.9, 2.9, 1, 1, 2.18],[.9, 2.9, 1, 1, 2.3],[1, 4.2, 1, 1, 3.6],[1, 5.8, 0, 1, 5.3],[1, 8.8, 0, 1, 7.7],[1, 9.05, 0, 1, 8.95]], cur = [...VI[0]]; const neu = Array.from({ length:160 }, (_, i) => [i*2.39996, Math.random()]);
+const va = (i, m) => { id = i; t0 = 0; X.texto(); if (!m) X.mandos(); };
+const CA = [['Hidrógeno','7 millones de años','#cf4a2a',9.0],['Helio','700 000 años','#f29a35',5.5],['Carbono','600 años','#8fd483',4.7],['Neón y oxígeno','menos de 2 años','#5fb6ec',4.15],['Silicio','1 día','#c09cff',3.57],['Hierro','se acabó','#9aa3b5',3.15]]; let cap = 5; const FU = [['Burrows y Vartanyan 2021 (Nature) · Cómo explotan','https://doi.org/10.1038/s41586-020-03059-w'],['NASA · Supernovas','https://imagine.gsfc.nasa.gov/science/objects/supernovae1.html'],['Woosley y Janka 2005 · Física del colapso','https://arxiv.org/abs/astro-ph/0601261']];
+const km = l => { const v = 10**l; return v < 1e3 ? num(v, 0) + ' km' : v < 1e6 ? num(Math.round(v/100)/10, v < 1e4 ? 1 : 0) + ' mil km' : num(v/1e6, v < 1e7 ? 1 : 0) + ' millones de km'; };
+const X = pagina(ren, {
+ dentro:{ k:'Segundo a segundo', h:() => `<h3>${HI[id][1]}</h3><p>${HI[id][2]}</p><div class="lista">${HI.map((q, i) => `<button data-i="${i}" aria-pressed="${i === id}"><b>${q[0] <= -3600 ? 'Un día antes' : q[0] < 0 ? `−${num(-q[0], 1)} s` : q[0] === 0 ? 'Cero' : q[0] < 60 ? `+${num(q[0], q[0] < .1 ? 2 : q[0] < 1 ? 2 : 0)} s` : q[0] < 7200 ? '+1 hora' : '+1 día'}</b> · ${q[1]}</button>`).join('')}</div><p>Durante todo esto la estrella se ve igual desde afuera. El derrumbe dura <b>menos de un segundo</b>; la superficie se entera un día después.</p><div class="note"><b>Real:</b> los tiempos, tamaños y velocidades, para una estrella de unas 20 veces la masa del Sol. <b>Dibujado:</b> las capas y el hervor. El radio está comprimido: cada tramo es diez veces más grande que el anterior. Cómo revive la onda se entiende gracias a simulaciones recientes, y todavía se afina.</div>`,
+  trasTexto(){ $('body').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { auto = false; va(+b.dataset.i); }); }, entra(){ P.ver(true); }, ctl:() => [rango(0, HI.length - 1, 1, id, v => { auto = false; va(v, true); }, 'Momento', v => { const s = HI[v][0]; return s < -3600 ? '−1 día' : Math.abs(s) < 60 ? (s > 0 ? '+' : s < 0 ? '−' : '') + num(Math.abs(s), Math.abs(s) < 1 && s ? 2 : 0) + ' s' : s < 7200 ? '+1 hora' : '+1 día'; }), fila(boton(auto ? '❚❚ Pausa' : '▶ Ver la película', () => { auto = !auto; if (auto && id === HI.length - 1) va(0); X.mandos(); }), boton('Siguiente →', () => { auto = false; va((id + 1) % HI.length); }))],
+  paso(dt, t){ t0 += dt; if (auto && t0 > 6.5){ if (id < HI.length - 1) va(id + 1); else { auto = false; X.mandos(); } } const e = 1 - Math.exp(-dt*2.2); VI[id].forEach((v, i) => { if (i === 3 || i === 2) cur[i] = v; else cur[i] += (v - cur[i])*e; }); Z.U.lr0.value = cur[0]; Z.U.lr1.value = cur[1]; Z.U.fa.value = cur[2]; Z.U.k.value = cur[3]; Z.U.sh.value = cur[4] + (id === 4 || id === 5 ? .03*Math.sin(t*5) : 0); Z.U.ce1.value = id >= 7 ? 1.15 : 1.55; Z.U.hier.value = 1; const hu = hueco(); Z.dib(ren, hu, t); const g = P.empieza(), R = Math.min(P.lx, P.ly)/2/1.12; for (let l = Math.ceil(cur[0]); l <= cur[1]; l++){ const r = R*(l - cur[0])/(cur[1] - cur[0]); g.strokeStyle = 'rgba(255,255,255,.22)'; g.setLineDash([3, 5]); g.beginPath(); g.arc(P.cx, P.cy, r, 0, 7); g.stroke(); g.setLineDash([]); if (r > 16) P.txt(km(l), P.cx + r*.71, P.cy - r*.71, { t:10.5, c:'#e6e8f2' }); } if (id >= 3 && id <= 7){ g.fillStyle = 'rgba(160,240,255,.8)'; for (const [a, f] of neu){ const r = ((f + t*.9) % 1)*Math.max(P.lx, P.ly)*.75; g.fillRect(P.cx + Math.cos(a)*r, P.cy + Math.sin(a)*r, 2, 2); } } },
+  msg:() => [HI[id][1], HI[id][2]] },
+ cebolla:{ k:'Las capas', h:() => `<h3>Una cebolla con prisa</h3><p>Cuando se acaba un combustible, el centro se aprieta, se calienta y empieza a quemar las cenizas del anterior. Cada vez dura menos.</p><div class="lista">${CA.map((c, i) => `<button data-c="${i}" aria-pressed="${i === cap}"><b>${c[0]}</b> · ${c[1]}</button>`).join('')}</div><p>El <b>hierro</b> es el final: juntarlo no da energía, la gasta. En cuanto el centro es de hierro, la estrella se queda sin defensa.</p><p>El calcio, el oxígeno y el silicio que hay en la Tierra salieron de capas como estas.</p><div class="note">Duraciones para una estrella de unas 25 veces la masa del Sol. El grosor de las capas está comprimido.</div>`,
+  trasTexto(){ $('body').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cap = +b.dataset.c; X.texto(); }); }, entra(){ P.ver(true); }, paso(dt, t){ const g = P.empieza(), R = Math.min(P.lx, P.ly)*.46; CA.forEach((c, i) => { const r = R*(1 - i*.155), on = i === cap; g.fillStyle = c[2]; g.globalAlpha = on ? 1 : .5; g.beginPath(); for (let a = 0; a <= 6.3; a += .06){ const q = r*(1 + .012*Math.sin(a*9 + t*(1 + i*.6) + i)); g.lineTo(P.cx + Math.cos(a)*q, P.cy + Math.sin(a)*q); } g.fill(); g.globalAlpha = 1; if (on){ g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } P.txt(c[0], P.cx, P.cy - r + R*.075, { a:'center', t:Math.max(10, R*.055), b:on ? 700 : 500 }); }); }, msg:() => [CA[cap][0], CA[cap][1][0].toUpperCase() + CA[cap][1].slice(1) + '.'] },
+ energia:{ k:'A dónde va la energía', h:() => `<h3>La luz es casi nada</h3><p>El derrumbe suelta en diez segundos <b>más de cien veces</b> la energía que el Sol dará en toda su vida.</p><ul><li><b>99 %</b> se va en neutrinos.</li><li><b>1 %</b> empuja el gas hacia afuera.</li><li><b>0,01 %</b> se vuelve luz. Y con ese poquito brilla más que una galaxia entera.</li></ul><p>En 1987 lo comprobamos: de la supernova de la Gran Nube de Magallanes se atraparon 25 neutrinos, horas antes de que se viera la luz.</p><div class="note">Cifras redondeadas para el colapso de una estrella gigante. Las supernovas de enanas blancas funcionan de otra manera.</div>`,
+  entra(){ P.ver(true); }, paso(dt, t){ const g = P.empieza(), n = 100, col = 10, L = Math.min(P.lx/11, P.ly/12.5), x0 = P.cx - L*5, y0 = P.cy - L*5.6; for (let i = 0; i < n; i++){ const x = x0 + (i % col)*L, y = y0 + Math.floor(i/col)*L; g.fillStyle = i === 99 ? '#ff9a4d' : `rgba(130,225,255,${.35 + .3*Math.sin(t*2 + i*1.7)**2})`; g.fillRect(x + 1.5, y + 1.5, L - 3, L - 3); if (i === 99){ g.fillStyle = '#fff'; g.fillRect(x + L - 5, y + L - 5, 3, 3); } } P.txt('■ neutrinos', x0, y0 + L*10 + 16, { c:'#8fe4ff', b:600 }); P.txt('■ gas que sale volando', x0, y0 + L*10 + 34, { c:'#ff9a4d', b:600 }); P.txt('· luz (el puntito blanco)', x0, y0 + L*10 + 52, { b:600 }); }, msg:() => ['Cien cuadros de energía', 'Noventa y nueve no se ven.'] }
+}, FU);
+</script>
+</body>
+</html>

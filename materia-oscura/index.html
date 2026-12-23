@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Quita la materia oscura · Más allá</title>
+<meta name="description" content="Una galaxia gira demasiado rápido para lo que pesan sus estrellas. Quita la materia oscura y mira cómo se deshace; después ajusta tú la curva que midió Vera Rubin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../simulaciones/cometas/comun.css">
+<style>:root{--acc:#c9a2ff;--acc-ink:#1c0a33}</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Quita la materia oscura"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Más allá</a>
+  <div class="title panel"><div class="kick">Lo que no se ve y sostiene todo</div><h1>Quita la materia oscura</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="galaxia">1 · Quítala</button>
+    <button class="chip" data-v="curva">2 · La curva de Vera Rubin</button>
+    <button class="chip" data-v="que">3 · Qué puede ser</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script src="../viaje/volver.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { THREE, $, V, num, kv, chico, motor, etiqueta, estrellas, D2R, brillo, plano, dedo, boton, fila, chips, rango, hueco, msg, azar, gauss, mezcla, acota, puntos, pantalla, pagina } from '../comun-mas/base.js';
+const { r:ren, camara, orbita } = motor(), cv = $('cv');
+const P = plano(); P.c.style.pointerEvents = 'none';
+const v2b = r => 43000*r/((r + .5)**2), v2d = r => { const x = r/3.0; return 120000*(1 - Math.exp(-x)*(1 + x))/x; }, v2h = r => 32500*(1 - (4/r)*Math.atan(r/4)); const V2 = (r, k) => v2b(r) + v2d(r) + k*v2h(r), med = r => 229 - 1.7*(r - 8.12);
+const S = new THREE.Scene(), C = camara(45, .1, 900), O = orbita(C, 8, 220); S.add(estrellas(1300, 400)); C.position.set(0, innerWidth < innerHeight ? 62 : 42, innerWidth < innerHeight ? 40 : 30); const N = innerWidth < 900 ? 10000 : 18000, Q = puntos(N, { min:1.1, max:40 }), vel = new Float32Array(N*2); S.add(Q.o); const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:brillo(), color:0x7a4fd0, transparent:true, opacity:.4, blending:THREE.AdditiveBlending, depthWrite:false })); halo.scale.setScalar(120); S.add(halo); let k = 1, kv0 = 1, T = 0, anda = true, fuera = 0;
+function arma(){ const r0 = azar(7); T = 0; kv0 = k = 1; for (let i = 0; i < N; i++){ const bul = r0() < .14; let r = bul ? .3 + 2.2*r0()*r0() : -3.6*Math.log(1 - r0()*.997); r = Math.max(.35, r); const a = r0()*6.283, br = Math.cos(2*(a - 3.4*Math.log(r + .6))), c = .5 + .5*br, y = (r0() - .5)*(bul ? r*1.1 : .35), s = br > .3 && !bul; Q.pon(i, r*Math.cos(a), y, r*Math.sin(a), bul ? [1, .8, .5] : s ? [.62, .78, 1.1] : [.75*c + .25, .62*c + .22, .55*c + .2], s ? .28 : .22); const v = Math.sqrt(V2(r, 1)); vel[i*2] = -Math.sin(a)*v; vel[i*2+1] = Math.cos(a)*v; } Q.sube(true); }
+arma(); function paso(dt){ const h = dt*.0135, n = 2; T += dt*13.2; kv0 += (k - kv0)*Math.min(1, dt*1.5); fuera = 0; for (let i = 0; i < N; i++){ let x = Q.p[i*3], z = Q.p[i*3+2], u = vel[i*2], w = vel[i*2+1]; for (let m = 0; m < n; m++){ const r = Math.sqrt(x*x + z*z) + .05, a = V2(r, kv0)/(r*r); u -= a*x*h/n; w -= a*z*h/n; x += u*h/n; z += w*h/n; } Q.p[i*3] = x; Q.p[i*3+2] = z; vel[i*2] = u; vel[i*2+1] = w; if (x*x + z*z > 625) fuera++; } Q.sube(); }
+let kc = 0, de = 0; const err = () => { let s = 0, n = 0; for (let r = 6; r <= 25; r++){ s += Math.abs(Math.sqrt(V2(r, kc)) - med(r)); n++; } return s/n; }; const FU = [['Rubin y Ford 1970 · El giro de Andrómeda','https://doi.org/10.1086/150317'],['Eilers et al. 2019 · La curva de la Vía Láctea','https://arxiv.org/abs/1810.09466'],['NASA · Materia oscura','https://science.nasa.gov/dark-matter/']];
+const X = pagina(ren, {
+ galaxia:{ k:'Quítala', h:() => `<h3>El pegamento invisible</h3><p>Las estrellas de afuera giran a más de 200 km por segundo. Con la gravedad de lo que se ve, deberían <b>salir disparadas</b>.</p><p>Algo que no brilla las sostiene. Lo llamamos <b>materia oscura</b>: pesa unas cinco veces más que toda la materia normal del universo.</p><p>Baja el control y mira. Lo de adentro casi no lo nota; lo de afuera se va.</p><div class="note"><b>Calculado:</b> ${num(N)} estrellas en la gravedad de una galaxia como la nuestra, con y sin su halo. <b>Dibujado:</b> la nube violeta; la de verdad no se ve. Quitarla es imposible, claro.</div>`,
+  entra(){ O.enabled = true; P.ver(false); }, sale(){ O.enabled = false; }, ctl:() => [rango(0, 2, .01, k, v => { k = v; }, 'Materia oscura', v => num(v*100, 0) + ' %'), fila(boton('Quitarla de golpe', () => { k = 0; X.mandos(); }), boton('↺ Galaxia nueva', () => { arma(); X.mandos(); }), boton(anda ? '❚❚ Pausa' : '▶ Seguir', b => { anda = !anda; b.innerHTML = anda ? '❚❚ Pausa' : '▶ Seguir'; }))],
+  paso(dt){ if (anda) paso(Math.min(dt, .04)); halo.material.opacity = .42*Math.min(1.4, kv0); O.update(); ren.render(S, C); }, msg:() => [k < .15 ? 'Se deshace' : k < .7 ? 'Se afloja' : k > 1.3 ? 'Se aprieta' : 'Gira tranquila', `${num(fuera/N*100, 0)} % de las estrellas a más de 80 mil años luz del centro. Pasaron ${num(Math.round(T/10)*10)} millones de años.`] },
+ curva:{ k:'La curva de Vera Rubin', h:() => `<h3>La línea que no baja</h3><p>En el sistema solar, mientras más lejos, más lento: Neptuno va a 5 km/s y la Tierra a 30. En una galaxia debería pasar igual.</p><p>En 1970, <b>Vera Rubin</b> y Kent Ford midieron Andrómeda. La velocidad <b>no bajaba</b>. Midieron más galaxias y todas hacían lo mismo.</p><p><b>Tu reto:</b> pon materia oscura hasta que la línea blanca pase por los puntos.</p><div class="note"><b>Real:</b> los puntos siguen la curva medida con Gaia para la Vía Láctea (229 km/s cerca del Sol, bajando muy despacio). <b>Aproximado:</b> cuánto pesan el bulbo y el disco.</div>`,
+  entra(){ P.ver(true); }, sale(){ P.ver(false); }, ctl:() => [rango(0, 2, .01, kc, v => { kc = v; }, 'Materia oscura', v => num(v*100, 0) + ' %')], paso(){ const g = P.empieza(), x0 = P.x0 + 44, x1 = P.x1 - 16, y0 = P.y0 + 20, y1 = P.y1 - 38, Xx = r => x0 + (x1 - x0)*r/27, Yy = v => y1 - (y1 - y0)*v/330; for (const v of [100, 200, 300]){ g.strokeStyle = 'rgba(160,175,215,.16)'; g.beginPath(); g.moveTo(x0, Yy(v)); g.lineTo(x1, Yy(v)); g.stroke(); P.txt(v, x0 - 6, Yy(v), { a:'right', t:11, c:'#9a9fb3' }); } P.txt('km/s', x0 + 4, y0 - 6, { t:11, c:'#9a9fb3' }); P.txt('distancia al centro →', x1, y1 + 15, { a:'right', t:11, c:'#9a9fb3' }); P.txt('Sol', Xx(8.12), y1 + 15, { a:'center', t:11, c:'#ffd86a' }); const li = (f, c, w, d) => { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(d || []); g.beginPath(); for (let r = .3; r <= 26.5; r += .25) g[r === .3 ? 'moveTo' : 'lineTo'](Xx(r), Yy(f(r))); g.stroke(); g.setLineDash([]); }; li(r => Math.sqrt(v2b(r) + v2d(r)), '#7fb4ff', 1.8, [5, 5]); li(r => Math.sqrt(kc*v2h(r)), '#c9a2ff', 1.8, [5, 5]); const ok = err() < 7; li(r => Math.sqrt(V2(r, kc)), ok ? '#7dffa8' : '#fff', 3); for (let r = 5; r <= 25; r += 1.25){ g.fillStyle = '#ffd86a'; g.beginPath(); g.arc(Xx(r), Yy(med(r) + 4*Math.sin(r*9)), 3.6, 0, 7); g.fill(); } P.txt('lo que se ve', Xx(21), Yy(Math.sqrt(v2b(21) + v2d(21))) + 14, { c:'#7fb4ff', t:11.5 }); if (kc > .15) P.txt('materia oscura', Xx(3), Yy(Math.sqrt(kc*v2h(3))) + 18, { c:'#c9a2ff', t:11.5 }); }, msg:() => err() < 7 ? ['¡Encaja!', 'Sin materia oscura no hay manera de llegar.'] : ['Ajusta la materia oscura', kc < 1 ? 'La línea queda por debajo.' : 'Te pasaste: la línea queda por encima.'] },
+ que:{ k:'Qué puede ser', h:() => `<h3>Nadie lo sabe</h3><p>Sabemos <b>dónde está</b> por cómo mueve las cosas y dobla la luz. No sabemos <b>de qué está hecha</b>.</p><ul><li><b>Partículas nuevas.</b> Pesadas y tímidas, o muy ligeras como los «axiones». Se buscan en laboratorios bajo tierra. Hasta ahora, nada confirmado.</li><li><b>Agujeros negros muy antiguos.</b> Explicarían solo una parte, si es que existen.</li><li><b>Que la gravedad funcione distinto.</b> Sirve para muchas galaxias, pero le cuesta explicar los cúmulos.</li></ul><p><b>La prueba del Cúmulo Bala.</b> Dos cúmulos se atravesaron. El gas chocó y se quedó en el medio; la gravedad siguió de largo con las galaxias. Es lo que haría algo que no choca con nada.</p><p>Aquí lo ves: rosa es el gas, azul donde está la gravedad.</p><div class="note">Dibujo a partir de las imágenes del Cúmulo Bala (Clowe et al. 2006).</div>`,
+  entra(){ P.ver(true); }, sale(){ P.ver(false); }, paso(dt, t){ const g = P.empieza(), f = (t*.09) % 1, d = (f - .32)*2.1, R = Math.min(P.lx, P.ly)*.24, sep = Math.sign(d)*Math.min(1.25, Math.abs(d))*R*1.5, gs = d < 0 ? sep : sep*.42; g.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]){ const m = s < 0 ? 1.25 : .85; P.brillo(P.cx + s*sep, P.cy, R*1.5*m, '70,110,255', .75); P.brillo(P.cx + s*gs, P.cy, R*1.15*m, '255,80,150', .8); const r = azar(s + 9); for (let i = 0; i < 26*m; i++){ const a = r()*6.28, q = R*.8*m*Math.sqrt(r()); P.brillo(P.cx + s*sep + Math.cos(a)*q, P.cy + Math.sin(a)*q, 7, '255,235,200', .9); } } g.globalCompositeOperation = 'source-over'; de = d; }, msg:() => de < 0 ? ['Dos cúmulos se acercan', 'El gas y la materia oscura van juntos.'] : ['Ya se atravesaron', 'El gas quedó atrás. La gravedad siguió con las galaxias.'] }
+}, FU); 
+</script>
+</body>
+</html>

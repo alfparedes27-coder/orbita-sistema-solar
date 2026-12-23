@@ -31,6 +31,12 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `lentes/`: masas calculadas con el radio de Einstein y las distancias publicadas; las galaxias son dibujos deformados por la lente.
 - `medir-universo/`: paralajes y magnitudes publicadas; constante de Hubble de la Red de Distancias Locales (A&A 708, A166, 2026).
 - `atomos/`: orígenes aproximados según Johnson 2019 (Science) y Kobayashi et al. 2020 (arXiv 2008.04660).
+- `caer/`: rayos de luz integrados con la métrica de Schwarzschild (coordenadas de Painlevé‑Gullstrand); disco y cielo dibujados.
+- `foto-agujero/`: coordenadas de los observatorios del EHT; reconstrucción propia por mínimos cuadrados con positividad, sin ruido. Tierra: Solar System Scope (CC BY 4.0).
+- `betelgeuse/`: distancia y brillo estimados (Sky & Telescope, Joyce et al. 2020); cielo con Astronomy Engine. Actualizar si explota.
+- `galaxias-comidas/`: potencial de la Vía Láctea simplificado (220 km/s); entradas ilustrativas.
+- `cumulo-globular/`: perfil de densidad de Omega Centauri con muestra al azar; Häberle et al. 2024.
+- `pleyades/`: posiciones y magnitudes de catálogo; profundidad individual ilustrativa; Orlove et al. 2000.
 - `agujeros-negros/`: Gaia Collaboration, Mazeh et al. 2026 (arXiv 2612.04279) y las fuentes citadas en la página; mapa de Ecuador de Natural Earth (dominio público).
 - Estrellas y constelaciones: [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD), catálogo Hipparcos.
 - Gráficos 3D: [three.js](https://threejs.org) (MIT).
@@ -218,7 +224,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `tools/hornear_osm.py`: descarga los edificios de OpenStreetMap y los guarda en `edificios-osm.bin` (formato compacto OSB2);
   un flujo de GitHub Actions lo ejecuta una vez al mes.
 - `datos/incrustado.js`: copia de datos y texturas para abrir `index.html` con doble clic (sin servidor). En la web no se descarga. Se rehace con `python tools/generar-incrustado.py`.
-- `comun-mas/`: piezas compartidas por seis páginas del «Más allá» (`supernovas/`, `t-coronae/`, `ondas-gravitacionales/`, `lentes/`, `medir-universo/`, `atomos/`): `plano.js` (lienzo 2D, deslizadores y botones) y `noche.js` (el cielo real de cualquier fecha y lugar).
+- `comun-mas/`: piezas compartidas por seis páginas del «Más allá» (`supernovas/`, `t-coronae/`, `ondas-gravitacionales/`, `lentes/`, `medir-universo/`, `atomos/`): `plano.js` (lienzo 2D, deslizadores y botones), `base.js` (pestañas, ficha, puntos y sombreadores a pantalla completa para las 23 páginas de dic 2026) y `noche.js` (el cielo real de cualquier fecha y lugar).
 
 ## Uso sin internet
 

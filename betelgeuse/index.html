@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El día que Betelgeuse explote · Más allá</title>
+<meta name="description" content="Betelgeuse va a explotar. Mira cómo se vería desde Guayaquil: más que la media luna, visible de día durante más de un año, y después un hueco en Orión.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../simulaciones/cometas/comun.css">
+<style>:root{--acc:#ff9466;--acc-ink:#2a0b00}</style>
+</head>
+<body>
+<canvas id="cv" aria-label="El día que Betelgeuse explote"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Más allá</a>
+  <div class="title panel"><div class="kick">Orión sin su hombro</div><h1>El día que Betelgeuse explote</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="cielo">1 · Desde Guayaquil</button>
+    <button class="chip" data-v="aviso">2 · El aviso</button>
+    <button class="chip" data-v="cuando">3 · ¿Cuándo?</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="../viaje/volver.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { THREE, $, V, num, kv, chico, motor, etiqueta, estrellas, D2R, brillo, plano, dedo, boton, fila, chips, rango, hueco, msg, azar, gauss, mezcla, acota, puntos, pantalla, pagina } from '../comun-mas/base.js';
+const { r:ren, camara, orbita } = motor(), cv = $('cv');
+const P = plano(); P.c.style.pointerEvents = 'none';
+import { noche, mirador } from '../comun-mas/noche.js';
+const N = await noche('../'), C = camara(62, 1, 3000), M = mirador(C), RA = 88.793, DE = 7.407; N.silueta(a => { const s = a/D2R; let h = .7 + .3*Math.sin(a*5); for (const [c, w, t] of [[40,1.6,5],[43,1.2,3.8],[66,1.1,4.6],[70,1.6,3.4],[88,2,3.4],[95,2,2.6],[112,1.3,4.4],[300,2,3],[318,1.4,4.6]]) if (Math.abs(s - c) < w) h = Math.max(h, t); return h; }); const est = () => 0;
+let dia = -1, hora = 21.5, corre = false, rd, rh; const mag = d => d < 0 ? .5 : d < 10 ? mezcla(-4.5, -10.4, Math.sqrt(d/10)) : d < 110 ? -10.4 + .3*(d - 10)/100 : d < 135 ? mezcla(-10.1, -8, (d - 110)/25) : -8 + (d - 135)*.0098, dd = v => v < 0 ? -1 : 2200*v**3, fD = d => d < 0 ? 'hoy' : d < 60 ? 'día ' + num(d, 0) : d < 700 ? num(d/30.4, 0) + ' meses' : num(d/365.25, 1) + ' años', comp = m => m < -9.6 ? 'Brilla como media luna, junta en un solo punto. Hace sombras.' : m < -7 ? 'Mucho más que Venus. Se ve de día.' : m < -4 ? 'Se ve de día si sabes dónde mirar.' : m < 0 ? 'Como las estrellas más brillantes.' : m < 6 ? 'Una estrella cualquiera.' : 'Ya no se ve. A Orión le falta un hombro.';
+const T0 = new THREE.Sprite(new THREE.SpriteMaterial({ map:brillo(), color:0x01030a, transparent:true, depthTest:false, depthWrite:false })); T0.renderOrder = 2; T0.scale.setScalar(26); N.G.add(T0); { const v = V(Math.cos(DE*D2R)*Math.cos(RA*D2R), Math.cos(DE*D2R)*Math.sin(RA*D2R), Math.sin(DE*D2R)); T0.position.copy(v).multiplyScalar(850); }
+const tapa = m => { T0.visible = m >= 5 && N.solAlt < -6; }, busca = () => { const a = N.altaz(RA, DE); M.va(a.az, a.alt, 52); };
+const base = Date.UTC(2026, 11, 23, 5); const ms = () => base + (dia < 0 ? 0 : Math.round(Math.round(dia/365.25)*365.2422)*864e5) + hora*36e5; const FU = [['Sky & Telescope · ¿Cuándo explotará?','https://skyandtelescope.org/astronomy-news/how-soon-will-betelgeuse-blow/'],['SNEWS · La alerta temprana','https://snews2.org/'],['Joyce et al. 2020 · Tamaño y distancia','https://arxiv.org/abs/2006.09837']]; dedo(cv, { mueve:(x, y) => { if (X.act === 'cielo') M.gira(x, y); }, rueda:k => { if (X.act === 'cielo') M.rueda(k); } });
+let dis = 550; let tA = 0;
+const X = pagina(ren, {
+ cielo:{ k:'Desde Guayaquil', h:() => `<h3>El hombro de Orión</h3><p>Betelgeuse es la estrella rojiza de Orión. Ya gastó casi todo su combustible y un día su centro se va a hundir.</p><p>Cuando pase, en unos días brillará <b>como media luna</b>, pero en un punto. Dará sombra de noche y se verá <b>de día durante más de un año</b>.</p><p>Después se irá apagando. En unos cuatro años ya no se verá, y Orión se quedará para siempre sin ese hombro.</p><p>Mueve la hora hasta el mediodía y búscala.</p><p>No es peligrosa para nosotros: está demasiado lejos.</p><div class="note"><b>Real:</b> el cielo de Guayaquil a finales de diciembre. <b>Estimado:</b> el brillo, según supernovas parecidas; puede fallar por una o dos magnitudes. Cada año se muestra la misma época.</div>`,
+  entra(){ const a = N.altaz(RA, DE); M.s.az = 85; M.s.alt = 35; setTimeout(busca, 60); }, sale(){ N.ocultaEtq(); }, ctl:() => [rd = rango(-.02, 1, .001, dia < 0 ? -.02 : Math.cbrt(dia/2200), v => { dia = dd(v); }, 'Después', v => fD(dd(v))), rh = rango(6, 30, .05, hora, v => { hora = v; }, 'Hora', v => { const q = v % 24; return `${Math.floor(q)}:${String(Math.floor(q % 1*60)).padStart(2, '0')}`; }), fila(boton('💥 Que explote', () => { dia = 0; corre = true; hora = 21.5; rh.pon(21.5); busca(); }), boton('De día', () => { hora = 6.5; if (dia < 5) dia = 20; rd.pon(Math.cbrt(dia/2200)); rh.pon(6.5); setTimeout(busca, 50); }), boton('Buscarla', busca), boton('Orión sin hombro', () => { corre = false; dia = 2100; hora = 21.5; rh.pon(21.5); rd.pon(Math.cbrt(2100/2200)); setTimeout(busca, 50); }))],
+  paso(dt){ if (corre){ dia += dt*(1.2 + dia*.22); if (dia > 2150) corre = false; rd.pon(Math.cbrt(Math.max(0, dia)/2200)); } N.pon(ms(), -2.19, -79.89); const m = mag(dia); N.ponNova(RA, DE, dia < 0 ? 9 : m < 6 ? Math.max(m, -9) : 9, m < -8 ? 0xfff1e0 : 0xffc79a, dia >= 0 && m < 6 ? `Betelgeuse<i>${fD(dia)}</i>` : ''); M.paso(dt); N.dibuja(ren, C); if (dia >= 0){ tapa(m); } else T0.visible = false; },
+  msg:() => { const a = N.altaz(RA, DE); return [dia < 0 ? 'Betelgeuse, hoy' : fD(dia)[0].toUpperCase() + fD(dia).slice(1) + ' después', a.alt < 0 ? 'Está debajo del horizonte. Cambia la hora.' : dia < 0 ? 'Todavía entera.' : comp(mag(dia))]; } },
+ aviso:{ k:'El aviso', h:() => `<h3>Primero llegan los neutrinos</h3><p>La luz de la explosión tarda horas en salir: tiene que atravesar toda la estrella. Los <b>neutrinos</b> no. Pasan casi sin tocar nada y salen de inmediato.</p><ul><li><b>Hora cero.</b> El centro se hunde. En diez segundos, millones de millones de neutrinos atraviesan tu cuerpo sin que lo notes.</li><li><b>Segundos después.</b> Detectores enterrados en Japón, la Antártida, China y otros lugares se encienden a la vez. Una red automática, SNEWS, avisa a los astrónomos.</li><li><b>Horas después, quizá un día.</b> Aparece la luz.</li></ul><p>Es decir: alguien sabrá <b>antes</b> hacia dónde mirar.</p><div class="note">Betelgeuse es enorme, por eso la espera sería larga. La cantidad de horas es un cálculo aproximado a partir de su tamaño.</div>`,
+  entra(){ P.ver(true); tA = 0; }, sale(){ P.ver(false); }, ctl:() => [fila(boton('↺ Otra vez', () => { tA = 0; }))], paso(dt){ tA += dt; const g = P.empieza(), R = Math.min(P.lx*.3, P.ly*.34), cx = P.cx, cy = P.cy - 14, k = acota((tA - 1)/9); P.brillo(cx, cy, R*1.5, '255,110,50', .55); g.fillStyle = k >= 1 ? '#fff2dc' : '#c9441f'; g.beginPath(); g.arc(cx, cy, R*(k >= 1 ? 1 + Math.min(.5, (tA - 10)*.12) : 1), 0, 7); g.fill(); if (tA > 1){ const r = Math.min(P.lx, (tA - 1)*R*1.6); for (let i = 0; i < 90; i++){ const a = i*2.4, q = r - (i % 7)*7; if (q > 0){ g.fillStyle = 'rgba(150,240,255,.85)'; g.beginPath(); g.arc(cx + Math.cos(a)*q, cy + Math.sin(a)*q, 1.9, 0, 7); g.fill(); } } if (k < 1){ g.strokeStyle = '#ffe2a8'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R*k, 0, 7); g.stroke(); } } P.txt('● neutrinos', cx, P.y1 - 34, { a:'center', c:'#96f0ff' }); P.txt('○ onda de choque', cx, P.y1 - 16, { a:'center', c:'#ffe2a8' }); },
+  msg:() => tA < 1 ? ['El centro se hunde', ''] : tA < 10 ? ['Los neutrinos ya salieron', `La onda sigue dentro: ${num((tA - 1)*2.6, 0)} horas de camino.`] : ['Ahora sí: la luz', 'La onda llegó a la superficie.'] },
+ cuando:{ k:'¿Cuándo?', h:() => `<h3>Pronto, para una estrella</h3><p>Lo más probable es que falten <b>decenas de miles de años</b>; la cifra que más se repite es 100 000. Un estudio de 2023 habló de décadas, pero otros astrónomos no estuvieron de acuerdo.</p><p>No hay fecha. Podría ser esta noche, aunque casi seguro que no.</p><p><b>¿Y si ya explotó?</b> Su luz tarda siglos en llegar. La que ves hoy salió hacia el año <b>${num(2026 - dis, 0)}</b> si está a ${num(dis)} años luz. Todo lo que haya pasado después todavía viene en camino.</p><p>Entre 2019 y 2020 se apagó a menos de la mitad y muchos creyeron que era el final. Era una nube de polvo que ella misma había soltado.</p><div class="note">Su distancia no se conoce bien: las estimaciones van de unos 430 a 720 años luz. Elige una.</div>`,
+  entra(){ P.ver(true); }, sale(){ P.ver(false); }, ctl:() => [chips([[430, '430'], [500, '500'], [550, '550'], [640, '640'], [720, '720']], dis, v => { dis = v; X.texto(); })], paso(dt, t){ const g = P.empieza(), x0 = P.x0 + 34, x1 = P.x1 - 34, y = P.cy, k = (t*.11) % 1; g.strokeStyle = 'rgba(160,175,215,.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); P.brillo(x0, y, 40, '255,110,50', 1); P.brillo(x1, y, 18, '120,170,255', 1); P.txt('Betelgeuse', x0 - 18, y - 36, { b:600 }); P.txt('Tú', x1, y - 24, { a:'center', b:600 }); for (let i = 0; i < 9; i++){ const q = (k + i/9) % 1, a = Math.round(2026 - dis*(1 - q)*0 - dis*q*0); P.brillo(x0 + (x1 - x0)*q, y, 9, '255,220,180', .9); } const H = [[1492, 'Colón llega a América'], [1535, 'Se funda Guayaquil'], [1610, 'Galileo mira por su telescopio'], [1822, 'Batalla de Pichincha'], [1969, 'Llegan a la Luna'], [1300, 'Todavía no hay imprenta en Europa']]; for (const [a, n] of H){ const q = (2026 - a)/dis; if (q > 1) continue; const x = x1 - (x1 - x0)*q, i = H.findIndex(h => h[0] === a), yy = y + 40 + i*24; g.strokeStyle = 'rgba(160,175,215,.3)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, yy - 8); g.stroke(); P.txt(`${a} · ${n}`, x > P.cx ? x + 4 : x - 4, yy, { t:11, a:x > P.cx ? 'right' : 'left' }); } P.txt(`${dis} años luz`, P.cx, y - 18, { a:'center', t:12, c:'#aab2c8' }); }, msg:() => ['La luz en camino', 'Cada fecha marca por dónde iba la luz que te llega hoy.'] }
+}, FU);
+</script>
+</body>
+</html>
