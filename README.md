@@ -73,8 +73,10 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   `starbase/dragon/`: el interior de la Crew Dragon, desde los asientos.
   `starbase/ciudad/`: la ciudad de Starbase sobre el mapa satelital real, con el motor de `sitio/` y los edificios de OpenStreetMap
   (torres de las plataformas 1 y 2, Starship V3, Starhopper, B12 y S20 son modelos propios). En el mapa de la Tierra está en la región de Texas.
-  Botón «Despegue» (o `#despegue` / `#captura-nave`): el despegue y la captura del propulsor y la captura de la nave sobre el mapa real,
-  con trayectoria aproximada (tiempos del vuelo 5); usa el gancho `CFG.onFrame` de `sitio/motor.js`.
+  Botón «Vuelo 16» (`#vuelo16`, `#orbita`, `#captura-nave`): tres etapas que se siguen solas, con las horas publicadas del vuelo 16 (dic 2026). Las capturas van sobre el mapa
+  real (gancho `CFG.onFrame` de `sitio/motor.js`); la órbita la dibuja `starbase/comun/orbita.js` en el mismo lienzo (gancho `CFG.dibuja`: si devuelve `true`, el mapa descansa).
+  `orbita.js`: `ruta()` da latitud, longitud y altura en cada segundo (órbita circular con J2) y `vista()` pinta la Tierra girando debajo. Con 26,17° de inclinación y 275 km la nave
+  vuelve a pasar por Starbase a la hora publicada; la trayectoria de subida y la frenada son aproximadas.
   `starbase/megabay/`: el interior de la Megabay 1 (recreación aproximada): apilado, soldadura, grúa, los 33 Raptor y la salida.
   `starbase/megabay-2/` y `starbase/gigabay/`: los otros dos interiores. Comparten `starbase/comun/fabrica.js` (nave V3 por secciones, propulsor, grúa, soportes,
   cámara, etiquetas; `serie()` junta un modelo y lo repite, así 24 vehículos se dibujan en unas 40 llamadas) y la ficha de `cometas/comun.css` y `comun.js`.

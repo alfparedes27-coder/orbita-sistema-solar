@@ -1304,6 +1304,7 @@ function loop(now) {
   stepFly(now);
   // gancho para animaciones propias de cada sitio (por ejemplo, el despegue y la captura en Starbase)
   if (CFG.onFrame) CFG.onFrame(dt, now, FRAME_API);
+  if (CFG.dibuja && CFG.dibuja(renderer, W, H, dt)) return void requestAnimationFrame(loop);   // otra escena (la Tierra desde la órbita) ocupa la pantalla
   if (!WALK.on && !CAM.fly && !pointers.size && now - idleAt > 12000 && !selId && !TOUR.cur && !(CFG.busy && CFG.busy())) CAM.az += dt * 0.02;
   const cam = L.cam;
   if (WALK.on) { stepWalk(dt, now); walkCamera(cam); }

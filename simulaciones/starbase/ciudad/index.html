@@ -36,6 +36,13 @@
 #lsim .lsrow button[aria-pressed=true]{border-color:var(--sol)}
 #lsim .lsnote{margin:10px 0 0;color:var(--dim);font-size:11.5px;line-height:1.45}
 .lsim-on #info,.lsim-on #tour{display:none!important}
+.en-orbita #labels,.en-orbita #places,.en-orbita #foot,.en-orbita .lslb,.en-orbita #chip{display:none!important}
+#lsim .lsnote summary{cursor:pointer;color:var(--ink);font-weight:600}
+.lsim-on #places{display:none}
+@media (min-width:901px){#lsim{left:12px;transform:none;width:min(430px,42vw)}#lsim .lsread{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){#lsim h2,.lsim-on #tod,.lsim-on #walk-btn,.lsim-on #tour-btn,.lsim-on #places-btn,.lsim-on #foot{display:none}#lsim .kind{margin:0 40px 10px 0}#lsim #ls-ev{margin-bottom:8px}#lsim .lsrow button{padding:7px 10px}}
+@media (max-width:900px) and (orientation:landscape){#lsim{left:8px;transform:none;width:min(370px,48vw);max-height:calc(100% - 66px);overflow:auto}#lsim div.lsseg button small{display:none}#lsim .lsread{grid-template-columns:repeat(2,1fr)}#lsim .lsread span{display:inline;margin-right:6px}#lsim .lsread b{display:inline;font-size:13px}#lsim .lsread{gap:2px 8px}}
+#lsim .lsseg small{display:block;font:500 11px/1.2 var(--f-body);color:var(--dim);margin-top:2px}
 .lslb{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:3px 8px;border-radius:6px;background:rgba(8,10,16,.72);border:1px solid rgba(255,200,120,.5);color:#ffe2b8;font:600 11px/1.2 var(--f-display);letter-spacing:.06em;white-space:nowrap}
 #ls-lb-s{border-color:rgba(160,210,255,.5);color:#d6ecff}
 @media (max-width:700px){#lsim .lsread{grid-template-columns:repeat(2,1fr)}#lsim{bottom:calc(var(--bot) + 8px)}}
@@ -54,7 +61,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
     <a class="hudbtn" href="../" title="Galería de cohetes de SpaceX (todos en fila, con simulación del despegue y la captura)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V9l2-3 2 3v12M15 21V5l2-3 2 3v16M3 21h18"/></svg><span class="t">Galería de cohetes</span></a>
-    <button class="hudbtn" id="lsim-btn" type="button" title="Ver el despegue y la captura sobre el mapa real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.5 2 4 5.5 4 10v5H8v-5c0-4.5 1.5-8 4-10z"/><path d="M10 21c.5-1.2 1.2-2 2-2s1.5.8 2 2"/></svg><span class="t">Despegue</span></button>
+    <button class="hudbtn" id="lsim-btn" type="button" title="Ver el vuelo 16 completo: despegue, órbita y las dos capturas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.5 2 4 5.5 4 10v5H8v-5c0-4.5 1.5-8 4-10z"/><path d="M10 21c.5-1.2 1.2-2 2-2s1.5.8 2 2"/></svg><span class="t">Vuelo 16</span></button>
     <span class="spacer"></span>
     <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
     <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
@@ -80,14 +87,14 @@
   <div class="lslb" id="ls-lb-b" hidden>Propulsor</div><div class="lslb" id="ls-lb-s" hidden>Nave</div>
   <section id="lsim" class="panel" aria-live="polite" hidden>
     <button class="x" id="ls-close" type="button" aria-label="Cerrar la simulación">×</button>
-    <div class="kind">Simulación sobre el mapa real · plataforma 2</div>
+    <div class="kind">Vuelo 16 · 21 y 22 de diciembre de 2026</div>
     <h2 id="ls-title"></h2>
-    <div class="lsseg"><button type="button" data-sc="boost" aria-pressed="true">Despegue y captura del propulsor</button><button type="button" data-sc="ship" aria-pressed="false">Captura de la nave</button></div>
-    <div class="lsread"><div><span>Tiempo</span><b id="ls-t">T−00:12</b></div><div><span>Altura de la base</span><b id="ls-alt">19 m</b></div><div><span>Velocidad</span><b id="ls-v">0 km/h</b></div><div><span>Lejos de la torre</span><b id="ls-d">0 m</b></div></div>
+    <div class="lsseg"><button type="button" data-sc="boost" aria-pressed="true">1 · Despegue<small>y captura del propulsor</small></button><button type="button" data-sc="orb" aria-pressed="false">2 · En órbita<small>casi un día</small></button><button type="button" data-sc="ship" aria-pressed="false">3 · Regreso<small>y captura de la nave</small></button></div>
+    <div class="lsread"><div><span>Tiempo</span><b id="ls-t">T−00:12</b></div><div><span id="ls-la">Altura de la base</span><b id="ls-alt">19 m</b></div><div><span>Velocidad</span><b id="ls-v">0 km/h</b></div><div><span id="ls-ld">Lejos de la torre</span><b id="ls-d">0 m</b></div></div>
     <div class="lstrack"><i id="ls-bar"></i></div>
     <p id="ls-ev"></p>
     <div class="lsrow"><button type="button" id="ls-play">▶ Lanzar</button><button type="button" id="ls-reset">Reiniciar</button><button type="button" id="ls-speed">Velocidad ×1</button><button type="button" id="ls-follow" aria-pressed="true">Seguir al cohete</button></div>
-    <p class="lsnote" id="ls-note"></p>
+    <details class="lsnote"><summary>¿Qué es exacto?</summary><span id="ls-note"></span> Fuentes: <a href="https://spaceflightnow.com/2026/12/22/double-catch-historic-milestone-for-spacexs-revolutionary-starship-launcher/" target="_blank" rel="noopener" style="color:#7fd8ff">Spaceflight Now</a> · <a href="https://spacepolicyonline.com/news/starship-flight-16-lifts-off-booster-returns-for-a-catch/" target="_blank" rel="noopener" style="color:#7fd8ff">SpacePolicyOnline</a> · <a href="https://starbaseevents.com/flights/15" target="_blank" rel="noopener" style="color:#7fd8ff">horas del regreso, vuelo 15</a>.</details>
   </section>
 
   <section id="tour" class="panel" aria-live="polite" hidden>
@@ -121,6 +128,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { iniciarSitio, distM } from '../../sitio/motor.js';
+import { ruta, vista } from '../comun/orbita.js';
 
 // centro de la escena: entre la fábrica (oeste) y las plataformas (este), sobre la carretera 4
 const SITE = { lat: 25.9915, lon: -97.1715 };
@@ -132,14 +140,14 @@ const SITE = { lat: 25.9915, lon: -97.1715 };
 // op: lanz (sitio de lanzamiento) · fab (fábrica) · ciudad · pub (se ve desde la vía pública) · hist (histórico)
 const PLACES = [
   // ---------- sitio de lanzamiento ----------
-  { id: 'pad2', link: { href: '../captura/', label: 'Atrapar el cohete: pilotas tú →' }, label: 'Plataforma 2', name: 'Plataforma de lanzamiento 2', short: 'La plataforma activa: Starship V3 y las capturas', ops: ['lanz'], link: { href: '#despegue', label: 'Ver el despegue y la captura aquí, sobre el mapa →' },
+  { id: 'pad2', link: { href: '../captura/', label: 'Atrapar el cohete: pilotas tú →' }, label: 'Plataforma 2', name: 'Plataforma de lanzamiento 2', short: 'La plataforma activa: Starship V3 y las capturas', ops: ['lanz'], link: { href: '#vuelo16', label: 'Ver el vuelo 16 completo: las dos capturas →' },
     lat: 25.99672, lon: -97.15808, lh: 155, view: { dist: 520, el: 0.2, az: 0.9 }, major: true,
-    desc: 'Desde aquí despegan los Starship de tercera generación (V3). Su primer lanzamiento fue el vuelo 12, el 22 de mayo de 2026. A diferencia de la plataforma 1, tiene una fosa para las llamas con un desviador de acero y una mesa con placa de acero enfriada con agua. Sus «palillos» son más cortos y se mueven con motores eléctricos en vez de hidráulica. El 14 de noviembre de 2026, en el vuelo 15, estos brazos atraparon por primera vez a la nave al volver de la órbita, después de unas 14 vueltas a la Tierra. El propulsor de ese vuelo no alcanzó a volver con suficiente combustible y terminó en el Golfo de México.',
-    spec: [['Torre', '≈ 145 m (144,5 m en OpenStreetMap)'], ['Primer despegue', '22 may. 2026 (vuelo 12)'], ['Despegues en 2026', '4 (vuelos 12, 13, 14 y 15)'], ['Primera órbita', '28 sept. 2026 (vuelo 14)'], ['Primera nave atrapada', '14 nov. 2026 (Ship 42)'], ['En el modelo', 'Starship V3 completo sobre la mesa (ilustrativo)']] },
+    desc: 'Desde aquí despegan los Starship de tercera generación (V3). Su primer lanzamiento fue el vuelo 12, el 22 de mayo de 2026. A diferencia de la plataforma 1, tiene una fosa para las llamas con un desviador de acero y una mesa con placa de acero enfriada con agua. Sus «palillos» son más cortos y se mueven con motores eléctricos en vez de hidráulica. El 14 de noviembre de 2026, en el vuelo 15, estos brazos atraparon por primera vez a la nave al volver de la órbita, pero el propulsor de ese vuelo terminó en el Golfo de México. Cinco semanas después, en el vuelo 16, atraparon a los dos: el propulsor a los seis minutos y medio de despegar, el 21 de diciembre, y la nave al día siguiente. Nunca antes un cohete que llega a la órbita se había recuperado entero.',
+    spec: [['Torre', '≈ 145 m (144,5 m en OpenStreetMap)'], ['Primer despegue', '22 may. 2026 (vuelo 12)'], ['Despegues en 2026', '5 (vuelos 12 a 16)'], ['Primera órbita', '28 sept. 2026 (vuelo 14)'], ['Primera nave atrapada', '14 nov. 2026 (Ship 42)'], ['Cohete entero recuperado', '21 y 22 dic. 2026 (vuelo 16)'], ['En el modelo', 'Starship V3 completo sobre la mesa (ilustrativo)']] },
   { id: 'pad1', link: { href: '../captura/', label: 'Atrapar el cohete: pilotas tú →' }, label: 'Plataforma 1', name: 'Plataforma de lanzamiento 1', short: 'La primera torre: en reconstrucción para el V3', ops: ['lanz', 'hist'],
     lat: 25.99613, lon: -97.15460, lh: 155, view: { dist: 520, el: 0.2, az: 2.2 }, major: true,
     desc: 'La primera plataforma orbital de Starbase. Desde aquí despegaron los 11 primeros vuelos de Starship, del 20 de abril de 2023 al 13 de octubre de 2025. El 13 de octubre de 2024, en el vuelo 5, su torre atrapó por primera vez a un propulsor Super Heavy al volver del espacio, algo que ningún cohete había hecho. Después del vuelo 11 se desmontó su vieja mesa de lanzamiento: la están reconstruyendo con una fosa y un desviador de llamas como los de la plataforma 2, para lanzar Starship V3. Las piezas de la mesa nueva se arman en el sitio Sanchez, junto a la fábrica.',
-    spec: [['Torre', '≈ 145 m (nueve secciones de acero)'], ['Despegues', '11 (abr. 2023 – oct. 2025)'], ['Propulsores atrapados', '3 (el primero, el 13 oct. 2024)'], ['Estado (dic. 2026)', 'en reconstrucción para el V3']] },
+    spec: [['Torre', '≈ 145 m (nueve secciones de acero)'], ['Despegues', '11 (abr. 2023 – oct. 2025)'], ['Propulsores atrapados aquí', '3 (el primero, el 13 oct. 2024)'], ['Estado (dic. 2026)', 'en reconstrucción para el V3']] },
   { id: 'tanques', label: 'Granja de tanques', name: 'Granja de tanques del sitio de lanzamiento', short: 'Metano, oxígeno y nitrógeno líquidos', ops: ['lanz'], minor: true,
     lat: 25.99716, lon: -97.15520, lh: 45, view: { dist: 300, el: 0.32, az: 0.4 },
     desc: 'Aquí se guardan los gases licuados que alimentan a las dos plataformas: metano y oxígeno líquidos (el combustible y el oxidante de los motores Raptor), nitrógeno líquido, agua para el diluvio que protege la plataforma, helio y fluido hidráulico. Los «subenfriadores» usan nitrógeno líquido para enfriar todavía más el propelente: así cabe más en cada tanque. En OpenStreetMap cada tanque tiene anotado lo que guarda.',
@@ -265,8 +273,9 @@ const CFG = {
       { p: 'tanques', t: 'Unas horas antes del despegue se cargan miles de toneladas de metano y oxígeno líquidos desde la granja de tanques. Van tan fríos que hay que enfriar el propelente con nitrógeno líquido para que no hierva.' },
       { p: 'pad2', t: 'Ya cargado, el Starship V3 mide 124,4 m: más que la torre que lo sostiene. Al encenderse los 33 motores, cae agua sobre la placa de acero de la mesa y la fosa desvía las llamas hacia un lado.', cabin: true },
       { p: 'rio', t: 'El cohete sube hacia el este, sobre el Golfo de México. A los dos minutos y medio la nave enciende sus motores mientras todavía está unida al propulsor («separación en caliente») y se aleja hacia el espacio.' },
-      { p: 'pad2', t: 'El propulsor da la vuelta y regresa a la torre en unos 6 minutos y medio. Los palillos se cierran y lo atrapan por dos salientes cerca de su cima. En el vuelo 15 el propulsor volvió con poco combustible, abortó la captura y terminó en el Golfo.' },
-      { p: 'pad2', t: 'El 14 de noviembre de 2026 la nave del vuelo 15 volvió de la órbita después de unas 14 vueltas a la Tierra y la torre la atrapó: la primera vez que se recupera así la etapa superior de un cohete orbital.' },
+      { p: 'pad2', t: 'El propulsor da la vuelta y regresa a la torre en unos 6 minutos y medio. Los palillos se cierran y lo atrapan por dos salientes cerca de su cima. En el vuelo 16 uno de los tres motores del centro no encendió para aterrizar: los demás lo compensaron y la captura salió bien. Fue el cuarto propulsor atrapado.' },
+      { p: 'pad2', t: 'El 14 de noviembre de 2026 la nave del vuelo 15 volvió de la órbita después de unas 14 vueltas a la Tierra y la torre la atrapó: la primera vez que se recupera así la etapa superior de un cohete orbital. Ese día se perdió el propulsor.' },
+      { p: 'pad2', t: 'Lo que faltaba llegó el 21 y 22 de diciembre de 2026, en el vuelo 16: la torre atrapó al propulsor y, 22 horas y media después del despegue, a la nave. Es el primer cohete orbital que se recupera entero. SpaceX quiere volver a volar los dos.' },
       { p: 'pad1', t: 'Todo eso empezó aquí, en la plataforma 1: el 13 de octubre de 2024 su torre atrapó al propulsor B12 en el primer intento. Hoy ese mismo propulsor está de pie en el jardín de cohetes, junto a la fábrica.' },
     ] },
     { id: 'ciudad', title: 'La ciudad de Starbase', steps: [
@@ -459,10 +468,10 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, M_WHITE_PLAIN, M_SOOT, 
 const SIMR = {};
 
 // =====================================================================
-// 4. Simulación: despegue y captura del propulsor, y regreso y captura de la nave, sobre el mapa real
+// 4. Simulación del vuelo 16 en tres etapas seguidas: despegue y captura del propulsor, órbita, y regreso y captura de la nave
 //    Ejes del grupo de la plataforma 2: x = este, y = arriba, z = sur. La mesa está 34 m al sur de la torre.
 // =====================================================================
-const SIM = { open: false, play: false, sc: 'boost', t: 0, speed: 1, zoomK: 1, lastDist: 0, follow: true };
+const SIM = { open: false, play: false, sc: 'boost', t: 0, speed: 1, zoomK: 1, lastDist: 0, follow: true, sigue: true };
 // interpolación cúbica monótona (no se pasa de los puntos dados)
 function pchip(keys) {
   const n = keys.length, T = keys.map(k => k[0]);
@@ -483,61 +492,81 @@ function pchip(keys) {
 }
 const lerpA = (a, b, u) => a + (b - a) * Math.min(1, Math.max(0, u));
 const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
-// ---- escenario 1: tiempos del vuelo 5 (separación T+2:40, encendido de regreso T+2:45 a T+3:41, captura ≈ T+7:00); trayectoria aproximada
-const B_CATCH = 418, BASE0 = 19;
-const ascent = t => { const u = Math.max(0, t) / 160; return [65 * u * u * u, 69 * Math.pow(u, 1.9)]; };
-const boostBack = pchip([[160, 65, 69], [190, 82, 83], [221, 88, 93], [245, 84, 96], [300, 55, 76], [350, 22, 36], [380, 7, 11], [396, 1.5, 2.6], [406, 0.25, 0.5], [414, 0.02, 0.06], [B_CATCH, 0, 0.0089]]);
-const boosterXH = t => t <= 160 ? ascent(t) : boostBack(t);
-const shipXH = t => { if (t <= 160) return ascent(t); const s = t - 160; return [65 + 1.3 * s + 0.0045 * s * s, 69 + 0.62 * s - 0.0011 * s * s]; };
+// ---- etapa 1: tiempos publicados del vuelo 16 (separación T+2:20, regreso T+2:25 a T+3:02, captura T+6:29); trayectoria aproximada
+const SEP = 140, BB0 = 145, BB1 = 182, LB = 370, B_CATCH = 389, BASE0 = 19;
+const ascent = t => { const u = Math.max(0, t) / SEP; return [55 * u * u * u, 62 * Math.pow(u, 1.9)]; };
+const boostBack = pchip([[SEP, 55, 62], [150, 65.5, 70.2], [165, 72.6, 81], [BB1, 74, 90], [212, 66, 98], [262, 43, 85], [312, 20, 50], [346, 7, 16.5], [362, 2.6, 6], [LB, 1.3, 2.7], [378, 0.4, 0.75], [385, 0.03, 0.09], [B_CATCH, 0, 0.0089]]);
+const boosterXH = t => t <= SEP ? ascent(t) : boostBack(t);
+const shipXH = t => { if (t <= SEP) return ascent(t); const s = t - SEP; return [55 + 1.18 * s + 0.0052 * s * s, 62 + 0.62 * s - 0.0011 * s * s]; };
 const B_EVENTS = [
-  [-12, 'Cuenta regresiva. Al final, el agua del diluvio cae sobre la placa de acero de la mesa para protegerla.'],
-  [0, '¡Despegue! Se encienden los 33 motores Raptor del propulsor Super Heavy.'],
-  [60, 'Alrededor de 1 minuto: el cohete pasa por el momento de más esfuerzo del aire (Max Q).'],
-  [160, 'Separación en caliente (T+2:40): la nave enciende sus motores todavía unida al propulsor y se aleja.'],
-  [165, 'El propulsor da la vuelta y enciende 13 motores para regresar (encendido de regreso, T+2:45 a T+3:41).'],
-  [222, 'Terminó el encendido de regreso: ahora el propulsor sube un poco más, se detiene y cae hacia la torre.'],
-  [330, 'La nave sigue hacia el espacio. Aquí la dejamos de seguir.'],
-  [396, 'Encendido de aterrizaje: 13 motores y, al final, solo 3 del centro para afinar.'],
-  [B_CATCH, '¡Atrapado! Los palillos de la torre se cierran y lo sostienen por sus dos pines, cerca de la cima.'],
+  [-12, 'Lunes 21 de diciembre de 2026, 3 de la tarde en Texas. Cae agua sobre la placa de acero de la mesa para protegerla.'],
+  [0, '¡Despegue! Se encienden los 33 motores Raptor del propulsor. Arriba van 24 satélites Starlink V3.'],
+  [58, 'El momento de más esfuerzo del aire (Max Q).'],
+  [SEP, 'Separación en caliente (T+2:20): la nave enciende sus motores todavía unida al propulsor y se aleja.'],
+  [BB0, 'El propulsor da la vuelta y enciende sus motores para regresar (T+2:25 a T+3:02).'],
+  [BB1, 'Motores apagados: el propulsor sube un poco más, se detiene y cae hacia la torre.'],
+  [262, 'La nave sigue hacia el espacio. Llegará a la órbita a los 8 minutos.'],
+  [LB, 'Frena para aterrizar. Uno de los tres motores del centro no encendió: los demás lo compensaron.'],
+  [B_CATCH, '¡Atrapado! T+6:29. Es el cuarto propulsor que vuelve a los brazos de una torre.'],
 ];
-// ---- escenario 2: la nave vuelve de la órbita «de panza» y la torre la atrapa (vuelo 15, 14 nov 2026); trayectoria aproximada
+// ---- etapa 2: casi un día en órbita. Horas publicadas; la inclinación (≈ 26°) la calculamos para que la nave vuelva a pasar por Starbase a su hora
+const O_IN = 1556, O_S0 = 2087, O_S1 = 4510, O_DEO = 77727, O_ENT = 79801, SHIP_T0 = 80971, CAP = 81129;
+const ORB = ruta({ lat: 25.99705, lon: -97.15807, inc: 26.17, alt: 275, sube: 488, pasa: 240, entra: O_ENT, fin: CAP });
+const O_KEYS = [[0, 392], [7, 620], [12, 1500], [15, 1640], [18, 2087], [27, 4510], [31, 5500], [50, 73400], [53, 77500], [56, 77900], [61, 79801], [68, SHIP_T0 - 2]];
+const O_FIN = O_KEYS[O_KEYS.length - 1][0], relojO = u => { let i = 0; while (i < O_KEYS.length - 2 && u > O_KEYS[i + 1][0]) i++; const [a, A] = O_KEYS[i], [b, B] = O_KEYS[i + 1]; return A + (B - A) * Math.min(1, Math.max(0, (u - a) / (b - a))); };
+const O_EVENTS = [
+  [392, 'La nave sigue sola. Acelera hasta unos 27 800 km/h: tan rápido que cae alrededor de la Tierra sin tocarla.'],
+  [488, 'Motores apagados (T+8:08). Ya flota.'],
+  [O_IN, 'Un encendido corto, de unos 20 segundos, para que la órbita quede redonda, a unos 275 km de altura.'],
+  [O_S0, 'Salen los 24 satélites Starlink V3, uno por uno. Tardan 40 minutos. Tres llevaban cámaras para mirar el escudo de la nave.'],
+  [O_S1, 'Bodega vacía. Desde la Tierra revisan que la nave esté lista para volver.'],
+  [5500, 'Una vuelta cada hora y media. La nave no cambia de camino: es la Tierra la que gira por debajo, y por eso cada pasada cae más al oeste.'],
+  [60000, 'Hay que esperar casi un día para que Texas vuelva a quedar justo debajo del camino.'],
+  [O_DEO, 'Freno (T+21:35): diez segundos de motor bastan para que empiece a caer.'],
+  [O_ENT, 'Entra en la atmósfera sobre el Pacífico (T+22:10). Las losetas negras soportan más de 1 000 °C.'],
+  [80450, 'Cruza el norte de México y el sur de Texas, y sale un poco al Golfo para dar la vuelta hacia la torre.'],
+];
+// ---- etapa 3: la nave vuelve «de panza» y la torre la atrapa. El reloj de esta escena empieza en T+22:29:31; encendido y captura, en sus horas publicadas
 const S_CATCH = 158, SHIP_BASE_CATCH = 64.3;
 const shipBack = pchip([[0, 6, 12], [60, 3.6, 6.9], [120, 1.2, 2.2], [140, 0.4, 0.9], [146, 0.12, 0.45], [152, 0.02, 0.15], [S_CATCH, 0, (SHIP_BASE_CATCH - BASE0) / 1000]]);
 const S_EVENTS = [
-  [-5, 'La nave vuelve de la órbita. Ya pasó lo más caliente: su escudo de losetas negras soportó más de 1 000 °C.'],
-  [0, 'Cae «de panza», frenada por el aire como un paracaídas, a unos 300 km/h, moviendo sus cuatro aletas para guiarse.'],
-  [140, 'El giro: enciende 3 motores Raptor y en pocos segundos se pone de pie.'],
-  [152, 'Frena con los motores hasta quedar casi quieta junto a la torre.'],
-  [S_CATCH, '¡Atrapada! Los palillos la sostienen por los pines que tiene cerca de la nariz. Primera vez: vuelo 15, 14 de noviembre de 2026.'],
+  [-5, 'Martes 22 de diciembre. La nave ya pasó lo más caliente: de unas 19 000 losetas perdió más o menos dos.'],
+  [0, 'Cae «de panza», frenada por el aire como un paracaidista, y mueve sus cuatro aletas para guiarse.'],
+  [140, 'El giro (T+22:31:52): enciende 3 motores Raptor y en pocos segundos se pone de pie.'],
+  [149, 'Apaga un motor, luego otro, y frena hasta quedar casi quieta junto a la torre.'],
+  [S_CATCH, '¡Atrapada! T+22:32:09. Por primera vez, un cohete que llega a la órbita vuelve entero: propulsor y nave.'],
 ];
+const APROX = 'Las horas son las publicadas. El camino está dibujado para esta página: es aproximado, no es la telemetría de SpaceX.';
 const SC = {
-  boost: { t0: -12, t1: B_CATCH + 25, events: B_EVENTS, title: 'Despegue y captura del propulsor', note: 'Tiempos de separación y regreso del vuelo 5 (13 oct 2024). La trayectoria está dibujada para esta página: es aproximada, no la telemetría de SpaceX.' },
-  ship: { t0: -5, t1: S_CATCH + 25, events: S_EVENTS, title: 'Regreso y captura de la nave', note: 'La nave del vuelo 15 fue la primera atrapada por una torre (14 nov 2026). La caída y el giro están dibujados para esta página: son aproximados.' },
+  boost: { t0: -12, t1: B_CATCH + 14, events: B_EVENTS, title: 'Despegue y captura del propulsor', note: APROX },
+  orb: { t0: 0, t1: O_FIN, events: O_EVENTS, title: 'Catorce vueltas a la Tierra', note: 'Horas publicadas. La inclinación de la órbita, unos 26°, la calculamos: es la que hace que la nave vuelva a pasar por Starbase a la hora en que lo hizo. La frenada está simplificada. El tiempo corre muy acelerado.' },
+  ship: { t0: -5, t1: S_CATCH + 25, events: S_EVENTS, title: 'Regreso y captura de la nave', note: APROX },
 };
+const ORDEN = ['boost', 'orb', 'ship'], relojT = () => SIM.sc === 'orb' ? relojO(SIM.t) : SIM.sc === 'ship' ? SHIP_T0 + SIM.t : SIM.t;
 
 function simState(t) {
   const R = SIMR, out = {};
+  if (SIM.sc === 'orb') { const T = relojO(t), p = ORB.pos(T); return { b: null, s: { x: 0, y: -9e3, z: 0, tx: 0, tz: 0 }, bth: 0, sth: 0, showShip: false, focus: 's', armsClose: 0, carriage: 96, alt: p.h * 1000, v: T < 488 ? 5300 + 22500 * Math.pow((T - 300) / 188, 1.3) : T > O_ENT ? 27800 * Math.pow(Math.max(0, (CAP - T) / (CAP - O_ENT)), .8) : 27850, down: p.vueltas, orb: T }; }
   if (SIM.sc === 'boost') {
     const [bx, bh] = boosterXH(t), dt = 0.5, [bx2, bh2] = boosterXH(t + dt), vx = (bx2 - bx) / dt, vh = (bh2 - bh) / dt;
     // actitud: hacia donde va al subir; de lado durante el regreso; con los motores hacia abajo al caer
     let th;
     const thUp = Math.atan2(vx, Math.max(vh, 1e-3));
-    if (t <= 160) th = t < 8 ? 0 : thUp;
-    else if (t < 172) th = lerpA(ascentAngle(160), -1.25, sm((t - 160) / 12));
-    else if (t < 222) th = -1.25;
-    else if (t < 270) th = lerpA(-1.25, Math.atan2(-vx, -vh), sm((t - 222) / 48));
-    else th = t > 405 ? lerpA(Math.atan2(-vx, -vh), 0, sm((t - 405) / 8)) : Math.atan2(-vx, -vh);
+    if (t <= SEP) th = t < 8 ? 0 : thUp;
+    else if (t < SEP + 12) th = lerpA(ascentAngle(SEP), -1.25, sm((t - SEP) / 12));
+    else if (t < BB1) th = -1.25;
+    else if (t < BB1 + 48) th = lerpA(-1.25, Math.atan2(-vx, -vh), sm((t - BB1) / 48));
+    else th = t > B_CATCH - 13 ? lerpA(Math.atan2(-vx, -vh), 0, sm((t - B_CATCH + 13) / 8)) : Math.atan2(-vx, -vh);
     out.b = { x: bx * 1000, y: BASE0 + bh * 1000, z: 34, tx: th, tz: 0 };
     out.bv = Math.hypot(vx, vh) * 3600; out.balt = BASE0 + Math.max(0, bh * 1000); out.bdown = bx;   // altura de la base del cohete sobre el suelo
-    out.bth = t < 0 ? 0 : t < 160 ? 1 : (t >= 165 && t < 221) ? 0.55 : (t >= 396 && t < B_CATCH) ? (t < 410 ? 0.5 : 0.22) : 0;
-    if (t >= 0 && t < 160) out.bth = 1;
+    out.bth = t < 0 ? 0 : t < SEP ? 1 : (t >= BB0 && t < BB1) ? 0.55 : (t >= LB && t < B_CATCH) ? (t < LB + 9 ? 0.5 : 0.22) : 0;
     // la nave: con el propulsor hasta la separación, después sola
     const [sx, sh] = shipXH(t), [sx2, sh2] = shipXH(t + dt);
-    const sth = t <= 160 ? th : Math.atan2(sx2 - sx, Math.max(sh2 - sh, 1e-3));
-    if (t <= 160) { const off = 74.1; out.s = { x: bx * 1000 + Math.sin(th) * off, y: BASE0 + bh * 1000 + Math.cos(th) * off, z: 34, tx: th, tz: 0 }; }
+    const sth = t <= SEP ? th : Math.atan2(sx2 - sx, Math.max(sh2 - sh, 1e-3));
+    if (t <= SEP) { const off = 74.1; out.s = { x: bx * 1000 + Math.sin(th) * off, y: BASE0 + bh * 1000 + Math.cos(th) * off, z: 34, tx: th, tz: 0 }; }
     else out.s = { x: sx * 1000, y: BASE0 + sh * 1000, z: 34, tx: sth, tz: 0 };
-    out.sth = t >= 159 && t < 520 ? 1 : 0; out.showShip = t < 340;
-    out.focus = t < 160 ? 'b' : 'b';
+    out.sth = t >= SEP - 1 ? 1 : 0; out.showShip = t < 320;
+    out.focus = 'b';
     out.alt = out.balt; out.v = out.bv; out.down = Math.max(0, bx);
     out.armsClose = sm((t - B_CATCH + 0.6) / 1.6); out.carriage = 96;
   } else {
@@ -571,15 +600,15 @@ function trailStep(st) {
   const add = (l, p) => { if (!p) return; const n = l.userData.n, a = l.geometry.attributes.position.array; if (n >= 3000) return;
     if (n > 0 && Math.hypot(a[n * 3 - 3] - p.x, a[n * 3 - 2] - p.y, a[n * 3 - 1] - p.z) < 25) return;
     a[n * 3] = p.x; a[n * 3 + 1] = p.y; a[n * 3 + 2] = p.z; l.userData.n = n + 1; l.geometry.setDrawRange(0, n + 1); l.geometry.attributes.position.needsUpdate = true; };
-  if (SIM.t < 0) return;
+  if (SIM.t < 0 || SIM.sc === 'orb') return;
   if (st.b && st.alt > 2) add(SIMR.bTrail, st.b);
-  if (st.s && st.showShip && (SIM.sc === 'ship' || SIM.t > 160)) add(SIMR.sTrail, st.s);
+  if (st.s && st.showShip && (SIM.sc === 'ship' || SIM.t > SEP)) add(SIMR.sTrail, st.s);
 }
 const _p = new THREE.Vector3();
 function marks(st, api) {
   const far = st.alt > 1500 || st.down > 1.5;
   SIMR.bGlow.visible = !!st.b && far && SIMR.bPiv.visible; SIMR.sGlow.visible = far && SIMR.sPiv.visible;
-  for (const [id, obj, on] of [['ls-lb-b', SIMR.bPiv, !!st.b && SIM.t > 158], ['ls-lb-s', SIMR.sPiv, SIMR.sPiv.visible && (SIM.sc === 'ship' || SIM.t > 158)]]) {
+  for (const [id, obj, on] of [['ls-lb-b', SIMR.bPiv, !!st.b && SIM.t > SEP - 2], ['ls-lb-s', SIMR.sPiv, SIMR.sPiv.visible && (SIM.sc === 'ship' || SIM.t > SEP - 2)]]) {
     const el = $s(id); obj.getWorldPosition(_p); _p.project(api.cam);
     const ok = on && SIM.open && _p.z < 1 && Math.abs(_p.x) < 1.05 && Math.abs(_p.y) < 1.05;
     el.hidden = !ok; if (ok) el.style.transform = `translate(${((_p.x + 1) / 2 * innerWidth + 12).toFixed(0)}px,${((1 - _p.y) / 2 * innerHeight - 26).toFixed(0)}px)`;
@@ -610,33 +639,43 @@ function smokeStep(t) {
 
 // ---- panel
 const $s = id => document.getElementById(id);
-const fmtT = t => { const s = Math.abs(Math.round(t)), m = Math.floor(s / 60), r = s % 60; return `T${t < 0 ? '−' : '+'}${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; };
+const fmtT = t => { const s = Math.abs(Math.round(t)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60; return `T${t < 0 ? '−' : '+'}${h ? h + ':' : ''}${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; };
 const nf = (x, d = 0) => x.toLocaleString('es', { maximumFractionDigits: d, minimumFractionDigits: d });
 function simUI(st) {
   const sc = SC[SIM.sc];
   $s('ls-title').textContent = sc.title; $s('ls-note').textContent = sc.note;
   document.querySelectorAll('#lsim [data-sc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sc === SIM.sc)));
-  $s('ls-play').textContent = SIM.play ? '❚❚ Pausa' : (SIM.t > sc.t0 + 0.1 && SIM.t < sc.t1 ? '▶ Seguir' : '▶ Lanzar');
-  if (SIM.sc === 'ship') $s('ls-play').textContent = SIM.play ? '❚❚ Pausa' : (SIM.t > sc.t0 + 0.1 && SIM.t < sc.t1 ? '▶ Seguir' : '▶ Empezar');
+  $s('ls-play').textContent = SIM.play ? '❚❚ Pausa' : (SIM.t > sc.t0 + 0.1 && SIM.t < sc.t1 ? '▶ Seguir' : SIM.t >= sc.t1 ? '▶ Repetir' : SIM.sc === 'boost' ? '▶ Lanzar' : '▶ Empezar');
+  $s('ls-ld').textContent = SIM.sc === 'orb' ? 'Vueltas' : 'Lejos de la torre'; $s('ls-la').textContent = SIM.sc === 'orb' ? 'Altura' : 'Altura de la base'; $s('ls-follow').hidden = SIM.sc === 'orb';
   $s('ls-speed').textContent = 'Velocidad ×' + SIM.speed;
   $s('ls-follow').setAttribute('aria-pressed', String(SIM.follow));
   if (!st) return;
-  $s('ls-t').textContent = fmtT(SIM.t);
+  $s('ls-t').textContent = fmtT(relojT());
   $s('ls-alt').textContent = st.alt >= 1000 ? nf(st.alt / 1000, 1) + ' km' : nf(st.alt) + ' m';
-  $s('ls-v').textContent = nf(st.v) + ' km/h';
-  $s('ls-d').textContent = st.down >= 1 ? nf(st.down, 1) + ' km' : nf(st.down * 1000) + ' m';
-  let ev = sc.events[0][1]; for (const [te, tx] of sc.events) if (SIM.t >= te) ev = tx;
+  $s('ls-v').textContent = nf(SIM.sc === 'orb' ? Math.round(st.v / 100) * 100 : st.v) + ' km/h';
+  $s('ls-d').textContent = SIM.sc === 'orb' ? nf(Math.max(0, st.down), 1) : st.down >= 1 ? nf(st.down, 1) + ' km' : nf(st.down * 1000) + ' m';
+  let ev = sc.events[0][1]; const te0 = SIM.sc === 'orb' ? relojT() : SIM.t; for (const [te, tx] of sc.events) if (te0 >= te) ev = tx;
   $s('ls-ev').textContent = ev;
   $s('ls-bar').style.width = (100 * (SIM.t - sc.t0) / (sc.t1 - sc.t0)).toFixed(1) + '%';
 }
-let API = null;
+const HASH = { vuelo16: 'boost', despegue: 'boost', orbita: 'orb', 'captura-nave': 'ship' };
+let API = null, GLOBO = null;
+// la Tierra desde la órbita se dibuja con el mismo lienzo: mientras se ve, el mapa descansa
+CFG.dibuja = (ren, W, H) => { const on = SIM.open && SIM.sc === 'orb'; document.body.classList.toggle('en-orbita', on); if (!on) { if (GLOBO) GLOBO.muestra(false); return false; }
+  if (!GLOBO) GLOBO = vista(ORB, { sitio: { lat: 25.99705, lon: -97.15807 }, nombre: 'Starbase', sats: { n: 24, t0: O_S0, t1: O_S1 }, solLon: -138.6, solLat: -23.4 });
+  GLOBO.muestra(true); GLOBO.pinta(ren, W, H, relojO(SIM.t), libre(W, H)); return true; };
+// la parte de la pantalla que el panel deja libre: [arriba, abajo, izquierda, derecha]
+const libre = (W, H) => { const c = $s('lsim').getBoundingClientRect(), a = document.getElementById('hud').getBoundingClientRect(); return W > H ? [Math.min(a.bottom, H * 0.3), H - 10, c.right, W] : [a.bottom, Math.max(a.bottom + 120, c.top), 0, W]; };
+{ const cv = document.getElementById('gl'), D = new Map(); let sep = 0; cv.addEventListener('pointerdown', e => D.set(e.pointerId, [e.clientX, e.clientY])); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { D.delete(e.pointerId); sep = 0; });
+  addEventListener('pointermove', e => { const p = D.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; D.set(e.pointerId, [e.clientX, e.clientY]); if (!GLOBO || SIM.sc !== 'orb') return; const G = GLOBO.giro; if (D.size === 1) { G.az -= dx * 0.006; G.el = Math.max(-1.6, Math.min(0.85, G.el + dy * 0.006)); } else { const [a, b] = [...D.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (sep) G.z = Math.max(0.45, Math.min(2.5, G.z * sep / d)); sep = d; } });
+  cv.addEventListener('wheel', e => { if (GLOBO && SIM.sc === 'orb') GLOBO.giro.z = Math.max(0.45, Math.min(2.5, GLOBO.giro.z * Math.exp(e.deltaY * 0.001))); }, { passive: true }); }
 function openSim(sc) {
   if (!SIMR.ready) return;
   SIM.open = true; SIM.sc = sc || SIM.sc; SIM.play = false; SIM.zoomK = 1; SIM.lastDist = 0; SIM.follow = true;
   $s('lsim').hidden = false; document.body.classList.add('lsim-on');
   if (API) API.exitWalk();
   resetModels(); simUI(simState(SIM.t));
-  if (API) { API.CAM.fly = null; API.CAM.el = SIM.sc === 'boost' ? 0.18 : 0.22; API.CAM.az = SIM.sc === 'boost' ? 3.6 : 4.4; }
+  if (API) { API.CAM.fly = null; if (SIM.sc === 'ship') { API.CAM.dist = 7500; SIM.lastDist = 0; } API.CAM.el = SIM.sc === 'boost' ? 0.18 : 0.22; API.CAM.az = SIM.sc === 'boost' ? 3.6 : 4.4; }
 }
 function closeSim() {
   SIM.open = false; SIM.play = false; $s('lsim').hidden = true; document.body.classList.remove('lsim-on'); $s('ls-lb-b').hidden = $s('ls-lb-s').hidden = true;
@@ -647,24 +686,25 @@ function closeSim() {
 }
 $s('lsim-btn').addEventListener('click', () => SIM.open ? closeSim() : openSim('boost'));
 $s('ls-close').addEventListener('click', closeSim);
-document.querySelectorAll('#lsim [data-sc]').forEach(b => b.addEventListener('click', () => openSim(b.dataset.sc)));
+document.querySelectorAll('#lsim [data-sc]').forEach(b => b.addEventListener('click', () => { openSim(b.dataset.sc); SIM.play = true; simUI(); }));
 $s('ls-play').addEventListener('click', () => { const sc = SC[SIM.sc]; if (SIM.t >= sc.t1) resetModels(); SIM.play = !SIM.play; simUI(); });
 $s('ls-reset').addEventListener('click', () => { SIM.play = false; resetModels(); simUI(simState(SIM.t)); });
 $s('ls-speed').addEventListener('click', () => { SIM.speed = SIM.speed === 1 ? 5 : SIM.speed === 5 ? 20 : 1; simUI(); });
 $s('ls-follow').addEventListener('click', () => { SIM.follow = !SIM.follow; SIM.lastDist = 0; simUI(); });
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === 'despegue') openSim('boost'); else if (h === 'captura-nave') openSim('ship'); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (HASH[h]) openSim(HASH[h]); });
 
 const _w = new THREE.Vector3();
 CFG.busy = () => SIM.open;
 CFG.onFrame = (dt, now, api) => {
   API = api;
-  if (!SIM.open || !SIMR.ready) return;
+  if (!SIM.open || !SIMR.ready) { if (SIM.corrida) { api.cam.clearViewOffset(); SIM.corrida = false; } return; }
+  if (SIM.sc !== 'orb') { const W = innerWidth, H = innerHeight, z = libre(W, H); api.cam.setViewOffset(W, H, Math.round(W / 2 - (z[2] + z[3]) / 2), Math.round(H / 2 - (z[0] + z[1]) / 2), W, H); SIM.corrida = true; }
   const sc = SC[SIM.sc];
-  if (SIM.play) { SIM.t += dt * SIM.speed; if (SIM.t >= sc.t1) { SIM.t = sc.t1; SIM.play = false; } }
+  if (SIM.play) { SIM.t += dt * (SIM.sc === 'orb' ? { 1: 1, 5: 2, 20: 4 }[SIM.speed] : SIM.speed); if (SIM.t >= sc.t1) { SIM.t = sc.t1; SIM.play = false; const k = ORDEN[ORDEN.indexOf(SIM.sc) + 1]; if (k) { openSim(k); SIM.play = true; return; } } }
   const st = simState(SIM.t); applyState(st); smokeStep(SIM.t); trailStep(st);
   marks(st, api);
   // cámara: sigue al cohete y se aleja con la altura; si la persona usa la rueda, se respeta su acercamiento
-  if (SIM.follow) {
+  if (SIM.follow && SIM.sc !== 'orb') {
     const obj = st.focus === 's' ? SIMR.sPiv : SIMR.bPiv; obj.getWorldPosition(_w);
     const C = api.CAM; C.fly = null;
     _w.y += st.focus === 's' ? 20 : 30;
@@ -675,9 +715,9 @@ CFG.onFrame = (dt, now, api) => {
   }
   if (!SIM._ui || now - SIM._ui > 120) { simUI(st); SIM._ui = now; }
 };
-window.__lsim = { SIM, openSim, closeSim, simState, SIMR };
-// abrir desde el enlace (#despegue o #captura-nave)
-{ const h = location.hash.slice(1); if (h === 'despegue' || h === 'captura-nave') setTimeout(() => openSim(h === 'despegue' ? 'boost' : 'ship'), 1800); }
+window.__lsim = { SC, relojO, get GLOBO() { return GLOBO; }, SIM, openSim, closeSim, simState, SIMR };
+// abrir desde el enlace (#vuelo16, #despegue, #orbita o #captura-nave)
+{ const h = location.hash.slice(1); if (HASH[h]) setTimeout(() => openSim(HASH[h]), 1800); }
 
 // arranque: el motor compartido dibuja el terreno, los edificios, la luz y la interfaz con estos datos
 iniciarSitio({ SITE, PLACES, CFG });
