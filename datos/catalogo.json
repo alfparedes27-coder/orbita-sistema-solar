@@ -488,6 +488,33 @@
    ]
   },
   {
+   "id": "simulaciones/jiuquan",
+   "ruta": "simulaciones/jiuquan/",
+   "titulo": "Jiuquan 3D",
+   "resumen": "Recorrido 3D del Centro de Lanzamiento de Satélites de Jiuquan (China), en el desierto de Gobi: la plataforma 921 de las Shenzhou con astronautas, la 603, las plataformas de los cohetes privados y el sitio del primer satélite chino, sobre…",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "jiuquan",
+    "cohete",
+    "lanzamiento",
+    "china",
+    "shenzhou",
+    "larga marcha",
+    "long march",
+    "tiangong",
+    "astronautas",
+    "taikonautas",
+    "gobi",
+    "dong fang hong",
+    "zhuque",
+    "despegue",
+    "yang liwei"
+   ]
+  },
+  {
    "id": "simulaciones/puerto-espacial-guayaquil",
    "ruta": "simulaciones/puerto-espacial-guayaquil/",
    "titulo": "Puerto Espacial Guayaquil",
@@ -820,6 +847,31 @@
      "cuenta",
      "tanqueros evaporacion artemis"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/vostochny",
+   "ruta": "simulaciones/vostochny/",
+   "titulo": "Vostochny 3D",
+   "resumen": "Recorrido 3D del cosmódromo de Vostochny (Rusia), en la taiga del Lejano Oriente: la plataforma de la Soyuz con su torre móvil cerrada, la del cohete Angara, el edificio de montaje y la ciudad de Tsiolkovski, sobre el mapa satelital real…",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "vostochny",
+    "cohete",
+    "lanzamiento",
+    "cosmódromo",
+    "rusia",
+    "roscosmos",
+    "soyuz",
+    "angara",
+    "luna 25",
+    "tsiolkovski",
+    "taiga",
+    "despegue",
+    "amur"
    ]
   },
   {
@@ -3760,6 +3812,34 @@
     "vista:capas",
     "obj:betelgeuse",
     "obj:sirio"
+   ]
+  },
+  {
+   "claves": [
+    "shenzhou",
+    "yang liwei",
+    "taikonauta",
+    "larga marcha",
+    "long march"
+   ],
+   "dato": "Todas las naves Shenzhou con astronautas despegan de Jiuquan, en el desierto de Gobi; Yang Liwei fue el primer astronauta chino, el 15 de octubre de 2003.",
+   "ids": [
+    "simulaciones/jiuquan",
+    "simulaciones/estaciones/tiangong"
+   ]
+  },
+  {
+   "claves": [
+    "angara",
+    "vostochny",
+    "vostochni",
+    "luna 25",
+    "luna-25"
+   ],
+   "dato": "Vostochny, en el Lejano Oriente ruso, lanzó su primera Soyuz en 2016 y su primer Angara‑A5 en abril de 2024; de allí salió la sonda Luna 25 en 2023.",
+   "ids": [
+    "simulaciones/vostochny",
+    "simulaciones/baikonur"
    ]
   }
  ]

@@ -100,6 +100,8 @@
     "simulaciones/cinturon": "asteroides",
     "simulaciones/meteoros": "asteroides",
     "simulaciones/baikonur": "tierra",
+    "simulaciones/vostochny": "tierra",
+    "simulaciones/jiuquan": "tierra",
     "simulaciones/cabo-canaveral": "tierra",
     "simulaciones/cabo-canaveral/marte": "marte",
     "simulaciones/puerto-espacial-guayaquil": "tierra",
@@ -942,6 +944,40 @@
         "n1",
         "cosmódromo",
         "soyuz"
+      ]
+    },
+    "simulaciones/vostochny": {
+      "palabras": [
+        "cohete",
+        "lanzamiento",
+        "cosmódromo",
+        "rusia",
+        "roscosmos",
+        "soyuz",
+        "angara",
+        "luna 25",
+        "tsiolkovski",
+        "taiga",
+        "despegue",
+        "amur"
+      ]
+    },
+    "simulaciones/jiuquan": {
+      "palabras": [
+        "cohete",
+        "lanzamiento",
+        "china",
+        "shenzhou",
+        "larga marcha",
+        "long march",
+        "tiangong",
+        "astronautas",
+        "taikonautas",
+        "gobi",
+        "dong fang hong",
+        "zhuque",
+        "despegue",
+        "yang liwei"
       ]
     },
     "simulaciones/cabo-canaveral": {
@@ -2817,6 +2853,34 @@
         "vista:capas",
         "obj:betelgeuse",
         "obj:sirio"
+      ]
+    },
+    {
+      "claves": [
+        "shenzhou",
+        "yang liwei",
+        "taikonauta",
+        "larga marcha",
+        "long march"
+      ],
+      "dato": "Todas las naves Shenzhou con astronautas despegan de Jiuquan, en el desierto de Gobi; Yang Liwei fue el primer astronauta chino, el 15 de octubre de 2003.",
+      "ids": [
+        "simulaciones/jiuquan",
+        "simulaciones/estaciones/tiangong"
+      ]
+    },
+    {
+      "claves": [
+        "angara",
+        "vostochny",
+        "vostochni",
+        "luna 25",
+        "luna-25"
+      ],
+      "dato": "Vostochny, en el Lejano Oriente ruso, lanzó su primera Soyuz en 2016 y su primer Angara‑A5 en abril de 2024; de allí salió la sonda Luna 25 en 2023.",
+      "ids": [
+        "simulaciones/vostochny",
+        "simulaciones/baikonur"
       ]
     }
   ]

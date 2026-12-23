@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Jiuquan 3D</title>
+<meta name="description" content="Recorrido 3D del Centro de Lanzamiento de Satélites de Jiuquan (China), en el desierto de Gobi: la plataforma 921 de las Shenzhou con astronautas, la 603, las plataformas de los cohetes privados y el sitio del primer satélite chino, sobre el mapa satelital real, con el despegue de una Shenzhou.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D del centro de lanzamiento de Jiuquan"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>China · CMSA y CASC</b><span>Centro de Lanzamiento de Jiuquan</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=china" title="Volver a China">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía · 13:00</option><option value="tarde">Atardecer · 17:35</option><option value="noche">Noche · 19:30</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Jiuquan…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio } from '../sitio/motor.js';
+import { crearDespegue, recursos } from '../sitio/despegue.js';
+
+// centro de la escena: la zona de lanzamiento 4 (la única activa de los Long March)
+const SITE = { lat: 40.9582, lon: 100.2913 };
+
+// =====================================================================
+// 1. Lugares (coordenadas de las plataformas: Wikipedia; estado a diciembre de 2026)
+// =====================================================================
+// op: tri (con astronautas) · casc (cohetes Long March sin tripulación) · priv (empresas privadas) · hist (historia)
+const PLACES = [
+  { id: 'sls1', label: 'Plataforma 921 · Shenzhou', name: 'Plataforma 921 (SLS‑1)', short: 'De aquí salen todos los astronautas chinos', ops: ['tri'], link: { href: '#despegue-shenzhou', label: 'Ver el despegue de una Shenzhou aquí →' },
+    lat: 40.95778, lon: 100.29083, lh: 90, view: { dist: 400, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La única plataforma de China para vuelos con tripulación. De aquí salieron todas las naves Shenzhou, desde la Shenzhou 1 sin tripulación (1999) y la Shenzhou 5 de Yang Liwei (2003) hasta las de la estación Tiangong. El cohete Long March 2F se arma de pie en un edificio de montaje y viaja de pie 1,5 km por dos rieles hasta la torre. El 25 de noviembre de 2026 despegó la Shenzhou‑24, con el primer astronauta extranjero que visita la estación: el paquistaní Muhammad Zeeshan Ali.',
+    spec: [['Cohete', 'Long March 2F (≈ 62 m)'], ['Primer despegue', '19 nov. 1999 (Shenzhou 1)'], ['Despegues', '30 (a dic. 2026)'], ['Shenzhou 5', '15 oct. 2003, Yang Liwei'], ['Shenzhou‑23', '24 may. 2026 (una estadía de un año)'], ['Shenzhou‑24', '25 nov. 2026, 8:18 hora de Pekín']] },
+  { id: 'sls2', label: 'Plataforma 603', name: 'Plataforma 603 (SLS‑2)', short: 'La plataforma más usada de Jiuquan', ops: ['casc'],
+    lat: 40.96056, lon: 100.29806, lh: 60, view: { dist: 330, el: 0.22, az: 1.9 },
+    desc: 'Entró en servicio en 2003 y desde entonces lanza casi todos los cohetes sin tripulación del gobierno en Jiuquan: Long March 2C, 2D, 4B y 4C, con satélites de observación de la Tierra, científicos y de pruebas, casi siempre hacia órbitas que pasan sobre los polos. El modelo muestra un Long March 2D.',
+    spec: [['Cohetes', 'Long March 2C, 2D, 4B, 4C'], ['Primer despegue', '3 nov. 2003'], ['Despegues', 'más de 130']] },
+  { id: 'ls96', label: 'LS‑96 · Zhuque', name: 'Plataforma 96 · LandSpace', short: 'El primer cohete de metano que llegó a órbita', ops: ['priv'],
+    lat: 40.915, lon: 100.24528, lh: 60, view: { dist: 300, el: 0.22, az: 1.9 },
+    desc: 'Plataforma de la empresa privada LandSpace. El 12 de julio de 2023 su Zhuque‑2 se convirtió en el primer cohete del mundo con motores de metano y oxígeno líquido en llegar a la órbita, antes que la Starship de SpaceX. El metano ensucia menos los motores, por eso se usa en los cohetes que se quieren reutilizar.',
+    spec: [['Empresa', 'LandSpace'], ['Cohete', 'Zhuque‑2 (≈ 49,5 m)'], ['Combustible', 'metano y oxígeno líquido'], ['Primer intento', '14 dic. 2022 (falló)'], ['Primera órbita', '12 jul. 2023']] },
+  { id: 'ls120', label: 'LS‑120 · Tianlong', name: 'Plataforma 120 · Space Pioneer', short: 'Un cohete privado que llegó a órbita al primer intento', ops: ['priv'],
+    lat: 40.85556, lon: 100.19917, lh: 50, view: { dist: 240, el: 0.22, az: 1.9 },
+    desc: 'De aquí despegó el 2 de abril de 2023 el Tianlong‑2 de la empresa Space Pioneer: el primer cohete privado chino de combustible líquido que llegó a la órbita en su primer vuelo.',
+    spec: [['Empresa', 'Space Pioneer'], ['Cohete', 'Tianlong‑2 (≈ 32,8 m)'], ['Despegue', '2 abr. 2023']] },
+  { id: 'ls130', label: 'LS‑130 · Kinetica', name: 'Plataforma 130 · CAS Space', short: 'Cohetes de combustible sólido', ops: ['priv'],
+    lat: 40.81861, lon: 100.22389, lh: 45, view: { dist: 230, el: 0.22, az: 1.9 },
+    desc: 'Plataforma del Kinetica‑1 (Lijian‑1), de CAS Space, una empresa nacida de la Academia China de Ciencias. Es un cohete de combustible sólido, como un fuego artificial gigante: se puede tener listo en poco tiempo. Su primer vuelo fue el 27 de julio de 2022.',
+    spec: [['Empresa', 'CAS Space'], ['Cohete', 'Kinetica‑1 (≈ 30 m), sólido'], ['Primer despegue', '27 jul. 2022'], ['Despegues', '14 hasta jun. 2026']] },
+  { id: 'la2a', label: 'Dong Fang Hong 1 (1970)', name: 'Zona 2A · el primer satélite chino', short: 'Donde empezó la era espacial china', ops: ['hist'],
+    lat: 41.30889, lon: 100.31639, lh: 40, view: { dist: 200, el: 0.22, az: 1.9 }, major: true,
+    desc: 'El 24 de abril de 1970 despegó de aquí un cohete Long March 1 con el Dong Fang Hong 1, el primer satélite chino: una esfera de 173 kg que transmitía la canción «El Oriente es rojo». China fue el quinto país en poner un satélite en órbita con su propio cohete. Desde 1971 esta zona, 38 km al norte de la actual, ya no se usa para lanzar a órbita. El modelo muestra cómo era ese cohete.',
+    spec: [['Satélite', 'Dong Fang Hong 1, 173 kg'], ['Cohete', 'Long March 1 (≈ 29,5 m)'], ['Fecha', '24 abr. 1970'], ['Último a órbita desde aquí', '3 mar. 1971 (Shijian 1)']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+const CFG = {
+  short: 'Jiuquan',
+  decl: -23.4, eot: 1.5, tzMer: 120,            // 23 de diciembre; China usa la hora de Pekín (UTC+8, meridiano 120° E)
+  tod: { dia: { hour: 13 }, tarde: { hour: 17.58 }, noche: { hour: 19.5 } },
+  osmBoxes: ['40.80,100.17,40.99,100.33', '41.29,100.29,41.33,100.34'],
+  modelClear: [['sls1', 0, 0, 90], ['sls2', 0, 0, 60], ['ls96', 0, 0, 50], ['ls120', 0, 0, 45], ['ls130', 0, 0, 45], ['la2a', 0, 0, 40]],
+  home: { lat: 40.90, lon: 100.25, az: 3.2, el: 0.5, dist: 30000 },
+  ops: { tri: { name: 'Vuelos con astronautas', short: 'Tripulados', color: '#ffb547' }, casc: { name: 'Long March sin tripulación', short: 'Long March', color: '#ff8a7a' }, priv: { name: 'Empresas privadas', short: 'Privadas', color: '#7fc8ff' }, hist: { name: 'Historia', color: '#e8c27a' } },
+  groups: [['tri', 'Con astronautas'], ['casc', 'Long March sin tripulación'], ['priv', 'Empresas privadas'], ['hist', 'Historia']],
+  opMain: p => p.ops[0],
+  heightHint: null,
+  cabin: { href: '#despegue-shenzhou', label: 'Ver el despegue de la Shenzhou →' },
+  tours: [
+    { id: 'shenzhou', title: 'Así despega una Shenzhou', steps: [
+      { p: 'sls1', t: 'En Jiuquan el cohete de los astronautas se prepara «de pie» todo el tiempo: se arma de pie, se prueba de pie y viaja de pie. China lo llama «los tres verticales».' },
+      { p: 'sls1', t: 'Unos días antes, el Long March 2F con la nave Shenzhou sale del edificio de montaje sobre una plataforma con ruedas y recorre 1,5 km por dos rieles hasta la torre de servicio.' },
+      { p: 'sls1', t: 'El día del vuelo, unas horas antes, hay una ceremonia de despedida y los astronautas suben por el ascensor de la torre hasta la nave. Para la Shenzhou‑24 fueron Tang Hongbo, Wu Yi y Muhammad Zeeshan Ali; el cohete despegó a las 8:18, hora de Pekín.' },
+      { p: 'sls1', t: 'Despegue: arriba de la cofia va una torre de escape, que podría arrancar la nave con los astronautas si algo fallara. A los 2 minutos se suelta porque ya no hace falta; después se sueltan los cuatro laterales y la primera etapa. Abre «Despegue» para verlo.', cabin: true },
+      { p: 'sls1', t: 'Unos 10 minutos después del despegue la Shenzhou se suelta del cohete y queda en órbita. La Shenzhou‑24 se acopló a la estación Tiangong ese mismo día.' },
+    ] },
+    { id: 'historia', title: 'China llega al espacio', steps: [
+      { p: 'la2a', t: '1958: en el desierto de Gobi se funda la primera base de misiles y cohetes de China. Es la más antigua y la más grande del país: unos 2 800 km².' },
+      { p: 'la2a', t: '24 de abril de 1970: un Long March 1 lanza el Dong Fang Hong 1, que transmite desde la órbita la canción «El Oriente es rojo». China es el quinto país en lanzar su propio satélite.' },
+      { p: 'sls1', t: '15 de octubre de 2003: Yang Liwei vuela en la Shenzhou 5, da 14 vueltas a la Tierra en unas 21 horas y China se convierte en el tercer país en llevar a una persona al espacio con su propio cohete.' },
+      { p: 'sls1', t: '2008: en la Shenzhou 7, Zhai Zhigang hace la primera caminata espacial china. 2021: la Shenzhou 12 lleva la primera tripulación a la estación Tiangong.' },
+      { p: 'sls1', t: '2026: la Shenzhou‑23 (24 de mayo) deja a un astronauta un año entero en órbita, y la Shenzhou‑24 (25 de noviembre) lleva al primer astronauta extranjero a la estación china.' },
+    ] },
+    { id: 'privados', title: 'Los cohetes de las empresas privadas', steps: [
+      { p: 'ls130', t: 'Desde 2019 Jiuquan también es la base de las empresas privadas chinas. El 25 de julio de 2019 el Hyperbola‑1, de i‑Space, fue el primer cohete privado chino en llegar a la órbita.' },
+      { p: 'ls96', t: 'LandSpace apostó por el metano: su Zhuque‑2 falló en el primer intento (diciembre de 2022) y lo logró el 12 de julio de 2023, el primer cohete de metano del mundo en llegar a órbita.' },
+      { p: 'ls120', t: 'Space Pioneer llegó a la órbita con su Tianlong‑2 al primer intento, el 2 de abril de 2023.' },
+      { p: 'sls2', t: 'Hoy en Jiuquan hay más de diez plataformas: las del gobierno y las de las empresas. En 2025 salieron de aquí unos 34 cohetes a órbita, más que de cualquier otro lugar de China.' },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 2. Despegue de la Shenzhou: perfil aproximado (no es la telemetría real)
+// =====================================================================
+// Rumbo ≈ 97°: la estación Tiangong va en una órbita de 41,5° de inclinación y Jiuquan está a 41° de latitud,
+// así que el cohete sale casi hacia el este, un poco al sur. Tiempos típicos de los vuelos Shenzhou.
+const D = crearDespegue({ THREE, CFG, sitio: 'Jiuquan', escenas: {
+  shenzhou: { boton: 'Long March 2F · Shenzhou', titulo: 'Despegue de una Shenzhou con astronautas', etiqueta: 'Long March 2F', t0: -10, t1: 600, rumbo: 97, vista: { az: 2.2, el: 0.16 },
+    vuelta: { lat: PLACE.sls1.lat, lon: PLACE.sls1.lon, view: PLACE.sls1.view },
+    nota: 'Rumbo calculado para la órbita de la estación Tiangong (41,5°). Los tiempos son los típicos de los vuelos Shenzhou; la altura y la distancia están dibujadas para esta página: son aproximadas.',
+    perfil: [[0, 0, 0], [30, 0.2, 1.5], [60, 2, 7.5], [90, 10, 19], [120, 25, 38], [140, 40, 50], [159, 55, 62], [200, 110, 95], [300, 330, 170], [450, 900, 200], [600, 1750, 210]],
+    eventos: [[-10, 'Los brazos de la torre ya se apartaron. Los tres astronautas están acostados en sus asientos dentro de la Shenzhou, en la punta.'], [-1, 'Encendido de los 8 motores: 4 del núcleo y 1 en cada lateral.'], [0, '¡Despegue!'], [12, 'El cohete gira hacia su rumbo: casi al este, un poco al sur.'], [120, 'T+2:00 · se suelta la torre de escape: ya no hace falta.'], [139, 'T+2:19 · se sueltan los cuatro laterales.'], [159, 'T+2:39 · se suelta la primera etapa y enciende la segunda.'], [200, 'T+3:20 · se suelta la cofia: por las ventanas de la Shenzhou ya se ve la Tierra.'], [585, 'T+9:45 · la Shenzhou se suelta del cohete y queda en órbita. Unas horas después se acoplará a la estación Tiangong.']] },
+} });
+
+// =====================================================================
+// 3. Modelos de los cohetes Long March y de los privados
+// =====================================================================
+// Long March 2F: núcleo 3,35 m; 4 laterales de 2,25 m y ≈ 15 m; ≈ 62 m con la torre de escape.
+// Long March 2D: dos etapas de 3,35 m, ≈ 41 m. Zhuque‑2: 3,35 m, ≈ 49,5 m. Tianlong‑2: 3,35 m, ≈ 32,8 m.
+// Kinetica‑1: 2,65 m, ≈ 30 m. Long March 1: 2,25 m, ≈ 29,5 m. Torres y plataformas: disposición aproximada.
+const M_LM = new THREE.MeshStandardMaterial({ color: 0xf0f1ef, roughness: 0.5, metalness: 0.08 });
+const M_LMG = new THREE.MeshStandardMaterial({ color: 0x9aa39a, roughness: 0.6, metalness: 0.1 });
+const M_ZQ = new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.55, metalness: 0.2 });
+const M_TWR = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.55, metalness: 0.4 });
+const M_RED = new THREE.MeshStandardMaterial({ color: 0xb8352a, roughness: 0.6, metalness: 0.2 });
+const lathe2 = (pts, seg = 36) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg);
+const sombra = g => g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, lattice, placeAt, redLight, flood, canvasTex, TEX_BODY_N }) {
+  for (const m of [M_LM, M_ZQ]) { m.normalMap = TEX_BODY_N; m.normalScale.set(0.3, 0.3); m.needsUpdate = true; }
+  const R = recursos(THREE, canvasTex);
+  const M_PIT = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 });
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const cil = (r, h, mat, parent, y, r2 = r) => mesh(new THREE.CylinderGeometry(r2, r, h, 36), mat, parent, 0, y + h / 2, 0);
+  const plataforma = (w, d) => { const g = new THREE.Group(); mesh(new THREE.BoxGeometry(w, 2, d), M_CONC, g, 0, 1, 0); return g; };
+
+  // ===== Plataforma 921: Long March 2F con la Shenzhou, sobre su plataforma móvil, junto a la torre fija =====
+  {
+    const g = plataforma(80, 80), Y0 = 9;
+    const pit = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 70), M_PIT); pit.position.set(0, 2.05, 38); g.add(pit);
+    mesh(new THREE.BoxGeometry(22, Y0 - 2, 18), M_DARK, g, 0, 2 + (Y0 - 2) / 2, 0);                   // plataforma móvil sobre rieles
+    for (const k of [-1, 1]) mesh(new THREE.BoxGeometry(0.6, 0.5, 80), M_STEEL, g, k * 7, 2.25, -40);  // rieles (el edificio de montaje está a 1,5 km)
+    const pila = new THREE.Group(); pila.position.y = Y0 + 0.3; g.add(pila);
+    const core = new THREE.Group(); pila.add(core);
+    cil(1.675, 23.7, M_LM, core, 0); cil(1.69, 1.2, M_LMG, core, 1.2);
+    const coreFl = R.flame(1.8, 42); core.add(coreFl);
+    const laterales = [];
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4, b = new THREE.Group();
+      cil(1.125, 13.0, M_LM, b, 0); mesh(lathe2([[1.125, 0], [0.9, 1.4], [0.35, 2.3], [0, 2.5]]), M_LM, b, 0, 13.0, 0);
+      const fl = R.flame(1.3, 34); b.add(fl);
+      b.position.set(Math.cos(a) * 2.85, 0, Math.sin(a) * 2.85); sombra(b); pila.add(b); laterales.push({ obj: b, a, fl });
+    }
+    const seg = new THREE.Group(); seg.position.y = 23.7; pila.add(seg);
+    cil(1.675, 2.2, M_LMG, seg, 0); cil(1.675, 13.0, M_LM, seg, 2.2);
+    const segFl = R.flame(1.3, 30); seg.add(segFl);
+    // cofia con la Shenzhou adentro, aletas de rejilla y torre de escape
+    const cofia = new THREE.Group(); cofia.position.y = 15.2; seg.add(cofia);
+    mesh(lathe2([[1.675, 0], [1.9, 1.2], [1.9, 7.6], [1.3, 10.6], [0.5, 12.2], [0.25, 12.6]]), M_LM, cofia);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, f = mesh(new THREE.BoxGeometry(0.12, 1.4, 1.2), M_DARK, cofia, Math.cos(a) * 2.05, 8.6, Math.sin(a) * 2.05); f.rotation.y = -a; }
+    const torre = new THREE.Group(); torre.position.y = 12.6; cofia.add(torre);
+    cil(0.25, 6.5, M_LM, torre, 0, 0.32); mesh(lathe2([[0.32, 0], [0.2, 0.9], [0, 1.4]]), M_RED, torre, 0, 6.5, 0);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, f = mesh(new THREE.BoxGeometry(0.08, 1.3, 0.7), M_LM, torre, Math.cos(a) * 0.45, 1.0, Math.sin(a) * 0.45); f.rotation.y = -a; }
+    // torre fija de servicio, con plataformas abiertas y el brazo de los astronautas
+    const tw = new THREE.Mesh(lattice(12, 74, 5, 0.7, 0.35), M_TWR); tw.position.set(-17, 2, 0); tw.castShadow = true; g.add(tw);
+    for (const y of [20, 32, 44, 54]) mesh(new THREE.BoxGeometry(9, 1.2, 9), M_TWR, g, -7, Y0 + y, 0);
+    mesh(new THREE.BoxGeometry(8, 3, 2.6), M_RED, g, -9, Y0 + 50, 0);                                 // brazo de acceso de la tripulación
+    mesh(new THREE.BoxGeometry(14, 6, 14), M_TWR, g, -17, 79, 0); redLight(g, -17, 84, 0);
+    for (const [x, z] of [[-40, 35], [40, 35], [40, -35]]) { const t = new THREE.Mesh(lattice(2.5, 40, 5, 0.35, 0.18), M_STEEL); t.position.set(x, 2, z); g.add(t); flood(g, x, 41, z, 0, 30, 0, 6500); }
+    for (const [x, z] of [[-45, -40], [45, 40]]) { const t = new THREE.Mesh(lattice(4, 110, 6, 0.45, 0.22, 0.3), M_STEEL); t.position.set(x, 2, z); g.add(t); redLight(g, x, 112, z); }
+    const piezas = [
+      { obj: torre, t: 120, empuje: [0, 25, 0], giro: 0.4, vida: 30 },
+      ...laterales.map(L => ({ obj: L.obj, t: 139, empuje: [Math.cos(L.a) * 7, 2, Math.sin(L.a) * 7], giro: 0.7 })),
+      { obj: core, t: 159, empuje: [0, -4, 0], giro: 0.2 },
+      { obj: cofia, t: 200, empuje: [0, 0, 6], giro: 1.0, vida: 25 },
+    ];
+    const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
+    const llamas = [...laterales.map(L => ({ obj: L.fl, on: ON(-1, 139) })), { obj: coreFl, on: ON(-1, 159) }, { obj: segFl, on: ON(159.5, 580) }];
+    placeAt(g, PLACE.sls1.lat, PLACE.sls1.lon);
+    D.registrarMontaje('shenzhou', { pad: g, pila, piezas, llamas, rec: R, humoDir: [0, 1] });
+  }
+  // ===== Plataforma 603: Long March 2D junto a su torre =====
+  {
+    const g = plataforma(60, 60), r = new THREE.Group(); r.position.y = 6; g.add(r);
+    mesh(new THREE.BoxGeometry(14, 4, 14), M_CONC, g, 0, 4, 0);
+    cil(1.675, 27.9, M_LM, r, 0); cil(1.69, 1.0, M_LMG, r, 1); cil(1.675, 2, M_LMG, r, 27.9); cil(1.675, 7.2, M_LM, r, 29.9);
+    mesh(lathe2([[1.675, 0], [1.68, 3.6], [1.2, 5.4], [0.4, 6.8], [0, 7.0]]), M_LM, r, 0, 37.1, 0);
+    const tw = new THREE.Mesh(lattice(10, 56, 5, 0.6, 0.3), M_TWR); tw.position.set(-13, 2, 0); g.add(tw); redLight(g, -13, 58, 0);
+    for (const y of [16, 26, 36]) mesh(new THREE.BoxGeometry(7, 1, 7), M_TWR, g, -6, y, 0);
+    sombra(r); placeAt(g, PLACE.sls2.lat, PLACE.sls2.lon);
+  }
+  // ===== Plataformas privadas: Zhuque‑2, Tianlong‑2 y Kinetica‑1, cada una con su torre de servicio =====
+  const privado = (id, build, h, tw) => {
+    const g = plataforma(40, 40), r = new THREE.Group(); r.position.y = 4; g.add(r);
+    mesh(new THREE.BoxGeometry(9, 2, 9), M_STEEL, g, 0, 3, 0); build(r); sombra(r);
+    const t = new THREE.Mesh(lattice(6, tw, 4, 0.45, 0.22), M_TWR); t.position.set(-9, 2, 0); g.add(t); redLight(g, -9, tw + 2, 0);
+    placeAt(g, PLACE[id].lat, PLACE[id].lon);
+  };
+  privado('ls96', r => { cil(1.675, 33, M_LM, r, 0); cil(1.68, 1.2, M_ZQ, r, 1); cil(1.675, 2, M_ZQ, r, 33); cil(1.675, 7, M_LM, r, 35); mesh(lathe2([[1.675, 0], [1.68, 3], [1.1, 5.2], [0.3, 7.2], [0, 7.5]]), M_LM, r, 0, 42, 0); }, 49.5, 52);
+  privado('ls120', r => { cil(1.675, 21, M_LM, r, 0); cil(1.675, 1.5, M_ZQ, r, 21); cil(1.675, 4.3, M_LM, r, 22.5); mesh(lathe2([[1.675, 0], [1.68, 2.2], [1.0, 4.2], [0.3, 5.8], [0, 6]]), M_LM, r, 0, 26.8, 0); }, 32.8, 36);
+  privado('ls130', r => { cil(1.325, 22, M_LM, r, 0); cil(1.33, 0.8, M_ZQ, r, 7); cil(1.33, 0.8, M_ZQ, r, 15); mesh(lathe2([[1.325, 0], [1.33, 3], [0.8, 6], [0.25, 7.8], [0, 8]]), M_LM, r, 0, 22, 0); }, 30, 34);
+  // ===== Zona 2A: un Long March 1 como el del Dong Fang Hong 1 (1970) =====
+  {
+    const g = plataforma(30, 30), r = new THREE.Group(); r.position.y = 3.5; g.add(r);
+    mesh(new THREE.BoxGeometry(7, 1.5, 7), M_CONC, g, 0, 2.75, 0);
+    cil(1.125, 17.8, M_LMG, r, 0); cil(1.125, 7.8, M_LM, r, 17.8); mesh(lathe2([[1.125, 0], [0.9, 1.6], [0.5, 3.2], [0, 3.9]]), M_LM, r, 0, 25.6, 0);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, f = mesh(new THREE.BoxGeometry(0.15, 3.2, 1.4), M_LMG, r, Math.cos(a) * 1.6, 1.6, Math.sin(a) * 1.6); f.rotation.y = -a; }
+    sombra(r); placeAt(g, PLACE.la2a.lat, PLACE.la2a.lon);
+  }
+};
+
+// arranque: el motor compartido dibuja el terreno, los edificios, la luz y la interfaz con estos datos
+iniciarSitio({ SITE, PLACES, CFG });
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Vostochny 3D</title>
+<meta name="description" content="Recorrido 3D del cosmódromo de Vostochny (Rusia), en la taiga del Lejano Oriente: la plataforma de la Soyuz con su torre móvil cerrada, la del cohete Angara, el edificio de montaje y la ciudad de Tsiolkovski, sobre el mapa satelital real, con despegues simulados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D del cosmódromo de Vostochny"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>Rusia · Roscosmos</b><span>Cosmódromo de Vostochny</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=rusia" title="Volver a Rusia">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía · 12:30</option><option value="tarde">Atardecer · 16:20</option><option value="noche">Noche · 19:00</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Vostochny…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio, distM } from '../sitio/motor.js';
+import { crearDespegue, recursos } from '../sitio/despegue.js';
+
+// centro de la escena: entre las dos plataformas
+const SITE = { lat: 51.876, lon: 128.345 };
+
+// =====================================================================
+// 1. Lugares (coordenadas: Wikipedia; estado a diciembre de 2026)
+// =====================================================================
+// op: ros (Roscosmos, en servicio) · obra (en obras o planeado) · pub (ciudad)
+const PLACES = [
+  { id: 'soyuz', label: 'Plataforma 1S · Soyuz', name: 'Plataforma 1S · Soyuz‑2', short: 'La primera plataforma del cosmódromo (2016)', ops: ['ros'], link: { href: '#despegue-soyuz', label: 'Ver un despegue de la Soyuz aquí →' },
+    lat: 51.88278, lon: 128.33278, lh: 70, view: { dist: 380, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La plataforma de las Soyuz‑2 en Vostochny. Está pensada para el frío de la taiga, que en invierno baja de −40 °C: la torre de servicio es una caja de 52 m de alto y 1 600 toneladas que rueda sobre rieles y encierra al cohete mientras lo preparan. Unas dos horas antes del despegue se aparta 140 m. Como en Baikonur, el cohete cuelga de cuatro soportes que se abren al despegar, sobre un anillo de 15 m y un foso de llamas. De aquí salió en 2023 la sonda Luna 25. En abril de 2026 Roscosmos anunció que la adaptará para lanzar también las naves de carga Progress hacia la Estación Espacial.',
+    spec: [['Operador', 'Roscosmos'], ['Cohete', 'Soyuz‑2.1a y 2.1b, con Fregat'], ['Primer despegue', '28 abr. 2016 (satélite Lomonósov)'], ['Torre de servicio', '52 m, 1 600 t, rieles de 140 m'], ['Pararrayos', '2 torres de 150 m'], ['Iluminación', '4 torres de 45 m, 124 focos'], ['Luna 25', '10 ago. 2023'], ['Despegue reciente', '28 dic. 2025 (más de 50 satélites)']] },
+  { id: 'angara', label: 'Plataforma 1A · Angara', name: 'Plataforma 1A · Angara', short: 'El cohete pesado Angara‑A5 (desde 2024)', ops: ['ros'], link: { href: '#despegue-angara', label: 'Ver un despegue del Angara aquí →' },
+    lat: 51.86944, lon: 128.35722, lh: 80, view: { dist: 420, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La plataforma del Angara‑A5, el cohete pesado ruso hecho con módulos iguales: cinco cuerpos de primera etapa, uno en el centro y cuatro a los lados. Se empezó a construir en septiembre de 2018. El primer Angara despegó de aquí el 11 de abril de 2024, con un satélite de prueba de masa y tamaño, después de dos intentos cancelados el 9 y el 10 de abril. Roscosmos la dio por terminada el 9 de diciembre de 2025. Junto al cohete está la torre de cables y combustible, a la que se agregó un brazo para que algún día suban astronautas.',
+    spec: [['Operador', 'Roscosmos'], ['Cohete', 'Angara‑A5 (luego A5M)'], ['Obra iniciada', 'sep. 2018'], ['Primer despegue', '11 abr. 2024, 12:00 hora de Moscú'], ['En servicio', '9 dic. 2025'], ['Capacidad', 'hasta 10 despegues al año']] },
+  { id: 'mik', label: 'Edificio de montaje (MIK)', name: 'Complejo técnico · edificios de montaje', short: 'Donde se arman los cohetes, acostados', ops: ['ros'], lat: 51.85, lon: 128.30, lh: 60, view: { dist: 900, el: 0.32, az: 3.0 }, auto: true,
+    desc: 'En el complejo técnico (área 2, 104 hectáreas) los cohetes se arman acostados, como en Baikonur. El edificio de montaje de cohetes mide 205 m de largo y 37 m de alto; el de las naves y las etapas Fregat, 181 m y 47 m. Los une una galería de 289 m. Desde aquí el cohete viaja acostado en tren por una vía de 4,4 km sobre asfalto, a paso de hombre: tarda de hora y media a dos horas en llegar a la plataforma. La etiqueta se pone sobre el edificio más grande de esa forma que trae OpenStreetMap.',
+    spec: [['Montaje de cohetes', '205 × 68,5 m, 37,2 m de alto'], ['Naves y etapas Fregat', '181 × 68,5 m, 47,2 m de alto'], ['Galería', '289 m'], ['Vía al 1S', '4,4 km, 1,5–2 h'], ['Obra iniciada', 'mayo de 2012']] },
+  { id: 'tsio', label: 'Tsiolkovski', name: 'Ciudad de Tsiolkovski', short: 'La ciudad del cosmódromo', ops: ['pub'], lat: 51.76028, lon: 128.12111, lh: 40, view: { dist: 4200, el: 0.45, az: 3.2 }, major: true,
+    desc: 'Nació en 1961 para servir a una base de misiles soviética con el nombre secreto de Svobodny‑18, y luego se llamó Uglegorsk. Desde el 30 de diciembre de 2015 lleva el nombre de Konstantín Tsiolkovski, el maestro ruso que calculó a fines del siglo XIX cómo un cohete podría llegar al espacio. Aquí viven los trabajadores del cosmódromo; a 5 km pasa el Transiberiano, por donde llegan los cohetes desde las fábricas, a unos 10 000 km.',
+    spec: [['Fundada', '1961 (Svobodny‑18)'], ['Nombre actual', 'desde dic. 2015'], ['Habitantes', '≈ 7 400 (2023)'], ['Estación de tren', 'Ledyanaya, a 5 km']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+// el complejo técnico: se ubica sobre el edificio real más grande de su forma (si OpenStreetMap lo tiene)
+const MIK = { cand: [], at: 0, done: false };
+const CFG = {
+  short: 'Vostochny',
+  decl: -23.4, eot: 1.5, tzMer: 135,            // 23 de diciembre; la región de Amur usa UTC+9 (meridiano 135° E)
+  tod: { dia: { hour: 12.5 }, tarde: { hour: 16.33 }, noche: { hour: 19 } },
+  osmBoxes: ['51.80,128.22,51.91,128.42', '51.73,128.07,51.79,128.17'],
+  modelClear: [['soyuz', 0, 0, 120], ['angara', 0, 0, 130]],
+  home: { lat: 51.85, lon: 128.27, az: 3.25, el: 0.5, dist: 24000 },
+  ops: { ros: { name: 'Roscosmos', color: '#ff8a7a' }, obra: { name: 'En obras', color: '#e8c27a' }, pub: { name: 'Ciudad', color: '#7ee2a8' } },
+  groups: [['ros', 'Roscosmos · en servicio'], ['pub', 'Ciudad']],
+  opMain: p => p.ops[0],
+  // los dos grandes edificios de montaje miden 37 y 47 m: OpenStreetMap no trae la altura
+  heightHint(b, A) {
+    if (distM(b.cla, b.clo, PLACE.soyuz.lat, PLACE.soyuz.lon) > 9000) return null;
+    if (A > 9000) { MIK.cand.push({ la: b.cla, lo: b.clo, A }); MIK.at = performance.now(); return { h: A > 13000 ? 37 : 30, ind: true }; }
+    return null;
+  },
+  cabin: { href: '#despegue-soyuz', label: 'Ver el despegue de la Soyuz →' },
+  tours: [
+    { id: 'taiga', title: 'Un cosmódromo nuevo en la taiga', steps: [
+      { p: 'tsio', t: 'Las Soyuz con tripulación siguen saliendo de Baikonur, que está en Kazajistán y Rusia alquila por 115 millones de dólares al año. Para tener un cosmódromo propio eligió este bosque de la región de Amur, en el Lejano Oriente, junto al Transiberiano. El lugar fue aprobado en 2008.' },
+      { p: 'mik', t: 'Cuando empezó la obra, en 2011, aquí solo había taiga. Siguió en invierno y en verano, con temperaturas de −40 °C. Fue un gran escándalo: retrasos, sueldos sin pagar, huelgas de hambre y robos de al menos 165 millones de dólares; unas 60 personas fueron condenadas.' },
+      { p: 'soyuz', t: '28 de abril de 2016: despega la primera Soyuz‑2, con el satélite Lomonósov, un día tarde porque la computadora detuvo el primer intento. Fue el primer lanzamiento ruso desde su propio territorio en el Lejano Oriente en casi una década.' },
+      { p: 'angara', t: 'La segunda plataforma, la del Angara, se empezó en 2018 y su primer cohete despegó en abril de 2024. Está planeada una tercera, para el futuro cohete Amur, y una cuarta para un cohete superpesado.' },
+    ] },
+    { id: 'soyuz', title: 'Así sale una Soyuz de Vostochny', steps: [
+      { p: 'mik', t: 'El cohete llega en tren desde Samara, a unos 10 000 km. En el edificio de montaje se arma acostado: el núcleo, los cuatro laterales y la tercera etapa. La nave o los satélites, con su etapa Fregat, se preparan en el edificio vecino y se meten bajo la cofia.' },
+      { p: 'mik', t: 'Acostado sobre un vagón, el cohete recorre los 4,4 km de vía hasta la plataforma, a paso de hombre: tarda de hora y media a dos horas.' },
+      { p: 'soyuz', t: 'En la plataforma una máquina lo pone de pie y queda colgado de cuatro soportes sobre el foso de llamas. La torre de servicio, una caja cerrada de 52 m, rueda sobre él y lo protege del frío y del viento mientras lo cargan de queroseno y oxígeno líquido.' },
+      { p: 'soyuz', t: 'Antes del despegue la torre se aparta 140 m sobre sus rieles. A T−0 se encienden los 20 motores principales; los soportes se abren y el cohete sube. Abre «Despegue» para verlo sobre el mapa: a los 118 s se sueltan los cuatro laterales y se abren como una cruz, la «cruz de Koroliov».', cabin: true },
+    ] },
+    { id: 'angara', title: 'El Angara: un cohete hecho de piezas iguales', steps: [
+      { p: 'angara', t: 'El Angara se arma con módulos iguales llamados URM‑1, cada uno con un motor RD‑191. El Angara‑1.2 lleva uno; el Angara‑A5, cinco: uno al centro y cuatro alrededor. Arriba va la segunda etapa URM‑2 y, dentro de la cofia, una etapa superior como la DM‑03 o la Briz‑M.' },
+      { p: 'angara', t: 'Usa queroseno y oxígeno líquido, más limpios que los combustibles tóxicos del cohete Protón, al que viene a reemplazar.' },
+      { p: 'angara', t: '11 de abril de 2024: primer Angara‑A5 desde Vostochny, con un satélite de prueba de masa y tamaño. Abre «Despegue» y elige el Angara para verlo.', cabin: true },
+    ] },
+    { id: 'luna25', title: 'Rumbo a la Luna: Luna 25', steps: [
+      { p: 'soyuz', t: '10 de agosto de 2023: una Soyuz‑2.1b con etapa Fregat lanza desde esta plataforma la sonda Luna 25, la primera misión rusa a la Luna en 47 años. Debía posarse cerca del polo sur lunar.' },
+      { p: 'soyuz', t: 'El 19 de agosto, al preparar la bajada, su motor quedó encendido 127 segundos en lugar de 84. La sonda salió de su órbita y se estrelló contra la Luna.' },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 2. Despegues: perfiles aproximados de altura y distancia (no son la telemetría real)
+// =====================================================================
+// Soyuz a órbita polar (inclinación 97,6°, como las Ionosfera‑M de 2025): rumbo ≈ 348° (casi al norte).
+// Angara‑A5: rumbo al este, aproximado. Tiempos de separación típicos de cada cohete.
+const D = crearDespegue({ THREE, CFG, sitio: 'Vostochny', escenas: {
+  soyuz: { boton: 'Soyuz‑2.1b · plataforma 1S', titulo: 'Despegue de una Soyuz‑2.1b', etiqueta: 'Soyuz‑2.1b', t0: -10, t1: 330, rumbo: 348, vista: { az: 2.4, el: 0.16 },
+    vuelta: { lat: PLACE.soyuz.lat, lon: PLACE.soyuz.lon, view: PLACE.soyuz.view },
+    nota: 'Rumbo calculado para una órbita polar (97,6°), como la de las Ionosfera‑M. Los tiempos son los típicos de la Soyuz‑2.1b; la altura y la distancia están dibujadas para esta página: son aproximadas.',
+    perfil: [[0, 0, 0], [30, 0.3, 1.8], [60, 2.5, 8.5], [90, 12, 22], [118, 30, 42], [160, 75, 72], [220, 170, 115], [287, 330, 165], [400, 800, 205], [560, 1650, 215]],
+    eventos: [[-10, 'La torre de servicio ya se apartó. El cohete cuelga de sus cuatro soportes sobre el foso de llamas.'], [-1, 'Encendido: arrancan los 20 motores principales y las 12 toberas de control del núcleo y los laterales.'], [0, '¡Despegue! Los cuatro soportes se abren hacia afuera, como pétalos.'], [10, 'El cohete gira hacia su rumbo: casi al norte, para pasar sobre los polos.'], [70, 'Alrededor de 1 minuto: el momento de más esfuerzo del aire (Max Q).'], [118, 'T+1:58 · se sueltan los cuatro laterales y se abren en cruz: la «cruz de Koroliov».'], [209, 'T+3:29 · se suelta la cofia: ya casi no hay aire que pueda dañar la carga.'], [287, 'T+4:47 · se suelta el núcleo y enciende la tercera etapa. La Fregat la llevará luego a su órbita.']] },
+  angara: { boton: 'Angara‑A5 · plataforma 1A', titulo: 'Despegue de un Angara‑A5', etiqueta: 'Angara‑A5', t0: -10, t1: 360, rumbo: 90, vista: { az: 3.0, el: 0.16 },
+    vuelta: { lat: PLACE.angara.lat, lon: PLACE.angara.lon, view: PLACE.angara.view },
+    nota: 'Recrea el estilo del primer Angara‑A5 desde aquí (11 abr. 2024). El rumbo al este, los tiempos y la trayectoria son aproximados.',
+    perfil: [[0, 0, 0], [30, 0.2, 1.2], [60, 2, 6.5], [100, 12, 20], [150, 45, 45], [214, 120, 85], [260, 200, 115], [325, 330, 150], [450, 800, 190]],
+    eventos: [[-10, 'La torre de cables y combustible ya soltó sus mangueras. El cohete está de pie sobre la mesa de lanzamiento.'], [-2, 'Encendido de los cinco motores RD‑191 de la primera etapa.'], [0, '¡Despegue! Pesa unas 760 toneladas.'], [214, 'Se sueltan los cuatro módulos laterales (aproximado).'], [325, 'Se suelta el módulo central y enciende la segunda etapa, URM‑2 (aproximado).'], [340, 'Se suelta la cofia (aproximado).']] },
+} });
+
+// =====================================================================
+// 3. Modelos: Soyuz‑2.1b en la 1S, Angara‑A5 en la 1A
+// =====================================================================
+// Soyuz‑2.1b: 46,3 m; núcleo 27,1 m y 2,95 m de diámetro; laterales 19,6 m y 2,68 m; tercera etapa 6,7 m. Cofia para satélites.
+// Angara‑A5: módulos URM‑1 de 2,9 m (≈ 25 m de largo), segunda etapa URM‑2 de 3,6 m, cofia de 4,35 m; ≈ 55 m en total.
+// La disposición de las plataformas (dirección de los rieles, del foso y de las torres) es aproximada.
+const M_SOY = new THREE.MeshStandardMaterial({ color: 0xd9dcd8, roughness: 0.6, metalness: 0.15 });
+const M_SOYD = new THREE.MeshStandardMaterial({ color: 0x5d6a58, roughness: 0.7, metalness: 0.1 });
+const M_FAIR = new THREE.MeshStandardMaterial({ color: 0xf2f3f1, roughness: 0.45, metalness: 0.05 });
+const M_ANG = new THREE.MeshStandardMaterial({ color: 0xeceeee, roughness: 0.5, metalness: 0.1 });
+const M_ANGD = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.6, metalness: 0.3 });
+const M_MBO = new THREE.MeshStandardMaterial({ color: 0xe9ecee, roughness: 0.55, metalness: 0.25 });
+const M_MBOB = new THREE.MeshStandardMaterial({ color: 0x2f6fb5, roughness: 0.5, metalness: 0.3 });
+const M_KZB = new THREE.MeshStandardMaterial({ color: 0xc8582f, roughness: 0.6, metalness: 0.35 });
+const lathe2 = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg);
+const sombra = g => g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, lattice, placeAt, redLight, flood, cables, canvasTex, TEX_BODY_N }) {
+  for (const m of [M_SOY, M_FAIR, M_ANG]) { m.normalMap = TEX_BODY_N; m.normalScale.set(0.3, 0.3); m.needsUpdate = true; }
+  const R = recursos(THREE, canvasTex);
+  const M_PIT = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 });
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+
+  // ===== Plataforma 1S · Soyuz‑2.1b =====
+  {
+    const g = new THREE.Group(), Y0 = 6;                    // la mesa está 6 m sobre el terreno, junto al foso
+    mesh(new THREE.BoxGeometry(70, 2, 60), M_CONC, g, 0, 1, -8);
+    // foso de llamas con forma de rombo, hacia el sur
+    const pit = new THREE.Shape([[0, 0], [24, 34], [0, 80], [-24, 34]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const pm = new THREE.Mesh(new THREE.ShapeGeometry(pit), new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1, side: THREE.DoubleSide })); pm.rotation.x = Math.PI / 2; pm.position.set(0, 2.1, 8); g.add(pm);
+    mesh(new THREE.TorusGeometry(7.5, 0.8, 10, 48), M_STEEL, g, 0, Y0 - 0.6, 0).rotation.x = Math.PI / 2;   // anillo de lanzamiento de 15 m
+    mesh(new THREE.CylinderGeometry(7.6, 8.4, Y0 - 2, 40, 1, true), M_CONC, g, 0, 2 + (Y0 - 2) / 2, 0);
+    // el cohete: un grupo «pila» con la base en la mesa; las piezas que se sueltan son hijas suyas
+    const pila = new THREE.Group(); pila.position.y = Y0 + 1.5; g.add(pila);
+    const core = new THREE.Group(); pila.add(core);
+    mesh(lathe2([[1.0, 0], [1.03, 2], [1.15, 8], [1.35, 16], [1.47, 21], [1.475, 27.1], [0, 27.1]]), M_SOY, core);
+    mesh(new THREE.CylinderGeometry(1.33, 1.42, 1.3, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x2b2e31, roughness: 0.6, metalness: 0.5, wireframe: true }), core, 0, 27.75, 0);
+    const laterales = [];
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4, b = new THREE.Group();
+      b.add(new THREE.Mesh(lathe2([[1.34, 0], [1.3, 4], [1.05, 10], [0.72, 15], [0.42, 18.6], [0, 19.6]]), M_SOY));
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.36, 1.2, 40, 1, true), M_SOYD); band.position.y = 3; b.add(band);
+      const fl = R.flame(1.5, 34); fl.position.y = -0.3; b.add(fl);
+      b.position.set(Math.cos(a) * 2.25, 0, Math.sin(a) * 2.25); b.rotation.set(Math.sin(a) * 0.035, 0, -Math.cos(a) * 0.035);
+      sombra(b); pila.add(b); laterales.push({ obj: b, a, fl });
+    }
+    const coreFl = R.flame(1.2, 40); coreFl.position.y = -0.3; core.add(coreFl);
+    const tercera = new THREE.Group(); tercera.position.y = 28.4; pila.add(tercera);
+    mesh(new THREE.CylinderGeometry(1.33, 1.33, 6.7, 40), M_SOY, tercera, 0, 3.35, 0);
+    const terFl = R.flame(1.0, 26); terFl.position.y = -0.2; tercera.add(terFl);
+    // cofia para satélites (dos mitades) sobre la etapa Fregat
+    const cofia = [];
+    for (const k of [0, 1]) {
+      const h = new THREE.Group(); h.position.y = 6.7; tercera.add(h);
+      mesh(new THREE.LatheGeometry([[1.4, 0], [1.85, 1.2], [1.85, 7.4], [1.55, 9.4], [0.9, 10.8], [0.3, 11.4], [0, 11.5]].map(p => new THREE.Vector2(p[0], p[1])), 32, k * Math.PI, Math.PI), M_FAIR, h);
+      cofia.push(h);
+    }
+    // soportes («tulipán»): giran hacia afuera al despegar
+    const brazos = [];
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+      const piv = new THREE.Group(); piv.position.set(c * 6.6, Y0 - 0.5, s * 6.6); g.add(piv);
+      const arm = new THREE.Mesh(lattice(1.4, 15.5, 2, 0.32, 0.16), M_STEEL); arm.castShadow = true; piv.add(arm);
+      const k0 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-c * 3.6, 15, -s * 3.6).normalize());
+      arm.quaternion.copy(k0); brazos.push({ piv, ax: new THREE.Vector3(-s, 0, c) });
+    }
+    // torre de servicio cerrada (52 m, sobre rieles de 140 m): ahora apartada hacia el norte
+    const mbo = new THREE.Group(); g.add(mbo);
+    mesh(new THREE.BoxGeometry(22, 52, 18), M_MBO, mbo, 0, 26 + 2, 0);
+    mesh(new THREE.BoxGeometry(22.2, 2.4, 18.2), M_MBOB, mbo, 0, 44, 0);
+    mesh(new THREE.BoxGeometry(8, 40, 0.4), M_PIT, mbo, 0, 24, 9.1);            // ranura por donde entra el cohete
+    mesh(new THREE.BoxGeometry(12, 8, 12), M_MBO, mbo, 0, 56, -2);               // grúa arriba
+    mbo.position.z = -140;
+    for (const k of [-1, 1]) mesh(new THREE.BoxGeometry(0.6, 0.5, 150), M_STEEL, g, k * 8, 2.25, -75);
+    // dos pararrayos de 150 m y cuatro torres de luz de 45 m
+    for (const [x, z] of [[-60, -40], [60, -40]]) { const t = new THREE.Mesh(lattice(5, 150, 6, 0.5, 0.25, 0.25), M_STEEL); t.position.set(x, 2, z); t.castShadow = true; g.add(t); redLight(g, x, 152, z); }
+    cables(g, [[[-60, 150, -40], [0, 70, 0]], [[60, 150, -40], [0, 70, 0]]].map(([a, b]) => [a, b]));
+    for (const [x, z] of [[-45, 45], [45, 45], [-50, -10], [50, -10]]) { const t = new THREE.Mesh(lattice(2.5, 45, 5, 0.35, 0.18), M_STEEL); t.position.set(x, 2, z); g.add(t); flood(g, x, 46, z, 0, 25, 0, 6500); }
+    const piezas = [
+      ...laterales.map(L => ({ obj: L.obj, t: 118, empuje: [Math.cos(L.a) * 9, 3, Math.sin(L.a) * 9], giro: 0.9 })),
+      ...cofia.map((h, k) => ({ obj: h, t: 209, empuje: [k ? 6 : -6, 2, 0], giro: 1.2, vida: 25 })),
+      { obj: core, t: 287, empuje: [0, -4, 0], giro: 0.25 },
+    ];
+    const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
+    const llamas = [...laterales.map(L => ({ obj: L.fl, on: ON(-1, 118) })), { obj: coreFl, on: ON(-1, 287) }, { obj: terFl, on: ON(287.5, 560) }];
+    placeAt(g, PLACE.soyuz.lat, PLACE.soyuz.lon);
+    D.registrarMontaje('soyuz', { pad: g, pila, piezas, llamas, rec: R, humoDir: [0, 1],
+      alPaso(t) { const k = Math.min(1, Math.max(0, t / 1.2)); for (const b of brazos) b.piv.quaternion.setFromAxisAngle(b.ax, -0.55 * k * k); } });
+  }
+
+  // ===== Plataforma 1A · Angara‑A5 =====
+  {
+    const g = new THREE.Group(), Y0 = 9;
+    mesh(new THREE.BoxGeometry(90, 2, 80), M_CONC, g, 0, 1, -10);
+    const pm = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 90), M_PIT); pm.position.set(0, 2.05, 50); g.add(pm);
+    mesh(new THREE.BoxGeometry(22, Y0 - 2, 22), M_CONC, g, 0, 2 + (Y0 - 2) / 2, 0);                    // mesa de lanzamiento
+    mesh(new THREE.BoxGeometry(14, 0.6, 14), M_STEEL, g, 0, Y0 + 0.3, 0);
+    const pila = new THREE.Group(); pila.position.y = Y0 + 0.6; g.add(pila);
+    const R1 = 1.45, H1 = 25.1;
+    const urm = () => { const u = new THREE.Group(); mesh(new THREE.CylinderGeometry(R1, R1, H1, 36), M_ANG, u, 0, H1 / 2, 0); mesh(new THREE.CylinderGeometry(R1 * 1.01, R1 * 1.01, 1.6, 36), M_ANGD, u, 0, 1.6, 0); return u; };
+    const core = urm(); pila.add(core);
+    const coreFl = R.flame(1.6, 42); coreFl.position.y = -0.3; core.add(coreFl);
+    const laterales = [];
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, b = urm();
+      mesh(lathe2([[R1, 0], [1.1, 1.6], [0.5, 3.0], [0, 3.4]], 32), M_ANG, b, 0, H1, 0);            // punta cónica
+      const fl = R.flame(1.6, 40); fl.position.y = -0.3; b.add(fl);
+      b.position.set(Math.cos(a) * 2.95, 0, Math.sin(a) * 2.95); sombra(b); pila.add(b); laterales.push({ obj: b, a, fl });
+    }
+    const seg = new THREE.Group(); seg.position.y = H1; pila.add(seg);                                     // segunda etapa URM‑2 y cofia
+    mesh(new THREE.CylinderGeometry(1.8, R1, 2.2, 36), M_ANGD, seg, 0, 1.1, 0);
+    mesh(new THREE.CylinderGeometry(1.8, 1.8, 6.9, 36), M_ANG, seg, 0, 2.2 + 3.45, 0);
+    const segFl = R.flame(1.2, 28); segFl.position.y = 0; seg.add(segFl);
+    const cofia = [];
+    for (const k of [0, 1]) {
+      const h = new THREE.Group(); h.position.y = 9.1; seg.add(h);
+      mesh(new THREE.LatheGeometry([[1.8, 0], [2.18, 1.4], [2.18, 11.5], [1.8, 14.6], [1.0, 17.0], [0.3, 18.2], [0, 18.4]].map(p => new THREE.Vector2(p[0], p[1])), 32, k * Math.PI, Math.PI), M_FAIR, h);
+      cofia.push(h);
+    }
+    // torre de cables y combustible, con el brazo para tripulaciones; torre de servicio móvil apartada al norte
+    const kzb = new THREE.Mesh(lattice(9, 62, 5, 0.6, 0.3), M_KZB); kzb.position.set(-14, 2, 0); kzb.castShadow = true; g.add(kzb);
+    mesh(new THREE.BoxGeometry(6, 2.4, 2.4), M_KZB, g, -7.5, 48, 0);
+    redLight(g, -14, 64, 0);
+    const mst = new THREE.Group(); g.add(mst); mst.position.z = -110;
+    mesh(new THREE.BoxGeometry(26, 70, 22), M_MBO, mst, 0, 37, 0); mesh(new THREE.BoxGeometry(26.2, 3, 22.2), M_MBOB, mst, 0, 64, 0);
+    for (const k of [-1, 1]) mesh(new THREE.BoxGeometry(0.6, 0.5, 120), M_STEEL, g, k * 10, 2.25, -60);
+    for (const [x, z] of [[-70, -60], [70, -60]]) { const t = new THREE.Mesh(lattice(5, 120, 6, 0.5, 0.25, 0.25), M_STEEL); t.position.set(x, 2, z); g.add(t); redLight(g, x, 122, z); }
+    for (const [x, z] of [[-50, 40], [50, 40]]) { const t = new THREE.Mesh(lattice(2.5, 45, 5, 0.35, 0.18), M_STEEL); t.position.set(x, 2, z); g.add(t); flood(g, x, 46, z, 0, 28, 0, 6500); }
+    const piezas = [
+      ...laterales.map(L => ({ obj: L.obj, t: 214, empuje: [Math.cos(L.a) * 7, 2, Math.sin(L.a) * 7], giro: 0.6 })),
+      { obj: core, t: 325, empuje: [0, -4, 0], giro: 0.2 },
+      ...cofia.map((h, k) => ({ obj: h, t: 340, empuje: [k ? 6 : -6, 2, 0], giro: 1.2, vida: 25 })),
+    ];
+    const ON = (a, b) => t => t < a ? 0 : t < a + 2 ? (t - a) / 2 : t < b ? 1 : 0;
+    const llamas = [...laterales.map(L => ({ obj: L.fl, on: ON(-2, 214) })), { obj: coreFl, on: ON(-2, 325) }, { obj: segFl, on: ON(326, 700) }];
+    placeAt(g, PLACE.angara.lat, PLACE.angara.lon);
+    D.registrarMontaje('angara', { pad: g, pila, piezas, llamas, rec: R, humoDir: [0, 1] });
+  }
+};
+
+// el complejo técnico: cuando terminan de llegar los edificios, la etiqueta se pone sobre el mayor de ellos
+const prevFrame = CFG.onFrame;
+CFG.onFrame = (dt, now, api) => {
+  prevFrame && prevFrame(dt, now, api);
+  if (MIK.done) return;
+  if (!MIK.cand.length) { if (now > 90000) { MIK.done = true; } return; }
+  if (now - MIK.at < 2500) return;
+  MIK.done = true;
+  const best = MIK.cand.sort((a, b) => b.A - a.A)[0], p = PLACE.mik;
+  p.lat = best.la; p.lon = best.lo; p.pos = api.geoToLocal(best.la, best.lo, 290 + p.lh);   // el terreno allí está a ≈ 270–300 m
+  p.found = true;
+};
+
+// arranque: el motor compartido dibuja el terreno, los edificios, la luz y la interfaz con estos datos
+iniciarSitio({ SITE, PLACES, CFG });
+// mientras no se encuentre el edificio, su etiqueta no se muestra
+{ const p = PLACE.mik, hide = () => { if (!p.found) { if (p.pos) p.pos.set(0, -1e7, 0); if (p.item) p.item.hidden = true; requestAnimationFrame(hide); } else if (p.item) p.item.hidden = false; }; hide(); }
+</script>
+</body>
+</html>
