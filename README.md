@@ -131,6 +131,11 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   `collar.json` lo hornea `node tools/hornear_sl9.mjs` (la misma física, 3 días después de la pasada) y la página sigue cada piedra hasta 1994: largo en
   marzo 1993 ≈ 143 000 km (medido 158 000), 15 jul 1994 ≈ 3,15 millones (medido 3,59) y 5,2 días entre el primer y el último choque (real 5,5).
   Choques: latitud −44,2° (medida 43–45° S), 6,2° detrás del borde (NSSDC 6,5°), 60,4 km/s. Si se cambia `fisica.js`, volver a hornear.
+  Gráficos de la pestaña 3 (23 dic 2026): borde de la atmósfera iluminado (shader), colas de polvo de los pedazos (mitad lejos del Sol, mitad hacia atrás
+  en su camino), bólido de los últimos 20 s, penacho de 1 400 granos balísticos (700 en celular) que sube por el camino de entrada (entra a 45,8° de la
+  vertical; el material sale hacia el sur, de donde venía) y manchas con centro, anillo fino y media luna del lado sur, que el viento estira con los días.
+  El punto de choque está ahora en las nubes del Júpiter achatado (69 120 km del centro a 44° S) y la sombra también es la del Júpiter achatado: el penacho
+  asoma a los 2,9 min (observado 5–8). Tamaños de las manchas que no son G: aproximados.
 - `simulaciones/cinturon/`: los huecos de Kirkwood. `datos.json` trae el histograma del semieje de 869 927 asteroides numerados del MPCORB del
   Minor Planet Center (7 dic 2026) y 4 000 con sus elementos para el 3D (órbitas de Kepler; «ordenar por semieje» hace visibles los huecos);
   los tirones de Júpiter: conjunciones exactas que en las resonancias 3:1, 5:2, 7:3 y 2:1 caen siempre en los mismos puntos.
