@@ -86,6 +86,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   viajes con evaporación; la Tierra del fondo es `planeta()` de `starbase/comun/orbita.js` con su propia cámara. Los tiempos, el peso vacío y la evaporación son supuestos.
 - `simulaciones/luna/starship/` (`#fuera`, `#dentro`, `#elevador`, `#alunizaje`, `#plan`): el Starship lunar (HLS). `modelo.js` separa lo publicado (tamaño, orden de los pisos, esclusas, elevador) de lo imaginado
   (muebles, literas, número de patas y de motores pequeños); el terreno es inventado, con el Sol bajo del polo sur.
+- `simulaciones/cabo-canaveral/barcaza/` (`#volar`, `#demo`): minijuego del aterrizaje del Falcon 9 en el mar sobre `comun/partida.js`. `vuelo.js` es la física: un motor al mínimo ya empuja el doble del peso, así que se enciende una vez;
+  `frena(pot)` dice a qué altura se detendría. `simulaciones/comun/falcon9.js` tiene el Falcon 9 (patas y rejillas móviles), la segunda etapa, la cofia y la Dragon por piezas, para reutilizar.
 - `simulaciones/sitio/despegue.js`: despegues sobre el mapa real (Vostochny, Jiuquan y Cabo Cañaveral). `foco(t)` en el montaje cambia a quién sigue la cámara (el propulsor que vuelve) y `fuentes` en la escena lista los enlaces.
   `cabo-canaveral/#despegue-starship` es el primer Starship de Florida, **previsto**: usa los tiempos del vuelo 16. Cuando vuele, cambiar fecha, tiempos, rumbo y textos (buscar «plan» en esa página).
 - `simulaciones/y-si/`: sección «¿Y si…?» de simulaciones hipotéticas (botón en el mapa principal y tarjeta en la galería). Primera: `y-si/apophis-impacto/`,

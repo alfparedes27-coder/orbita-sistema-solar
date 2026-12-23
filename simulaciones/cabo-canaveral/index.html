@@ -129,7 +129,7 @@ const PLACES = [
   { id: 'faro', walk: [28.4594, -80.5437, 10], name: 'Faro de Cabo Cañaveral', short: 'El faro de 1868, dentro de la base', ops: ['pub', 'hist'], lat: 28.4601, lon: -80.5434, lh: 50, view: { dist: 300, el: 0.25, az: 3.0 }, minor: true,
     desc: 'Faro en funcionamiento dentro de la Estación de la Fuerza Espacial. Se trasladó a este lugar en 1893 porque el mar erosionaba la costa. Solo se visita en recorridos organizados.',
     spec: [['Encendido', '1868'], ['Acceso', 'Recorridos con reserva']] },
-  { id: 'puerto', walk: [28.4093, -80.6086, 300], name: 'Puerto Cañaveral', short: 'Base de las barcazas de aterrizaje de SpaceX', ops: ['pub', 'spacex'], lat: 28.4105, lon: -80.6200, lh: 30, view: { dist: 2600, el: 0.42, az: 2.9 }, minor: true,
+  { id: 'puerto', link: { href: 'barcaza/', label: 'Aterriza un Falcon 9 en la barcaza: pilotas tú →' }, walk: [28.4093, -80.6086, 300], name: 'Puerto Cañaveral', short: 'Base de las barcazas de aterrizaje de SpaceX', ops: ['pub', 'spacex'], lat: 28.4105, lon: -80.6200, lh: 30, view: { dist: 2600, el: 0.42, az: 2.9 }, minor: true,
     desc: 'Puerto público. Aquí atracan las barcazas autónomas de SpaceX, sobre las que aterrizan las primeras etapas en el océano, y vuelven con ellas de pie sobre la cubierta. También zarpan cruceros, y desde sus playas se ven muy bien los lanzamientos.',
     spec: [['Operador', 'Autoridad Portuaria de Cañaveral'], ['SpaceX', 'Barcazas de aterrizaje y barcos de apoyo']] },
   { id: 'sol-discovery', label: 'Campo solar Discovery', name: 'Centro de Energía Solar Discovery (FPL)', short: '74,5 MW de paneles solares en terrenos de la NASA', ops: ['nasa'], lat: 28.52893, lon: -80.6789, lh: 30, view: { dist: 2200, el: 0.45, az: 3.6 }, minor: true,
