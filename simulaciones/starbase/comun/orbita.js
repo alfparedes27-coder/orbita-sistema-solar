@@ -28,10 +28,10 @@ export function planeta({ solLon = -138, solLat = -23.4, anis = 4 } = {}){
   return { S, cam, T, sol, linea, marca, gira(t){ T.rotation.y = WE*t; }, ve(p){ return p.clone().normalize().dot(cam.position.clone().normalize()) > .05 || p.clone().sub(cam.position).length() < cam.position.length() - .9; } };
 }
 // el vuelo completo dibujado: aro de la órbita, estela, huella sobre la Tierra, nave y satélites
-export function vista(R, { sitio, nombre, sats = null, ...o } = {}){
+export function vista(R, { sitio, nombre, movil = 'Nave', sats = null, ...o } = {}){
   const P = planeta(o), aro = P.linea(0xffffff, .22), estela = P.linea(0xffc94a, .95), huella = P.linea(0x8fd6ff, .55, P.T), base = P.marca(0xff7a4a, .016, P.T), nave = P.marca(0xffffff, .026), S = [], q = new THREE.Vector3(); base.position.copy(punto(sitio.lat, sitio.lon, 1.004));
   if (sats) for (let i = 0; i < sats.n; i++){ const m = P.marca(0x9fd0ff, .008); S.push(m); }
-  const cv = document.createElement('div'); cv.className = 'orlb'; const eN = cv.cloneNode(), eB = cv.cloneNode(); eB.textContent = nombre; eN.textContent = 'Nave'; const hoja = document.createElement('div'); hoja.className = 'orhoja'; hoja.append(eN, eB); hoja.hidden = true; document.body.append(hoja);
+  const cv = document.createElement('div'); cv.className = 'orlb'; const eN = cv.cloneNode(), eB = cv.cloneNode(); eB.textContent = nombre; eN.textContent = movil; const hoja = document.createElement('div'); hoja.className = 'orhoja'; hoja.append(eN, eB); hoja.hidden = true; document.body.append(hoja);
   if (!document.getElementById('orcss')){ const s = document.createElement('style'); s.id = 'orcss'; s.textContent = '.orhoja{position:fixed;inset:0;pointer-events:none;z-index:2}.orlb{position:absolute;left:0;top:0;padding:3px 8px;border-radius:6px;background:rgba(8,10,16,.74);border:1px solid rgba(160,210,255,.45);color:#e6f1ff;font:600 11px/1.2 Jost,sans-serif;white-space:nowrap}'; document.head.append(s); }
   const giro = { az:0, el:0, z:1 }, pon = (e, p, W, H, v, dy = -26) => { q.copy(p).project(P.cam); const ok = v && q.z < 1; e.style.display = ok ? 'block' : 'none'; if (ok) e.style.transform = `translate(${((q.x + 1)/2*W + 12).toFixed(0)}px,${((1 - q.y)/2*H + dy).toFixed(0)}px)`; };
   return { P, giro, hoja, muestra(v){ hoja.hidden = !v; }, pinta(ren, W, H, t, hueco = [0, H, 0, W]){ P.gira(t); const p = R.pos(t), pn = inercial(p, new THREE.Vector3()), N = 260, L = [], G = [], t0 = Math.max(0, t - R.T*1.0);
