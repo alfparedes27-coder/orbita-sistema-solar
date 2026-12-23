@@ -540,6 +540,48 @@
    ]
   },
   {
+   "id": "simulaciones/starbase/captura",
+   "ruta": "simulaciones/starbase/captura/",
+   "titulo": "Atrapa el Super Heavy con la torre · Starbase",
+   "resumen": "Minijuego con física real: enciende los motores a tiempo, frena un cohete de 71 metros y mételo entre los brazos de la torre de Starbase, como el 13 de octubre de 2024.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones/starbase",
+   "palabras": [
+    "simulaciones",
+    "starbase",
+    "captura",
+    "super heavy",
+    "starship",
+    "palillos",
+    "chopsticks",
+    "mechazilla",
+    "torre",
+    "atrapar",
+    "booster",
+    "propulsor",
+    "b12",
+    "spacex",
+    "texas",
+    "minijuego",
+    "juego",
+    "simulador",
+    "pilotar"
+   ],
+   "anclas": [
+    [
+     "Atrapa el Super Heavy: pilotas tú",
+     "volar",
+     "palillos torre captura"
+    ],
+    [
+     "Ver cómo la torre atrapa el cohete",
+     "demo",
+     "demostracion mechazilla"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/starbase/ciudad",
    "ruta": "simulaciones/starbase/ciudad/",
    "titulo": "Starbase, Texas 3D",
@@ -824,6 +866,52 @@
    ]
   },
   {
+   "id": "simulaciones/luna/reentrada",
+   "ruta": "simulaciones/luna/reentrada/",
+   "titulo": "La reentrada del Apolo · de la Luna al mar",
+   "resumen": "Minijuego con física real: vuelve de la Luna a 11 km por segundo y gira la cápsula del Apolo 11 para no quemarte, no rebotar y caer junto al barco.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "reentrada",
+    "apolo 11",
+    "apollo 11",
+    "columbia",
+    "capsula",
+    "amerizaje",
+    "escudo termico",
+    "plasma",
+    "hornet",
+    "corredor",
+    "rebotar",
+    "paracaidas",
+    "minijuego",
+    "juego",
+    "simulador",
+    "pilotar"
+   ],
+   "anclas": [
+    [
+     "Pilota la reentrada del Apolo 11",
+     "volar",
+     "capsula plasma"
+    ],
+    [
+     "¿Y si el ángulo de entrada falla?",
+     "angulo",
+     "corredor rebote"
+    ],
+    [
+     "Ver la reentrada del Apolo 11",
+     "demo",
+     "demostracion"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/luna/regreso-libre",
    "ruta": "simulaciones/luna/regreso-libre/",
    "titulo": "Apolo 13 y Artemis II",
@@ -879,7 +967,7 @@
    "titulo": "Robots en Marte",
    "resumen": "Mapa interactivo de Marte con todos los lugares donde llegaron naves de la Tierra, los robots en 3D, cómo funcionan y su historia, y el catálogo de todas las misiones a Marte.",
    "mundo": "marte",
-   "tipo": "simulacion",
+   "tipo": "indice",
    "padre": "simulaciones",
    "palabras": [
     "simulaciones",
@@ -892,6 +980,89 @@
     "opportunity",
     "viking",
     "zhurong"
+   ]
+  },
+  {
+   "id": "simulaciones/marte/grua",
+   "ruta": "simulaciones/marte/grua/",
+   "titulo": "Baja el Perseverance con la grúa · Marte",
+   "resumen": "Minijuego con física real: abre el paracaídas, suelta la carcasa, vuela con ocho cohetes hasta un sitio sin rocas y baja el rover colgado de tres cables, como el 18 de febrero de 2021.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "grua",
+    "perseverance",
+    "rover",
+    "skycrane",
+    "paracaidas",
+    "aterrizaje",
+    "amartizaje",
+    "siete minutos de terror",
+    "jezero",
+    "minijuego",
+    "juego",
+    "simulador",
+    "pilotar"
+   ],
+   "anclas": [
+    [
+     "Baja el Perseverance: de los cohetes al suelo",
+     "corto",
+     "skycrane grua"
+    ],
+    [
+     "Siete minutos de terror: la bajada completa",
+     "volar",
+     "paracaidas escudo"
+    ],
+    [
+     "Ver bajar al Perseverance",
+     "demo",
+     "demostracion"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/marte/ingenuity",
+   "ruta": "simulaciones/marte/ingenuity/",
+   "titulo": "Pilota el Ingenuity · Marte",
+   "resumen": "Minijuego con física real: repite el primer vuelo en otro planeta, el vuelo récord de 704 metros o programa tu propia ruta y espera, como hacían los pilotos de verdad.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "ingenuity",
+    "helicoptero",
+    "dron",
+    "vuelo",
+    "rotor",
+    "jezero",
+    "minijuego",
+    "juego",
+    "simulador",
+    "pilotar"
+   ],
+   "anclas": [
+    [
+     "El primer vuelo en otro planeta",
+     "primero",
+     "ingenuity 2021"
+    ],
+    [
+     "El vuelo récord del Ingenuity: 704 metros",
+     "record",
+     "vuelo 25"
+    ],
+    [
+     "Programa un vuelo y envíalo a Marte",
+     "programa",
+     "ruta mapa waypoints"
+    ]
    ]
   },
   {

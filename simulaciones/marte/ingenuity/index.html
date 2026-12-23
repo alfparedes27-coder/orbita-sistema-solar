@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Pilota el Ingenuity · Marte</title>
+<meta name="description" content="Minijuego con física real: repite el primer vuelo en otro planeta, el vuelo récord de 704 metros o programa tu propia ruta y espera, como hacían los pilotos de verdad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../comun/pilotaje.css">
+<style>body[data-cam=camara] #gl{filter:grayscale(1) contrast(1.12)}#plan{background:rgba(5,7,12,.94)!important}#plan .in{max-width:620px}#plan canvas{position:static;width:100%;height:auto;aspect-ratio:1;border-radius:13px;border:1px solid var(--line2);touch-action:none;display:block}#plan p{font-size:14px;line-height:1.5;color:#dbe1ec;margin:8px 0}#plan .bt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#plan h1{margin:12px 0 4px;font-size:27px}</style>
+</head>
+<body>
+<div id="sacude"><canvas id="gl" aria-label="Vista en 3D del helicóptero y el suelo de Marte"></canvas><canvas id="hud"></canvas></div>
+<div class="ldg" id="ldg">Preparando Marte…</div>
+<div class="top" id="top" hidden>
+  <button class="ib" id="bMenu" aria-label="Volver al menú">← <span class="n">Menú</span></button>
+  <div class="cams panel" role="group" aria-label="Cámara"><button data-c="detras">Detrás</button><button data-c="camara">Cámara</button><button data-c="suelo">Suelo</button></div>
+  <span class="sp"></span>
+  <button class="ib" id="bSon" aria-label="Sonido" aria-pressed="true">🔊</button>
+</div>
+<div class="panel" id="msg" hidden role="status"></div>
+<div id="ctl" hidden><div class="med panel" id="med"></div><div class="pad" id="pI"></div><div class="av" id="av"></div><div class="pad" id="pD"></div></div>
+<div class="hoja" id="menu" hidden></div>
+<div class="hoja" id="fin" hidden></div>
+<div class="hoja" id="plan" hidden></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="juego.js"></script>
+</body>
+</html>

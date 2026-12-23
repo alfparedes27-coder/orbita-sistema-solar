@@ -328,7 +328,7 @@ function openCard(s){
   if(tab==='story') h=I.story;
   if(tab==='launch') h=`<div class="kv">${I.launch.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}<span>Coordenadas</span><b>${fc(s)}</b></div>
     <a class="go" href="${SIM}#${s.id}/llegada">Ver la animación del aterrizaje →</a><a class="go alt" href="${SIM}#${s.id}">Ver todo desde el despegue en Cabo Cañaveral →</a>`;
-  $('cbody').innerHTML=btn+h; $('cbody').scrollTop=0;
+  $('cbody').innerHTML=btn+(s.id==='m2020'?'<a class="go" href="grua/">🪂 Bajar el Perseverance: pilotas tú →</a><a class="go" href="ingenuity/">🚁 Pilotar el Ingenuity →</a>':'')+h; $('cbody').scrollTop=0;
   const ex=$('explore'); if(ex) ex.onclick=()=>{ abrirRover(s.id); history.replaceState(null,'','#'+s.id+'/rover'); };
 }
 const fc=s=>`${Math.abs(s.lat).toFixed(2)}° ${s.lat>=0?'N':'S'}, ${s.lon.toFixed(2)}° E`;

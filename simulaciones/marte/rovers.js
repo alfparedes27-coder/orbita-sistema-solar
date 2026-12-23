@@ -1824,3 +1824,4 @@ export function abrirRover(id, onClose) {
   window.__rv = { rover, hNoise, THREE, marks, setAct: t => { actT = t; } };   // para pruebas
   return true;
 }
+export { buildMSL };   // modelo suelto del Perseverance, para los minijuegos de marte/grua y marte/ingenuity
