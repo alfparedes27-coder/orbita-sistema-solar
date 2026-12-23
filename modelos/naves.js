@@ -249,7 +249,42 @@ async function iss(){
   return { g:st.root, view:[.8,.4,1], size:44, att:'nadir', track:(sunLocal) => st.track(sunLocal) };
 }
 
-const BUILD = { jwst, hubble, voyager1:voyager, voyager2:voyager, pioneer10:pioneer, pioneer11:pioneer, newhorizons:newHorizons,
+// Starman (2018): un auto deportivo con un maniquí, unido a la segunda etapa del Falcon Heavy. El auto es genérico, inventado para
+// este simulador (un descapotable clásico); medidas ≈ 4 × 1,7 m. x = adelante, y = arriba, z = derecha del auto.
+async function starman(){
+  const { segunda } = await import('../simulaciones/comun/falcon9.js');
+  const M = mats(), g = new THREE.Group(), giro = new THREE.Group(), car = new THREE.Group(); g.add(giro); giro.add(car);
+  const rojo = new THREE.MeshPhysicalMaterial({ color:0x820b17, roughness:.34, metalness:.25, clearcoat:1, clearcoatRoughness:.12 }), rin = std({ color:0xd4d7da, roughness:.25, metalness:.9 }), goma = std({ color:0x17181a, roughness:.85 }), cuero = std({ color:0x2a211c, roughness:.8 }), crema = std({ color:0xd9c9a8, roughness:.75 }), cromo = std({ color:0xe8eaec, roughness:.12, metalness:1 }),
+    vidrio = new THREE.MeshPhysicalMaterial({ color:0xbfd6e2, roughness:.05, metalness:.1, transparent:true, opacity:.22, side:THREE.DoubleSide }), traje = std({ color:0xf2f2ef, roughness:.6 }), gris = std({ color:0x43474d, roughness:.6 }), visor = std({ color:0x0c0e12, roughness:.08, metalness:.7 }), luz = std({ color:0xf6f1dc, roughness:.15, emissive:0x3a3524 }), roja = std({ color:0xd01818, roughness:.25, emissive:0x300404 });
+  // perfil de lado: capó largo, cola corta y redonda, con los pasos de rueda
+  const perfil = (alto) => { const s = new THREE.Shape(); s.moveTo(-1.86, .3); s.quadraticCurveTo(-2.06, .42, -1.98, .66); s.quadraticCurveTo(-1.86, .84, -1.4, .86); s.quadraticCurveTo(-1.02, .87, -.92, .82); s.lineTo(-.84, alto); s.lineTo(.36, alto); s.lineTo(.46, .84); s.quadraticCurveTo(1.3, .82, 1.78, .66); s.quadraticCurveTo(2.04, .54, 1.98, .36); s.lineTo(1.86, .24);
+    s.lineTo(1.6, .22); s.absarc(1.22, .3, .4, -.2, Math.PI + .2, false); s.lineTo(.8, .18); s.lineTo(-.82, .18); s.lineTo(-.83, .22); s.absarc(-1.22, .3, .4, -.2, Math.PI + .2, false); s.lineTo(-1.6, .22); s.lineTo(-1.86, .3); return s; };
+  const cuerpo = (alto, w, z, b = .09) => { const q = mesh(new THREE.ExtrudeGeometry(perfil(alto), { depth:w - 2*b, bevelEnabled:true, bevelSize:b*.8, bevelThickness:b, bevelSegments:5, curveSegments:18 }), rojo); q.position.z = z - w/2 + b; car.add(q); return q; };
+  cuerpo(.34, 1.36, 0); cuerpo(.74, .2, -.74); cuerpo(.74, .2, .74);
+  const cab = (o, x, y, z, rz = 0) => { at(o, x, y, z); o.rotation.z = rz; car.add(o); return o; };
+  cab(box(1.24, .06, 1.3, cuero), -.24, .4, 0); cab(box(.16, .34, 1.32, cuero), .42, .66, 0, .2); cab(box(1.1, .14, .16, cuero), -.2, .46, 0);
+  for (const z of [-.35, .35]){ cab(box(.5, .14, .46, crema), -.36, .48, z, .08); const r = mesh(new THREE.CapsuleGeometry(.17, .34, 6, 14), crema); r.scale.z = 1.28; cab(r, -.68, .78, z, .22); const j = mesh(new THREE.SphereGeometry(.24, 20, 12), rojo); j.scale.set(1.5, .55, .85); cab(j, -1.12, .86, z); }
+  // parabrisas, faros, defensas, ruedas y volante (a la izquierda)
+  { const v = new THREE.CylinderGeometry(1.5, 1.62, .36, 24, 1, true, Math.PI/2 - .5, 1); const p = new THREE.Mesh(v, vidrio); at(p, -1.0, 1.0, 0); p.rotation.z = .1; car.add(p); const m = mesh(new THREE.TorusGeometry(1.5, .018, 8, 30, 1), cromo); m.rotation.set(Math.PI/2, 0, .5); const h = new THREE.Group(); h.add(m); at(h, -1.02, 1.18, 0); car.add(h); }
+  for (const z of [-.58, .58]){ const f = mesh(new THREE.SphereGeometry(.13, 20, 14), luz); f.scale.x = .55; cab(f, 1.86, .6, z); const a = mesh(new THREE.TorusGeometry(.135, .02, 8, 24), cromo); a.rotation.y = Math.PI/2; at(a, 1.87, .6, z); car.add(a); const t = mesh(new THREE.SphereGeometry(.075, 16, 10), roja); t.scale.x = .5; cab(t, -2.0, .66, z); }
+  for (const [x, w] of [[2.04, 1.3], [-2.06, 1.3]]){ const d = mesh(new THREE.CapsuleGeometry(.045, w, 6, 12), cromo); d.rotation.x = Math.PI/2; at(d, x, .38, 0); car.add(d); }
+  for (const x of [-1.22, 1.22]) for (const s of [-1, 1]){ const w = new THREE.Group(); const n = mesh(new THREE.TorusGeometry(.235, .085, 14, 32), goma); w.add(n); const d = mesh(new THREE.CylinderGeometry(.2, .2, .1, 28), rin); d.rotation.x = Math.PI/2; w.add(d); const c = mesh(new THREE.SphereGeometry(.07, 14, 8), cromo); c.position.z = s*.06; w.add(c); for (let i = 0; i < 8; i++){ const h = mesh(new THREE.CylinderGeometry(.022, .022, .12, 8), M.black); h.rotation.x = Math.PI/2; const a = i*Math.PI/4; h.position.set(Math.cos(a)*.14, Math.sin(a)*.14, 0); w.add(h); } at(w, x, .3, s*.74); car.add(w); }
+  { const v = mesh(new THREE.TorusGeometry(.17, .018, 10, 28), M.black); v.rotation.y = Math.PI/2; const h = new THREE.Group(); h.add(v); h.rotation.z = .35; at(h, .16, .78, -.35); car.add(h); }
+  { const [c, x] = canvas(256, 96); x.fillStyle = '#0b1020'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#ffd27a'; x.font = '700 34px sans-serif'; x.textAlign = 'center'; x.fillText('NO TE', 128, 42); x.fillText('ASUSTES', 128, 80); const p = new THREE.Mesh(new THREE.PlaneGeometry(.34, .13), new THREE.MeshBasicMaterial({ map:tex(c) })); p.rotation.y = -Math.PI/2; at(p, .325, .75, .02); car.add(p); }
+  // Starman: traje blanco y gris, mano derecha en el volante, brazo izquierdo sobre la puerta
+  { const o = new THREE.Group(); at(o, -.44, .56, -.35); car.add(o); const hueso = (a, b, r, m) => { const A = V(...a), B = V(...b), q = mesh(new THREE.CapsuleGeometry(r, A.distanceTo(B), 6, 14), m); q.position.copy(A).add(B).multiplyScalar(.5); q.quaternion.setFromUnitVectors(V(0, 1, 0), B.sub(A).normalize()); o.add(q); };
+    hueso([-.02, .08, 0], [-.12, .4, 0], .155, traje); hueso([-.14, .47, -.15], [-.14, .47, .15], .085, traje); hueso([-.14, .47, .17], [.16, .24, .2], .06, traje); hueso([.16, .24, .2], [.5, .3, .1], .052, traje); hueso([.5, .3, .1], [.56, .33, .08], .055, gris); hueso([-.14, .47, -.17], [-.02, .28, -.38], .06, traje); hueso([-.02, .28, -.38], [.28, .27, -.4], .052, traje); hueso([.28, .27, -.4], [.36, .25, -.4], .055, gris);
+    for (const z of [-.1, .1]) hueso([.04, .02, z], [.5, .06, z], .085, traje); for (const z of [-.07, .07]) hueso([.02, .14, z], [-.05, .4, z], .02, gris); hueso([-.13, .53, 0], [-.13, .56, 0], .1, gris);
+    const c = mesh(new THREE.SphereGeometry(.165, 28, 20), traje); c.scale.set(1.05, 1.12, .95); at(c, -.12, .72, 0); o.add(c); const v = mesh(new THREE.SphereGeometry(.152, 28, 16, 0, Math.PI*2, .62, 1.3), visor); v.scale.set(1.12, 1.02, .98); at(v, -.095, .72, 0); o.add(v); }
+  // soporte y segunda etapa; el auto va inclinado, con la trompa hacia arriba
+  car.rotation.z = .62; at(car, .35, 1.55, 0);
+  const et = segunda(); et.position.y = -14.2; et.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); giro.add(et);
+  const cono = cyl(1.75, .5, 1.3, M.alu, 40); cono.position.y = .2; giro.add(cono); for (const s of [-.36, .36]) for (const [a, b] of [[[.4, .8], [.82, 2.14]], [[-.36, .8], [-.33, 1.34]], [[-.3, .8], [.76, 2.1]]]){ const A = V(a[0], a[1], s), B = V(b[0], b[1], s), q = cyl(.045, .045, A.distanceTo(B), M.alu, 10); q.position.copy(A).add(B).multiplyScalar(.5); q.quaternion.setFromUnitVectors(V(0, 1, 0), B.sub(A).normalize()); giro.add(q); }
+  const eje = new THREE.Group(); g.remove(giro); eje.add(giro); giro.rotation.z = -.38; g.add(eje);   // da vueltas sobre sí mismo cada 4,76 minutos (medido en 2018); el eje exacto no se conoce
+  return { g, view:[.62, .5, -1], size:4.6, att:'fija', spin:{ obj:eje, rpm:.21 } };
+}
+
+const BUILD = { starman, jwst, hubble, voyager1:voyager, voyager2:voyager, pioneer10:pioneer, pioneer11:pioneer, newhorizons:newHorizons,
   cassini:() => cassini(false), juno, parker, clipper, gps, goes19:goes, tiangong, iss };
 export const HAS_MODEL = new Set(Object.keys(BUILD));
 // opts.huygens: Cassini todavía lleva la sonda Huygens

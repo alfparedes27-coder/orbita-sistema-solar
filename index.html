@@ -734,6 +734,11 @@ const CRAFT = [
   orbitPhase:{planet:'jupiter', from:jdISO('2030-04-11T00:00:00Z'), rp:700000, ra:5.5e6, P:21},
   fact:'La nave planetaria más grande de la NASA. Viaja a Júpiter para estudiar Europa, la luna con un océano bajo el hielo. Toma impulso con la gravedad de Marte (marzo de 2025) y de la Tierra (diciembre de 2026) y llegará en abril de 2030.',
   data:{Lanzamiento:'14 oct 2024','Paso por Marte':'1 mar 2025','Paso por la Tierra':'dic 2026','Llegada a Júpiter':'abr 2030'}},
+ {id:'starman', name:'El auto que gira alrededor del Sol', short:'Starman (el auto)', color:'#ff6f7d', key:'starman', launch:jdISO(EPH.launch.starman), trailTo:jdISO('2036-01-01T00:00:00Z'),
+  fact:'¡Es un auto de verdad! En 2018 SpaceX probó por primera vez su cohete Falcon Heavy y, en vez de llevar un bloque de cemento, subió un auto deportivo rojo con un muñeco vestido de astronauta: Starman. La cámara transmitió unas cuatro horas y luego se quedó sin batería. Desde entonces da vueltas al Sol, mudo y pegado a la última parte del cohete. En enero de 2025 lo anunciaron como un asteroide nuevo: al día siguiente se dieron cuenta de que era el auto.',
+  data:{Lanzamiento:'6 feb 2018 · Falcon Heavy','Una vuelta al Sol':'557 días','Más cerca del Sol':'147,5 millones de km','Más lejos del Sol':'249 millones de km','Pasó cerca de Marte':'7 oct 2020 · 7,4 millones de km','Próximo paso por Marte':'22 abr 2035 · ≈ 2,4 millones de km','Próximo paso por la Tierra':'11 ene 2047 · 4,8 millones de km'},
+  pose:'Da una vuelta sobre sí mismo cada 4 minutos y 46 segundos: lo midieron con telescopios en 2018. Hacia dónde apunta no se sabe.',
+  src:'Trayectoria: posiciones de JPL Horizons (objeto −143205) y, entre una y otra, cálculo propio con la gravedad de los planetas; los acercamientos salen iguales a los de la tabla de la NASA. El auto del dibujo es genérico: no copia el modelo real.'},
  {id:'jwst', name:'Telescopio James Webb', short:'James Webb', color:'#ffd27a', model:'l2', launch:jdISO('2021-12-25T12:20:00Z'),
   fact:'El telescopio espacial más grande. No orbita la Tierra: está a 1,5 millones de km, cerca del punto L2, donde el Sol, la Tierra y la Luna quedan siempre del mismo lado. Así su parasol lo mantiene a −230 °C para ver luz infrarroja.',
   data:{Lanzamiento:'25 dic 2021','Ubicación':'Punto L2 Sol–Tierra','Espejo':'6,5 m'}}
@@ -1804,6 +1809,7 @@ function buildTrail(b){
   let end = isCraft ? Math.min(MAXJD, d[d.length-1][0] + 365.25*170) : jdISO('2045-01-01');
   if (b.orbitPhase) end = b.orbitPhase.from;
   if (b.trailDays) end = d[d.length-1][0] + b.trailDays;
+  if (b.trailTo) end = b.trailTo;
   // paso adaptativo: corto cerca del Sol y en los tramos densos de los sobrevuelos
   let t = start;
   while (t < end && ts.length < 20000){
@@ -1995,7 +2001,7 @@ function cardExtra(b){
     onerror="this.parentElement.querySelector('.fb').hidden=false;this.remove()"><figcaption><b>Así lo vio el telescopio</b>${f.cap} Crédito: ${f.cred}.
     <span class="fb" hidden>La foto no cargó aquí.</span> <a href="${f.page}" target="_blank" rel="noopener">Ver la foto original ↗</a></figcaption></figure>`;
   if (f && f.linkOnly) h += `<figure class="cphoto"><figcaption><b>Así lo vio el telescopio</b>${f.cap} Crédito: ${f.cred}. <a href="${f.page}" target="_blank" rel="noopener">Ver la foto ↗</a></figcaption></figure>`;
-  if (ARTIF(b)) h += `<p class="hint3d">🛰️ <b>Modelo 3D:</b> acércate con la rueda del ratón o pellizcando la pantalla para verla de cerca, y arrastra para girar alrededor. Está orientada como vuela de verdad y la luz viene del Sol real.</p>`;
+  if (ARTIF(b)) h += `<p class="hint3d">🛰️ <b>Modelo 3D:</b> acércate con la rueda del ratón o pellizcando la pantalla para verla de cerca, y arrastra para girar alrededor. ${b.pose || 'Está orientada como vuela de verdad y la luz viene del Sol real.'}</p>`;
   if (b.kind==='nstar') h += `<p class="hint3d">🔭 <b>De cerca:</b> ${LJ_NOTA[b.id]} Pellizca o usa <b>Cerca</b> y <b>Lejos</b>, y arrastra para girar.</p>`;
   if (b.tipo) h += `<div class="canim"><canvas id="c-anim" aria-label="Animación de ${b.name}"></canvas><p id="c-anim-t"></p></div>`;
   box.innerHTML = h;
@@ -2192,7 +2198,7 @@ function select(b){
   if (VOICE) $('c-say').onclick = () => speaking ? stopSpeak() : speak(b);
   if ($('c-sky')) $('c-sky').onclick = () => enterSky();
   stopSpeak();
-  $('c-src').textContent = b.orbitPhase ? 'Trayectoria: vectores de estado de JPL Horizons hasta la llegada. La órbita alrededor del planeta es ilustrativa.'
+  $('c-src').textContent = b.src ? b.src : b.orbitPhase ? 'Trayectoria: vectores de estado de JPL Horizons hasta la llegada. La órbita alrededor del planeta es ilustrativa.'
     : b.model==='l2' ? 'Posición aproximada: el punto L2 está a 1,5 millones de km de la Tierra, en dirección opuesta al Sol; la órbita de halo es ilustrativa.'
     : b.kind==='craft' ? 'Trayectoria: vectores de estado de JPL Horizons. Tramo tenue: proyección con mecánica de dos cuerpos más allá de los datos.'
     : b.kind==='planet' ? 'Órbita: elementos keplerianos aproximados de JPL (válidos 1800–2050). Durante los sobrevuelos se usan posiciones exactas de JPL Horizons.'
@@ -2767,6 +2773,9 @@ const EVENTS = [
   {when:jdISO('2018-11-05T00:00:00Z'), yr:'2018', t:'Voyager 2 también la cruza', d:'Por el sur, a 119 UA del Sol.', focus:'voyager2', dist:90, speed:7, helio:true},
   {when:jdISO('2017-09-09T00:00:00Z')-60, yr:'2017', t:'ʻOumuamua, el primer visitante interestelar', d:'Entra muy inclinado, rodea el Sol y se va para siempre.', focus:'oumuamua', dist:2.5, speed:5},
   {when:jdISO('2019-12-08T00:00:00Z')-60, yr:'2019', t:'2I/Borisov, un cometa de otra estrella', d:'Tenía cola, como los cometas de nuestro sistema.', focus:'borisov', dist:4, speed:5},
+  {when:jdISO('2018-02-07T14:00:00Z'), yr:'2018', t:'Un auto sale a dar vueltas al Sol', d:'El primer Falcon Heavy lanza un auto rojo con un muñeco al volante. Pasa cerca de la Luna y se aleja para siempre.', focus:'starman', dist:0.25, speed:4},
+  {when:jdISO('2020-10-07T06:00:00Z')-12, yr:'2020', t:'Starman pasa cerca de Marte', d:'El auto cruza a 7,4 millones de km del planeta rojo, sin nadie que lo maneje.', focus:'starman', dist:0.35, speed:5, real:true},
+  {when:jdISO('2047-01-11T21:00:00Z')-12, yr:'2047', t:'El auto vuelve a pasar por la Tierra', d:'A 4,8 millones de km: doce veces más lejos que la Luna. Demasiado para verlo a simple vista.', focus:'starman', dist:0.25, speed:5, real:true},
   {clipper:true, yr:'2026', t:'Europa Clipper pasa junto a la Tierra', d:'Toma impulso con la gravedad de nuestro planeta rumbo a Júpiter, adonde llegará en 2030.', focus:'clipper', dist:0.03, speed:4, soon:true},
   {flyby:['pioneer10',4], yr:'1973', t:'Pioneer 10, la primera nave en Júpiter', d:'Nadie había cruzado antes el cinturón de asteroides. Escala real activada.', focus:'jupiter', dist:0.02, before:0.8, speed:3},
   {flyby:['pioneer11',5], yr:'1979', t:'Pioneer 11, la primera visita a Saturno', d:'Llegó un año antes que las Voyager y pasó por debajo de los anillos.', focus:'saturno', dist:0.02, before:0.8, speed:3},
@@ -3100,8 +3109,8 @@ function drawCloseup(t, fpx){
   else if (m.att === 'nadir'){ const up = V.norm(V.sub(b.pos, earth)), ahead = V.sub(satRel(b, t + 2e-4, S.real), satRel(b, t, S.real)); q = qBasis(ahead, up); }
   else q = Q_FIJA;
   m.holder.quaternion.copy(q);
-  if (CU.wantView && m.view){ st.viewDir = new THREE.Vector3(...m.view).normalize().applyQuaternion(q); CU.wantView = false; }
-  if (m.spin) m.spin.obj.rotation.y = performance.now()/60000*m.spin.rpm*TAU;
+  if (CU.wantView && m.view){ st.viewDir = new THREE.Vector3(...m.view).normalize().applyQuaternion(q); CU.wantView = false; m.t0 = performance.now(); }
+  if (m.spin) m.spin.obj.rotation.y = (performance.now() - (m.t0 || 0))/60000*m.spin.rpm*TAU;   // la vuelta empieza en la mejor vista
   const sunV = new THREE.Vector3(...sunD);
   if (m.track) m.track(sunV.clone().applyQuaternion(q.clone().invert()));
   // luces: Sol, relleno suave desde la cámara (como en las imágenes de la NASA) y el brillo azul de la Tierra para los satélites
@@ -3385,7 +3394,7 @@ const mundoDe = b => {
   if (b.id === 'iss' || b.id === 'tiangong') return 'estaciones'; if (b.kind === 'sat') return 'tierra';
   return b.kind === 'craft' ? 'naves' : 'mas-alla'; };
 const TIPO_OBJ = { star:'Estrella', planet:'Planeta', dwarf:'Planeta enano', moon:'Luna', comet:'Cometa', interstellar:'Visitante interestelar', asteroid:'Asteroide', craft:'Nave espacial', sat:'Satélite', nstar:'Estrella' };
-const OTROS = { tierra:'mundo planeta azul', luna:'satelite natural', marte:'planeta rojo', halley:'cometa 1986 2061', halebopp:'cometa hale bopp', oumuamua:'omuamua oumuamua interestelar', atlas3i:'cometa atlas 3i interestelar', borisov:'cometa interestelar', apophis:'apofis 99942 asteroide', iss:'eei iss estacion espacial internacional', hubble:'telescopio espacial', jwst:'james webb telescopio espacial webb', sgra:'sagitario a agujero negro centro galaxia', crab:'cangrejo pulsar supernova', clipper:'europa clipper jupiter', '67p':'rosetta philae cometa churyumov', polaris:'estrella polar norte', alfacen:'alpha centauri', gps:'navegacion', goes19:'meteorologico clima geoestacionario', eris:'cinturon de kuiper', makemake:'cinturon de kuiper', haumea:'cinturon de kuiper', pluton:'cinturon de kuiper', ganimedes:'ganymede', calisto:'callisto', encelado:'enceladus' };
+const OTROS = { tierra:'mundo planeta azul', luna:'satelite natural', marte:'planeta rojo', halley:'cometa 1986 2061', halebopp:'cometa hale bopp', oumuamua:'omuamua oumuamua interestelar', atlas3i:'cometa atlas 3i interestelar', borisov:'cometa interestelar', apophis:'apofis 99942 asteroide', iss:'eei iss estacion espacial internacional', hubble:'telescopio espacial', jwst:'james webb telescopio espacial webb', sgra:'sagitario a agujero negro centro galaxia', crab:'cangrejo pulsar supernova', clipper:'europa clipper jupiter', starman:'starman tesla roadster carro coche auto rojo falcon heavy spacex', '67p':'rosetta philae cometa churyumov', polaris:'estrella polar norte', alfacen:'alpha centauri', gps:'navegacion', goes19:'meteorologico clima geoestacionario', eris:'cinturon de kuiper', makemake:'cinturon de kuiper', haumea:'cinturon de kuiper', pluton:'cinturon de kuiper', ganimedes:'ganymede', calisto:'callisto', encelado:'enceladus' };
 const IR = OrbitaNav.crear({
   boton: $('ir-btn'), url: r => simHref({ path:r }), destino: SIM_TARGET,
   alAbrir: () => { stopSpeak(); },
