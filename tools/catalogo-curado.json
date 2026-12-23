@@ -290,6 +290,22 @@
         ]
       ]
     },
+    "simulaciones/luna/eagle": {
+      "palabras": ["eagle", "aguila", "apolo 11", "apollo 11", "alunizaje", "alunizar", "aterrizar en la luna", "modulo lunar", "armstrong", "aldrin", "1969", "tranquilidad", "combustible", "p66", "west", "minijuego", "juego", "simulador", "pilotar"],
+      "anclas": [
+        ["Aluniza el Eagle: toma el mando", "volar", "apolo 11 armstrong 1969 pilotar"],
+        ["Cómo lo hizo Armstrong", "demo", "apolo 11 demostracion piloto automatico"],
+        ["¿Y si Armstrong no tocaba nada?", "compu", "computador crater west piedras"]
+      ]
+    },
+    "simulaciones/cabo-canaveral/transbordador": {
+      "palabras": ["transbordador", "space shuttle", "shuttle", "discovery", "sts-133", "aterrizaje", "aterrizar", "planeador", "sin motor", "pista", "kennedy", "florida", "avion", "paracaidas", "minijuego", "juego", "simulador", "pilotar"],
+      "anclas": [
+        ["Aterriza el transbordador: la recta final", "final", "discovery shuttle pista planeador"],
+        ["Aterriza el transbordador con el gran giro", "completo", "discovery shuttle hac giro"],
+        ["Ver aterrizar al Discovery", "demo", "sts-133 demostracion piloto automatico"]
+      ]
+    },
     "simulaciones/estaciones/mochilas": {
       "palabras": [
         "mochila",
@@ -2091,6 +2107,7 @@
       ],
       "dato": "El transbordador espacial voló 135 misiones entre 1981 y 2011, todas desde Florida.",
       "ids": [
+        "simulaciones/cabo-canaveral/transbordador",
         "simulaciones/cabo-canaveral",
         "simulaciones/estaciones/mir",
         "simulaciones/estaciones/iss",

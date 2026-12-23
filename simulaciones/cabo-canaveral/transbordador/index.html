@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Aterriza el transbordador sin motor · Cabo Cañaveral</title>
+<meta name="description" content="Minijuego con física real: lleva el Discovery planeando hasta la pista 15 del Centro Espacial Kennedy, como en su último vuelo del 9 de marzo de 2011. Sin motores y con un solo intento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../comun/pilotaje.css">
+</head>
+<body>
+<div id="sacude"><canvas id="gl" aria-label="Vista en 3D del transbordador y la pista"></canvas><canvas id="hud"></canvas></div>
+<div class="ldg" id="ldg">Preparando la pista…</div>
+<div class="top" id="top" hidden>
+  <button class="ib" id="bMenu" aria-label="Volver al menú">← <span class="n">Menú</span></button>
+  <div class="cams panel" role="group" aria-label="Cámara"><button data-c="cabina">Cabina</button><button data-c="detras">Detrás</button><button data-c="pista">Pista</button></div>
+  <span class="sp"></span>
+  <button class="ib" id="bSon" aria-label="Sonido" aria-pressed="true">🔊</button>
+</div>
+<div class="panel" id="msg" hidden role="status"></div>
+<div id="ctl" hidden><div class="med panel" id="med"></div><div class="pad" id="pI"></div><div class="av" id="av"></div><div class="pad" id="pD"></div></div>
+<div class="hoja" id="menu" hidden></div>
+<div class="hoja" id="fin" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="juego.js"></script>
+</body>
+</html>

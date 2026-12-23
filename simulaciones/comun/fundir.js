@@ -1,0 +1,8 @@
+// Junta en una sola malla las piezas quietas que comparten material: menos trabajo para el teléfono.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+export function fundir(g, salvo = []){ g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), por = new Map(), fuera = new Set(salvo), quita = [];
+  const anda = (o) => { if (fuera.has(o) || !o.visible) return; if (o.isMesh && !o.isInstancedMesh){ const m = o.material; let q = o.geometry.clone(); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); q.clearGroups(); if (q.index) q = q.toNonIndexed(); if (!q.attributes.uv) q.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(q.attributes.position.count*2), 2)); if (!q.attributes.normal) q.computeVertexNormals(); const mt = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld); q.applyMatrix4(mt);
+      if (mt.determinant() < 0) for (const at of Object.values(q.attributes)){ const s = at.itemSize, a = at.array; for (let i = 0; i < at.count; i += 3) for (let k = 0; k < s; k++){ const x = a[(i + 1)*s + k]; a[(i + 1)*s + k] = a[(i + 2)*s + k]; a[(i + 2)*s + k] = x; } }
+      if (!por.has(m)) por.set(m, []); por.get(m).push(q); quita.push(o); } o.children.forEach(anda); };
+  anda(g); quita.forEach(o => { if (!o.children.length) o.removeFromParent(); else o.geometry = new THREE.BufferGeometry(); }); for (const [m, L] of por){ const o = new THREE.Mesh(mergeGeometries(L), m); o.castShadow = o.receiveShadow = !m.transparent; g.add(o); L.forEach(q => q.dispose()); } return g; }

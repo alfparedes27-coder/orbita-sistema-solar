@@ -2077,6 +2077,7 @@ function animBinary(b){
 // simulaciones que se abren desde la ficha: [cuerpos, carpeta, icono, categoría, título, descripción]. «@» = nombre del cuerpo
 const SIM_TILES = [
   ['luna', 'simulaciones/puerto-espacial-guayaquil/', '<path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/>', 'Simulación · física real', 'Viaje a la Luna desde Guayaquil', 'Falcon Heavy desde Puerto Santa Ana hasta la órbita lunar'],
+  ['luna', 'simulaciones/luna/eagle/', '<path d="M8 4h8l2 4v4H6V8zM7 12l-4 8M17 12l4 8M2 20h3M19 20h3M12 12v5"/>', 'Minijuego · pilotas tú', 'Aluniza el Eagle', 'Los dos últimos minutos del Apolo 11: pasa las piedras, frena y pósate antes de quedarte sin combustible'],
   ['iss', 'simulaciones/estaciones/iss/', '<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/>', 'Simulación 3D · órbita real', 'La estación por dentro y por fuera', 'Dónde está ahora, recorrido por sus 18 módulos y el armado con el despegue de cada pieza'],
   ['iss', 'simulaciones/estaciones/acoplamiento/', '<path d="M3 12h6M15 12h6M12 3v6M12 15v6"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/>', 'Minijuego · pilotas tú', 'Acóplate a la estación', 'Lleva una Crew Dragon o una Soyuz hasta el puerto, con la física y los límites reales'],
   ['iss', 'simulaciones/estaciones/mochilas/', '<circle cx="12" cy="5" r="2.4"/><rect x="8" y="8.5" width="8" height="7" rx="2"/><path d="M8 10H4M16 10h4M10 15.5V21M14 15.5V21M4 8v4M20 8v4"/>', 'Minijuego · pilotas tú', 'Mochilas de gas', 'Vuela fuera de la nave con los cuatro aparatos que se usaron de verdad: Gemini, MMU, 21KS y SAFER'],
@@ -2292,6 +2293,9 @@ const SIMS = {
     { id:'starliner', path:'simulaciones/cabo-canaveral/starliner/', title:'Cabina de la Boeing Starliner',
       kind:'Simulador de cabina · historia real',
       desc:'El vuelo de prueba de junio de 2024: despegue en el Atlas V, fugas de helio, falla de cinco propulsores y pilotaje manual hasta acoplarse a la Estación Espacial.' },
+    { id:'transbordador', path:'simulaciones/cabo-canaveral/transbordador/', title:'Aterriza el transbordador, sin motor',
+      kind:'Minijuego · pilotas tú',
+      desc:'El último regreso del Discovery, en marzo de 2011: un planeador de 92 toneladas y una sola oportunidad de llegar a la pista del Kennedy. El gran giro, la bajada empinada, las ruedas y el paracaídas.' },
     { id:'marte', path:'simulaciones/cabo-canaveral/marte/', title:'Rumbo a Marte: despegue, viaje y aterrizaje',
       kind:'Misiones reales · reloj acelerable',
       desc:'Perseverance, Curiosity, Phoenix, Opportunity, Spirit (desde Cabo Cañaveral) e InSight (desde Vandenberg): despegue, viaje a Marte con su trayectoria calculada, entrada, paracaídas y aterrizaje en su sitio real.' },
@@ -2606,6 +2610,7 @@ function showMoonIntro(){
   $('sm-list').innerHTML = `<h4>La cara que siempre vemos</h4><p>Los "mares" son llanuras de lava oscura que rellenaron enormes cráteres hace 3.000 a 3.900 millones de años. Los puntos son los lugares reales donde llegaron naves de la Tierra.</p>
     <p>${Object.values(MG).map(([c,t])=>`<span style="white-space:nowrap;margin-right:10px"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px"></i>${t}</span>`).join('')}</p>
     ${simTile('simulaciones/luna/apollo/', '<path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/>', 'Simulación · reloj real o acelerado', 'Programa Apollo: las misiones completas', 'Saturn V desde Cabo Cañaveral, viaje, vueltas a la Luna, alunizaje, la emergencia del 13 y el amerizaje', '')}
+    ${simTile('simulaciones/luna/eagle/', '<path d="M8 4h8l2 4v4H6V8zM7 12l-4 8M17 12l4 8M2 20h3M19 20h3M12 12v5"/>', 'Minijuego · pilotas tú', 'Aluniza el Eagle', 'Los dos últimos minutos del Apolo 11: toma el mando a 125 metros, pasa por encima de las piedras y pósate antes de quedarte sin combustible', '')}
     <a class="sall" href="${SIM_BASE}simulaciones/luna/" target="${SIM_TARGET}" rel="noopener">Abrir la Luna en 3D con el catálogo completo ↗</a>`;
 }
 function pickMoon(id){
@@ -2618,6 +2623,7 @@ function pickMoon(id){
   $('sm-list').innerHTML = `<p>Llegó el <b style="color:var(--ink)">${s.date}</b> · ${Math.abs(s.lat).toFixed(2)}° ${s.lat>=0?'N':'S'}, ${Math.abs(s.lon).toFixed(2)}° ${s.lon>=0?'E':'O'}</p>` +
     tile(base, 'Modelo 3D · ficha', 'Cómo funciona e historia', crew ? 'El módulo lunar en 3D, la tripulación, el cohete y lo que encontraron' : s.g==='hit' ? 'La nave en 3D, para qué iba y qué pasó' : 'La sonda en 3D, cómo bajó sola y lo que descubrió') +
     (crew ? tile(SIM_BASE + 'simulaciones/luna/apollo/#' + s.id, 'Simulación · misión completa', 'Del despegue al amerizaje', 'Saturn V desde LC‑39A, viaje de 3 días, ' + {a11:30,a12:45,a14:34,a15:74,a16:64,a17:75}[s.id] + ' vueltas a la Luna y regreso') : '') +
+    (s.id==='a11' ? tile(SIM_BASE + 'simulaciones/luna/eagle/', 'Minijuego · pilotas tú', 'Aluniza el Eagle', 'Toma el mando a 125 metros del suelo, como Armstrong, y busca dónde posarte') : '') +
     tile(base + '/alunizaje', 'Animación · ×1 a ×50', s.g==='hit' ? 'Animación del impacto' : 'Animación del alunizaje', crew ? 'Los 12 minutos del descenso, desde 15 km de altura hasta el contacto' : s.g==='hit' ? 'La caída, minuto a minuto, hasta el choque' : 'La bajada desde la órbita o el viaje hasta tocar el suelo') +
     `<button class="btn" type="button" id="sm-back">← Volver al mapa de la Luna</button>`;
   $('sm-back').onclick = () => { animViewBox([0,0,600,600]); $('sm-svg').setAttribute('class',''); showMoonIntro(); };

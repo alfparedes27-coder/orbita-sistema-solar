@@ -101,7 +101,7 @@ const PLACES = [
   { id: 'crawler', name: 'Camino de las orugas', short: 'La ruta del VAB a las plataformas', ops: ['nasa'], lat: 28.6025, lon: -80.6295, lh: 25, view: { dist: 4200, el: 0.55, az: 3.5 }, minor: true,
     desc: 'Camino de grava de río por el que la oruga transportadora lleva el cohete y su torre desde el VAB hasta las plataformas, a menos de 2 km/h. El viaje hasta la 39B dura unas 10 horas o más.',
     spec: [['Longitud', '≈ 6,8 km hasta la 39B'], ['Velocidad con carga', '≈ 1,6 km/h']] },
-  { id: 'slf', name: 'Pista de aterrizaje del transbordador', short: 'Una de las pistas más largas del mundo', ops: ['nasa', 'hist'], lat: 28.6150, lon: -80.6945, lh: 25, view: { dist: 6500, el: 0.45, az: 3.0 }, minor: true,
+  { id: 'slf', link: { href: 'transbordador/', label: 'Aterrizar aquí el transbordador →' }, name: 'Pista de aterrizaje del transbordador', short: 'Una de las pistas más largas del mundo', ops: ['nasa', 'hist'], lat: 28.6150, lon: -80.6945, lh: 25, view: { dist: 6500, el: 0.45, az: 3.0 }, minor: true,
     desc: 'Construida para que los transbordadores espaciales aterrizaran planeando, sin motor. Mide 4,6 km de largo y 91 m de ancho. Hoy la administra Space Florida.',
     spec: [['Largo', '4 572 m'], ['Ancho', '91 m'], ['Operador actual', 'Space Florida (desde 2015)']] },
   { id: 'saturn', walk: [28.6046, -80.6705, 40], name: 'Centro Apolo/Saturno V', short: 'Un Saturno V real, acostado', ops: ['pub'], lat: 28.6055, lon: -80.6696, lh: 30, view: { dist: 650, el: 0.35, az: 2.8 }, major: true,

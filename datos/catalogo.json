@@ -434,6 +434,55 @@
    ]
   },
   {
+   "id": "simulaciones/cabo-canaveral/transbordador",
+   "ruta": "simulaciones/cabo-canaveral/transbordador/",
+   "titulo": "Aterriza el transbordador sin motor · Cabo Cañaveral",
+   "resumen": "Minijuego con física real: lleva el Discovery planeando hasta la pista 15 del Centro Espacial Kennedy, como en su último vuelo del 9 de marzo de 2011. Sin motores y con un solo intento.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones/cabo-canaveral",
+   "palabras": [
+    "simulaciones",
+    "cabo",
+    "canaveral",
+    "transbordador",
+    "space shuttle",
+    "shuttle",
+    "discovery",
+    "sts-133",
+    "aterrizaje",
+    "aterrizar",
+    "planeador",
+    "sin motor",
+    "pista",
+    "kennedy",
+    "florida",
+    "avion",
+    "paracaidas",
+    "minijuego",
+    "juego",
+    "simulador",
+    "pilotar"
+   ],
+   "anclas": [
+    [
+     "Aterriza el transbordador: la recta final",
+     "final",
+     "discovery shuttle pista planeador"
+    ],
+    [
+     "Aterriza el transbordador con el gran giro",
+     "completo",
+     "discovery shuttle hac giro"
+    ],
+    [
+     "Ver aterrizar al Discovery",
+     "demo",
+     "sts-133 demostracion piloto automatico"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/puerto-espacial-guayaquil",
    "ruta": "simulaciones/puerto-espacial-guayaquil/",
    "titulo": "Puerto Espacial Guayaquil",
@@ -669,6 +718,55 @@
     "saturn v",
     "cohete",
     "alunizaje"
+   ]
+  },
+  {
+   "id": "simulaciones/luna/eagle",
+   "ruta": "simulaciones/luna/eagle/",
+   "titulo": "Aluniza el Eagle: ponte en el lugar de Armstrong · Luna",
+   "resumen": "Minijuego con física real: toma el mando del Eagle a 125 metros de altura, pasa por encima de las rocas del cráter West y posa el módulo lunar antes de que se acabe el combustible, como Neil Armstrong el 20 de julio de 1969.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "eagle",
+    "aguila",
+    "apolo 11",
+    "apollo 11",
+    "alunizaje",
+    "alunizar",
+    "aterrizar en la luna",
+    "modulo lunar",
+    "armstrong",
+    "aldrin",
+    "1969",
+    "tranquilidad",
+    "combustible",
+    "p66",
+    "west",
+    "minijuego",
+    "juego",
+    "simulador",
+    "pilotar"
+   ],
+   "anclas": [
+    [
+     "Aluniza el Eagle: toma el mando",
+     "volar",
+     "apolo 11 armstrong 1969 pilotar"
+    ],
+    [
+     "Cómo lo hizo Armstrong",
+     "demo",
+     "apolo 11 demostracion piloto automatico"
+    ],
+    [
+     "¿Y si Armstrong no tocaba nada?",
+     "compu",
+     "computador crater west piedras"
+    ]
    ]
   },
   {
@@ -2922,6 +3020,7 @@
    ],
    "dato": "El transbordador espacial voló 135 misiones entre 1981 y 2011, todas desde Florida.",
    "ids": [
+    "simulaciones/cabo-canaveral/transbordador",
     "simulaciones/cabo-canaveral",
     "simulaciones/estaciones/mir",
     "simulaciones/estaciones/iss",
