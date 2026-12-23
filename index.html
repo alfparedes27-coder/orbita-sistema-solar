@@ -2129,6 +2129,7 @@ const SIM_TILES = [
   ['iss', 'simulaciones/estaciones/acoplamiento/', '<path d="M3 12h6M15 12h6M12 3v6M12 15v6"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/>', 'Minijuego · pilotas tú', 'Acóplate a la estación', 'Lleva una Crew Dragon o una Soyuz hasta el puerto, con la física y los límites reales'],
   ['iss', 'simulaciones/estaciones/mochilas/', '<circle cx="12" cy="5" r="2.4"/><rect x="8" y="8.5" width="8" height="7" rx="2"/><path d="M8 10H4M16 10h4M10 15.5V21M14 15.5V21M4 8v4M20 8v4"/>', 'Minijuego · pilotas tú', 'Mochilas de gas', 'Vuela fuera de la nave con los cuatro aparatos que se usaron de verdad: Gemini, MMU, 21KS y SAFER'],
   ['iss', 'simulaciones/estaciones/final/', '<path d="M3 5c7 0 13 4 17 14"/><path d="M20 19l.6-4M20 19l-3.6-1.4"/><path d="M2 21c3-1.6 6-1.6 9 0"/>', 'Plan 3D · hazlo tú', 'El final de la Estación', 'La nave que la empujará, dónde encender para que caiga en el Pacífico y cómo se rompería'],
+  ['tierra gps iss', 'simulaciones/satelites/', '<circle cx="12" cy="12" r="5"/><g fill="currentColor" stroke="none"><circle cx="4" cy="8" r="1.1"/><circle cx="9" cy="3.6" r="1.1"/><circle cx="16.5" cy="4.4" r="1.1"/><circle cx="20.6" cy="10" r="1.1"/><circle cx="19" cy="17.4" r="1.1"/><circle cx="11" cy="20.6" r="1.1"/><circle cx="4.4" cy="16" r="1.1"/></g>', 'En vivo · 3D', 'Todos los satélites, en vivo', 'Casi 17 000, cada uno donde está ahora mismo: tócalos, míralos pasar sobre tu ciudad y conoce la basura espacial'],
   ['tierra gps', 'simulaciones/starlink/', '<circle cx="12" cy="15" r="6"/><path d="M4 8c5-5 11-5 16 0"/><circle cx="6" cy="6.4" r="1" fill="currentColor"/><circle cx="12" cy="4.2" r="1" fill="currentColor"/><circle cx="18" cy="6.4" r="1" fill="currentColor"/>', 'Simulación 3D · con juego', 'Starlink por dentro', 'El tren de luces, un satélite por piezas y un mensaje de Quito a Tokio saltando de láser en láser'],
   ['tiangong', 'simulaciones/estaciones/tiangong/', '<path d="M4 12h16M12 12v8M6 8v8M18 8v8"/><circle cx="12" cy="12" r="2"/>', 'Simulación 3D · órbita real', 'Tiangong por dentro y por fuera', 'Dónde está ahora, recorrido por sus módulos y el armado con cada Larga Marcha'],
   ['sgra', 'simulaciones/centro-galactico/', '<circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="5" ry="9" transform="rotate(35 12 12)"/>', 'Simulación 3D · órbitas reales', 'Viaje al centro de la galaxia', 'El enjambre de agujeros negros, las estrellas S y la sombra que fotografió el EHT'],
@@ -2333,6 +2334,9 @@ const SIM_LOCAL = /github\.io$/i.test(location.hostname);           // en GitHub
 const SIM_TARGET = SIM_LOCAL ? '_self' : '_blank', SIM_BASE = SIM_LOCAL ? '' : SIM_SITE;
 const SIMS = {
   ecuador: [
+    { id:'satelites', path:'simulaciones/satelites/', title:'Todos los satélites, en vivo',
+      kind:'En vivo · 3D',
+      desc:'Casi 17 000 satélites reales, cada uno donde está en este momento. Toca uno para saber quién es, mira cuáles pasan sobre tu ciudad, recorre los años desde el Sputnik y conoce la basura espacial y los dos satélites de Ecuador.' },
     { id:'despegue-guayaquil', path:'simulaciones/puerto-espacial-guayaquil/', title:'Simulador despegue Guayaquil',
       kind:'Simulación 01 · caso hipotético',
       desc:'Falcon Heavy desde Puerto Santa Ana: despegue, regreso de los propulsores laterales al río Guayas, órbita de estacionamiento, inyección translunar y llegada a la órbita lunar.' },
