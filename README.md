@@ -90,6 +90,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   `frena(pot)` dice a qué altura se detendría. `simulaciones/comun/falcon9.js` tiene el Falcon 9 (patas y rejillas móviles), la segunda etapa, la cofia y la Dragon por piezas, para reutilizar.
 - `simulaciones/omelek/` (`#isla`, `#uno`, `#dos`, `#tres`, `#cuatro`): los cuatro primeros vuelos del Falcon 1. `choque.js` es el modelo simple del vuelo 3 (el empuje que quedaba al apagar el motor): con 1,5 s chocan y desde ≈ 3 s se separan.
   La isla está dibujada (no usa fotos de satélite); la órbita del vuelo 4 sale de `starbase/comun/orbita.js`.
+- `simulaciones/starbase/fallas/` (`#varilla`, `#botella`, `#valvula`, `#nitrogeno`): cuatro accidentes reconstruidos. Cada caso es una función que devuelve `{ G, luz, dur, cam, paso(t), dice }`: `cam` son claves de cámara `[t, desde, hacia]` y las piezas ampliadas están a y = 400.
 - `simulaciones/sitio/despegue.js`: despegues sobre el mapa real (Vostochny, Jiuquan y Cabo Cañaveral). `foco(t)` en el montaje cambia a quién sigue la cámara (el propulsor que vuelve) y `fuentes` en la escena lista los enlaces.
   `cabo-canaveral/#despegue-starship` es el primer Starship de Florida, **previsto**: usa los tiempos del vuelo 16. Cuando vuele, cambiar fecha, tiempos, rumbo y textos (buscar «plan» en esa página).
 - `simulaciones/y-si/`: sección «¿Y si…?» de simulaciones hipotéticas (botón en el mapa principal y tarjeta en la galería). Primera: `y-si/apophis-impacto/`,
