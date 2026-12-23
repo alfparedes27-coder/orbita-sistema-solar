@@ -31,6 +31,7 @@
 #lsim .lstrack i{display:block;height:100%;width:0;background:var(--sol)}
 #lsim #ls-ev{margin:0 0 10px;min-height:2.9em;color:#d6dcea;font-size:13.5px;line-height:1.45}
 #lsim .lsrow{display:flex;flex-wrap:wrap;gap:6px}
+#lsim .lsrow a{padding:8px 12px;border-radius:99px;border:1px solid #7fd8ff;color:#bfeaff;font:600 12px var(--f-display);text-decoration:none}
 #lsim .lsrow button{padding:8px 12px;border-radius:99px;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--ink);font:600 12px var(--f-display);cursor:pointer}
 #lsim .lsrow button#ls-play{border-color:var(--sol);background:rgba(255,190,90,.16)}
 #lsim .lsrow button[aria-pressed=true]{border-color:var(--sol)}
@@ -93,7 +94,7 @@
     <div class="lsread"><div><span>Tiempo</span><b id="ls-t">T−00:12</b></div><div><span id="ls-la">Altura de la base</span><b id="ls-alt">19 m</b></div><div><span>Velocidad</span><b id="ls-v">0 km/h</b></div><div><span id="ls-ld">Lejos de la torre</span><b id="ls-d">0 m</b></div></div>
     <div class="lstrack"><i id="ls-bar"></i></div>
     <p id="ls-ev"></p>
-    <div class="lsrow"><button type="button" id="ls-play">▶ Lanzar</button><button type="button" id="ls-reset">Reiniciar</button><button type="button" id="ls-speed">Velocidad ×1</button><button type="button" id="ls-follow" aria-pressed="true">Seguir al cohete</button></div>
+    <div class="lsrow"><button type="button" id="ls-play">▶ Lanzar</button><button type="button" id="ls-reset">Reiniciar</button><button type="button" id="ls-speed">Velocidad ×1</button><button type="button" id="ls-follow" aria-pressed="true">Seguir al cohete</button><a id="ls-juego" href="../captura/">Pilotar tú →</a></div>
     <details class="lsnote"><summary>¿Qué es exacto?</summary><span id="ls-note"></span> Fuentes: <a href="https://spaceflightnow.com/2026/12/22/double-catch-historic-milestone-for-spacexs-revolutionary-starship-launcher/" target="_blank" rel="noopener" style="color:#7fd8ff">Spaceflight Now</a> · <a href="https://spacepolicyonline.com/news/starship-flight-16-lifts-off-booster-returns-for-a-catch/" target="_blank" rel="noopener" style="color:#7fd8ff">SpacePolicyOnline</a> · <a href="https://starbaseevents.com/flights/15" target="_blank" rel="noopener" style="color:#7fd8ff">horas del regreso, vuelo 15</a>.</details>
   </section>
 
@@ -140,7 +141,7 @@ const SITE = { lat: 25.9915, lon: -97.1715 };
 // op: lanz (sitio de lanzamiento) · fab (fábrica) · ciudad · pub (se ve desde la vía pública) · hist (histórico)
 const PLACES = [
   // ---------- sitio de lanzamiento ----------
-  { id: 'pad2', link: { href: '../captura/', label: 'Atrapar el cohete: pilotas tú →' }, label: 'Plataforma 2', name: 'Plataforma de lanzamiento 2', short: 'La plataforma activa: Starship V3 y las capturas', ops: ['lanz'], link: { href: '#vuelo16', label: 'Ver el vuelo 16 completo: las dos capturas →' },
+  { id: 'pad2', label: 'Plataforma 2', name: 'Plataforma de lanzamiento 2', short: 'La plataforma activa: Starship V3 y las capturas', ops: ['lanz'], link: { href: '#vuelo16', label: 'Ver el vuelo 16 completo: las dos capturas →' },
     lat: 25.99672, lon: -97.15808, lh: 155, view: { dist: 520, el: 0.2, az: 0.9 }, major: true,
     desc: 'Desde aquí despegan los Starship de tercera generación (V3). Su primer lanzamiento fue el vuelo 12, el 22 de mayo de 2026. A diferencia de la plataforma 1, tiene una fosa para las llamas con un desviador de acero y una mesa con placa de acero enfriada con agua. Sus «palillos» son más cortos y se mueven con motores eléctricos en vez de hidráulica. El 14 de noviembre de 2026, en el vuelo 15, estos brazos atraparon por primera vez a la nave al volver de la órbita, pero el propulsor de ese vuelo terminó en el Golfo de México. Cinco semanas después, en el vuelo 16, atraparon a los dos: el propulsor a los seis minutos y medio de despegar, el 21 de diciembre, y la nave al día siguiente. Nunca antes un cohete que llega a la órbita se había recuperado entero.',
     spec: [['Torre', '≈ 145 m (144,5 m en OpenStreetMap)'], ['Primer despegue', '22 may. 2026 (vuelo 12)'], ['Despegues en 2026', '5 (vuelos 12 a 16)'], ['Primera órbita', '28 sept. 2026 (vuelo 14)'], ['Primera nave atrapada', '14 nov. 2026 (Ship 42)'], ['Cohete entero recuperado', '21 y 22 dic. 2026 (vuelo 16)'], ['En el modelo', 'Starship V3 completo sobre la mesa (ilustrativo)']] },
@@ -646,7 +647,7 @@ function simUI(st) {
   $s('ls-title').textContent = sc.title; $s('ls-note').textContent = sc.note;
   document.querySelectorAll('#lsim [data-sc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sc === SIM.sc)));
   $s('ls-play').textContent = SIM.play ? '❚❚ Pausa' : (SIM.t > sc.t0 + 0.1 && SIM.t < sc.t1 ? '▶ Seguir' : SIM.t >= sc.t1 ? '▶ Repetir' : SIM.sc === 'boost' ? '▶ Lanzar' : '▶ Empezar');
-  $s('ls-ld').textContent = SIM.sc === 'orb' ? 'Vueltas' : 'Lejos de la torre'; $s('ls-la').textContent = SIM.sc === 'orb' ? 'Altura' : 'Altura de la base'; $s('ls-follow').hidden = SIM.sc === 'orb';
+  $s('ls-ld').textContent = SIM.sc === 'orb' ? 'Vueltas' : 'Lejos de la torre'; $s('ls-la').textContent = SIM.sc === 'orb' ? 'Altura' : 'Altura de la base'; $s('ls-follow').hidden = $s('ls-juego').hidden = SIM.sc === 'orb'; $s('ls-juego').href = SIM.sc === 'ship' ? '../captura-nave/' : '../captura/';
   $s('ls-speed').textContent = 'Velocidad ×' + SIM.speed;
   $s('ls-follow').setAttribute('aria-pressed', String(SIM.follow));
   if (!st) return;
