@@ -50,6 +50,20 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `chorros/`: distancias de los nudos de M87 como se ven en el cielo (1″ = 266 años luz); velocidad aparente con la fórmula exacta.
 - `galaxias-apuros/`: viento de M82 medido por XRISM (2026); la medusa integra gas con la gravedad de la galaxia y el empuje del viento (Gunn y Gott 1972).
 - `galaxias-fantasma/`: dispersiones publicadas; masa con el estimador de Wolf. **Revisar: el origen de la fila de DF2, DF4 y DF9 sigue en discusión.**
+- `casi-luz/`: aberración y Doppler exactos sobre las 5 044 estrellas de `datos/cielo.json`; cohete a 1 g con las ecuaciones exactas.
+- `gusano/`: hipotético. Rayos de luz en la métrica de Ellis; garganta de Einstein‑Rosen simplificada.
+- `neutrones-dentro/`: profundidades y densidades aproximadas; la pasta es teoría.
+- `enanas-cristal/`: dinámica molecular en 2D con repulsión apantallada; tiempos aproximados.
+- `wolf-rayet/`: WR 140 con su órbita (7,93 años, e = 0,8993); WR 104 con 241 días.
+- `ss433/`: modelo cinemático publicado (0,2647 c, 162,4 días).
+- `burbuja-local/`: siete nubes en su lugar real; crecimiento según Zucker 2022. **La edad está en discusión (Romano 2025).**
+- `brazos/`: brazos materiales, onda de densidad y contagio de estrellas (Gerola y Seiden 1978).
+- `quinteto/`: distancias reales, comprimidas en el dibujo; choque simplificado.
+- `galaxias-raras/`: tamaños publicados, redondeados; la cara que no vemos es supuesta.
+- `perseo/`: si bemol 57 octavas abajo (≈ 9,6 millones de años por vibración).
+- `neutrinos/`: IceCube: 5,7 sigmas en julio de 2026. Puntos simulados.
+- `lisa/`: órbitas a primer orden; espiral de ondas newtoniana. Lanzamiento previsto hacia 2035.
+- `telescopios/`: **Revisar:** Roman empieza su ciencia en enero de 2027 y el ELT, en 2029‑2030.
 - `agujeros-negros/`: Gaia Collaboration, Mazeh et al. 2026 (arXiv 2612.04279) y las fuentes citadas en la página; mapa de Ecuador de Natural Earth (dominio público).
 - Estrellas y constelaciones: [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD), catálogo Hipparcos.
 - Gráficos 3D: [three.js](https://threejs.org) (MIT).
