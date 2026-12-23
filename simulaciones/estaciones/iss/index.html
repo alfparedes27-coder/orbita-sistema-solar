@@ -258,6 +258,7 @@ function panelOrbit(){
     ${!vis.length && any.length ? `<h3>Próximos pasos (no visibles)</h3>${any.map(p => `<div class="pass"><b>${fmtT(p.t0)}</b> · hasta ${Math.round(p.maxEl)}° de altura</div>`).join('')}` : ''}
     <h3>Naves acopladas · ${fdate(VISIT_AL)}</h3><ul class="pl">${VISIT.map(v => `<li><button data-ship="${v.id}"><span class="ico">${v.ico}</span><b>${v.t}</b><span class="s">${v.donde} · desde el ${fdate(v.desde)}</span><span class="x">${v.x}</span></button></li>`).join('')}</ul>
     <p style="color:var(--dim);font-size:12.5px">Toca una nave para verla de cerca.</p>
+    <a class="tb pri" href="../acoplamiento/" style="display:inline-block;text-decoration:none;padding:9px 13px">🕹️ Acopla tú una Dragon o una Soyuz</a>
     <h3>Quiénes viven hoy ahí · 7 personas</h3><dl class="who">${TRIP.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <h3>Datos de la estación</h3><dl class="kv">${STATS.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div class="src">Fuentes:<ul><li>Elementos orbitales (TLE): ${tleSrc ? tleSrc + ', actualizados cada pocas horas' : '<b>sin conexión</b>: posición aproximada'}; propagación SGP4 con <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>.</li>

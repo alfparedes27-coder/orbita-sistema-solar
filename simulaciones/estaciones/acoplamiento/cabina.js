@@ -1,0 +1,71 @@
+// Cabinas vistas desde el asiento del piloto. Ejes de la nave: adelante = −z, arriba = +y; el ojo está en el origen.
+import * as THREE from 'three';
+import { canvas, tex, grain, rng } from '../iss/tex.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o);
+const mesh = (g, m) => new THREE.Mesh(g, m);
+const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
+const cil = (r1, r2, l, m, seg = 24) => mesh(new THREE.CylinderGeometry(r1, r2, l, seg), m);
+function rod(a, b, r, m){ const d = b.clone().sub(a), o = cil(r, r, d.length(), m, 12); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o; }
+function ovalo(w, h, r, C = THREE.Shape){ const s = new C(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; }
+const mueve = (s, x, y) => { for (const c of s.curves){ for (const k of ['v0','v1','v2','v3']) if (c[k] && !c[k].m){ c[k] = c[k].clone(); c[k].x += x; c[k].y += y; } } return s; };
+// pantalla con dos capas: imagen de la cámara y, encima, los dibujos
+function pantalla(w, h, feed, hud){ const g = new THREE.Group(); if (feed) g.add(mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:feed, toneMapped:false }))); if (hud){ const p = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:hud, transparent:true, toneMapped:false })); p.position.z = .001; g.add(p); } return g; }
+const tela = (base, seed, amt = 12) => { const [c, g] = canvas(512, 512), r = rng(seed); g.fillStyle = base; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 8; i++){ g.strokeStyle = 'rgba(0,0,0,.10)'; g.lineWidth = 2; g.strokeRect(0, i*64, 512, 64); } for (let i = 0; i < 40; i++){ g.fillStyle = r() < .5 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.03)'; g.fillRect(r()*512, r()*512, r()*120, r()*60); } grain(g, 512, 512, amt, seed + 2); return tex(c, { rep:[2, 2] }); };
+
+// ---------- Crew Dragon ----------
+export function cabinaDragon(feed, hud, izq, der){
+  const g = new THREE.Group(), blanco = std({ color:0xe9ebec, roughness:.62 }), pared = std({ map:tela('#e6e8e9', 3, 6), roughness:.8, side:THREE.DoubleSide }), negro = std({ color:0x0b0c0e, roughness:.35, metalness:.2 }), mate = std({ color:0x17191c, roughness:.8 }), alu = std({ color:0xb9bfc5, roughness:.35, metalness:.8 }), luz = new THREE.MeshBasicMaterial({ color:0xdfeaff, toneMapped:false });
+  // pared del frente con dos ventanas de verdad (huecos) y la escotilla del túnel
+  const Z = -1.42, s = new THREE.Shape(); s.absarc(0, 0, 1.5, 0, PI*2); const hu = [[-.72, .2], [.72, .2]].map(([x, y]) => mueve(ovalo(.2, .3, .14, THREE.Path), x, y)); s.holes.push(...hu);
+  const fr = mesh(new THREE.ShapeGeometry(s, 24), pared); fr.position.z = Z; g.add(fr);
+  for (const x of [-.72, .72]){ const m = ovalo(.255, .355, .17), h = ovalo(.2, .3, .14, THREE.Path); m.holes.push(h); const f = mesh(new THREE.ExtrudeGeometry(m, { depth:.05, bevelEnabled:true, bevelSize:.012, bevelThickness:.012, bevelSegments:3 }), blanco); f.position.set(x, .2, Z); g.add(f);
+    const tub = new THREE.ExtrudeGeometry((() => { const a = ovalo(.21, .31, .145); a.holes.push(ovalo(.2, .3, .14, THREE.Path)); return a; })(), { depth:.2, bevelEnabled:false }); const t = mesh(tub, mate); t.position.set(x, .2, Z - .2); g.add(t); }
+  const esc = cil(.36, .36, .05, blanco, 56); esc.rotation.x = PI/2; esc.position.set(0, .72, Z + .02); g.add(esc); const an = mesh(new THREE.TorusGeometry(.38, .022, 12, 64), alu); an.position.set(0, .72, Z + .04); g.add(an); for (let i = 0; i < 6; i++){ const a = i*PI/3; const k = box(.07, .03, .04, mate, Math.cos(a)*.3, .72 + Math.sin(a)*.3, Z + .06); k.rotation.z = a; g.add(k); }
+  g.add(rod(V(-.14, .72, Z + .1), V(.14, .72, Z + .1), .014, mate));
+  // paredes: cono que se abre hacia atrás, con costillas y luces
+  const cono = mesh(new THREE.CylinderGeometry(1.5, 1.9, 2.6, 64, 1, true), pared); cono.rotation.x = -PI/2; cono.position.z = Z + 1.3; g.add(cono);
+  for (let i = 0; i < 12; i++){ const a = i*PI/6 + PI/12, r = rod(V(Math.cos(a)*1.47, Math.sin(a)*1.47, Z + .03), V(Math.cos(a)*1.85, Math.sin(a)*1.85, Z + 2.5), .018, i % 3 ? blanco : mate); g.add(r); }
+  for (const x of [-1, 1]){ g.add(rod(V(x*.42, 1.32, Z + .1), V(x*.95, 1.05, Z + .1), .012, luz)); }
+  // tablero negro con tres pantallas táctiles
+  const T = new THREE.Group(); const marco = ovalo(.66, .17, .05), b = mesh(new THREE.ExtrudeGeometry(marco, { depth:.03, bevelEnabled:true, bevelSize:.008, bevelThickness:.008, bevelSegments:2 }), negro); b.position.z = -.04; T.add(b);
+  const w = .4, h = .25; const c = pantalla(w, h, feed, hud), l = pantalla(w, h, izq), r = pantalla(w, h, der); l.position.x = -.425; r.position.x = .425; c.position.z = l.position.z = r.position.z = .001; T.add(c, l, r);
+  // fila de botones físicos de respaldo
+  const bt = mesh(new THREE.ExtrudeGeometry(ovalo(.66, .042, .03), { depth:.03, bevelEnabled:true, bevelSize:.006, bevelThickness:.006, bevelSegments:2 }), mate); bt.position.set(0, -.235, -.03); T.add(bt); const gb = new THREE.BoxGeometry(.026, .019, .014), im = new THREE.InstancedMesh(gb, std({ color:0x2f343b, roughness:.5 }), 36), mm = new THREE.Matrix4(); for (let i = 0; i < 36; i++) im.setMatrixAt(i, mm.makeTranslation(-.6 + (i%18)*.0705, -.222 - (i > 17 ? .028 : 0), .01)); T.add(im);
+  const man = mesh(new THREE.TorusGeometry(.055, .009, 10, 28, PI), alu); man.position.set(0, -.262, .012); man.rotation.x = -.5; T.add(man); for (const x of [-.6, .6]) T.add(box(.03, .024, .012, std({ color:0xb8352a, roughness:.5 }), x, -.236, .014));
+  T.position.set(0, -.13, -.68); T.rotation.x = -.12; g.add(T); for (const x of [-.5, .5]) g.add(rod(V(x, -.16, -.74), V(x*1.5, -.5, Z), .025, mate), rod(V(x*.8, .02, -.74), V(x*.7, .52, Z), .018, mate));
+  // piernas del traje y un muñeco que flota
+  const traje = std({ color:0xf2f3f4, roughness:.75 }), gris = std({ color:0x3b3f45, roughness:.8 }); for (const x of [-.16, .16]){ const p = mesh(new THREE.CapsuleGeometry(.085, .42, 8, 20), traje); p.rotation.x = -1.05; p.position.set(x, -.62, -.42); g.add(p); const q = mesh(new THREE.TorusGeometry(.087, .008, 8, 28), gris); q.position.set(x, -.58, -.5); q.rotation.x = .5; g.add(q); }
+  const mun = new THREE.Group(); mun.add(mesh(new THREE.SphereGeometry(.035, 20, 14), std({ color:0x4f9ad6, roughness:.9 }))); for (const x of [-1, 1]){ const o = mesh(new THREE.SphereGeometry(.013, 12, 8), std({ color:0x3b7fb8, roughness:.9 })); o.position.set(x*.026, .028, 0); mun.add(o); const j = mesh(new THREE.SphereGeometry(.005, 8, 6), negro); j.position.set(x*.013, .008, .033); mun.add(j); } mun.position.set(.3, .14, -.95); g.add(mun);
+  g.add(new THREE.HemisphereLight(0xf2f6ff, 0x5a626c, .9)); const p1 = new THREE.PointLight(0xe8f0ff, 1.5, 5, 1.6); p1.position.set(0, .9, -.6); g.add(p1); const p2 = new THREE.PointLight(0x8fc4ff, .35, 1.6, 1.8); p2.position.set(0, -.1, -.4); g.add(p2);
+  return { g, mun, fov:[62, 84], mira:[0, -.13], palI:null, palD:null };
+}
+
+// ---------- Soyuz ----------
+export function cabinaSoyuz(feed, hud, izq, der){
+  const g = new THREE.Group(), pared = std({ map:tela('#a9a88f', 9, 16), roughness:.95, side:THREE.DoubleSide }), panel = std({ color:0x8fa3a8, roughness:.55, metalness:.15 }), osc = std({ color:0x1d2122, roughness:.6, metalness:.3 }), alu = std({ color:0xb4babd, roughness:.35, metalness:.8 }), bl = std({ color:0xdadcd2, roughness:.6 }), neg = std({ color:0x0d0e0f, roughness:.5 });
+  // paredes de tela con dos ventanas redondas
+  const cam = new THREE.CylinderGeometry(1.0, 1.05, 2.0, 48, 1, true); const cu = mesh(cam, pared); cu.rotation.x = -PI/2; cu.position.z = -.1; g.add(cu);
+  const s = new THREE.Shape(); s.absarc(0, 0, 1.0, 0, PI*2); for (const x of [-1, 1]){ const h = new THREE.Path(); h.absarc(x*.69, .12, .135, 0, PI*2); s.holes.push(h); } const fr = mesh(new THREE.ShapeGeometry(s, 48), pared); fr.position.z = -.98; g.add(fr);
+  for (const x of [-1, 1]){ const a = mesh(new THREE.TorusGeometry(.148, .022, 14, 48), alu); a.position.set(x*.69, .12, -.965); g.add(a); for (let i = 0; i < 10; i++){ const q = i*PI/5, k = cil(.007, .007, .02, osc, 8); k.rotation.x = PI/2; k.position.set(x*.69 + Math.cos(q)*.148, .12 + Math.sin(q)*.148, -.942); g.add(k); } const t = mesh(new THREE.CylinderGeometry(.137, .137, .16, 40, 1, true), std({ color:0x2c302e, roughness:.8, side:THREE.BackSide })); t.rotation.x = PI/2; t.position.set(x*.69, .12, -1.06); g.add(t); }
+  // redes, cables y paquetes
+  const r = rng(4), cor = [std({ color:0x6e6b55, roughness:.95 }), std({ color:0xc9c6b4, roughness:.95 }), std({ color:0x7f8a72, roughness:.95 })]; for (const x of [-1, 1]) for (let i = 0; i < 5; i++){ const b = mesh(new THREE.CapsuleGeometry(.07 + r()*.05, .12 + r()*.12, 6, 14), cor[i%3]); b.position.set(x*(.72 + r()*.12), .45 + r()*.28 - i*.02, -.9 + i*.24); b.rotation.set(r()*2, r(), r()*2); g.add(b); }
+  for (let i = 0; i < 6; i++){ const c = new THREE.CatmullRomCurve3([V(-.6 + i*.22, .62, -.95), V(-.5 + i*.2, .45 - r()*.1, -.9), V(-.42 + i*.16, .3, -.74)]); g.add(mesh(new THREE.TubeGeometry(c, 20, .007 + r()*.005, 8), i % 2 ? neg : cor[1])); }
+  // tablero: dos pantallas, teclas, reloj y luces de aviso
+  const T = new THREE.Group(), b = mesh(new THREE.ExtrudeGeometry(ovalo(.46, .17, .03), { depth:.05, bevelEnabled:true, bevelSize:.006, bevelThickness:.006, bevelSegments:2 }), panel); b.position.z = -.055; T.add(b);
+  const l = pantalla(.2, .15, izq), d = pantalla(.2, .15, der); l.position.set(-.125, .055, .004); d.position.set(.125, .055, .004); for (const x of [-.125, .125]) T.add(box(.222, .172, .012, osc, x, .055, -.004)); T.add(l, d);
+  const gb = new THREE.BoxGeometry(.017, .014, .012), cols = [0xe8e6da, 0xc8ccc6, 0x4b7bb0, 0xc2563f]; cols.forEach((c, q) => { const L = []; for (let i = 0; i < 60; i++) if ((i*7 + 3) % 4 === q){ const izqd = i < 30 ? -1 : 1, k = i % 30; L.push([izqd*(.27 + (k%6)*.031), .125 - Math.floor(k/6)*.033]); } for (let i = 0; i < 28; i++) if ((i*5 + 1) % 4 === q) L.push([-.205 + (i%14)*.0315, -.062 - (i > 13 ? .03 : 0)]); const im = new THREE.InstancedMesh(gb, std({ color:c, roughness:.5 }), L.length), m = new THREE.Matrix4(); L.forEach(([x, y], i) => im.setMatrixAt(i, m.makeTranslation(x, y, .005))); T.add(im); });
+  const rel = cil(.036, .036, .012, osc, 32); rel.rotation.x = PI/2; rel.position.set(0, .115 + .035, .0); T.add(rel); const es = mesh(new THREE.CircleGeometry(.031, 32), new THREE.MeshBasicMaterial({ color:0xeef0e6 })); es.position.set(0, .15, .008); T.add(es); const man = box(.0025, .024, .001, neg, 0, .159, .009); const pv = new THREE.Group(); pv.position.set(0, .15, 0); man.position.set(0, .011, .009); pv.add(man); T.add(pv);
+  T.position.set(0, .06, -.66); T.rotation.x = -.06; g.add(T); for (const x of [-.4, .4]) g.add(rod(V(x, .02, -.72), V(x*1.6, -.1, -.98), .02, osc), rod(V(x, .12, -.72), V(x*1.5, .3, -.98), .02, osc));
+  // periscopio: pantalla redonda abajo, al centro
+  const P = new THREE.Group(), cj = cil(.165, .18, .1, osc, 56); cj.rotation.x = PI/2; cj.position.z = -.055; P.add(cj); const pr = mesh(new THREE.TorusGeometry(.15, .013, 14, 64), alu); P.add(pr); const f1 = mesh(new THREE.CircleGeometry(.14, 64), new THREE.MeshBasicMaterial({ map:feed, toneMapped:false })), f2 = mesh(new THREE.CircleGeometry(.14, 64), new THREE.MeshBasicMaterial({ map:hud, transparent:true, toneMapped:false })); f1.position.z = .002; f2.position.z = .003; P.add(f1, f2);
+  for (let i = 0; i < 8; i++){ const a = i*PI/4 + PI/8, k = cil(.013, .013, .012, alu, 16); k.rotation.x = PI/2; k.position.set(Math.cos(a)*.172, Math.sin(a)*.172, -.004); P.add(k); } for (const x of [-1, 1]){ const k = cil(.02, .022, .03, neg, 20); k.rotation.x = PI/2; k.position.set(x*.2, -.06, -.02); P.add(k); } P.position.set(0, -.3, -.52); P.rotation.x = -.42; g.add(P);
+  // palancas: izquierda mueve, derecha gira
+  const pal = (x) => { const q = new THREE.Group(), base = box(.075, .05, .1, osc, 0, -.02, 0), f = cil(.026, .032, .02, neg, 20); f.position.y = .012; const h = new THREE.Group(), v = cil(.009, .009, .05, alu, 12); v.position.y = .035; const m = mesh(new THREE.CapsuleGeometry(.019, .065, 8, 18), x < 0 ? std({ color:0x9fb4bd, roughness:.6 }) : neg); m.position.y = .095; h.add(v, m, x > 0 ? box(.014, .012, .01, std({ color:0xc2563f }), 0, .125, .016) : box(.02, .008, .02, neg, 0, .137, 0)); h.position.y = .012; q.add(base, f, h); q.position.set(x*.26, -.4, -.45); q.rotation.x = .35; g.add(q, rod(V(x*.26, -.43, -.47), V(x*.45, -.75, -.7), .018, osc)); return h; };
+  const palI = pal(-1), palD = pal(1);
+  // piernas con el traje Sokol, hacia los lados del periscopio
+  const tr = std({ color:0xe9eae6, roughness:.85 }), az = std({ color:0x3f6ea8, roughness:.8 }); for (const x of [-1, 1]){ const p = mesh(new THREE.CapsuleGeometry(.075, .2, 8, 20), tr); p.rotation.set(-1.0, 0, x*-.22); p.position.set(x*.2, -.6, -.32); g.add(p); const ro = mesh(new THREE.SphereGeometry(.082, 20, 14), tr); ro.position.set(x*.225, -.52, -.42); g.add(ro); const ri = box(.012, .16, .01, az, x*.27, -.57, -.3); ri.rotation.x = -.8; g.add(ri); }
+  // muñeco colgado: el «medidor» de gravedad cero
+  const mun = new THREE.Group(); mun.add(rod(V(0, 0, 0), V(0, .17, 0), .0012, bl)); const cu1 = mesh(new THREE.SphereGeometry(.022, 18, 12), std({ color:0xb77b46, roughness:.95 })); mun.add(cu1); const cb = mesh(new THREE.SphereGeometry(.017, 18, 12), std({ color:0xc58d57, roughness:.95 })); cb.position.y = .031; mun.add(cb); for (const x of [-1, 1]){ const o = mesh(new THREE.SphereGeometry(.0065, 10, 8), cu1.material); o.position.set(x*.013, .045, 0); mun.add(o); } mun.position.set(-.3, .23, -.6); g.add(mun);
+  g.add(new THREE.HemisphereLight(0xfff3dc, 0x3c3a30, .85)); const p1 = new THREE.PointLight(0xffe9c4, 1.0, 4, 1.6); p1.position.set(0, .6, -.2); g.add(p1); const p2 = new THREE.PointLight(0xbfe8d0, .14, 1, 1.8); p2.position.set(0, -.25, -.35); g.add(p2);
+  return { g, mun, pv, fov:[64, 86], mira:[0, -.2], palI, palD };
+}
