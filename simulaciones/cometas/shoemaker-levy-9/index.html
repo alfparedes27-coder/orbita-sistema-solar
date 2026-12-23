@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>El cometa que Júpiter rompió · Shoemaker-Levy 9</title>
+<meta name="description" content="En julio de 1992 el cometa Shoemaker-Levy 9 pasó a 94 700 km del centro de Júpiter y la marea lo rompió en pedazos. Dos años después, del 16 al 22 de julio de 1994, los pedazos cayeron uno tras otro sobre Júpiter a 60 km por segundo. La ruptura calculada piedra por piedra, el collar de fragmentos con el tirón del Sol y los 20 choques con sus horas reales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../comun.css">
+<style>
+.datos{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;margin-top:6px}.datos span{color:var(--dim)}.datos b{font:500 12px var(--f-data)}
+.medidor{height:8px;border-radius:4px;background:#1a2030;overflow:hidden;margin-top:3px;position:relative}.medidor i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}.medidor u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;left:50%}
+.fila{display:flex;gap:10px;align-items:flex-start}.fila>div{flex:1;min-width:0}
+#mapa{width:150px;height:150px;border:1px solid var(--line);border-radius:8px;flex:none;background:#05070d}
+.rng{display:grid;grid-template-columns:96px 1fr 64px;gap:6px;align-items:center;font-size:12px;margin-top:4px}.rng b{font:500 12px var(--f-data);text-align:right}
+.tabla{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.tabla td,.tabla th{padding:2px 5px;border-bottom:1px solid var(--line);text-align:left}.tabla th{color:var(--dim);font-weight:500}.tabla td:nth-child(n+2){font-family:var(--f-data)}
+.tabla tr.ya td{color:var(--acc)}
+#linea{width:100%;height:auto;display:block;margin:6px 0}
+@media (max-width:900px){#mapa{display:none}.rng{grid-template-columns:80px 1fr 56px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="El cometa Shoemaker-Levy 9 y Júpiter en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=jupiter">← Júpiter</a>
+  <div class="title panel"><div class="kick">Júpiter · cometa Shoemaker-Levy 9, 1992–1994</div><h1>El cometa que Júpiter rompió</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="marea">1 · La marea lo rompe</button>
+    <button class="chip" data-v="collar">2 · El collar de perlas</button>
+    <button class="chip" data-v="choques">3 · Los choques de 1994</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { $, V, num, kv, fuentes, chico, motor, pestanas, ficha, etiqueta, estrellas, brillo, arranca } from '../comun.js';
+import { moverLinea } from '../../comun/gpu.js';
+import * as F from './fisica.js';
+
+const { r:renderer, camara, orbita } = motor();
+const FU = { nasa:['NASA · Shoemaker-Levy 9','https://science.nasa.gov/solar-system/comets/p-shoemaker-levy-9'], nasa2:['NASA · Lo que dejaron los choques','https://science.nasa.gov/science-research/planetary-science/the-lasting-impacts-comet-shoemaker-levy-9/'], nssdc:['NASA NSSDC · Horas de los choques','https://nssdc.gsfc.nasa.gov/planetary/impact.html'], faq:['Preguntas sobre SL9 (NRAO, 1994; órbitas de Yeomans y Chodas, JPL)','https://www.cv.nrao.edu/~pmurphy/patsl9.html'], harr:['Harrington et al. · Lecciones de SL9 (libro «Jupiter», cap. 8)','https://lasp.colorado.edu/mop/files/2015/08/jupiter_ch8-1.pdf'], ab:['Asphaug y Benz 1994 · Densidad de SL9 por su ruptura','https://experts.arizona.edu/en/publications/density-of-comet-shoemaker-levy-9-deduced-by-modelling-breakup-of/'], mov:['Movshovitz et al. 2012 · Ruptura con piedras de forma irregular','https://arxiv.org/abs/1207.3386v3'], hst:['NASA · Hubble: el choque del fragmento G','https://science.nasa.gov/asset/hubble/a-large-comet-impact-on-jupiter/'], hst2:['NASA · Hubble: cómo cambiaron las manchas D y G','https://science.nasa.gov/asset/hubble/the-dg-jupiter-impact-sites-from-comet-pshoemaker-levy-9/'] };
+const UTC = (J, h = true) => F.fecha(J).toLocaleString('es-EC', { timeZone:'UTC', day:'numeric', month:'short', year:'numeric', ...(h ? { hour:'2-digit', minute:'2-digit', hour12:false } : {}) }) + (h ? ' UTC' : '');
+const GYE = (J) => F.fecha(J).toLocaleString('es-EC', { timeZone:'America/Guayaquil', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hour12:false });
+const dur = (s) => { s = Math.abs(s); const d = Math.floor(s/86400), h = Math.floor(s % 86400/3600), m = Math.floor(s % 3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`; };
+const ax = (v) => { const a = F.aJup(v); return V(a[0], a[1], a[2]); };        // eclíptica → ejes de las escenas (Y = polo norte de Júpiter)
+const msg = (t, h) => { $('msg').hidden = !t; if (t) $('msg').innerHTML = `<b>${t}</b>${h || ''}`; };
+
+/* ---------- lo que se calcula al abrir: la pasada de 1992 y la llegada de 1994 ---------- */
+const PAS = F.pasada1992(), PL = F.planoDe(PAS.s), VPER = Math.hypot(PAS.s[3], PAS.s[4], PAS.s[5]);
+const QS = []; const llegadaQ = (() => { const s0 = F.deElementos(F.QEL, F.QEL.epoca), J1 = F.jd(1994, 7, 18); let J = F.QEL.epoca, s = s0; const r0 = F.integra(J, s, (J1 - J)*86400, {}); J = J1; s = Array.from(r0.s); let fin = null;
+  for (let k = 0; k < 6000 && !fin; k++){ const r = F.integra(J, s, 120, { alto:(JJ, y) => F.sobreNubes(y) }); if (r.choque){ fin = { J:J + r.t/86400, s:Array.from(r.s) }; break; } QS.push([J, s[0], s[1], s[2]]); J += 120/86400; s = Array.from(r.s); } QS.push([fin.J, fin.s[0], fin.s[1], fin.s[2]]); return fin; })();
+const JQ = llegadaQ.J, PIMP = [llegadaQ.s[0], llegadaQ.s[1], llegadaQ.s[2]], LATQ = Math.asin(PIMP.reduce((a, v, k) => a + v*F.POLO[k], 0)/Math.hypot(...PIMP))/F.D2R;
+const luz = (J) => { const e = F.tierraSol(J), j = F.jupiterSol(J); return Math.hypot(e[0] - j[0], e[1] - j[1], e[2] - j[2])/F.C_KMS; }, LT = luz(JQ);           // segundos
+const TIE = ax((() => { const e = F.tierraSol(JQ), j = F.jupiterSol(JQ); return [e[0] - j[0], e[1] - j[1], e[2] - j[2]]; })()).normalize(), SOLD = (J) => ax(F.jupiterSol(J).map(v => -v)).normalize();
+const pimp = ax(PIMP).normalize(), TRAS = Math.asin(-pimp.dot(TIE))/F.D2R;   // grados detrás del borde, vistos desde la Tierra
+const qPos = (J) => { if (J <= QS[0][0]) return null; let lo = 0, hi = QS.length - 1; if (J >= QS[hi][0]) return QS[hi].slice(1); while (hi - lo > 1){ const m = (lo + hi) >> 1; if (QS[m][0] <= J) lo = m; else hi = m; } const a = QS[lo], b = QS[hi], u = (J - a[0])/(b[0] - a[0]); return [1, 2, 3].map(k => a[k] + (b[k] - a[k])*u); };
+const CH = F.CHOQUES.map(c => ({ ...c, Jj:c.J - LT/86400, d:(c.J - LT/86400) - JQ }));
+
+/* ---------- Júpiter con su mapa (sirve en las tres escenas, en miles de km) ---------- */
+const texJ = new THREE.TextureLoader().load('../../tex/jupiter.webp'); texJ.colorSpace = THREE.SRGBColorSpace; texJ.anisotropy = 4;
+function jupiter(){ const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(F.RJ/1e3, 96, 64), new THREE.MeshStandardMaterial({ map:texJ, roughness:1, metalness:0 })); m.scale.y = F.RJP/F.RJ; g.add(m); g.userData.m = m; return g; }
+const giraJ = (g, J) => { g.userData.m.rotation.y = (F.W(J) % 360)*F.D2R; };
+
+/* ========== 1 · la marea ========== */
+const N1 = chico() ? 250 : 400, PAL = [0xffc94a, 0x7fd8ff, 0xff7ab8, 0x9be37a, 0xc79bff, 0xff9a52, 0x5af0c8, 0xf2f2f2, 0xe8b98a, 0x8aa8ff];
+const B1 = new THREE.Scene(); B1.add(estrellas(2200, 5e5)); const J1 = jupiter(); B1.add(J1); const sol1 = new THREE.DirectionalLight(0xfff3e2, 3.2); B1.add(sol1, new THREE.AmbientLight(0x8fa2c8, .22)); sol1.position.copy(SOLD(PAS.J)).multiplyScalar(1e3); giraJ(J1, PAS.J);
+const C1 = new THREE.Scene(), solC = new THREE.DirectionalLight(0xfff3e2, 3); solC.position.copy(SOLD(PAS.J)); C1.add(solC, new THREE.HemisphereLight(0xd8c0a0, 0x2a2c36, 1.1));
+const piedras = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness:1, metalness:0 }), 400); piedras.frustumCulled = false; C1.add(piedras);
+const flecha = new THREE.ArrowHelper(V(1, 0, 0), V(0, 0, 0), 1, 0xffc94a, .25, .12); C1.add(flecha);
+const cC1 = camara(42, .005, 4e3), oC1 = orbita(cC1, .6, 3000), cB1 = camara(42, 1, 3e6), cL1 = camara(40, 1, 3e6), oL1 = orbita(cL1, 150, 8000);
+const linea1 = (() => { const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color:0xffc94a, transparent:true, opacity:.75 })); l.frustumCulled = false; B1.add(l); return l; })(), roche = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color:0xff7ab8, dashSize:6, gapSize:5, transparent:true, opacity:.8 })); roche.frustumCulled = false; B1.add(roche);
+const punto1 = new THREE.Sprite(new THREE.SpriteMaterial({ map:brillo(), color:0xffe0a0, transparent:true, depthWrite:false, sizeAttenuation:false })); punto1.scale.setScalar(.03); B1.add(punto1);
+let M = null, cen1 = null, rho = 500, qRJ = PAS.r/F.RJ, corre1 = true, vista1 = 0, st1 = { pedazos:1, largo:1500, grupo:null }, cuenta = 0, fin1 = false;
+const T0 = .5*86400, TFIN = T0 + 3.5*86400;
+function nuevo(){ cen1 = F.centroKepler(PL, qRJ*F.RJ); M = new F.Cometa({ N:N1, rho, centro:(t) => cen1(t, T0) }); piedras.count = M.n; fin1 = false; st1 = M.pedazos(); corre1 = true;
+  const pts = []; for (let t = -1.6*86400; t <= 1.6*86400; t += 1200){ const p = cen1(t + T0, T0); pts.push(ax(p).multiplyScalar(1e-3)); } linea1.geometry.setFromPoints(pts);
+  const dR = 2.44*Math.cbrt(1326/rho)*F.RJ/1e3, rp = []; const P = ax(PL.P), Q = ax(PL.Q); for (let i = 0; i <= 160; i++){ const a = i/160*2*Math.PI; rp.push(P.clone().multiplyScalar(Math.cos(a)*dR).addScaledVector(Q, Math.sin(a)*dR)); } roche.geometry.setFromPoints(rp); roche.computeLineDistances(); }
+const T_MAR = () => `<h3>Un montón de piedras sueltas</h3><p>Júpiter había atrapado al cometa décadas antes: los cálculos de JPL dicen que hacia <b>1929</b> (con unos 9 años de duda), y desde entonces le daba vueltas en órbitas largas.</p><p>El <b>7 de julio de 1992</b> pasó rozando el planeta. Júpiter tira más fuerte de lo que tiene cerca que de lo que tiene lejos: el lado del cometa que mira a Júpiter es jalado más que el centro, y el centro más que el lado de atrás. Esa diferencia es la <b>marea</b>. La misma diferencia, con la Luna, sube y baja el mar en Salinas.</p><p>Un cometa no es una roca firme: es un montón de piedras y hielo que se mantienen juntas sólo por su propia gravedad, que es débil. Si la marea jala más fuerte que esa gravedad, el montón se estira y se deshace.</p>
+  ${kv({'Lo más cerca':UTC(PAS.J) + ' (calculado)','Distancia al centro':num(PAS.r) + ' km = ' + num(PAS.r/F.RJ, 2) + ' radios de Júpiter','Sobre las nubes':'≈ ' + num(Math.round((PAS.r - F.RJ)/1000)*1000) + ' km','Velocidad':num(VPER, 1) + ' km/s','Cometa (modelo)':'1,5 km de ancho · 0,5 g/cm³'})}
+  <p>Con 0,5 g/cm³ el cometa pesaría la mitad que el mismo volumen de agua: flotaría en una piscina.</p>
+  <h4>Juega con la marea</h4><ul><li>Súbele la densidad hasta 1 g/cm³ (como el hielo con piedras): su gravedad lo aguanta y pasa entero.</li><li>Haz que pase a 2 radios de Júpiter: la marea es más de 3 veces más débil y tampoco se rompe.</li><li>Bájala a 0,3: se rompe en más pedazos.</li></ul>
+  <h4>Lo que calcula esta página</h4><p>Cada piedra atrae a todas las demás con su gravedad y se empuja con las que toca. Júpiter tira de cada piedra por separado. La página no sabe que el cometa se va a romper: lo descubre ella sola.</p><p>La pasada sale de los elementos de la órbita del fragmento Q que publicaron Yeomans y Chodas (JPL) en julio de 1994, llevados hacia atrás dos años con el tirón de Júpiter, su achatamiento y el del Sol. Da el 7 de julio de 1992 a ${num(PAS.r)} km del centro; las fuentes dicen «unos 96 000 km, 1,3 radios» y «1,33 radios».</p>
+  <div class="note">Con ${N1} piedras de unos ${num(2*(M ? M.s : 80))} m salen pocos pedazos grandes. El cometa real se rompió en unos 21 porque sus trozos eran más chicos y desparejos. Tampoco gira y las piedras son bolas lisas. El tamaño y la densidad son los que mejor explican la ruptura según Asphaug y Benz (1,5 km y 0,5 g/cm³); otros cálculos dan entre 0,3 y 0,6. La línea rosada es el límite de Roche de un líquido para esa densidad: vale para algo que se queda girando. En una pasada rápida hay que acercarse más para romperse.</div>${fuentes([FU.nasa, FU.ab, FU.mov, FU.harr, FU.faq])}`;
+function pinta1(){ $('ctl').innerHTML = `<div class="rowx"><button class="chip" id="pl"></button><span class="t" id="ho"></span><button class="chip" id="rep">↺ Repetir</button></div>
+  <div class="fila"><div><div class="rng"><span>Densidad</span><input type="range" id="rr" min="200" max="1200" step="50" value="${rho}" aria-label="Densidad del cometa"><b id="rv"></b></div><div class="rng"><span>Pasa a</span><input type="range" id="qq" min="1.1" max="3" step=".05" value="${qRJ.toFixed(2)}" aria-label="Distancia de la pasada en radios de Júpiter"><b id="qv"></b></div>
+  <div class="datos" id="d1"></div><div class="ev"><button class="chip" id="real">Como fue de verdad</button><button class="chip" data-w="0">Junto al cometa</button><button class="chip" data-w="1">Desde lejos</button></div></div><canvas id="mapa" width="300" height="300"></canvas></div>`;
+  const m = () => { $('pl').textContent = corre1 ? '❚❚ Pausa' : fin1 ? '▶ Repetir' : '▶ Seguir'; $('rv').textContent = num(rho/1000, 2) + ' g/cm³'; $('qv').textContent = num(qRJ, 2) + ' RJ'; $('ctl').querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(vista1 === +b.dataset.w))); };
+  $('pl').onclick = () => { if (fin1) nuevo(); else corre1 = !corre1; m(); }; $('rep').onclick = () => { nuevo(); m(); };
+  $('rr').oninput = () => { rho = +$('rr').value; m(); }; $('rr').onchange = () => { nuevo(); m(); ficha('La marea', T_MAR()); }; $('qq').oninput = () => { qRJ = +$('qq').value; m(); }; $('qq').onchange = () => { nuevo(); m(); };
+  $('real').onclick = () => { rho = 500; qRJ = PAS.r/F.RJ; $('rr').value = rho; $('qq').value = qRJ.toFixed(2); nuevo(); m(); };
+  $('ctl').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { vista1 = +b.dataset.w; cams(); m(); }); m(); pinta1.m = m; }
+const mapa = () => { const c = $('mapa'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H); const P = PL.P, Q = PL.Q, esc = W/2/(5.2*F.RJ), cx = W*.62, cy = H/2, pr = (p) => [cx + (p[0]*P[0] + p[1]*P[1] + p[2]*P[2])*esc, cy - (p[0]*Q[0] + p[1]*Q[1] + p[2]*Q[2])*esc];
+  const dR = 2.44*Math.cbrt(1326/rho)*F.RJ*esc; x.setLineDash([5, 5]); x.strokeStyle = '#ff7ab8'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, dR, 0, 7); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#c9a27a'; x.beginPath(); x.arc(cx, cy, F.RJ*esc, 0, 7); x.fill(); x.strokeStyle = '#ffc94a'; x.lineWidth = 2; x.beginPath(); for (let t = -1.6*86400; t <= 1.6*86400; t += 1800){ const [a, b] = pr(cen1(t + T0, T0)); t === -1.6*86400 ? x.moveTo(a, b) : x.lineTo(a, b); } x.stroke();
+  const [a, b] = pr(cen1(M.t, T0)); x.fillStyle = '#fff'; x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); x.fillStyle = '#9a9fb3'; x.font = '20px IBM Plex Sans'; x.fillText('Júpiter', cx - 34, cy + F.RJ*esc + 24); };
+const L1 = { jup:etiqueta('Hacia Júpiter'), j:etiqueta('Júpiter'), c:etiqueta('Cometa'), ro:etiqueta('Límite de Roche', 'si se quedara girando') };
+let rel1 = 0;
+function paso1(dt){ if (!M) return; if (corre1 && !fin1){ const t0 = performance.now(), cerca = Math.abs(M.t - T0) < 6*3600, meta = cerca ? 2400*dt : 1e9; let hecho = 0; while (hecho < meta && performance.now() - t0 < 12){ M.paso(); hecho += M.dt; if (M.t >= TFIN){ fin1 = true; corre1 = false; pinta1.m && pinta1.m(); break; } } if (++cuenta % 12 === 0 || fin1) st1 = M.pedazos(); }
+  const tr = M.t - T0, d = Math.hypot(...M.R), T = M.tirones(), ra = T.estira/T.junta; $('ho').textContent = UTC(PAS.J + tr/86400) + ' · ' + (tr < 0 ? 'faltan ' : 'pasaron ') + dur(tr);
+  $('d1').innerHTML = `<span>De Júpiter</span><b>${num(d)} km · ${num(d/F.RJ, 2)} RJ</b><span>Estira / junta</span><b>${ra < .01 ? '< 0,01' : num(ra, 2)}<div class="medidor"><i style="width:${Math.min(100, ra*50)}%"></i><u></u></div></b><span>Pedazos</span><b>${st1.pedazos}</b><span>Largo</span><b>${st1.largo < 1e4 ? num(st1.largo/1e3, 1) : num(st1.largo/1e3)} km</b>`;
+  msg(tr < -3*3600 ? 'Se acerca a Júpiter' : tr < 2*3600 ? (ra > 1 ? '¡La marea jala más que su gravedad!' : 'La marea jala, pero su gravedad aguanta') : st1.pedazos > 1 ? `Se rompió en ${st1.pedazos} pedazos` : st1.largo > 4*M.Rb ? 'Se estira como un chicle' : 'Pasó entero', tr < -3*3600 ? `Va a ${num(Math.hypot(...M.R)/F.RJ, 1)} radios de Júpiter.` : st1.pedazos > 1 ? 'Cada pedazo va en su propia órbita: los de adelante se adelantan.' : tr > 2*3600 && st1.largo <= 4*M.Rb ? 'Su propia gravedad lo mantuvo junto.' : 'Si la barra pasa la raya blanca, la marea jala más que su gravedad. Además tiene que jalar el tiempo suficiente.');
+  // piedras (km, ejes de Júpiter), coloreadas por pedazo
+  const o = new THREE.Object3D(), col = new THREE.Color(), e = M.s/1e3*1.05; for (let i = 0; i < M.n; i++){ const p = ax([M.x[i*3], M.x[i*3+1], M.x[i*3+2]]).multiplyScalar(1e-3); o.position.copy(p); o.scale.setScalar(e); o.rotation.set(i, i*.7, 0); o.updateMatrix(); piedras.setMatrixAt(i, o.matrix); const g = st1.grupo ? st1.grupo[i] : 0; col.setHex(st1.pedazos > 1 ? (g < 0 ? 0x77706a : PAL[g % PAL.length]) : 0xb9ab98); piedras.setColorAt(i, col); } piedras.instanceMatrix.needsUpdate = true; piedras.instanceColor.needsUpdate = true;
+  const Rv = ax(M.R), dirJ = Rv.clone().normalize().negate(), lg = Math.max(1.2, st1.largo/1e3*.45); flecha.setDirection(dirJ); flecha.setLength(lg, lg*.08, lg*.035); flecha.position.copy(dirJ.clone().multiplyScalar(-lg*.0));
+  if (!vista1){ const k = Math.max(2.2, st1.largo/1e3*.9); if (Math.abs(k - rel1) > .1*k){ oC1.maxDistance = Math.max(30, k*8); if (cC1.position.length() < k*.8 || cC1.position.length() > k*4) cC1.position.setLength(k*(chico() ? 2.6 : 1.6)); rel1 = k; } oC1.update(); cB1.quaternion.copy(cC1.quaternion); cB1.fov = cC1.fov; cB1.position.copy(Rv).multiplyScalar(1e-3); cB1.updateProjectionMatrix(); renderer.setClearColor(0); renderer.clear(); renderer.render(B1, cB1); renderer.clearDepth(); renderer.render(C1, cC1); L1.jup.pon(dirJ.clone().multiplyScalar(lg*1.05), cC1); [L1.j, L1.c, L1.ro].forEach(l => l.e.style.display = 'none'); }
+  else { punto1.position.copy(Rv).multiplyScalar(1e-3); oL1.update(); renderer.setClearColor(0); renderer.clear(); renderer.render(B1, cL1); L1.j.pon(V(0, F.RJP/1e3 + 6, 0), cL1); L1.c.pon(punto1.position, cL1); const dR = 2.44*Math.cbrt(1326/rho)*F.RJ/1e3; L1.ro.pon(ax(PL.Q).multiplyScalar(-dR), cL1); L1.jup.e.style.display = 'none'; }
+  if (cuenta % 3 === 0) mapa(); }
+
+/* ========== 2 · el collar ========== */
+const U2 = 1e5;                                     // 1 unidad = 100 000 km
+const S2 = new THREE.Scene(); S2.add(estrellas(2200, 9e4)); const J2g = jupiter(); J2g.scale.setScalar(1e3/U2); S2.add(J2g); const sol2 = new THREE.DirectionalLight(0xfff3e2, 3); S2.add(sol2, new THREE.AmbientLight(0x8fa2c8, .15));
+const gloJ = new THREE.Sprite(new THREE.SpriteMaterial({ map:brillo(), color:0xe9c9a0, transparent:true, depthWrite:false, sizeAttenuation:false })); gloJ.scale.setScalar(.05); S2.add(gloJ);
+const LUNAS = [['Ío', 421700], ['Europa', 671034], ['Ganímedes', 1070412], ['Calisto', 1882709]]; LUNAS.forEach(([, a]) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length:121 }, (_, i) => V(Math.cos(i*Math.PI/60)*a/U2, 0, Math.sin(i*Math.PI/60)*a/U2))), new THREE.LineBasicMaterial({ color:0x5a6a8a, transparent:true, opacity:.6 })); S2.add(l); });
+const haciaSol = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color:0xffd27a, dashSize:8, gapSize:6 })); haciaSol.frustumCulled = false; S2.add(haciaSol);
+const camino2 = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color:0xffc94a, transparent:true, opacity:.45 })); camino2.frustumCulled = false; S2.add(camino2);
+const gP = new THREE.BufferGeometry(), pP = new Float32Array(400*3), cP = new Float32Array(400*3); gP.setAttribute('position', new THREE.BufferAttribute(pP, 3)); gP.setAttribute('color', new THREE.BufferAttribute(cP, 3)); const collarPts = new THREE.Points(gP, new THREE.PointsMaterial({ map:brillo(), size:7, sizeAttenuation:false, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); collarPts.frustumCulled = false; S2.add(collarPts);
+const cS2 = camara(45, .002, 2e5), oS2 = orbita(cS2, .05, 3000);
+const L2 = { j:etiqueta('Júpiter'), sol:etiqueta('Hacia el Sol', '780 millones de km'), col:etiqueta('El collar'), cal:etiqueta('Órbita de Calisto') };
+let C2 = null, K2 = 0, corre2 = true, sigue2 = false, carga2 = null;
+async function prepara2(){ if (C2 || carga2) return carga2; carga2 = (async () => { const D = await (await fetch('collar.json')).json(), sal = []; for (let J = D.J + .5; J < F.jd(1994, 7, 16); J += 1) sal.push(J); const n = D.d.length, R = [];
+    for (let i = 0; i < n; ){ const t0 = performance.now(); while (i < n && performance.now() - t0 < 25){ R.push(F.sigue(D, sal, i)); i++; } msg('Calculando…', `El camino de ${n} piedras durante dos años: ${Math.round(i/n*100)} %`); await new Promise(r => requestAnimationFrame(r)); }
+    // el centro del collar, para la «próxima pasada»
+    const cen = []; let J = D.J, s = D.com; for (const Js of sal){ const r = F.integra(J, s, (Js - J)*86400, {}); J = Js; s = Array.from(r.s); cen.push({ J, s, o:F.osculante(s) }); }
+    const g = D.d.map(x => x[6]); C2 = { D, sal, R, cen, g, choques:R.map(r => r.choque) }; camino2.geometry.setFromPoints(cen.map(c => ax(c.s).multiplyScalar(1/U2)));
+    for (let i = 0; i < n; i++){ const c = new THREE.Color(g[i] < 0 ? 0x77706a : PAL[g[i] % PAL.length]); cP.set([c.r, c.g, c.b], i*3); } gP.attributes.color.needsUpdate = true; return C2; })(); return carga2; }
+const EV2 = [['Recién roto', F.jd(1992, 7, 10.9)], ['Lo descubren', F.jd(1993, 3, 25)], ['Lo más lejos', PAS.apo.J], ['Un día antes', F.jd(1994, 7, 15)]];
+const largo2 = (k) => { const { R, g, cen } = C2, c = cen[k].s, v = V(c[3], c[4], c[5]).normalize(); let mn = 1e30, mx = -1e30; R.forEach((r, i) => { if (g[i] < 0 || isNaN(r.pos[k*3])) return; const d = (r.pos[k*3] - c[0])*v.x + (r.pos[k*3+1] - c[1])*v.y + (r.pos[k*3+2] - c[2])*v.z; mn = Math.min(mn, d); mx = Math.max(mx, d); }); return mx - mn; };
+const T_COL = () => { const k1 = C2 ? C2.sal.findIndex(J => J >= F.jd(1993, 3, 25)) : -1, k2 = C2 ? C2.sal.findIndex(J => J >= F.jd(1994, 7, 15)) : -1, ch = C2 ? C2.choques.filter((c, i) => !isNaN(c) && C2.g[i] >= 0).sort((a, b) => a - b) : [], real = (CH.at(-1).J - CH[0].J);
+  return `<h3>Veinte perlas en fila</h3><p>Después de romperse, cada pedazo siguió su propia órbita. Los que quedaron del lado de Júpiter salieron con un poquito menos de energía y una órbita más corta: dan la vuelta antes. Los de atrás, una más larga. Así, mes a mes, el grupo se estiró en una fila: un <b>collar de perlas</b>.</p><p>En marzo de 1993 Carolyn y Gene Shoemaker y David Levy lo fotografiaron desde el monte Palomar. Fue su noveno cometa periódico juntos: de ahí el «9».</p>
+  <h4>El Sol decide el choque</h4><p>Lejos de Júpiter, a un tercio de la distancia Tierra–Sol, el cometa iba casi parado: ${C2 ? 'unos ' + num(Math.round(Math.min(...C2.cen.map(c => Math.hypot(c.s[3], c.s[4], c.s[5])))*3600/10)*10) + ' km/h, como un tren bala' : 'tan lento como un tren bala'}. Ahí el Sol, aunque está lejísimos, lo jala de lado y le tuerce la órbita. Mira la «próxima pasada»: primero se aleja de Júpiter y después baja hasta quedar <b>debajo de las nubes</b>. Esa vuelta ya no tenía salida.</p>
+  <h4>Calculado y medido</h4><table class="tabla"><tr><th></th><th>Medido</th><th>Esta página</th></tr><tr><td>Largo, marzo 1993</td><td>${num(158000)} km</td><td>${k1 > 0 ? num(Math.round(largo2(k1)/1000)*1000) + ' km' : '…'}</td></tr><tr><td>Largo, 15 jul 1994</td><td>${num(3593000)} km</td><td>${k2 > 0 ? num(Math.round(largo2(k2)/1000)*1000) + ' km' : '…'}</td></tr><tr><td>Lo más lejos</td><td>14 jul 1993 · 0,33 UA</td><td>${UTC(PAS.apo.J, false)} · ${num(PAS.apo.r/F.AU, 3)} UA</td></tr><tr><td>Del 1.º al último choque</td><td>${num(real, 1)} días</td><td>${ch.length ? num(ch.at(-1) - ch[0], 1) + ' días' : '…'}</td></tr></table>
+  <p>Ninguna de estas cifras se le dio a la página: salen de romper el cometa en la pestaña 1 y seguir cada piedra.</p>
+  <div class="note">El centro del collar sigue la órbita del fragmento Q de JPL, por eso los choques calculados quedan centrados en el día de Q (20 de julio) y no en el medio de la serie real. Se tienen en cuenta Júpiter, su achatamiento y el Sol; las lunas de Júpiter no. Los puntos están dibujados mucho más grandes que los pedazos.</div>${fuentes([FU.faq, FU.nasa, FU.harr])}`; };
+function pinta2(){ $('ctl').innerHTML = `<div class="rowx"><button class="chip" id="pl"></button><span class="t" id="ho"></span></div><input type="range" id="ti" min="0" max="1" step=".0005" aria-label="Fecha"><div class="datos" id="d2"></div><div class="ev">${EV2.map((e, i) => `<button class="chip" data-e="${i}">${e[0]}</button>`).join('')}</div><div class="ev"><button class="chip" data-w="0">Toda la órbita</button><button class="chip" data-w="1">Junto al collar</button></div>`;
+  const m = () => { $('pl').textContent = corre2 ? '❚❚ Pausa' : '▶ Seguir'; $('ctl').querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(sigue2 === !!+b.dataset.w))); };
+  $('pl').onclick = () => { corre2 = !corre2; m(); }; $('ti').oninput = () => { K2 = +$('ti').value*(C2 ? C2.sal.length - 1 : 1); corre2 = false; m(); };
+  $('ctl').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!C2) return; const J = EV2[+b.dataset.e][1]; K2 = Math.max(0, C2.sal.findIndex(x => x >= J)); corre2 = false; m(); }); $('ctl').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { sigue2 = !!+b.dataset.w; cams(); m(); }); m(); }
+function paso2(dt){ if (!C2){ renderer.setClearColor(0); renderer.clear(); renderer.render(S2, cS2); return; } const { sal, R, cen } = C2, n = sal.length; if (corre2){ const ritmo = K2 > n*.97 ? 3 : 20; K2 += dt*ritmo; if (K2 >= n - 1){ K2 = n - 1; corre2 = false; $('pl').textContent = '▶ Seguir'; } }
+  const k = Math.min(n - 2, Math.floor(K2)), u = Math.min(1, K2 - k), J = sal[k] + (sal[k + 1] - sal[k])*u; $('ti').value = K2/(n - 1); $('ho').textContent = UTC(J, false);
+  let cx = 0, cy = 0, cz = 0, nn = 0; R.forEach((r, i) => { let p; if (isNaN(r.pos[(k + 1)*3])) p = [r.pos[k*3], r.pos[k*3+1], r.pos[k*3+2]]; else p = [0, 1, 2].map(j => r.pos[k*3 + j]*(1 - u) + r.pos[(k + 1)*3 + j]*u); const a = ax(p).multiplyScalar(1/U2); pP.set([a.x, a.y, a.z], i*3); cx += a.x; cy += a.y; cz += a.z; nn++; }); gP.attributes.position.needsUpdate = true; const cc = V(cx/nn, cy/nn, cz/nn);
+  const o = cen[k].o, dC = Math.hypot(...cen[k].s.slice(0, 3)), lg = largo2(k), sd = SOLD(J); sol2.position.copy(sd).multiplyScalar(100); moverLinea(haciaSol.geometry, [V(0, 0, 0), sd.clone().multiplyScalar(250)]); haciaSol.computeLineDistances();
+  $('d2').innerHTML = `<span>De Júpiter</span><b>${dC > 1e6 ? num(dC/1e6, 1) + ' millones de km' : num(dC) + ' km'}</b><span>Largo del collar</span><b>${lg > 1e6 ? num(lg/1e6, 2) + ' millones de km' : num(lg) + ' km'}</b><span>Próxima pasada</span><b style="color:${o.q < F.RJ ? '#ff7ab8' : 'inherit'}">a ${num(o.q)} km del centro ${o.q < F.RJ ? '· ¡bajo las nubes!' : ''}</b>`;
+  const ev = EV2.find(e => Math.abs(J - e[1]) < 25); msg(o.q < F.RJ ? 'Ya no hay salida' : ev ? ev[0] : J < PAS.apo.J ? 'Se aleja de Júpiter' : 'Vuelve hacia Júpiter', o.q < F.RJ ? `La próxima pasada queda a ${num(o.q)} km del centro, y Júpiter mide ${num(F.RJ)} km de radio.` : ev && ev[0] === 'Lo más lejos' && Math.abs(J - ev[1]) < 6 ? `A ${num(dC/1e6, 1)} millones de km de Júpiter, casi quieto. El Sol le tuerce la órbita.` : ev && ev[0] === 'Lo descubren' && Math.abs(J - ev[1]) < 1.5 ? `Largo calculado: ${num(Math.round(lg/1000)*1000)} km. Medido: ${num(158000)} km.` : `El collar mide ${lg > 1e6 ? num(lg/1e6, 2) + ' millones de km' : num(lg) + ' km'}.`);
+  if (sigue2){ oS2.target.copy(cc); const want = Math.max(.6, lg/U2*1.6); if (cS2.position.distanceTo(cc) > want*3 || cS2.position.distanceTo(cc) < want*.3) cS2.position.copy(cc).add(V(.4, .7, .6).normalize().multiplyScalar(want)); }
+  oS2.update(); renderer.setClearColor(0); renderer.clear(); renderer.render(S2, cS2); L2.j.pon(V(0, 0, 0), cS2); L2.sol.pon(sd.clone().multiplyScalar(240), cS2, !sigue2); L2.col.pon(cc, cS2, !sigue2); L2.cal.pon(V(0, 0, 1882709/U2), cS2, !sigue2); }
+
+/* ========== 3 · los choques ========== */
+const S3 = new THREE.Scene(); S3.add(estrellas(2400, 6e5)); const J3 = jupiter(); S3.add(J3); const sol3 = new THREE.DirectionalLight(0xfff3e2, 3.4); S3.add(sol3, new THREE.AmbientLight(0x8fa2c8, .035)); sol3.position.copy(SOLD(JQ)).multiplyScalar(1e3);
+const cvM = document.createElement('canvas'); cvM.width = 2048; cvM.height = 1024; const ctxM = cvM.getContext('2d'), texM = new THREE.CanvasTexture(cvM); texM.colorSpace = THREE.SRGBColorSpace;
+const manchas = new THREE.Mesh(new THREE.SphereGeometry(F.RJ/1e3*1.002, 128, 64), new THREE.MeshStandardMaterial({ map:texM, transparent:true, roughness:1, metalness:0, depthWrite:false })); J3.userData.m.add(manchas);
+const fr = CH.map(c => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:brillo(), color:0xdfe9ff, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); S3.add(s); return s; }), fl = new THREE.Sprite(new THREE.SpriteMaterial({ map:brillo(), color:0xfff1d0, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 })), pl = new THREE.Sprite(new THREE.SpriteMaterial({ map:brillo(), color:0xffd9a0, transparent:true, depthWrite:false, opacity:0 })); S3.add(fl, pl);
+const camino3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(QS.filter((q, i) => i % 3 === 0 || i === QS.length - 1).map(q => ax(q.slice(1)).multiplyScalar(1e-3))), new THREE.LineBasicMaterial({ color:0x9fb4d8, transparent:true, opacity:.35 })); camino3.frustumCulled = false; S3.add(camino3);
+const cS3 = camara(30, 1, 5e6), oS3 = orbita(cS3, 90, 9000);
+const L3 = { s:etiqueta('Aquí caen', '44° sur'), f:etiqueta(''), p:etiqueta('Penacho'), tie:etiqueta('') };
+const G3 = 24.79e-3*1.04, HP = 3000, V0 = Math.sqrt(2*G3*HP), TV = 2*V0/G3;          // penacho balístico de ≈ 3 000 km (km, km/s²)
+// ¿cuándo le da el Sol al penacho? (sale de la noche: el choque fue en el lado oscuro)
+const TSOL = (() => { const sd = SOLD(JQ), R = F.RJ/1e3*.985; for (let t = 0; t < TV; t += 5){ const h = V0*t - G3*t*t/2, top = pimp.clone().multiplyScalar(R + h/1e3), al = top.dot(sd); if (!(al < 0 && top.clone().addScaledVector(sd, -al).length() < F.RJ/1e3*.99)) return t; } return TV; })();
+let Je3 = CH[0].J - 20/1440, corre3 = true, rit3 = 2, vista3 = 0, ultM = -1;
+const RIT = [['1 min por s', 60], ['10 min por s', 600], ['1 hora por s', 3600]];
+// punto de choque en el «cuerpo» de Júpiter para cada fragmento (para pintar su mancha donde corresponde)
+const enCuerpo = (Jj) => { const a = -(F.W(Jj) % 360)*F.D2R, c = Math.cos(a), s = Math.sin(a), p = pimp; return V(c*p.x + s*p.z, p.y, -s*p.x + c*p.z); };
+const uvDe = (d0) => { const d = V(d0.x, d0.y*F.RJ/F.RJP, d0.z).normalize(), th = Math.acos(Math.max(-1, Math.min(1, d.y))), ph = Math.atan2(d.z, -d.x); return [((ph/(2*Math.PI)) + 1) % 1, th/Math.PI]; };
+CH.forEach(c => { c.uv = uvDe(enCuerpo(c.Jj)); c.esG = c.f === 'G'; });
+function pintaManchas(Jj){ ctxM.clearRect(0, 0, 2048, 1024); const kmx = 2048/(2*Math.PI*F.RJ), kmy = 1024/(Math.PI*F.RJ*.97), cl = Math.cos(LATQ*F.D2R);
+  for (const c of CH){ const t = (Jj - c.Jj)*86400; if (t < TV*.55) continue; const cr = Math.min(1, (t - TV*.55)/3600), e = c.esG ? 1 : .55, [u, v] = c.uv, x = u*2048, y = v*1024, rx = (km) => km*e*kmx/cl*cr, ry = (km) => km*e*kmy*cr;
+    const anillo = (r1, r2, a) => { ctxM.save(); ctxM.translate(x, y); ctxM.scale(rx(1), ry(1)); ctxM.beginPath(); ctxM.arc(0, 0, r2, 0, 7); ctxM.arc(0, 0, r1, 0, 7, true); ctxM.fillStyle = `rgba(28,18,14,${a})`; ctxM.fill('evenodd'); ctxM.restore(); };
+    for (const dx of [-2048, 0, 2048]){ ctxM.save(); ctxM.translate(dx, 0); anillo(0, 1250, .92); anillo(3500, 3900, .55); anillo(6000, 7400, .45); ctxM.restore(); } }
+  texM.needsUpdate = true; }
+const T_CHO = () => `<h3>Veinte golpes en seis días</h3><p>Entre el <b>16 y el 22 de julio de 1994</b> los pedazos cayeron uno detrás de otro, a 60 km por segundo: de Guayaquil a Quito en 5 segundos. Todos cayeron cerca de los <b>44° sur</b>, en el lado de Júpiter que no se veía desde la Tierra, justo detrás del borde.</p><p>Júpiter gira en menos de 10 horas, así que cada mancha aparecía por el borde a los pocos minutos. Los choques fueron de noche allá: los penachos de gas caliente subieron hasta unos <b>3 000 km</b>, salieron de la sombra de Júpiter al Sol y se vieron asomar por encima del borde entre 5 y 8 minutos después de cada choque. En esta página asoman a los ${num(TSOL/60, 1)} minutos. La nave Galileo, que iba camino a Júpiter, sí vio los choques de frente.</p>
+  ${kv({'Primer choque':'A · 16 jul., 20:11 UTC','El más grande':'G · 18 jul., 07:32 UTC','Último':'W · 22 jul., 08:05 UTC','Velocidad':'60 km/s (calculado: ' + num(Math.hypot(...llegadaQ.s.slice(3)), 1) + ')','Latitud':'43–45° sur (calculado: ' + num(-LATQ, 1) + '°)','Detrás del borde':'6,5° (calculado: ' + num(TRAS, 1) + '°)','La luz tardaba':num(LT/60) + ' min en llegar a la Tierra (calculado)'})}
+  <h4>La mancha de G</h4><p>Hubble la fotografió 1 h 45 min después: un centro oscuro de 2 500 km, un anillo fino de 7 500 km y un anillo exterior de 12 000 km, <b>del tamaño de la Tierra</b>. Los vientos de Júpiter las fueron estirando y borrando en las semanas siguientes.</p>
+  <h4>Las horas</h4><p>Son las horas en que la luz de cada choque llegó a la Tierra (NASA). En Júpiter pasó ${num(LT/60)} minutos antes.</p><table class="tabla" id="tab3"><tr><th>Pedazo</th><th>UTC</th><th>Guayaquil</th></tr>${CH.map((c, i) => `<tr data-i="${i}"><td>${c.f}</td><td>${UTC(c.J).replace(' 1994', '').replace(' UTC', '')}</td><td>${GYE(c.J)}</td></tr>`).join('')}</table><p>Tres pedazos, J, M y P1, se deshicieron antes de llegar.</p>
+  <h4>Lo que calcula esta página</h4><p>La órbita del fragmento Q de JPL, seguida hasta las nubes, da dónde y cómo entran: latitud, velocidad y cuánto quedan detrás del borde. Cada pedazo recorre ese mismo camino a su hora. El giro de Júpiter, la posición de la Tierra y la del Sol también se calculan.</p>
+  <div class="note">El mapa de Júpiter es de los años 2010: las nubes y la Gran Mancha Roja no estaban donde se ven. Sólo la mancha de G tiene tamaño medido; las otras se dibujan más chicas. El penacho y el destello están dibujados, con la altura y el tiempo de vuelo de un tiro a 3 000 km. Los pedazos se dibujan enormes para que se vean.</div>${fuentes([FU.nssdc, FU.hst, FU.hst2, FU.nasa, FU.nasa2, FU.harr])}`;
+function pinta3(){ $('ctl').innerHTML = `<div class="rowx"><button class="chip" id="pl"></button><span class="t" id="ho"></span></div><input type="range" id="ti" min="${CH[0].J - .3}" max="${CH.at(-1).J + .6}" step=".0005" aria-label="Fecha y hora"><div class="ev" id="frs">${CH.map((c, i) => `<button class="chip" data-f="${i}">${c.f}</button>`).join('')}</div><div class="ev">${RIT.map((r, i) => `<button class="chip" data-r="${i}">${r[0]}</button>`).join('')}</div><div class="ev"><button class="chip" data-w="0">Desde la Tierra</button><button class="chip" data-w="1">Junto al borde</button><button class="chip" data-w="2">Desde el polo sur</button></div>`;
+  const m = () => { $('pl').textContent = corre3 ? '❚❚ Pausa' : '▶ Seguir'; $('ctl').querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', String(rit3 === +b.dataset.r))); $('ctl').querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(vista3 === +b.dataset.w))); };
+  $('pl').onclick = () => { corre3 = !corre3; m(); }; $('ti').oninput = () => { Je3 = +$('ti').value; corre3 = false; ultM = -1; m(); };
+  $('ctl').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { Je3 = CH[+b.dataset.f].J - 6/1440; rit3 = 0; corre3 = true; ultM = -1; if (vista3 === 2) vista3 = 1; cams(); m(); }); $('ctl').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rit3 = +b.dataset.r; corre3 = true; m(); }); $('ctl').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { vista3 = +b.dataset.w; cams(); m(); }); m(); }
+function paso3(dt, now){ if (corre3){ Je3 += dt*RIT[rit3][1]/86400; if (Je3 > CH.at(-1).J + .6){ Je3 = CH.at(-1).J + .6; corre3 = false; $('pl').textContent = '▶ Seguir'; } } const Jj = Je3 - LT/86400; $('ti').value = Je3; $('ho').textContent = UTC(Je3) + ' · Guayaquil ' + GYE(Je3).split(', ').pop();
+  giraJ(J3, Jj); if (Math.abs(now - ultM) > .5 || ultM < 0){ pintaManchas(Jj); ultM = now; }
+  // pedazos que llegan: cada uno recorre el camino de Q corrido a su hora
+  let prox = null, act = null; CH.forEach((c, i) => { const p = qPos(Jj - c.d), s = fr[i]; const t = (Jj - c.Jj)*86400; s.visible = !!p && t < 0 && Math.hypot(...(p || [1e9])) < 40*F.RJ; if (s.visible){ s.position.copy(ax(p).multiplyScalar(1e-3)); s.scale.setScalar(1.5 + .025*Math.sqrt(Math.max(0, -t))); s.material.opacity = .9; } if (t < 0 && (!prox || c.Jj < prox.Jj)) prox = c; if (t >= 0 && t < TV + 1800) act = { c, t }; });
+  const pi = pimp.clone().multiplyScalar(F.RJ/1e3*.985), up = pimp.clone();
+  if (act){ const { t } = act, h = t < TV ? Math.max(0, V0*t - G3*t*t/2) : 0, top = pi.clone().addScaledVector(up, h/1e3), sd = SOLD(Jj), sombra = top.dot(sd) < 0 && top.clone().addScaledVector(sd, -top.dot(sd)).length() < F.RJ/1e3*.99; fl.visible = t < 90; fl.position.copy(pi).addScaledVector(up, .4); fl.scale.setScalar(9*(1 - t/90) + 2); fl.material.opacity = Math.max(0, 1 - t/90);
+    pl.visible = t < TV; pl.position.copy(pi).addScaledVector(up, h/2e3); pl.scale.set(2 + h/1e3*.8, Math.max(.5, h/1e3*1.15), 1); pl.material.opacity = sombra ? .12 : .85; act.sol = !sombra; }
+  else { fl.visible = pl.visible = false; }
+  const ahora = act ? `Choca ${act.c.f}` : prox ? `Viene ${prox.f}` : 'Ya cayeron todos';
+  const det = act ? (act.t < 90 ? 'Una bola de fuego detrás del borde.' : act.t < TV ? `El penacho sube ${num(Math.max(0, V0*act.t - G3*act.t*act.t/2))} km${act.sol ? ' y ya le da el Sol: desde la Tierra se ve asomar.' : ', todavía en la sombra de la noche.'}` : 'El material cae y deja una mancha oscura. Júpiter la trae hacia el borde.') : prox ? `Llega en ${dur((prox.Jj - Jj)*86400)} (hora de la Tierra: ${UTC(prox.J).split(', ').pop()}).` : 'Mira las manchas en fila a 44° sur.';
+  msg(ahora, det); $('frs').querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(act && CH[+b.dataset.f] === act.c))); const tb = $('tab3'); if (tb) tb.querySelectorAll('tr[data-i]').forEach(r => r.classList.toggle('ya', Jj >= CH[+r.dataset.i].Jj));
+  if (vista3 === 0){ cS3.position.copy(TIE).multiplyScalar(F.RJ/1e3*7.4*(innerWidth < innerHeight ? 1.6 : 1)); cS3.up.copy(V(0, 1, 0)); cS3.lookAt(0, 0, 0); }
+  else oS3.update();
+  renderer.setClearColor(0); renderer.clear(); renderer.render(S3, cS3); L3.s.pon(pi, cS3); L3.s.txt(vista3 === 0 ? 'Aquí caen<i>detrás del borde, a 44° sur</i>' : 'Aquí caen<i>44° sur</i>'); L3.p.pon(pl.position.clone().addScaledVector(up, pl.scale.y/2), cS3, pl.visible && pl.material.opacity > .5); L3.f.e.style.display = 'none'; }
+
+function cams(){ [oC1, oL1, oS2, oS3].forEach(o => o.enabled = false); Object.values({ ...L1, ...L2, ...L3 }).forEach(l => l.e.style.display = 'none'); const v = P.act, k = innerWidth < innerHeight ? 1.6 : 1;
+  if (v === 'marea'){ if (!vista1){ oC1.enabled = true; oC1.target.set(0, 0, 0); cC1.position.copy(ax(PL.h)).multiplyScalar(5).add(V(0, 1.2, 0)); rel1 = 0; } else { oL1.enabled = true; const h = ax(PL.h); cL1.position.copy(h).multiplyScalar(900*k).add(V(0, 120, 0)); oL1.target.set(0, 0, 0); } }
+  if (v === 'collar'){ oS2.enabled = true; if (!sigue2){ cS2.position.copy(V(-60, 520, 380).multiplyScalar(k)); oS2.target.set(0, 0, 0); } }
+  if (v === 'choques'){ oS3.enabled = vista3 !== 0; if (vista3 === 1){ const p = pimp.clone(); cS3.position.copy(p.clone().multiplyScalar(F.RJ/1e3*2.1).add(TIE.clone().multiplyScalar(F.RJ/1e3*1.4)).multiplyScalar(k)); oS3.target.copy(p.multiplyScalar(F.RJ/1e3*.8)); } if (vista3 === 2){ cS3.position.set(0, -F.RJ/1e3*4.2*k, .01); oS3.target.set(0, 0, 0); } } }
+const P = pestanas((v) => { msg(''); if (v === 'marea'){ if (!M) nuevo(); pinta1(); ficha('La marea', T_MAR()); } if (v === 'collar'){ pinta2(); ficha('El collar', T_COL()); prepara2().then(() => { if (P.act === 'collar'){ K2 = 0; corre2 = true; ficha('El collar', T_COL()); } }); } if (v === 'choques'){ pinta3(); ficha('Los choques', T_CHO()); } cams(); });
+arranca((dt, now) => { const v = P.act; if (!v) return; if (v === 'marea') paso1(dt); else if (v === 'collar') paso2(dt); else paso3(dt, now); });
+P.ir(P.deHash() || 'marea');
+window.sl9 = { P, F, PAS, JQ, LATQ, TRAS, LT, get M(){ return M; }, get C2(){ return C2; }, set Je3(x){ Je3 = x; ultM = -1; }, set corre3(x){ corre3 = x; }, set K2(x){ K2 = x; }, set corre2(x){ corre2 = x; } };
+</script>
+</body>
+</html>

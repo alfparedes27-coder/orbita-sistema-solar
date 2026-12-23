@@ -125,6 +125,12 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   núcleo, roca sin costuras) y `nucleo.js` (forma de dos lóbulos y gravedad sumada trozo a trozo, con el giro del cometa). Comprobado: a 38 cm/s el rebote de Philae
   dura 112 min y llega a 1,05 km (ESA: 111 min y ≈ 1 km) y la caída desde 22,5 km toca a 1,01 m/s (previsto ≈ 1). La forma es aproximada. `giotto/orbitas.js` resuelve
   el viaje con Lambert: el cruce sale a 68,39 km/s (publicado 68,4). `rosetta.glb` es de NASA 3D Resources, comprimido con meshopt.
+  `shoemaker-levy-9/` (Júpiter, 1992–1994): `fisica.js` no usa three.js y sirve también en Node. Lleva hacia atrás la órbita del fragmento Q (elementos de
+  Yeomans y Chodas, JPL, época 15 jul 1994) con Júpiter, su J2 y el Sol: pasada del 7 jul 1992 a 94 725 km (publicado ≈ 96 000 km, 1,33 RJ) y lo más lejos el
+  14 jul 1993 a 0,331 UA (publicado 0,33). La ruptura es un montón de 400 esferas con gravedad mutua y choques blandos (paso de 10 s; con 20 s se vuelve inestable).
+  `collar.json` lo hornea `node tools/hornear_sl9.mjs` (la misma física, 3 días después de la pasada) y la página sigue cada piedra hasta 1994: largo en
+  marzo 1993 ≈ 143 000 km (medido 158 000), 15 jul 1994 ≈ 3,15 millones (medido 3,59) y 5,2 días entre el primer y el último choque (real 5,5).
+  Choques: latitud −44,2° (medida 43–45° S), 6,2° detrás del borde (NSSDC 6,5°), 60,4 km/s. Si se cambia `fisica.js`, volver a hornear.
 - `simulaciones/cinturon/`: los huecos de Kirkwood. `datos.json` trae el histograma del semieje de 869 927 asteroides numerados del MPCORB del
   Minor Planet Center (7 dic 2026) y 4 000 con sus elementos para el 3D (órbitas de Kepler; «ordenar por semieje» hace visibles los huecos);
   los tirones de Júpiter: conjunciones exactas que en las resonancias 3:1, 5:2, 7:3 y 2:1 caen siempre en los mismos puntos.
