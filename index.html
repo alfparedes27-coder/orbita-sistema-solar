@@ -339,9 +339,11 @@ button{cursor:pointer}
       <label class="layer"><input type="checkbox" id="L-orbits" checked><span><b>Órbitas</b><small>Elipses calculadas con los elementos orbitales de JPL.</small></span></label>
       <label class="layer"><input type="checkbox" id="L-names" checked><span><b>Nombres</b></span></label>
       <label class="layer"><input type="checkbox" id="L-moons" checked><span><b>Lunas principales</b><small>Visibles al acercarte a cada planeta.</small></span></label>
-      <label class="layer"><input type="checkbox" id="L-belt" checked><span><b>Cinturón de asteroides</b><small>8 000 asteroides que giran según la 3.ª ley de Kepler. Fíjate en los huecos de Kirkwood.</small></span></label>
-      <label class="layer"><input type="checkbox" id="L-trojans" checked><span><b>Troyanos de Júpiter</b><small>Dos enjambres que viajan 60° por delante y por detrás de Júpiter.</small></span></label>
-      <label class="layer"><input type="checkbox" id="L-kuiper" checked><span><b>Cinturón de Kuiper</b><small>Incluye los plutinos: dan 2 vueltas por cada 3 de Neptuno.</small></span></label>
+      <style>#ast-n button[aria-pressed="true"]{background:#ffb545;color:#14100a;border-color:#ffb545}</style><div class="layer" id="ast-n" style="display:block"><b>Asteroides reales</b><small id="ast-e" style="display:block;margin:2px 0 7px">Descargando…</small><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn">24 000</button><button type="button" class="btn">100 000</button><button type="button" class="btn">300 000</button><button type="button" class="btn">Todos · 16 MB</button></span></div>
+      <label class="layer"><input type="checkbox" id="L-belt" checked><span><b>Cinturón de asteroides</b><small>Cada uno en su órbita verdadera, del catálogo del Minor Planet Center. Fíjate en los huecos de Kirkwood.</small></span></label>
+      <label class="layer"><input type="checkbox" id="L-neas" checked><span><b>Cercanos a la Tierra</b><small>En rojo: los que se acercan a menos de 1,3 veces la distancia de la Tierra al Sol. Solo los que ya tienen número: se conocen muchos más.</small></span></label>
+      <label class="layer"><input type="checkbox" id="L-trojans" checked><span><b>Troyanos de Júpiter</b><small>Más de 10 000 conocidos, en dos enjambres que viajan 60° por delante y por detrás de Júpiter.</small></span></label>
+      <label class="layer"><input type="checkbox" id="L-kuiper" checked><span><b>Más allá de Neptuno</b><small>Los que se han seguido más de un año, casi 5 000. Incluye los plutinos: dan 2 vueltas por cada 3 de Neptuno.</small></span></label>
       <label class="layer"><input type="checkbox" id="L-tails" checked><span><b>Colas de cometas</b><small>Azul: cola de iones, recta y opuesta al Sol. Amarilla: cola de polvo, curvada.</small></span></label>
       <label class="layer"><input type="checkbox" id="L-helio"><span><b>Heliopausa</b><small>Frontera donde termina el viento solar, a unas 120 UA.</small></span></label>
       <label class="layer"><input type="checkbox" id="L-sats" checked><span><b>Satélites alrededor de la Tierra</b><small>EEI, Hubble, Tiangong, GPS y un geoestacionario. Acércate a la Tierra para verlos.</small></span></label>
@@ -915,6 +917,8 @@ reg({id:'sol', name:'Sol', kind:'star', color:'#ffcf6e', R:695700, pole:[286.13,
   data:{Diámetro:'1 391 400 km','Temperatura superficial':'5 500 °C','Tipo':'Enana amarilla G2V'}});
 PLANETS.forEach((p,i)=>reg({...p, kind:'planet', index:i}));
 SMALL.forEach(s=>reg({...s}));
+// el asteroide del catálogo que se haya tocado o buscado (uno a la vez); mientras no hay ninguno, no tiene posición
+const ELEGIDO = reg({ id:'elegido', name:'Asteroide', kind:'asteroid', color:'#ffd27a', R:1, el:{a:2.5, e:.1, i:0, om:0, w:0, tp:J2000}, enj:null });
 MOONS.forEach(m=>reg({...m, kind:'moon'}));
 CRAFT.forEach(c=>reg({...c, kind:'craft', data_:c.key ? EPH[c.key] : null}));
 SATS.forEach(sa=>reg({...sa, kind:'sat', R:1}));
@@ -992,7 +996,7 @@ function craftState(b, t){
   const [p, v, mode] = sampleState(d, t);
   return {p, v, mode};
 }
-function smallPos(b, t){ if (b.data_) return craftState(b, t).p; if (b.index===8){ const o=flybyOverride(8,t); if (o) return o; } return posSmall(b.el, t); }
+function smallPos(b, t){ if (b === ELEGIDO) return b.enj ? AST.pos(b.enj, t) : null; if (b.data_) return craftState(b, t).p; if (b.index===8){ const o=flybyOverride(8,t); if (o) return o; } return posSmall(b.el, t); }
 
 // orientación del ecuador de cada cuerpo (polo y meridiano)
 const POLE = {}, NODE = {};
@@ -1026,7 +1030,7 @@ function moonRel(m, t, real){
 /* =========================================================================
    6. ESCALAS DE DIBUJO
    ========================================================================= */
-const S = { real:false, orbits:true, names:true, moons:true, belt:true, trojans:true, kuiper:true, tails:true, helio:false, rings:false, sats:true, oort:true, nstars:true, galaxy:true, cons:false, atm:true };
+const S = { real:false, orbits:true, names:true, moons:true, belt:true, neas:true, trojans:true, kuiper:true, tails:true, helio:false, rings:false, sats:true, oort:true, nstars:true, galaxy:true, cons:false, atm:true };
 function dispR(b){
   const R = b.R/AU_KM;
   if (S.real) return R;
@@ -1676,7 +1680,8 @@ function makeSwarm(list, color, size){
     vec2 d=gl_PointCoord-.5; float a=smoothstep(.5,.1,length(d))*(.55+.45*vB); gl_FragColor=vec4(uCol*a,a);}` });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts); return pts;
 }
-const swarms = (function(){
+// Solo si no se pueden bajar los reales (por ejemplo, al abrir el archivo sin internet): puntos al azar con las mismas reglas.
+const enjambresAlAzar = () => {
   let seed = 98765; const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0)/4294967296;
   const ray = s => s*Math.sqrt(-2*Math.log(rnd()+1e-12));
   const nOf = a => K_GAUSS/Math.pow(a,1.5);
@@ -1704,7 +1709,15 @@ const swarms = (function(){
     else { const a = 50 + rnd()*60; kb.push({a, e:.25 + rnd()*.35, i:Math.min(40,ray(14)), om:360*rnd(), w:360*rnd(), M0:TAU*rnd(), n:nOf(a), b:Math.pow(rnd(),3)}); }
   }
   return { belt:makeSwarm(belt,'#c9b89a',2.6), trojans:makeSwarm(troj,'#b4cf95',2.6), kuiper:makeSwarm(kb,'#9fb4dc',2.8) };
-})();
+};
+// asteroides reales, uno por uno (modelos/asteroides.js · catálogo del Minor Planet Center)
+let swarms = { belt:{}, trojans:{}, kuiper:{} }, AST = null, astCarga = '';
+const astNivel = () => { let n = null; try { n = localStorage.getItem('orbita-asteroides'); } catch {} return n === null ? (matchMedia('(pointer:coarse)').matches || innerWidth < 900 ? 0 : 1) : Math.max(0, Math.min(3, +n)); };
+function astPinta(){ const e = document.getElementById('ast-n'); if (!e) return; e.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(!!AST && i === AST.nivel))); const x = document.getElementById('ast-e'); x.textContent = astCarga || (AST ? `Se ven ${fmt(AST.cuantos)} de ${fmt(AST.info.total)}. Todos son reales: toca un punto y te dice cuál es.` : ''); }
+async function astPon(n, guarda){ if (!AST) return; try { await AST.pon(n); if (guarda) try { localStorage.setItem('orbita-asteroides', n); } catch {} } catch (e){ astCarga = 'No se pudo descargar. Revisa la conexión.'; console.warn('asteroides', e); } astPinta(); poke(); }
+if (EMBED) swarms = enjambresAlAzar();
+else import('./modelos/asteroides.js').then(async m => { const A = m.crearAsteroides({ THREE, scene, camera, DPR, uT:beltUniforms.uT, uOrigin:beltUniforms.uOrigin, nJ:PLANETS[4].rate[3]/36525*DEG, nN:PLANETS[7].rate[3]/36525*DEG, avisa:(k, n) => { astCarga = k < 0 ? '' : `Descargando ${m.NIVEL[n][0].replace('Todos: ', '')} (${m.NIVEL[n][1]})…`; astPinta(); poke(); } }); await A.pon(0); AST = A; astPinta(); poke(); const n = astNivel(); if (n) setTimeout(() => astPon(n), 1500); })
+  .catch(e => { console.warn('asteroides reales', e); swarms = enjambresAlAzar(); poke(); });
 
 // nube de Oort (2 000 – 100 000 UA) y modelo de la Vía Láctea con el Sol en su lugar real
 const deepGroup = new THREE.Group(); scene.add(deepGroup);
@@ -2900,7 +2913,8 @@ function setReal(v){
   if (st.focus && st.focus.kind !== 'craft'){ const k = viewDistFor(st.focus); setCamDistance(Math.max(minDistFor(st.focus)*1.5, Math.min(camera.position.length(), k*1.5))); }
 }
 $('L-real').onchange = e => setReal(e.target.checked);
-for (const [id, key] of [['L-orbits','orbits'],['L-names','names'],['L-moons','moons'],['L-belt','belt'],['L-trojans','trojans'],['L-kuiper','kuiper'],['L-tails','tails'],['L-helio','helio'],['L-rings','rings'],['L-sats','sats'],['L-cons','cons'],['L-oort','oort'],['L-nstars','nstars'],['L-galaxy','galaxy']])
+document.querySelectorAll('#ast-n button').forEach((b, i) => b.onclick = () => astPon(i, true)); astPinta();
+for (const [id, key] of [['L-orbits','orbits'],['L-names','names'],['L-moons','moons'],['L-belt','belt'],['L-neas','neas'],['L-trojans','trojans'],['L-kuiper','kuiper'],['L-tails','tails'],['L-helio','helio'],['L-rings','rings'],['L-sats','sats'],['L-cons','cons'],['L-oort','oort'],['L-nstars','nstars'],['L-galaxy','galaxy']])
   $(id).onchange = e => { S[key] = e.target.checked; };
 
 addEventListener('keydown', e=>{
@@ -2937,7 +2951,17 @@ addEventListener('pointerup', e=>{
   let best = null, bd = 18;
   for (const b of bodies){ if (!b.scr || !b.scr.on) continue; const d = Math.hypot(b.scr.x - x, b.scr.y - y) - (b.scr.rad||0); if (d < bd){ bd = d; best = b; } }
   if (best){ if (st.sel === best && st.mode !== 'sky') flyTo(best); else select(best); }
+  else if (AST && st.mode !== 'sky'){ const o = AST.toca(x, y, r.width, r.height, st.jd, st.origin); if (o) astElige(o, false); }
 });
+async function astElige(o, viaja){
+  const f = await AST.ficha(o), b = ELEGIDO, ya = byNum[f.num]; if (ya && byId[ya]){ viaja ? flyTo(byId[ya]) : select(byId[ya]); poke(); return; }
+  b.enj = o; b.name = b.short = f.titulo; b.R = Math.max(.01, f.km/2); b.pos = AST.pos(o, st.jd); b.label.textContent = f.titulo;
+  const pts = orbitCurve(f.a, f.e, f.i, f.om, f.w, 1e9, 900), g = lineFrom(pts, b.color, .7); orbitGroup.remove(b.orbit); b.orbit.geometry.dispose(); b.orbit = g; orbitGroup.add(g);
+  const T = f.km >= 1 ? `≈ ${fmt(f.km, f.km < 10 ? 1 : 0)} km` : `≈ ${fmt(Math.max(1, f.km*1000))} m`, por = { 0:'Vive entre Marte y Júpiter, como la gran mayoría.', 1:'En algún punto de su vuelta se acerca a la órbita de la Tierra. Eso no significa que vaya a chocar.', 2:'Comparte la órbita de Júpiter, 60° por delante o por detrás.', 3:'Un mundo helado, más lejos que Neptuno.', 4:'Da 3 vueltas al Sol por cada 2 de Júpiter.', 5:'Cruza las órbitas de los planetas gigantes.' }[f.c];
+  b.fact = `${por} Da una vuelta al Sol en ${f.P < 2 ? fmt(f.P*365.25) + ' días' : fmt(f.P, f.P < 100 ? 1 : 0) + ' años'}.`; b.data = { ...(f.sin ? { Número:'todavía sin número' } : { Número:fmt(f.num) }), Grupo:f.clase, Tamaño:T + ' (según su brillo)', 'Más cerca del Sol':fmt(f.q, 2) + ' UA', 'Más lejos':fmt(f.Q, 2) + ' UA', 'Inclinación':fmt(f.i, 1) + '°' };
+  b.src = 'Órbita: elementos del Minor Planet Center. En fechas lejanas la posición es aproximada: no cuenta los tirones de los planetas. Tamaño estimado por el brillo; puede ser la mitad o el doble.'; viaja ? flyTo(b) : select(b); poke();
+}
+const byNum = { 1:'ceres', 134340:'pluton', 136199:'eris', 136108:'haumea', 136472:'makemake', 99942:'apophis' };
 canvas.addEventListener('dblclick', ()=>{ if (st.sel && st.mode !== 'sky') flyTo(st.sel); });
 
 
@@ -3248,6 +3272,7 @@ function frame(now){
 
   sunUniform.value.set(-O[0], -O[1], -O[2]); timeUniform.value = (t - J2000);
   beltUniforms.uT.value = t - J2000; beltUniforms.uOrigin.value.set(O[0], O[1], O[2]);
+  if (AST){ AST.G.visible = !sm; AST.clases([+S.belt, +S.neas, +S.trojans, +S.kuiper, +S.belt, +S.kuiper]); }
   swarms.belt.visible = S.belt && !sm; swarms.trojans.visible = S.trojans && !sm; swarms.kuiper.visible = S.kuiper && !sm;
   orbitGroup.position.set(-O[0], -O[1], -O[2]); orbitGroup.visible = S.orbits && !sm;
   helio.position.set(-O[0], -O[1], -O[2]); helio.visible = S.helio && !sm;
@@ -3447,6 +3472,9 @@ const mundoDe = b => {
   return b.kind === 'craft' ? 'naves' : 'mas-alla'; };
 const TIPO_OBJ = { star:'Estrella', planet:'Planeta', dwarf:'Planeta enano', moon:'Luna', comet:'Cometa', interstellar:'Visitante interestelar', asteroid:'Asteroide', craft:'Nave espacial', sat:'Satélite', nstar:'Estrella' };
 const OTROS = { tierra:'mundo planeta azul', luna:'satelite natural', marte:'planeta rojo', halley:'cometa 1986 2061', halebopp:'cometa hale bopp', oumuamua:'omuamua oumuamua interestelar', atlas3i:'cometa atlas 3i interestelar', borisov:'cometa interestelar', apophis:'apofis 99942 asteroide', iss:'eei iss estacion espacial internacional', hubble:'telescopio espacial', jwst:'james webb telescopio espacial webb', sgra:'sagitario a agujero negro centro galaxia', crab:'cangrejo pulsar supernova', clipper:'europa clipper jupiter', starman:'starman tesla roadster carro coche auto rojo falcon heavy spacex', '67p':'rosetta philae cometa churyumov', polaris:'estrella polar norte', alfacen:'alpha centauri', gps:'navegacion', goes19:'meteorologico clima geoestacionario', eris:'cinturon de kuiper', makemake:'cinturon de kuiper', haumea:'cinturon de kuiper', pluton:'cinturon de kuiper', ganimedes:'ganymede', calisto:'callisto', encelado:'enceladus' };
+// buscar entre los 30 000 asteroides con nombre, o por número. La lista se baja la primera vez que se busca
+let astIdx = null; function astBusca(q){ if (!AST || q.length < 3) return []; if (!astIdx){ AST.busca('ceres').then(() => { astIdx = true; const i = document.querySelector('.nv-q input'); if (i && i.value) i.dispatchEvent(new Event('input', { bubbles:true })); }); return []; }
+  return AST.buscaYa(q).map(([n, t]) => ({ id:'ast:' + n, k:'obj', t:t || `Asteroide ${fmt(n)}`, d:n > 0xF00000 ? 'Más allá de Neptuno' : `Asteroide número ${fmt(n)}`, tipo:'Asteroide', m:'asteroides', color:'#ffd27a', p:[String(n), t || ''], peso:-.02, ir:async () => { if (st.mode === 'sky') exitSky(); toast(t || 'Asteroide ' + fmt(n), 'Buscando su órbita…'); const o = await AST.hallar(n); if (o) astElige(o, true); else toast('No está en el catálogo', 'Ese número todavía no existe.'); } })); }
 const IR = OrbitaNav.crear({
   boton: $('ir-btn'), url: r => simHref({ path:r }), destino: SIM_TARGET,
   alAbrir: () => { stopSpeak(); },
@@ -3463,13 +3491,13 @@ const IR = OrbitaNav.crear({
     { id:'capas', t:'Capas', d:'Órbitas, nombres, cinturones, constelaciones…', p:['orbitas','nombres','constelaciones','cinturon de kuiper','nube de oort','heliopausa','troyanos','tamaño real'], el:$('pane-layers'), media:true }
   ],
   items: [
-    ...bodies.map(b => ({ id:'obj:' + b.id, k:'obj', t:b.name, tipo:b.tipo === 'pulsar' ? 'Púlsar' : b.tipo === 'bh' || b.id === 'sgra' ? 'Agujero negro' : TIPO_OBJ[b.kind], m:mundoDe(b), color:b.color || '#b9c2d4', p:[b.id, OTROS[b.id] || '', b.parentBody ? b.parentBody.name : ''],
+    ...bodies.filter(b => b !== ELEGIDO).map(b => ({ id:'obj:' + b.id, k:'obj', t:b.name, tipo:b.tipo === 'pulsar' ? 'Púlsar' : b.tipo === 'bh' || b.id === 'sgra' ? 'Agujero negro' : TIPO_OBJ[b.kind], m:mundoDe(b), color:b.color || '#b9c2d4', p:[b.id, OTROS[b.id] || '', b.parentBody ? b.parentBody.name : ''],
       d:(b.tipo === 'pulsar' ? 'Púlsar' : b.tipo === 'bh' || b.id === 'sgra' ? 'Agujero negro' : TIPO_OBJ[b.kind]) + (b.parentBody ? (b.parentBody.id === 'tierra' ? ' de la Tierra' : ' de ' + b.parentBody.name) : ''), peso:.04, ir:() => { if (st.mode === 'sky') exitSky(); flyTo(b); } })),
     ...MARS_SITES.map(s => ({ id:'marte:' + s.id, k:'sitio', t:s.name, d:`${s.date} · ${s.place} · ${MST[s.st][1].toLowerCase()}`, tipo:'Lugar de aterrizaje', m:'marte', color:MST[s.st][0], p:['rover robot sonda', s.launch], ir:async () => { await openMarsSims(); pickMars(s.id); } })),
     ...MOON_SITES.map(s => ({ id:'luna:' + s.id, k:'sitio', t:s.name, d:`${s.date} · ${s.place}`, tipo:s.g === 'hit' ? 'Lugar de impacto' : 'Lugar de alunizaje', m:'luna', color:MG[s.g][0], p:[s.name.startsWith('Apollo') ? 'apolo' : 'sonda robot'], ir:async () => { await openMoonSims(); pickMoon(s.id); } })),
     ...EVENTS.map(e => ({ k:'momento', t:e.t, d:e.d, tipo:'Momento · ' + e.yr, m:e.deep ? 'mas-alla' : mundoDe(byId[e.focus]), color:'#ffb547', p:[e.yr], ir:() => runEvent(e) }))
   ],
-  alBuscar: q => { if (!/ecl?ip/.test(q)) return []; if (!ECL) renderEclipses(); const y = (q.match(/\b(19|20)\d\d\b/) || [])[0];
+  alBuscar: q => { if (!/ecl?ip/.test(q)) return astBusca(q); if (!ECL) renderEclipses(); const y = (q.match(/\b(19|20)\d\d\b/) || [])[0];
     return (y ? ECL.filter(x => dateOf(x.jd).getUTCFullYear() === +y) : ECL.filter(x => x.jd >= jdOf(new Date())).slice(0, 8)).map(x => ({ id:'ecl:' + x.jd, k:'eclipse', t:ECL_NAME[x.type][x.kind] || 'Eclipse', d:fmtUTC(x.jd), tipo:fmtUTC(x.jd), m:x.type === 'sol' ? 'sol' : 'luna', p:[String(dateOf(x.jd).getUTCFullYear()), x.type === 'sol' ? 'solar' : 'lunar'], ir:() => runEclipse(x) })); }
 });
 window.__ir = IR;
@@ -3483,7 +3511,7 @@ updateClock();
 requestAnimationFrame(t=>{ last = t; frame(t); setTimeout(runDeferred, 0); });
 deferred.push(loadRealMaps, () => { prefetchSimMap().catch(()=>{}); });
 setTimeout(()=>$('loading').classList.add('done'), 250);
-window.sim = { openSims, closeSims, pickCountry, enterSky, exitSky, sky, runEclipse, computeEclipses, renderEclipses, galaxy, oort, openVideo, closeVideo, VIDEOS, select, swarms, camera, setCamDistance, st, bodies, byId, S, computeAll, runEvent, EVENTS, flyTo, craftState, planetPos, sampleState };
+window.sim = { get AST(){ return AST; }, astPon, astElige, openSims, closeSims, pickCountry, enterSky, exitSky, sky, runEclipse, computeEclipses, renderEclipses, galaxy, oort, openVideo, closeVideo, VIDEOS, select, swarms, camera, setCamDistance, st, bodies, byId, S, computeAll, runEvent, EVENTS, flyTo, craftState, planetPos, sampleState };
 </script>
 
 </body></html>
