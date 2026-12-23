@@ -5,6 +5,7 @@ import { fundir } from '../comun/fundir.js';
 import { r7 } from '../cosmonautas/comun/cohete.js';
 import { n1 } from '../cosmonautas/comun/piezas-museo.js';
 import { cohete, materiales } from '../sriharikota/cohetes.js';
+import { MAS, manos } from './mas.js';
 
 const mt = (color, roughness = .55, metalness = .05, x = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...x });
 export const C = { b:mt(0xf1f1ee), n:mt(0x1c1e22, .65), g:mt(0x9aa1a9, .5, .3), a:mt(0xc9ced3, .3, .85), v:mt(0x59664a, .7), vc:mt(0x7f8c74, .7), nar:mt(0xc4672c, .85), r:mt(0xb93a2b, .6), az:mt(0x23407a, .55), h:mt(0xdcd6c6, .65), t:mt(0x42464d, .45, .6, { side:THREE.DoubleSide }), o:mt(0xd2a13a, .35, .8), oc:mt(0x3a3f47, .5, .4), cob:mt(0x9a5b36, .45, .5) };
@@ -78,4 +79,5 @@ export const LISTA = [
   { id:'ariane6', n:'Ariane 64', an:2024, h:62, w:11.4, m:870, F:15.4, c:21.6, isp:280, p:'Europa', e:'En servicio', q:'El reemplazo del Ariane 5. Esta versión, con cuatro cohetes laterales, voló por primera vez en febrero de 2026.' },
   { id:'newglenn', n:'New Glenn', an:2025, h:98, w:13, m:1400, F:17.1, c:45, isp:310, p:'Estados Unidos', e:'En pausa (dic 2026)', q:'El de Blue Origin. Su primera parte vuelve y se posa en un barco. Lleva el nombre de John Glenn. Uno explotó en una prueba en tierra en mayo de 2026 y desde entonces no ha vuelto a volar.', est:'Blue Origin no publica el peso: es una estimación por cómo despega.' }
 ];
-export function construye(d){ const g = new THREE.Group(); HACE[d.id](g); fundir(g); return g; }
+LISTA.push(...MAS);
+export function construye(d){ const g = new THREE.Group(); if (d.arma) d.arma(manos(g)); else HACE[d.id](g); fundir(g); return g; }
