@@ -15,6 +15,7 @@ const I = {
   estacion: ico('<rect x="9.5" y="8" width="5" height="8" rx="1"/><path d="M3 9.5h4v5H3zM17 9.5h4v5h-4zM7 12h2.5M14.5 12H17"/>'),
   nave: ico('<path d="M12 2.5c3 2.5 4.2 6 4.2 10L12 17l-4.2-4.5c0-4 1.2-7.500 4.200-10z"/><circle cx="12" cy="9" r="1.500"/><path d="M8 13l-2.500 2.500L8 18M16 13l2.500 2.500L16 18"/>'),
   galaxia: ico('<ellipse cx="12" cy="12" rx="9.500" ry="3.800" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/>'),
+  sputnik: ico('<circle cx="9" cy="9" r="4.6"/><path d="M12.400 12.200 21 18.500M11.200 13.100 17.500 21M13.400 10.200 21.500 13M9.600 13.600 12.500 21.500"/>'),
   ysi: ico('<path d="M9 9a3 3 0 1 1 4.200 2.750c-.750.330-1.200 1.070-1.200 1.900V14.500"/><circle cx="12" cy="18" r=".700" fill="currentColor"/>')
 };
 // aspecto de cada mundo: [degradado, color de acento, clase, icono]
@@ -25,7 +26,7 @@ const ASTRO = {
   asteroides:['radial-gradient(circle at 34% 32%,#c3b8a5,#7f7566 60%,#4a4339)','#b9a6ff'], jupiter:['linear-gradient(172deg,#b98a63 0 16%,#ecd9b8 18% 32%,#c08a5c 34% 44%,#f1e0c4 46% 60%,#b17a50 62% 72%,#e2c8a0 74%)','#dcb894'],
   saturno:['linear-gradient(165deg,#cdb27a,#f1e2ba 40%,#bf9f66 70%,#e3cc97)','#ecd9a6','anillo'], urano:['radial-gradient(circle at 34% 32%,#e2fbfb,#9fdcdc 55%,#5b9aa4)','#9fdcdc'],
   neptuno:['radial-gradient(circle at 34% 32%,#a9c4ff,#4c79ea 55%,#223f9c)','#7fa3ff'], pluton:['radial-gradient(circle at 60% 62%,#fbf1e2 0 22%,#d8b594 40%,#8a644c)','#e6c8a6'],
-  estaciones:['#0f1a2e','#8fd8ff','ico','estacion'], naves:['#1c1526','#ffc9a3','ico','nave'], 'mas-alla':['radial-gradient(circle,#3a2f63,#120f26 75%)','#c9b6ff','ico','galaxia'], 'y-si':['#241336','#d99cff','ico','ysi'], inicio:['#0f1a2e','#ffb547','ico','lupa']
+  estaciones:['#0f1a2e','#8fd8ff','ico','estacion'], naves:['#1c1526','#ffc9a3','ico','nave'], cosmonautas:['#2a0f0d','#ff8a78','ico','sputnik'], 'mas-alla':['radial-gradient(circle,#3a2f63,#120f26 75%)','#c9b6ff','ico','galaxia'], 'y-si':['#241336','#d99cff','ico','ysi'], inicio:['#0f1a2e','#ffb547','ico','lupa']
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const corto = t => t.split(' · ')[0];

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Yuri Gagarin y la Vostok 1: 108 minutos · Órbita</title>
+<meta name="description" content="El vuelo de Yuri Gagarin, primer ser humano en el espacio: despegue de la Vostok 1, su cabina vista con sus ojos, la vuelta al mundo, el frenado, la salida con el asiento y el aterrizaje junto al Volga.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../comun/vuelo.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Escena 3D del vuelo de Gagarin. Arrastra para girar y pellizca para acercar."></canvas>
+<header class="top"><div class="marca"><b>Gagarin</b><span>Vostok 1 · 12 de abril de 1961</span></div><span class="sp"></span><button id="bSon" aria-label="Poner el sonido">🔇</button><a class="bt" href="../">← Museo</a></header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Partes de la página"></nav>
+<aside class="ficha" id="ficha" aria-live="off"></aside>
+<section class="ctl" id="ctl" aria-label="Mandos"></section>
+<div id="carga"><div><b>Preparando la Vostok 1</b><span>Tyuratam, 9:07 hora de Moscú</span></div></div>
+
+<section id="t-historia" hidden>
+<h2>El primer ser humano en el espacio</h2>
+<p>Yuri Alekséyevich Gagarin tenía 27 años. Era piloto militar, hijo de un carpintero y una campesina, y medía 1,57 m. El 12 de abril de 1961 dio una vuelta entera a la Tierra en la Vostok 1. Desde el despegue hasta el aterrizaje, 108 minutos.</p>
+<p><button data-va="lanzamiento">Ver el despegue</button> <button data-va="cabina">Subir a la cabina</button> <button data-va="regreso">Ver el regreso</button></p>
+<h3>Cómo lo eligieron</h3>
+<p>Revisaron las fichas de unos 3 000 pilotos y quedaron veinte. Seis se prepararon para el primer vuelo. La cabina era pequeña, así que nadie podía medir más de 1,75 m ni pesar más de 72 kg. Guerman Titov era su suplente; Grigori Neliúbov, el segundo suplente. Se lo confirmaron cuatro días antes.</p>
+<h3>El riesgo</h3>
+<p>Antes hubo siete naves de prueba sin tripulante y solo tres cumplieron todo su plan. En una de ellas, en diciembre de 1960, murieron las perras Pchiolka y Mushka. En marzo de 1961 volaron dos ensayos completos con las perras Chernushka y Zviózdochka y un muñeco, Iván Ivánovich, y salieron bien. La agencia de noticias tenía listos tres comunicados: uno por si triunfaba, otro por si caía en otro país y otro por si moría.</p>
+<h3>«¡Poyéjali!»</h3>
+<p>Significa «¡vámonos!». Lo dijo al despegar en vez de una frase oficial, y se volvió la despedida de todos los viajes rusos al espacio. Su nombre en clave por radio era Kedr, «cedro». El de Koroliov, Zariá, «amanecer».</p>
+<h3>Lo que se ocultó</h3>
+<p>Que bajó en paracaídas, aparte de su nave, no se admitió hasta 1971. Tampoco contaron que la nave quedó amarrada al módulo girando diez minutos, ni el nombre del diseñador jefe: Serguéi Koroliov fue un secreto hasta que murió, en 1966.</p>
+<h3>Después</h3>
+<p>Viajó por unos treinta países. No lo dejaban volar otra vez al espacio para no arriesgarlo. Murió el 27 de marzo de 1968, con 34 años, en un vuelo de entrenamiento en un MiG‑15 junto a su instructor, Vladímir Seriogin. El Sitio 1, desde donde salió, se llama ahora «la salida de Gagarin». El último lanzamiento desde ahí fue en 2019. El 12 de abril es el Día Internacional de los Vuelos Espaciales Tripulados.</p>
+<h3>Qué es real aquí y qué no</h3>
+<ul><li><b>Real:</b> lugar, hora, Sol y Luna, medidas de la nave y del cohete, tiempos y frases publicadas. El recorrido sale de la órbita medida (181 × 327 km) y pasa por donde pasó.</li><li><b>Calculado:</b> la subida segundo a segundo.</li><li><b>Aproximado:</b> el tablero, simplificado y en español; el camino del regreso; el campo del aterrizaje. La figura de Gagarin es una escultura genérica con su traje SK‑1, no un retrato.</li></ul>
+<p class="n">Fuentes: informe de vuelo de Gagarin del 13 de abril de 1961 (publicado en 1991), Asif Siddiqi (<i>Challenge to Apollo</i>, NASA SP‑2000‑4408), ESA, NASA NSSDCA 1961‑012A, Anatoly Zak (russianspaceweb.com). Imagen satelital: Esri. Tierra: NASA.</p>
+</section>
+
+<script type="module">
+import { V, D2R, TAU, suave } from '../comun/base.js';
+import { vostok } from '../comun/naves.js';
+import { monta, modoVuelo, modoOrbita, modoNave, modoTexto, fondoNave } from '../comun/vuelo.js';
+import { modoCabina } from '../comun/cabina.js';
+import { modoRegreso } from '../comun/regreso.js';
+const U = (...a) => Date.UTC(...a), T0 = U(1961, 3, 12, 6, 7, 0);
+monta({ id:'gagarin', alto:38.36, sol:[47, 142], luna:[35, 193], ini:-60, fin:710, enc:-9, corteA:300, sep:119, sepA:300.5, corte:676, cofia:156, suelta:686, vFin:7844, pFin:0, expo:1,
+  notaVuelo:'Subida calculada con el empuje y los pesos del cohete 8K72K; coincide con los tiempos publicados.',
+  camaras:[['auto', 'Director'], ['placa', 'Plataforma'], ['base', 'Al pie'], ['torre', 'Desde arriba'], ['foso', 'Foso'], ['estepa', 'Estepa'], ['abordo', 'A bordo'], ['detras', 'Detrás'], ['punta', 'La Vostok'], ['seguir', 'Libre']],
+  tomas:[[-99, 'placa'], [-31, 'torre'], [-13, 'base'], [3, 'placa'], [16, 'estepa'], [58, 'abordo'], [84, 'estepa'], [112, 'detras'], [128, 'seguir'], [152, 'punta'], [185, 'abordo'], [260, 'seguir'], [297, 'punta'], [330, 'seguir'], [670, 'punta']],
+  hitos:[[-60, 'Gagarin lleva dos horas dentro', '9:06 en Moscú', 'Silba canciones y bromea por radio. Su pulso es de 64. La escotilla hubo que cerrarla dos veces: un contacto no marcaba y soltaron y apretaron 30 tuercas en minutos.'], [-46, 'Ключ на старт', '«Llave a lanzamiento»', 'Koroliov le va contando cada paso por radio.', 'Ключ на старт'], [-30, 'Ключ на дренаж', '«Llave a drenaje»', 'Gagarin: «Entendido. Estoy de buen ánimo, me siento bien».', 'Ключ на дренаж'], [-20, 'Пуск', '«Lanzamiento»', 'Su corazón sube a 157 latidos por minuto.', 'Пуск'], [-9, 'Зажигание', '«Encendido»', 'Koroliov: «Preliminar… intermedia… principal… ¡despegue!».', 'Зажигание'], [0, 'Поехали!', '«¡Poyéjali!» · ¡Vámonos!', '9:07 en Moscú, 1:07 de la madrugada en Ecuador. 287 toneladas se levantan.', 'Поехали!'], [70, 'Vibra y pesa', '', 'Le cuesta hablar: siente que algo le aprieta la cara.'], [119, 'Se sueltan los cuatro laterales', 'La cruz de Koroliov', 'Pesaba cinco veces más, y de golpe se siente ligero.', '', 1], [156, 'Se abre la cubierta', '«¡Veo la Tierra! ¡Qué belleza!»', 'Entra la luz por la ventanilla y ve ríos, bosques y nubes.', '', 1], [300.5, 'Se cae el cuerpo central', 'Prende la tercera etapa', 'Lo último que queda del cohete es el Bloque E, con el motor de Semión Kosberg.', '', 1], [676, '«Kosberg ha funcionado»', 'Motor apagado', 'Es la clave para decir que la tercera etapa hizo su trabajo. Ya no siente su peso.', '', 1], [686, 'La Vostok queda libre', 'En órbita', 'Empieza la vuelta al mundo. Sube a la cabina para verla con sus ojos.', '', 1]],
+  cab:{ ini:700, fin:4670, hitos:[[700, 'Sin peso', '9:19 · Siberia', 'Todo flota. Contó que comer, beber y escribir era fácil, y que se sentía como colgado de las correas.'], [840, 'Se aleja de su país', '9:21 · Kamchatka', 'Sale del alcance de las antenas. Pregunta por su órbita y nadie le da la cifra.'], [1800, 'Cae la noche', '9:37 · Pacífico norte', 'En pocos minutos pasa del día a la noche. Las estrellas se ven muy brillantes sobre el mar negro.'], [2460, 'Cruza el ecuador', '9:48 · centro del Pacífico', 'Va hacia el sur, a 28 000 km/h y en silencio.'], [3180, 'Estrecho de Magallanes', '10:00', 'Radio Moscú interrumpe sus programas y anuncia el vuelo. Le dan en el aire el ascenso: subió como teniente y bajará como mayor.'], [3780, 'Amanece', '10:10 · Atlántico sur', 'Vio aparecer una franja naranja en el horizonte que se volvía azul, violeta y negra.'], [4200, 'Se orienta por el Sol', '10:17 · rumbo a África', 'Una célula busca el Sol y pone la nave de espaldas para frenar.'], [4620, 'Falta un minuto', '10:24 · Angola', 'Cierra el casco y se aprieta las correas. Mira el regreso en la otra pestaña.']] },
+  orb:{ t0:T0, i:64.95, hp:177, ha:323, ins:676, dr:3130, hasta:T0 + 4680e3, vel:60, vels:[[1, 'Tiempo real'], [20, '×20'], [60, '×60'], [200, '×200']], texto:'Una sola vuelta, entre 181 y 327 km de altura. Salió de Kazajistán, cruzó Siberia y el Pacífico, pasó por debajo de Sudamérica y volvió por África.', nota:'La órbita se calcula desde el despegue. Coincide con las horas y lugares publicados a unos cientos de kilómetros.',
+    hitos:[[T0 + 676e3, '9:18 · Entra en órbita', 'Sobre Siberia.'], [T0 + 1800e3, '9:37 · Anochece', 'Sobre el Pacífico norte, al noroeste de Hawái.'], [T0 + 3180e3, '10:00 · Estrecho de Magallanes', 'Lo más cerca que pasó de Ecuador fueron miles de kilómetros, por el sur.'], [T0 + 4680e3, '10:25 · Enciende el freno', 'Frente a la costa de Angola, a 8 000 km de donde aterrizará.']] },
+  modelos:[{ n:'Vostok', titulo:'La Vostok 3KA', texto:'Una esfera para el piloto y un módulo con el motor de freno. Sin computadora y con pocos mandos: casi todo lo hacían relojes, giróscopos y órdenes por radio. Pesaba 4 725 kg.', nota:'Medidas generales reales; los detalles son aproximados.', crea:async () => { const g = vostok(); g.userData.antenas.visible = true; g.position.y = -2.1; const e = new (g.constructor)(); e.add(g); e.userData = g.userData; return e; }, radio:2.6, centro:[0, 0, 0], az:.9, crece:.8, kSel:.0, despiece:(g, k) => { g.userData.sa.position.y = 3.1 + k*1.5; g.userData.pa.position.y = -k*.7; } }],
+  fondoTexto:fondoNave(async () => { const g = vostok(); g.userData.antenas.visible = true; g.position.y = -2.1; g.rotation.z = .1; return g; }, 2.7),
+  modos:[['lanzamiento', 'Lanzamiento', modoVuelo], ['cabina', 'En la cabina', modoCabina], ['orbita', 'La vuelta', modoOrbita], ['regreso', 'El regreso', modoRegreso], ['nave', 'La nave', modoNave], ['historia', 'La historia', modoTexto('t-historia')]] });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Museo de los cosmonautas: de Tsiolkovski a hoy · Órbita</title>
+<meta name="description" content="Un museo en 3D para recorrer a pie la historia espacial soviética y rusa: Sputnik, Laika, Gagarin, Tereshkova, Leonov, la Luna, Venus y Marte, las estaciones Saliut y Mir, la Buran y los que no volvieron.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="comun/vuelo.css">
+<style>
+.ficha{top:calc(70px + var(--st));max-height:calc(100vh - 160px)}.ficha.min{display:none}.ficha .orden i{margin-top:1px}.ficha .bt{margin:0 5px 6px 0;border-color:var(--rojo)}.ficha ul{padding-left:18px}
+.ctl .ayuda{font-size:13px;color:var(--suave)}.ctl .t{display:inline;min-width:70px;color:var(--suave);font-size:12.5px}
+#velo{position:fixed;inset:0;z-index:2;background:#0b0908;opacity:0;pointer-events:none;transition:opacity .25s}#velo.on{opacity:1}
+#palanca{position:fixed;z-index:6;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(var(--altoctl,70px) + 34px + var(--sb));width:118px;height:118px;border-radius:50%;background:rgba(20,15,13,.55);border:1.5px solid rgba(245,236,218,.35);touch-action:none}#palanca i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--rojo);pointer-events:none}
+dialog{border:1px solid var(--linea);border-radius:10px;background:#17110f;color:var(--tinta);width:min(560px,calc(100vw - 24px));max-height:min(80vh,760px);padding:0;overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(5,4,4,.7)}#dlgC{overflow:auto;padding:16px 18px 18px;scrollbar-width:thin}#dlgC h2{font:600 22px/1.2 var(--d);margin:0 46px 12px 0}#dlgX{position:absolute;right:10px;top:10px;z-index:1}
+.fil{display:flex;width:100%;justify-content:space-between;text-align:left;white-space:normal;background:none;border:0;border-left:4px solid var(--rojo);border-radius:0;border-bottom:1px solid var(--linea);padding:10px 12px;gap:14px}.fil b{font-weight:600}.fil span{color:var(--suave);font-size:13px;white-space:nowrap}.vuelos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+@media(max-width:820px){.ficha{top:auto;max-height:31vh}.ctl .t{display:inline}}
+@media(max-height:480px) and (orientation:landscape){.ficha{top:calc(56px + var(--st));max-height:calc(100vh - 128px)}#palanca{width:96px;height:96px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Museo en 3D. Arrastra para mirar y toca una pieza para leer sobre ella."></canvas>
+<div id="velo"></div>
+<header class="top"><div class="marca"><b>Museo de los cosmonautas</b><span id="salaN">Vestíbulo</span></div><span class="sp"></span><button id="bVoz" aria-label="Leer en voz alta">🔇</button><a class="bt" href="../../#sims=kazajistan">← Mapa</a></header>
+<span id="bSalas" hidden></span>
+<aside class="ficha" id="ficha"></aside>
+<section class="ctl" id="ctl" aria-label="Mandos"></section>
+<div id="palanca" hidden role="application" aria-label="Palanca para caminar"><i></i></div>
+<dialog id="dlg"><button id="dlgX" aria-label="Cerrar">✕</button><div id="dlgC"></div></dialog>
+<div id="carga"><div><b>Abriendo el museo</b><span>Encendiendo las luces del vestíbulo</span></div></div>
+<noscript>Este museo necesita JavaScript.</noscript>
+<script type="module" src="museo.js"></script>
+</body>
+</html>

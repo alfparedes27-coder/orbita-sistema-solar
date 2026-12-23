@@ -1825,3 +1825,6 @@ export function abrirRover(id, onClose) {
   return true;
 }
 export { buildMSL };   // modelo suelto del Perseverance, para los minijuegos de marte/grua y marte/ingenuity
+
+// los mismos modelos, sin el visor, para mostrarlos en el museo de la cosmonáutica
+export const constructores = { luna9: buildLuna9, luna16: buildLuna16, mars3: hf => buildSoviet(hf, 3) };

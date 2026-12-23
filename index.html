@@ -2076,6 +2076,8 @@ function animBinary(b){
 }
 // simulaciones que se abren desde la ficha: [cuerpos, carpeta, icono, categoría, título, descripción]. «@» = nombre del cuerpo
 const SIM_TILES = [
+  ['tierra', 'simulaciones/cosmonautas/', '<circle cx="12" cy="8" r="4"/><path d="M9 11 4 21M15 11l5 10M10.5 11.8 9 21M13.5 11.8 15 21"/>', 'Museo 3D · a pie', 'Museo de los cosmonautas', 'De Tsiolkovski a la Mir: diez salas con naves a tamaño real, Laika, Gagarin y los que no volvieron'],
+  ['tierra', 'simulaciones/cosmonautas/gagarin/', '<circle cx="12" cy="9" r="5.5"/><path d="M8 13.5 6.5 19h11L16 13.5M9 9a3 2.4 0 0 1 6 0"/>', 'Simulación · vuelo completo', 'Gagarin: 108 minutos', 'Despegue, la cabina de la Vostok, la vuelta al mundo y el salto en paracaídas'],
   ['luna', 'simulaciones/puerto-espacial-guayaquil/', '<path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/>', 'Simulación · física real', 'Viaje a la Luna desde Guayaquil', 'Falcon Heavy desde Puerto Santa Ana hasta la órbita lunar'],
   ['luna', 'simulaciones/luna/eagle/', '<path d="M8 4h8l2 4v4H6V8zM7 12l-4 8M17 12l4 8M2 20h3M19 20h3M12 12v5"/>', 'Minijuego · pilotas tú', 'Aluniza el Eagle', 'Los dos últimos minutos del Apolo 11: pasa las piedras, frena y pósate antes de quedarte sin combustible'],
   ['luna', 'simulaciones/luna/reentrada/', '<path d="M9 13 13 5l6 6-8 4z"/><path d="M7.5 12c0 3 1.5 4.5 4.5 4.5M5 9l-3-3M6.5 6.5 5 3M3.5 12.5 1 12"/>', 'Minijuego · pilotas tú', 'La reentrada del Apolo', 'Vuelve de la Luna a 11 km/s: gira la cápsula para no rebotar, no quemarte y caer junto al barco'],
@@ -2338,6 +2340,18 @@ const SIMS = {
       desc:'Quince trajes, de Gagarin a Artemis, pieza por pieza.' },
   ],
   kazajistan: [
+    { id:'cosmonautas', path:'simulaciones/cosmonautas/', title:'Museo de los cosmonautas',
+      kind:'Museo 3D · para recorrer a pie',
+      desc:'Diez salas, de Tsiolkovski a hoy: el cohete de Gagarin a tamaño real, Laika, Tereshkova, Leonov, el Lunojod, las Venera, la Mir y la Buran.' },
+    { id:'sputnik', path:'simulaciones/cosmonautas/sputnik/', title:'El lanzamiento del Sputnik 1',
+      kind:'Simulación · 4 de octubre de 1957',
+      desc:'La subida segundo a segundo, el satélite que se suelta y abre sus antenas, y su órbita hasta que cayó. Busca cuándo pasó sobre Guayaquil.' },
+    { id:'laika', path:'simulaciones/cosmonautas/laika/', title:'Laika y el Sputnik 2',
+      kind:'Simulación · 3 de noviembre de 1957',
+      desc:'El despegue al amanecer, su cabina por dentro, su pulso hora a hora y lo que se supo 45 años después.' },
+    { id:'gagarin', path:'simulaciones/cosmonautas/gagarin/', title:'Gagarin: 108 minutos',
+      kind:'Simulación · 12 de abril de 1961',
+      desc:'Despega en la Vostok 1, mira la Tierra desde su asiento, vuelve envuelto en fuego y salta en paracaídas junto al Volga.' },
     { id:'baikonur', path:'simulaciones/baikonur/', title:'Cosmódromo de Baikonur',
       kind:'Recorrido 3D · lugares reales',
       desc:'El Arranque de Gagarin, desde donde salieron el Sputnik y Yuri Gagarin; la plataforma 31 con la Soyuz colgada de sus brazos; el Buran, el N1 y la ciudad secreta de Leninsk. Se puede recorrer a pie.' },
@@ -2352,7 +2366,7 @@ const COUNTRY = {
   florida:{ name:'Florida', area:'Estados Unidos', view:'america', path:'fla', box:'fb', blurb:'En Cabo Cañaveral, a 28,5° de latitud norte, la Tierra gira a unos 1 470 km/h. Con el océano Atlántico al este, los cohetes pueden lanzarse hacia el este sin pasar sobre ciudades.' },
   texas:{ name:'Texas', area:'Estados Unidos', view:'america', path:'tex', box:'tb', blurb:'En la punta sur de Texas, junto a la frontera con México y al Golfo de México, está Starbase: la ciudad que SpaceX levantó alrededor de su fábrica y sus plataformas de Starship. Se volvió ciudad en mayo de 2025.' },
   california:{ name:'California', area:'Estados Unidos', view:'america', path:'cal', box:'cb', blurb:'En Pasadena, junto a un cauce seco llamado Arroyo Seco, está el JPL: el laboratorio de la NASA que arma y maneja las naves que exploran otros mundos. De aquí no despega nada; las naves viajan a los puertos espaciales.' },
-  kazajistan:{ name:'Kazajistán', area:'Asia Central', view:'asia', path:'kaz', box:'kb', blurb:'El cosmódromo de Baikonur está en la estepa de Kazajistán, junto al río Syr Daria. Rusia lo alquila hasta 2050. Desde aquí despegaron el Sputnik en 1957 y Yuri Gagarin en 1961, y hoy salen las Soyuz hacia la Estación Espacial.' },
+  kazajistan:{ name:'Kazajistán', area:'Asia Central', view:'asia', path:'kaz', box:'kb', blurb:'El cosmódromo de Baikonur está en la estepa de Kazajistán, junto al río Syr Daria. Rusia lo alquila hasta 2050. Desde aquí despegaron el Sputnik en 1957 y Yuri Gagarin en 1961, y hoy salen las Soyuz hacia la Estación Espacial. Aquí también está el Museo de los cosmonautas.' },
 };
 const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas','california'] }, asia:{ name:'Europa y Asia', regions:['kazajistan'] } };
 const simCount = () => Object.values(SIMS).reduce((n,a)=>n+a.length,0);

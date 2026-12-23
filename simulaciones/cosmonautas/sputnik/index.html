@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Sputnik 1: el lanzamiento del 4 de octubre de 1957 · Órbita</title>
+<meta name="description" content="Lanzamiento del Sputnik 1 segundo a segundo desde el Sitio 1 de Tyuratam (Baikonur): el cohete R‑7, la separación, las antenas que se abren, su órbita real hasta que cayó y el satélite por dentro.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../comun/vuelo.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Escena 3D del Sputnik 1. Arrastra para girar y pellizca para acercar."></canvas>
+<header class="top"><div class="marca"><b>Sputnik 1</b><span>4 de octubre de 1957</span></div><span class="sp"></span><button id="bSon" aria-label="Poner el sonido">🔇</button><a class="bt" href="../">← Museo</a></header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Partes de la página"></nav>
+<aside class="ficha" id="ficha" aria-live="off"></aside>
+<section class="ctl" id="ctl" aria-label="Mandos"></section>
+<div id="carga"><div><b>Preparando el Sitio 1</b><span>Tyuratam, 22:28 hora de Moscú</span></div></div>
+
+<section id="t-historia" hidden>
+<h2>La bola que cambió el mundo</h2>
+<p>El 4 de octubre de 1957 la Unión Soviética puso en órbita el primer objeto hecho por humanos. Era una esfera de metal de 58 cm con cuatro antenas y una radio que hacía «bip». Pesaba 83,6 kg.</p>
+<p><button data-va="lanzamiento">Ver el lanzamiento</button> <button data-va="orbita">Ver su órbita</button></p>
+<h3>¿La lanzó Roscosmos?</h3>
+<p>No. Roscosmos se creó en 1992, cuando la Unión Soviética ya no existía. El Sputnik lo hizo el OKB‑1, la oficina de diseño de Serguéi Koroliov, y lo lanzaron militares desde una base secreta junto a la estación de tren de Tyuratam, en la estepa de Kazajistán. Hoy se llama Baikonur, y Roscosmos la alquila.</p>
+<h3>Por qué era tan sencillo</h3>
+<p>El primer satélite soviético iba a ser un laboratorio de más de una tonelada, el «Objeto D», pero se atrasó. Koroliov temía que Estados Unidos se adelantara y propuso lanzar antes algo mínimo. Al Sputnik 1 lo llamaron PS‑1, «satélite sencillo», y se construyó en unos meses. El Objeto D voló en mayo de 1958 como Sputnik 3.</p>
+<h3>El cohete era un misil</h3>
+<p>El R‑7 se hizo para llevar una bomba nuclear a otro continente. Había volado bien por primera vez en agosto de 1957, apenas dos meses antes. Para el Sputnik le quitaron la ojiva, parte de la radio y varios equipos, y así ganó velocidad. De ese cohete descienden todos los Soyuz que se siguen lanzando.</p>
+<h3>Estuvo cerca de fallar</h3>
+<p>Uno de los motores laterales tardó en encender. El cohete se ladeó cerca de un grado a los pocos segundos y se enderezó entre los 18 y los 20. Además falló el sistema que reparte el combustible, y el motor central se apagó un segundo antes de lo previsto. Aun así llegó a la órbita, un poco más baja de lo planeado.</p>
+<h3>Qué escuchó la gente</h3>
+<p>Transmitía en 20,005 y 40,002 MHz, para que lo oyera cualquier radioaficionado. El largo de los «bip» cambiaba si la presión o la temperatura de adentro se salían de lo normal: así sabrían si un meteorito lo había perforado. Las pilas duraron unas tres semanas.</p>
+<h3>Qué vio la gente</h3>
+<p>Casi nadie vio el Sputnik a simple vista: era muy pequeño. El punto brillante que cruzaba el cielo era la etapa central del cohete, de 26 m, que también quedó en órbita. Cayó el 2 de diciembre de 1957. El satélite cayó el 4 de enero de 1958, tras 1 440 vueltas.</p>
+<h3>Qué es real aquí y qué no</h3>
+<ul><li><b>Real:</b> el lugar, la hora, la posición del Sol y la Luna, las medidas del cohete y del satélite, los tiempos y las cifras publicadas.</li><li><b>Calculado:</b> la subida segundo a segundo. Sale de una simulación con el empuje y los pesos del R‑7, ajustada para llegar a los 228,6 km y 7 780 m/s medidos. La órbita se calcula desde ahí.</li><li><b>Aproximado:</b> la plataforma y el foso, hechos a partir de fotos y descripciones; los colores del cohete; el tono del «bip», que dependía de cada receptor.</li></ul>
+<p class="n">Fuentes: Anatoly Zak (russianspaceweb.com: misión, diseño y desarrollo del Sputnik), The Space Review (Asif Siddiqi y otros), NASA NSSDCA 1957‑001B. Imagen satelital: Esri. Tierra: NASA Blue Marble y Black Marble.</p>
+</section>
+
+<script type="module">
+import { V, D2R, TAU, suave } from '../comun/base.js';
+import { esfera1 } from '../comun/naves.js';
+import { monta, modoVuelo, modoOrbita, modoNave, modoTexto, fondoNave, fecha } from '../comun/vuelo.js';
+const U = (...a) => Date.UTC(...a), T0 = U(1957, 9, 4, 19, 28, 34);
+monta({ id:'sputnik', alto:29.17, sol:[-48, 330], luna:[24, 226], ini:-60, fin:345, enc:-9, corteA:295.4, sep:116.4, corte:295.4, cofia:314.5, suelta:314.5, vFin:7780, pFin:.35, expo:1.25, bipVuelo:326,
+  notaVuelo:'La subida se calculó con el empuje y los pesos del R‑7 y llega a la altura y la velocidad que se midieron ese día. Las órdenes previas iban más espaciadas.',
+  camaras:[['auto', 'Director'], ['placa', 'Plataforma'], ['base', 'Al pie'], ['torre', 'Desde arriba'], ['foso', 'Foso'], ['estepa', 'Estepa'], ['abordo', 'A bordo'], ['detras', 'Detrás'], ['punta', 'Satélite'], ['seguir', 'Libre']],
+  tomas:[[-99, 'placa'], [-31, 'torre'], [-13, 'base'], [3.2, 'foso'], [9, 'placa'], [26, 'estepa'], [62, 'abordo'], [92, 'estepa'], [110, 'detras'], [125, 'seguir'], [150, 'abordo'], [200, 'seguir'], [290, 'punta']],
+  hitos:[[-60, 'Quince minutos antes', 'Todos a cubierto', 'Las torres de servicio ya están acostadas. El cohete cuelga de cuatro brazos sobre el foso, blanco de escarcha por el oxígeno líquido a −183 °C.'],
+    [-54, 'Ключ на старт', '«Llave a lanzamiento»', 'En el búnker, un oficial gira una llave de verdad. Desde aquí manda la secuencia automática.', 'Ключ на старт'], [-46, 'Протяжка один', '«Avance uno»', 'Arranca la cinta de papel que registra las medidas del cohete.', 'Протяжка один'], [-38, 'Продувка', '«Purga»', 'El nitrógeno limpia las tuberías de los motores.', 'Продувка'], [-30, 'Ключ на дренаж', '«Llave a drenaje»', 'Se cierran las válvulas que dejaban escapar el oxígeno. La niebla blanca desaparece.', 'Ключ на дренаж'], [-20, 'Пуск', '«Lanzamiento»', 'Se aprieta el botón. No hay cuenta regresiva: los soviéticos no contaban «tres, dos, uno».', 'Пуск'], [-9, 'Зажигание', '«Encendido»', 'Unas bengalas de madera, metidas en las toberas, prenden el queroseno.', 'Зажигание'], [-5.5, 'Предварительная… промежуточная…', '«Preliminar… intermedia…»', 'El empuje sube por pasos. En un costado, el bloque G va atrasado.', 'Предварительная. Промежуточная'], [-1.6, 'Главная', '«Principal»', 'Los veinte motores principales a plena fuerza.', 'Главная'], [0, 'Подъём!', '«¡Despegue!» · 22:28:34 en Moscú', 'Sube con 267 toneladas. Al levantarse deja de apoyarse en los brazos, que caen hacia afuera como un tulipán.', 'Подъём'],
+    [7, 'Se ladea un grado', 'Por el motor que prendió tarde', 'El cohete se corrige solo y entre los 18 y los 20 segundos vuelve a su camino.'], [16, 'Falla el reparto de combustible', 'Sistema SOB', 'Desde aquí el motor central gasta más queroseno de la cuenta. Por eso se apagará un segundo antes.'], [40, 'Rumbo al noreste', 'Hacia Siberia', 'Se inclina poco a poco: para quedar en órbita importa más ir rápido de lado que subir.'], [116.4, 'Se sueltan los cuatro laterales', 'La cruz de Koroliov', 'Se abren a la vez y caen girando. Vistos desde el suelo forman una cruz. Sigue solo el cuerpo central.', '', 1], [150, 'Por encima del aire', '', 'El cielo es negro. El motor central seguirá empujando casi tres minutos más.'], [295.4, 'Motor apagado', '228 km de altura · 28 000 km/h', 'Un segundo antes de lo previsto. Alcanza: ya está en órbita.', '', 1], [314.5, 'Sputnik 1 se separa', 'Sale primero el cono y luego la esfera', 'Un resorte la empuja y las cuatro antenas se abren a 35 grados. En la realidad estaba oscuro: aquí hay luz para que se vea.', '', 1], [325.5, '«Bip… bip… bip…»', 'La primera señal desde el espacio', 'Los técnicos la oyeron unos dos minutos, hasta que el satélite pasó el horizonte. Esperaron una vuelta entera, hora y media, antes de avisar a Moscú.']],
+  cuadroVuelo(D, st){ const a = st.t > 5.5 && st.t < 20 ? Math.sin(suave(5.5, 7.5, st.t)*Math.PI/2)*(1 - suave(13, 20, st.t))*1*D2R : 0; D.R.g.rotation.z = a; D.R.g.position.y = 0; const v = D.R.carga.userData.aspas; if (v) v.rotation.y = st.t*9; },
+  orb:{ t0:T0, i:65.1, hp:221, ha:943, ins:295.4, dr:1115, fin:U(1958, 0, 4, 12), vueltas:1440, radio:U(1957, 9, 26), bip:true, vel:60, texto:'Daba una vuelta cada 96 minutos, entre 228 y 947 km de altura. Mientras él gira, la Tierra gira debajo, y por eso cada vuelta pasa por otro lugar.', nota:'Órbita calculada desde el despegue, con el achatamiento de la Tierra. En las primeras vueltas el lugar es bueno a unos cientos de kilómetros; semanas después, solo la altura y la forma. La hora exacta de la caída no se conoce.',
+    hitos:[[T0 + 295.4e3, 'Entra en órbita', 'Sobre Siberia, 295 segundos después del despegue.'], [T0 + 96*60e3, 'Primera vuelta completa', 'Cuando la señal reapareció por el oeste, el equipo de Koroliov supo que lo había logrado.'], [U(1957, 9, 26), 'Se calla la radio', '26 de octubre: se acabaron las pilas de plata y zinc.'], [U(1957, 11, 2), 'Cae el cohete', '2 de diciembre: la etapa central se quema tras 882 vueltas. Era más liviana para su tamaño y el aire la frenó antes.'], [U(1958, 0, 3), 'Últimas horas', 'Cada vez más bajo: el poco aire que hay a 200 km lo fue frenando durante 92 días.']] },
+  modelos:[{ n:'Sputnik 1', titulo:'La esfera por dentro', texto:'Dos medias esferas de aluminio de 2 mm, pulidas como espejo para rechazar el calor del Sol, cerradas con 36 pernos y llenas de nitrógeno. Desliza «Abrir» y toca cualquier pieza.', nota:'Medidas reales: 58 cm, 83,6 kg, antenas de 2,4 y 2,9 m. La forma de los equipos internos es aproximada.', crea:async () => { const g = esfera1(); g.rotation.z = .25; return g; }, radio:1.15, centro:[0, -.35, 0], crece:.35, despiece:(g, k) => { g.userData.despiece(k); g.userData.antenas(35); }, anima:(g, dt) => { g.userData.aspas.rotation.y += dt*8; } }],
+  fondoTexto:fondoNave(async () => { const g = esfera1(); g.rotation.z = .3; return g; }, 1.25, [0, -.4, 0]),
+  modos:[['lanzamiento', 'Lanzamiento', modoVuelo], ['orbita', 'Órbita', modoOrbita], ['nave', 'Por dentro', modoNave], ['historia', 'La historia', modoTexto('t-historia')]] });
+</script>
+</body>
+</html>

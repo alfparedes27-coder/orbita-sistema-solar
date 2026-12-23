@@ -72,14 +72,19 @@
       "orden": 14
     },
     {
+      "id": "cosmonautas",
+      "nombre": "Cosmonautas · URSS y Rusia",
+      "orden": 15
+    },
+    {
       "id": "mas-alla",
       "nombre": "Más allá del sistema solar",
-      "orden": 15
+      "orden": 16
     },
     {
       "id": "y-si",
       "nombre": "¿Y si…? (hipotéticas)",
-      "orden": 16
+      "orden": 17
     },
     {
       "id": "inicio",
@@ -132,7 +137,8 @@
     "voyager": "mas-alla",
     "disco-de-oro": "mas-alla",
     "viaje": "mas-alla",
-    "nebulosas": "mas-alla"
+    "nebulosas": "mas-alla",
+    "simulaciones/cosmonautas": "cosmonautas"
   },
   "paginas": {
     "simulaciones": {
@@ -290,24 +296,221 @@
         ]
       ]
     },
-    "simulaciones/starbase/captura": {"palabras": ["super heavy", "starship", "palillos", "chopsticks", "mechazilla", "torre", "captura", "atrapar", "booster", "propulsor", "b12", "spacex", "starbase", "texas", "minijuego", "juego", "simulador", "pilotar"], "anclas": [["Atrapa el Super Heavy: pilotas tú", "volar", "palillos torre captura"], ["Ver cómo la torre atrapa el cohete", "demo", "demostracion mechazilla"]]},
-    "simulaciones/marte/grua": {"palabras": ["perseverance", "rover", "skycrane", "grua", "paracaidas", "aterrizaje", "amartizaje", "siete minutos de terror", "jezero", "marte", "minijuego", "juego", "simulador", "pilotar"], "anclas": [["Baja el Perseverance: de los cohetes al suelo", "corto", "skycrane grua"], ["Siete minutos de terror: la bajada completa", "volar", "paracaidas escudo"], ["Ver bajar al Perseverance", "demo", "demostracion"]]},
-    "simulaciones/marte/ingenuity": {"palabras": ["ingenuity", "helicoptero", "dron", "vuelo", "rotor", "jezero", "marte", "minijuego", "juego", "simulador", "pilotar"], "anclas": [["El primer vuelo en otro planeta", "primero", "ingenuity 2021"], ["El vuelo récord del Ingenuity: 704 metros", "record", "vuelo 25"], ["Programa un vuelo y envíalo a Marte", "programa", "ruta mapa waypoints"]]},
-    "simulaciones/luna/reentrada": {"palabras": ["reentrada", "apolo 11", "apollo 11", "columbia", "capsula", "amerizaje", "escudo termico", "plasma", "hornet", "corredor", "rebotar", "paracaidas", "minijuego", "juego", "simulador", "pilotar"], "anclas": [["Pilota la reentrada del Apolo 11", "volar", "capsula plasma"], ["¿Y si el ángulo de entrada falla?", "angulo", "corredor rebote"], ["Ver la reentrada del Apolo 11", "demo", "demostracion"]]},
-    "simulaciones/luna/eagle": {
-      "palabras": ["eagle", "aguila", "apolo 11", "apollo 11", "alunizaje", "alunizar", "aterrizar en la luna", "modulo lunar", "armstrong", "aldrin", "1969", "tranquilidad", "combustible", "p66", "west", "minijuego", "juego", "simulador", "pilotar"],
+    "simulaciones/starbase/captura": {
+      "palabras": [
+        "super heavy",
+        "starship",
+        "palillos",
+        "chopsticks",
+        "mechazilla",
+        "torre",
+        "captura",
+        "atrapar",
+        "booster",
+        "propulsor",
+        "b12",
+        "spacex",
+        "starbase",
+        "texas",
+        "minijuego",
+        "juego",
+        "simulador",
+        "pilotar"
+      ],
       "anclas": [
-        ["Aluniza el Eagle: toma el mando", "volar", "apolo 11 armstrong 1969 pilotar"],
-        ["Cómo lo hizo Armstrong", "demo", "apolo 11 demostracion piloto automatico"],
-        ["¿Y si Armstrong no tocaba nada?", "compu", "computador crater west piedras"]
+        [
+          "Atrapa el Super Heavy: pilotas tú",
+          "volar",
+          "palillos torre captura"
+        ],
+        [
+          "Ver cómo la torre atrapa el cohete",
+          "demo",
+          "demostracion mechazilla"
+        ]
+      ]
+    },
+    "simulaciones/marte/grua": {
+      "palabras": [
+        "perseverance",
+        "rover",
+        "skycrane",
+        "grua",
+        "paracaidas",
+        "aterrizaje",
+        "amartizaje",
+        "siete minutos de terror",
+        "jezero",
+        "marte",
+        "minijuego",
+        "juego",
+        "simulador",
+        "pilotar"
+      ],
+      "anclas": [
+        [
+          "Baja el Perseverance: de los cohetes al suelo",
+          "corto",
+          "skycrane grua"
+        ],
+        [
+          "Siete minutos de terror: la bajada completa",
+          "volar",
+          "paracaidas escudo"
+        ],
+        [
+          "Ver bajar al Perseverance",
+          "demo",
+          "demostracion"
+        ]
+      ]
+    },
+    "simulaciones/marte/ingenuity": {
+      "palabras": [
+        "ingenuity",
+        "helicoptero",
+        "dron",
+        "vuelo",
+        "rotor",
+        "jezero",
+        "marte",
+        "minijuego",
+        "juego",
+        "simulador",
+        "pilotar"
+      ],
+      "anclas": [
+        [
+          "El primer vuelo en otro planeta",
+          "primero",
+          "ingenuity 2021"
+        ],
+        [
+          "El vuelo récord del Ingenuity: 704 metros",
+          "record",
+          "vuelo 25"
+        ],
+        [
+          "Programa un vuelo y envíalo a Marte",
+          "programa",
+          "ruta mapa waypoints"
+        ]
+      ]
+    },
+    "simulaciones/luna/reentrada": {
+      "palabras": [
+        "reentrada",
+        "apolo 11",
+        "apollo 11",
+        "columbia",
+        "capsula",
+        "amerizaje",
+        "escudo termico",
+        "plasma",
+        "hornet",
+        "corredor",
+        "rebotar",
+        "paracaidas",
+        "minijuego",
+        "juego",
+        "simulador",
+        "pilotar"
+      ],
+      "anclas": [
+        [
+          "Pilota la reentrada del Apolo 11",
+          "volar",
+          "capsula plasma"
+        ],
+        [
+          "¿Y si el ángulo de entrada falla?",
+          "angulo",
+          "corredor rebote"
+        ],
+        [
+          "Ver la reentrada del Apolo 11",
+          "demo",
+          "demostracion"
+        ]
+      ]
+    },
+    "simulaciones/luna/eagle": {
+      "palabras": [
+        "eagle",
+        "aguila",
+        "apolo 11",
+        "apollo 11",
+        "alunizaje",
+        "alunizar",
+        "aterrizar en la luna",
+        "modulo lunar",
+        "armstrong",
+        "aldrin",
+        "1969",
+        "tranquilidad",
+        "combustible",
+        "p66",
+        "west",
+        "minijuego",
+        "juego",
+        "simulador",
+        "pilotar"
+      ],
+      "anclas": [
+        [
+          "Aluniza el Eagle: toma el mando",
+          "volar",
+          "apolo 11 armstrong 1969 pilotar"
+        ],
+        [
+          "Cómo lo hizo Armstrong",
+          "demo",
+          "apolo 11 demostracion piloto automatico"
+        ],
+        [
+          "¿Y si Armstrong no tocaba nada?",
+          "compu",
+          "computador crater west piedras"
+        ]
       ]
     },
     "simulaciones/cabo-canaveral/transbordador": {
-      "palabras": ["transbordador", "space shuttle", "shuttle", "discovery", "sts-133", "aterrizaje", "aterrizar", "planeador", "sin motor", "pista", "kennedy", "florida", "avion", "paracaidas", "minijuego", "juego", "simulador", "pilotar"],
+      "palabras": [
+        "transbordador",
+        "space shuttle",
+        "shuttle",
+        "discovery",
+        "sts-133",
+        "aterrizaje",
+        "aterrizar",
+        "planeador",
+        "sin motor",
+        "pista",
+        "kennedy",
+        "florida",
+        "avion",
+        "paracaidas",
+        "minijuego",
+        "juego",
+        "simulador",
+        "pilotar"
+      ],
       "anclas": [
-        ["Aterriza el transbordador: la recta final", "final", "discovery shuttle pista planeador"],
-        ["Aterriza el transbordador con el gran giro", "completo", "discovery shuttle hac giro"],
-        ["Ver aterrizar al Discovery", "demo", "sts-133 demostracion piloto automatico"]
+        [
+          "Aterriza el transbordador: la recta final",
+          "final",
+          "discovery shuttle pista planeador"
+        ],
+        [
+          "Aterriza el transbordador con el gran giro",
+          "completo",
+          "discovery shuttle hac giro"
+        ],
+        [
+          "Ver aterrizar al Discovery",
+          "demo",
+          "sts-133 demostracion piloto automatico"
+        ]
       ]
     },
     "simulaciones/estaciones/mochilas": {
@@ -2021,62 +2224,189 @@
           "explosion 1840 globos"
         ]
       ]
+    },
+    "simulaciones/cosmonautas": {
+      "palabras": [
+        "museo",
+        "cosmonauta",
+        "cosmonautas",
+        "soviético",
+        "unión soviética",
+        "urss",
+        "rusia",
+        "ruso",
+        "roscosmos",
+        "koroliov",
+        "korolev",
+        "tsiolkovski",
+        "glushko",
+        "caminar",
+        "historia",
+        "carrera espacial",
+        "guerra fría",
+        "recorrido a pie"
+      ],
+      "anclas": [
+        [
+          "Línea del tiempo: primeros en todo",
+          "primeros",
+          "récords urss primero"
+        ],
+        [
+          "El cohete de Gagarin a tamaño real",
+          "cohete",
+          "r7 semiorka vostok"
+        ],
+        [
+          "Serguéi Koroliov, el diseñador jefe",
+          "koroliov",
+          "korolev biografía"
+        ],
+        [
+          "Belka y Strelka",
+          "belka",
+          "perras perros espacio órbita volvieron"
+        ],
+        [
+          "Valentina Tereshkova, la primera mujer",
+          "tereshkova",
+          "mujer vostok 6 gaviota"
+        ],
+        [
+          "Leonov sale al espacio",
+          "leonov",
+          "voskhod vosjod caminata espacial eva primera"
+        ],
+        [
+          "El N1, el cohete lunar que falló",
+          "n1",
+          "luna soviético"
+        ],
+        [
+          "Buran, el transbordador soviético",
+          "buran",
+          "transbordador ruso energia"
+        ],
+        [
+          "Tamayo, primer latinoamericano en el espacio",
+          "tamayo",
+          "cuba cubano intercosmos"
+        ],
+        [
+          "Krikaliov, el último soviético",
+          "krikaliov",
+          "krikalev mir"
+        ],
+        [
+          "437 días en el espacio: Poliakov",
+          "polyakov",
+          "récord más tiempo mir"
+        ],
+        [
+          "Memoria: los que no volvieron",
+          "memoria",
+          "komarov soyuz 11 nedelin accidente murieron tragedia"
+        ]
+      ]
+    },
+    "simulaciones/cosmonautas/sputnik": {
+      "palabras": [
+        "sputnik",
+        "esputnik",
+        "satélite",
+        "primer satélite",
+        "1957",
+        "r-7",
+        "r7",
+        "baikonur",
+        "lanzamiento",
+        "cohete",
+        "bip",
+        "antenas",
+        "órbita",
+        "roscosmos",
+        "koroliov"
+      ],
+      "anclas": [
+        [
+          "Órbita del Sputnik 1 y sus pasos sobre Guayaquil",
+          "orbita",
+          "guayaquil ecuador paso"
+        ],
+        [
+          "El Sputnik 1 por dentro",
+          "nave",
+          "despiece baterías radio"
+        ]
+      ]
+    },
+    "simulaciones/cosmonautas/laika": {
+      "palabras": [
+        "laika",
+        "perra",
+        "perro",
+        "perrita",
+        "sputnik 2",
+        "1957",
+        "animal",
+        "cabina",
+        "pulso",
+        "órbita",
+        "albina",
+        "mushka"
+      ],
+      "anclas": [
+        [
+          "Laika hora a hora: pulso y temperatura",
+          "cabina",
+          "murió calor"
+        ],
+        [
+          "La historia de Laika",
+          "historia",
+          "qué le pasó murió"
+        ]
+      ]
+    },
+    "simulaciones/cosmonautas/gagarin": {
+      "palabras": [
+        "gagarin",
+        "yuri gagarin",
+        "vostok",
+        "vostok 1",
+        "primer hombre",
+        "primer ser humano en el espacio",
+        "1961",
+        "cosmonauta",
+        "poyejali",
+        "cabina",
+        "globus",
+        "vzor",
+        "paracaídas",
+        "108 minutos",
+        "reentrada"
+      ],
+      "anclas": [
+        [
+          "Dentro de la cabina de la Vostok 1",
+          "cabina",
+          "globus vzor 125 código"
+        ],
+        [
+          "El regreso de Gagarin",
+          "regreso",
+          "paracaídas eyección volga reentrada"
+        ],
+        [
+          "La Vostok por fuera",
+          "nave",
+          "esfera módulo"
+        ]
+      ]
     }
   },
   "_nota_anclas": "'anclas' son enlaces directos dentro de una página: [título, ancla, palabras]. Si el ancla empieza por '?' se usa tal cual. 'parecidos' alimenta el buscador cuando piden algo que el sitio todavía no tiene: 'claves' (cómo lo escribiría alguien), 'dato' (una frase con un hecho comprobado) e 'ids' (páginas, 'obj:<cuerpo del mapa>', 'vista:<eclipses|momentos>') en orden de cercanía.",
   "parecidos": [
-    {
-      "claves": [
-        "sputnik",
-        "esputnik"
-      ],
-      "dato": "El primer satélite artificial de la historia: despegó de Baikonur el 4 de octubre de 1957.",
-      "ids": [
-        "simulaciones/baikonur",
-        "obj:iss",
-        "obj:goes19",
-        "simulaciones/estaciones"
-      ]
-    },
-    {
-      "claves": [
-        "laika",
-        "belka",
-        "strelka"
-      ],
-      "dato": "Laika viajó en el Sputnik 2, lanzado desde Baikonur el 3 de noviembre de 1957.",
-      "ids": [
-        "simulaciones/baikonur",
-        "simulaciones/estaciones/mir",
-        "obj:iss"
-      ]
-    },
-    {
-      "claves": [
-        "gagarin",
-        "vostok",
-        "tereshkova"
-      ],
-      "dato": "Yuri Gagarin fue la primera persona en el espacio, el 12 de abril de 1961.",
-      "ids": [
-        "simulaciones/jpl/trajes",
-        "simulaciones/baikonur",
-        "simulaciones/baikonur/soyuz"
-      ]
-    },
-    {
-      "claves": [
-        "leonov",
-        "voskhod",
-        "caminata espacial"
-      ],
-      "dato": "Alexéi Leonov hizo la primera caminata espacial, el 18 de marzo de 1965.",
-      "ids": [
-        "simulaciones/jpl/trajes",
-        "simulaciones/estaciones/iss",
-        "simulaciones/estaciones/mir"
-      ]
-    },
     {
       "claves": [
         "bennu",

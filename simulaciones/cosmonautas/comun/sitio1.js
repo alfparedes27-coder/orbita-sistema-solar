@@ -1,0 +1,73 @@
+// El Sitio 1 de Tyuratam (Baikonur) como en 1957–1961: la plataforma colgada sobre el foso, los brazos «tulipán» y la torre de servicio.
+// Coordenadas reales (45,9203° N, 63,3422° E). Foso de unos 45 m de hondo. Forma general según fotos y descripciones; medidas menores y orientación, aproximadas.
+// Ejes: +X este (hacia donde se abre el foso), −Z norte, +Y arriba; y = 0 es el piso de la plataforma. El cohete cuelga con las toberas a y = −6,5.
+import { THREE, V, lim, suave, mezcla, azar, lienzo, mat, malla, torno, cil, caja, barraG, barra, celosiaG, destello, std, D2R, TAU, RE, mergeGeometries } from './base.js';
+import { fundir } from '../../comun/fundir.js';
+export const LAT0 = 45.9203, LON0 = 63.3422, Y_COHETE = -6.5;
+const HON = (x, z) => { const u = x < 70 ? mezcla(24, 44, suave(-6, 70, x)) : mezcla(44, 0, suave(70, 205, x)), l = (54 - Math.abs(z))*.95, w = (x + 9.5)*5; return Math.max(0, Math.min(u, l, w)); };   // hondura del foso
+
+/* ---------- suelo: estepa con el mapa satelital de hoy lejos de la plataforma; se curva con la Tierra ---------- */
+export function suelo(luz, { lat = LAT0, lon = LON0, foso = true } = {}){
+  const g = new THREE.Group(), anillos = [0, 14, 28, 42, 56, 70, 85, 100, 120, 140, 165, 190, 215, 250, 300, 380, 500, 700, 1000, 1500, 2300, 3600, 5600, 9000, 14e3, 22e3, 35e3, 55e3, 85e3, 13e4, 2e5, 3e5, 45e4, 65e4], S = 120, P = [], I = [];
+  for (const r of anillos) for (let k = 0; k <= S; k++){ const a = k*TAU/S; P.push(Math.cos(a)*r, -r*r/2/RE - .06, Math.sin(a)*r); } for (let i = 0; i < anillos.length - 1; i++) for (let k = 0; k < S; k++){ const a = i*(S + 1) + k, b = a + S + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setIndex(I);
+  const T = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = c.height = 1536; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }), Z = [16, 13, 10, 7], uK = [], uO = [], uL = [0, 0, 0, 0];
+  const mx = (lon + 180)/360, my = (1 - Math.log(Math.tan(lat*D2R) + 1/Math.cos(lat*D2R))/Math.PI)/2, mpm = 40075016.7*Math.cos(lat*D2R);   // metros por vuelta de mercator en esta latitud
+  Z.forEach((z, i) => { const n = 2**z, X = Math.round(mx*n) - 3, Yy = Math.round(my*n) - 3; uK.push(n/6/mpm); uO.push(new THREE.Vector2((mx*n - X)/6, (my*n - Yy)/6)); let ok = 0; for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++){ const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { T[i].image.getContext('2d').drawImage(im, a*256, b*256); if (++ok >= 30){ T[i].needsUpdate = true; uni.uL.value[i] = 1; } }; im.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${Yy + b}/${X + a}`; } });
+  const uni = { ...luz, uK:{ value:uK }, uO:{ value:uO }, uL:{ value:uL }, t0:{ value:T[0] }, t1:{ value:T[1] }, t2:{ value:T[2] }, t3:{ value:T[3] }, uGlob:{ value:null }, uFin:{ value:1 }, uAlt:luz.uAlt || { value:10 }, uFoco:luz.uFoco || { value:0 }, uPit:{ value:foso ? 1 : 0 } };
+  const m = new THREE.ShaderMaterial({ transparent:true, uniforms:uni, vertexShader:`varying vec2 vP; varying vec3 vW;
+#include <common>
+#include <logdepthbuf_pars_vertex>
+void main(){ vP = position.xz; vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz - cameraPosition; gl_Position = projectionMatrix*viewMatrix*w;
+#include <logdepthbuf_vertex>
+}`, fragmentShader:`varying vec2 vP; varying vec3 vW; uniform float uK[4]; uniform vec2 uO[4]; uniform float uL[4]; uniform sampler2D t0, t1, t2, t3; uniform vec3 uSol, uSolC, uCielo, uHor, uFuego; uniform float uNiebla, uFin, uFk, uFoco, uAlt, uPit;
+#include <common>
+#include <logdepthbuf_pars_fragment>
+float h(vec2 p){ p = fract(p*vec2(.1031, .11369)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y)*p.x); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); } float fb(vec2 p){ return n(p)*.5 + n(p*2.1 + 3.)*.27 + n(p*4.3 + 7.)*.15 + n(p*9.1)*.08; }
+vec4 q(sampler2D t, int i){ vec2 u = uO[i] + vP*uK[i]; float b = min(min(u.x, 1. - u.x), min(u.y, 1. - u.y)); return vec4(texture2D(t, vec2(u.x, 1. - u.y)).rgb, uL[i]*smoothstep(0., .08, b)); }
+void main(){
+#include <logdepthbuf_fragment>
+ float r = length(vP), d = length(vW); vec2 p = vP; float hon = min(min(p.x < 70. ? mix(24., 44., smoothstep(-6., 70., p.x)) : mix(44., 0., smoothstep(70., 205., p.x)), (54. - abs(p.y))*.95), (p.x + 9.5)*5.); if (uPit > .5 && hon > .35) discard;
+ float f = fb(p*.012), g = fb(p*.18), k = n(p*1.7); vec3 c = mix(vec3(.40, .335, .235), vec3(.50, .43, .31), f); c = mix(c, vec3(.30, .29, .19), smoothstep(.48, .7, g)*.55); c *= .82 + .36*k*smoothstep(400., 20., d) + .18*(1. - smoothstep(400., 20., d)); c = mix(c, vec3(.56, .50, .40), smoothstep(.6, .75, fb(p*.0013 + 4.))*.6);
+ float cam = smoothstep(3.4, 2.6, abs(p.y + 3.) )*step(p.x, -14.); cam = max(cam, smoothstep(4., 3., abs(p.x + 62. + 6.*sin(p.y*.01)))*step(abs(p.y), 900.)); c = mix(c, vec3(.47, .44, .39), cam*.85*uPit); if (uPit < .5){ vec2 z = vec2(p.x*.94 + p.y*.34, p.y*.94 - p.x*.34), w = floor(z/vec2(620., 380.)); float pa = h(w + 3.); vec3 cu = pa < .4 ? vec3(.26, .20, .14) : pa < .7 ? vec3(.30, .33, .17) : vec3(.40, .37, .23); cu *= .85 + .3*g; c = mix(cu, c*.8, .22); float su = .5 + .5*sin(z.x*9. + g*4.), cc = smoothstep(120., 8., d); c = mix(c, vec3(.215, .155, .11)*(mix(1., .62 + .7*su, cc*.75) + .22*(k - .5)), smoothstep(150., 135., length(p))); }
+ vec4 s = q(t3, 3); c = mix(c, s.rgb, s.a*smoothstep(9e3, 3e4, r)); s = q(t2, 2); c = mix(c, s.rgb, s.a*smoothstep(1600., 4000., r)); s = q(t1, 1); c = mix(c, s.rgb, s.a*smoothstep(600., 1100., r)); s = q(t0, 0); c = mix(c, s.rgb, s.a*smoothstep(330., 620., r));
+ c = pow(c, vec3(1.25)); float nl = max(uSol.y, 0.); vec3 L = uSolC*nl + uCielo; L += uFuego*uFk*(900./(900. + r*r*.35)) + vec3(1., .92, .76)*uFoco*(1./(1. + pow(length(p + vec2(26., 0.))/38., 3.))); c *= L; float Hc = max(uAlt, 10.), nb = 1. - exp(-d*uNiebla*8500.*(1. - exp(-Hc/8500.))/Hc); c = mix(c, uHor, nb); float a = (1. - smoothstep(4e5, 6.2e5, r))*uFin; if (a < .01) discard; gl_FragColor = vec4(c, a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` });
+  const s = new THREE.Mesh(geo, m); s.frustumCulled = false; s.renderOrder = -5; g.add(s);
+  // sombras cerca de la plataforma
+  const so = new THREE.Mesh(new THREE.CircleGeometry(150, 64).rotateX(-Math.PI/2), new THREE.ShadowMaterial({ opacity:.42 })); { const a = so.geometry.attributes.position; for (let i = 0; i < a.count; i++) if (HON(a.getX(i), a.getZ(i)) > .3) a.setY(i, -60); } so.position.y = -.025; so.receiveShadow = true; const om = new THREE.PlaneGeometry(260, 200, 65, 50).rotateX(-Math.PI/2); om.translate(-60, 0, 0); { const a = om.attributes.position, idx = om.index.array, J = []; for (let i = 0; i < idx.length; i += 3){ const c = [0, 1, 2].every(k => HON(a.getX(idx[i + k]), a.getZ(idx[i + k])) <= .2); if (c) J.push(idx[i], idx[i + 1], idx[i + 2]); } om.setIndex(J); } so.geometry = om; g.add(so);
+  // foso
+  if (foso){ const nx = 90, nz = 56, X0 = -10.2, X1 = 208, G = new THREE.PlaneGeometry(1, 1, nx, nz), a = G.attributes.position, col = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++){ const k = j*(nx + 1) + i, t = i/nx, x = X0 + (X1 - X0)*(t < .35 ? t*t/.35*.62 + t*.0 : mezcla(.217, 1, (t - .35)/.65)), z = (j/nz*2 - 1)*57; const hh = HON(x, z); a.setXYZ(k, x, -hh - .02, z); const chapa = suave(34, 22, Math.abs(z))*suave(75, 40, x), r = .8 + .4*azar(k*31 + 7)(); col.push(...(chapa > .5 ? [.20*r, .185*r, .17*r] : [.34*r, .28*r, .20*r])); }
+    const idx = []; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++){ const k = j*(nx + 1) + i; idx.push(k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2); } G.setIndex(idx); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.computeVertexNormals(); const f = malla(G, std(0xffffff, { vertexColors:true, roughness:1, metalness:0, side:THREE.DoubleSide }), g); f.receiveShadow = true; f.castShadow = false; g.userData.foso = f; }
+  g.userData.uni = uni; return g;
+}
+
+/* ---------- plataforma ---------- */
+export function plataforma(alto){
+  const m = mat(), g = new THREE.Group(), fijo = new THREE.Group(), M4 = []; g.add(fijo); const ho = m.hormigon, W = -Y_COHETE;
+  { const s = new THREE.Shape(); s.moveTo(-30, -22); s.lineTo(9.5, -22); s.lineTo(9.5, 22); s.lineTo(-30, 22); const h = new THREE.Path(); h.absarc(0, 0, 7.1, 0, TAU, true); s.holes.push(h); const e = new THREE.ExtrudeGeometry(s, { depth:3, bevelEnabled:false, curveSegments:48 }); e.rotateX(Math.PI/2); { const a = e.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i)*.12, a.getY(i)*.12); } malla(e, ho, fijo); }
+  for (const z of [-19, -10, 10, 19]){ malla(caja(3, 42, 2.4), ho, fijo, 7.6, -23, z); malla(caja(12, 3, 2.2), ho, fijo, 2.5, -4.4, z); } malla(caja(3, 44, 44), ho, fijo, -11.2, -24, 0);
+  // anillo giratorio y mesa
+  malla(new THREE.TorusGeometry(7.6, .45, 10, 64), m.pintura, fijo, 0, .35, 0).rotation.x = Math.PI/2; malla(new THREE.TorusGeometry(6.4, .22, 8, 64), m.acero, fijo, 0, -.6, 0).rotation.x = Math.PI/2; for (const z of [-3.2, 3.2]) malla(caja(180, .18, .16), m.acero, fijo, -100, .12, z*.24 - 0); for (let i = 0; i < 90; i++) malla(caja(.26, .1, 2.6), m.oscuro, fijo, -12 - i*2, .05, 0);
+  // baranda
+  { const G = []; const bar = (a, b) => { const n = Math.ceil(a.distanceTo(b)/2.4); for (let i = 0; i <= n; i++){ const p = a.clone().lerp(b, i/n); G.push(barraG(p, p.clone().setY(1.15), .035, 5)); } for (const y of [.6, 1.15]) G.push(barraG(a.clone().setY(y), b.clone().setY(y), .03, 5)); }; bar(V(9.2, 0, -21.6), V(9.2, 0, 21.6)); bar(V(-29, 0, -21.6), V(9.2, 0, -21.6)); bar(V(-29, 0, 21.6), V(9.2, 0, 21.6)); malla(mergeGeometries(G), m.amarillo, fijo); }
+  // brazos de sujeción («tulipán»): giran hacia afuera cuando el cohete sube y deja de pesarles
+  const brazos = [], yC = Y_COHETE + 19.7; for (let i = 0; i < 4; i++){ const a = i*TAU/4, p = new THREE.Group(), q = new THREE.Group(); p.rotation.y = -a; g.add(p); q.position.set(8.0, .6, 0); p.add(q); const G = [celosiaG(V(0, 0, 0), V(-5.85, yC - .9, 0), 2.1, .9, 1.7, .085), celosiaG(V(.4, 0, 0), V(3.4, -.2 + 3.2, 0), 1.6, 1.2, 1.5, .08)]; malla(mergeGeometries(G), m.pintura, q); malla(caja(2.2, 2.4, 2.2), m.oscuro, q, 3.9, 3.4, 0); malla(caja(.9, .5, 1.5), m.acero, q, -5.95, yC - .8, 0); malla(cil(.45, .45, 3, 20).rotateX(Math.PI/2), m.acero, q); brazos.push(q); }
+  // torre de servicio: dos mitades con balcones, que se acuestan antes de despegar
+  const torres = [], hT = Math.max(33, alto - 4); for (const s of [-1, 1]){ const t = new THREE.Group(); t.position.set(0, 1.0, s*10.2); g.add(t); const G = [], B = []; for (const x of [-3.4, 3.4]) G.push(celosiaG(V(x, 0, 0), V(x*.72, hT, -s*2.2), 2.0, 1.2, 1.9, .09)); for (let k = 0; k < 7; k++){ const y = 5 + k*(hT - 6)/6, z = -s*2.2*y/hT, R = 4.1 - k*.12; const ar = new THREE.RingGeometry(R - 1.5 - (k > 3 ? .5 : 0), R + .4, 30, 1, 0, Math.PI); ar.rotateX(-Math.PI/2); if (s > 0) ar.rotateY(Math.PI); const zc = -s*(10.2); const e = ar.clone(); e.translate(0, y, zc); B.push(e); const e2 = ar.clone(); e2.translate(0, y - .14, zc); B.push(e2); for (let j = 0; j <= 10; j++){ const an = j*Math.PI/10*(s > 0 ? 1 : -1), px = Math.cos(an)*(R + .35), pz = zc + Math.sin(an)*(R + .35); G.push(barraG(V(px, y, pz), V(px, y + 1.1, pz), .03, 4)); if (j < 10){ const a2 = (j + 1)*Math.PI/10*(s > 0 ? 1 : -1); G.push(barraG(V(px, y + 1.1, pz), V(Math.cos(a2)*(R + .35), y + 1.1, zc + Math.sin(a2)*(R + .35)), .028, 4)); } } for (const x of [-3, 3]) G.push(barraG(V(x, y - .1, z - s*.4), V(x, y - .1, zc + s*2.6), .09, 5)); }
+      malla(mergeGeometries(G), m.pintura, t); const b = malla(mergeGeometries(B), std(0x6f7468, { side:THREE.DoubleSide, roughness:.8 }), t); if (s < 0){ const as = malla(caja(1.5, hT - 1, 1.5), m.amarillo, t, 4.6, (hT - 1)/2, .4); as.material = std(0x8b8a72, { map:m.chapa, roughness:.75 }); } malla(caja(10, 1.6, 2.4), m.oscuro, t, 0, 0, s*.8); t.userData.s = s; torres.push(t); }
+  // mástil de cables y brazo de carga
+  const mastil = new THREE.Group(); mastil.position.set(-9.6, .4, 5.4); mastil.rotation.y = .5; g.add(mastil); malla(mergeGeometries([celosiaG(V(0, 0, 0), V(4.6, alto - 8.5, 0), 2.2, .7, 1.8, .08)]), m.amarillo, mastil); { const G = []; for (let i = 0; i < 4; i++) G.push(barraG(V(4.6, alto - 9 - i*1.2, 0), V(8.4, alto - 9.6 - i*1.4, -.2 - i*.05), .05, 5)); mastil.userData.cables = malla(mergeGeometries(G), m.negro, mastil); }
+  // postes de luz, búnker, vagones y tanques
+  for (const [x, z, h] of [[-26, -40, 32], [-26, 40, 32], [-70, -52, 32], [-70, 52, 32]]){ malla(celosiaG(V(x, 0, z), V(x, h, z), 2.6, 1.1, 2, .08), m.pintura, fijo); malla(caja(1, 2.4, 5), m.oscuro, fijo, x, h, z); }
+  { const b = malla(new THREE.SphereGeometry(26, 40, 14, 0, TAU, 0, .5), std(0x7d6c4e, { roughness:1, metalness:0 }), fijo, -178, -22.6, 58); b.castShadow = false; for (const z of [-3, 3]) malla(cil(.35, .35, 2, 16), m.acero, fijo, -172, 3.6, 58 + z); }
+  for (let i = 0; i < 4; i++){ const x = -58 - i*15; malla(cil(1.5, 1.5, 11, 28).rotateZ(Math.PI/2), i % 2 ? m.blanco : m.verdoso, fijo, x, 3, -11); malla(caja(13, .5, 2.6), m.oscuro, fijo, x, 1.1, -11); for (const dx of [-4, 4]) malla(cil(.5, .5, 2.4, 16).rotateX(Math.PI/2), m.oscuro, fijo, x + dx, .6, -11); }
+  malla(caja(30, 7, 14), std(0xb9ae98, { roughness:.9 }), fijo, -60, 3.5, 40); malla(caja(18, 5, 10), std(0xa9a08d, { roughness:.9 }), fijo, -46, 2.5, -46);
+  fundir(fijo);
+  // luces de los postes
+  const focos = []; for (const [x, z] of [[-26, -40], [-26, 40]]){ const l = new THREE.SpotLight(0xfff0d4, 0, 160, .42, .5, 1.6); l.position.set(x + 1, 32, z); l.target.position.set(0, 13, 0); g.add(l, l.target); const d = []; for (const k of [-1.6, 0, 1.6]){ const e = destello(0xffeccc, 5, g, 0); e.position.set(x + .8, 32, z + k); d.push(e); } focos.push({ l, d }); } for (const [x, z] of [[-70, -52], [-70, 52]]) for (const k of [-1.6, 0, 1.6]){ const e = destello(0xffeccc, 4.5, g, 0); e.position.set(x + .8, 32, z + k); focos[0].d.push(e); }
+  return { g, brazos, torres, mastil, focos,
+    abrir(k){ brazos.forEach((q, i) => q.rotation.z = -k*.62); }, acostar(k){ torres.forEach(t => t.rotation.x = t.userData.s*k*1.36); }, soltarMastil(k){ mastil.rotation.z = k*.34; mastil.userData.cables.visible = k < .02; }, encender(k){ focos.forEach(f => { f.l.intensity = k*5200; f.d.forEach(e => e.material.opacity = k*.95); }); } };
+}
