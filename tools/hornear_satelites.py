@@ -55,6 +55,9 @@ def main():
             L = baja(GP % g, 2); print(t, g, len(L)); time.sleep(3)
             for o in L: ob[o['NORAD_CAT_ID']] = o; tipo[o['NORAD_CAT_ID']] = len(TIPOS) + 1 + k
             if L: break
+    for i in (39151, 39441, 5, 27386):      # Pegaso y Krysaor (Ecuador), Vanguard 1 (el más antiguo) y Envisat: ya no funcionan, pero siguen arriba
+        for o in baja('https://celestrak.org/NORAD/elements/gp.php?CATNR=%d&FORMAT=csv' % i, 2): ob.setdefault(o['NORAD_CAT_ID'], o); print('especial', o['OBJECT_NAME'])
+        time.sleep(3)
     L = sorted(ob.values(), key=lambda o: (tipo.get(o['NORAD_CAT_ID'], len(TIPOS)), int(o['NORAD_CAT_ID'])))
     e0 = dt.datetime(2020, 1, 1); ang = lambda s: round(float(s) % 360/360*65536) % 65536; c = lambda o: de.get(o['NORAD_CAT_ID'], {})
     escribe('vivos.bin', {'fecha': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'tipos': nombres, 'paises': paises, 'nombres': '\n'.join(o['OBJECT_NAME'].strip() for o in L)}, [
