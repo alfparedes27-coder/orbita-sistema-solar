@@ -596,6 +596,7 @@ function parseOSM(data) {
     const txt = [tags.name, tags.operator, tags.owner, tags['name:en'], tags.brand].filter(Boolean).join(' ');
     if (EXCL_RE.test(txt)) { BLD.skipped++; return; }
     if (EXCL.some(([a, b, r]) => distM(cla, clo, a, b) < r)) { BLD.skipped++; return; }
+    if (CFG.omitir && CFG.omitir(cla, clo)) return;   // edificios que la página dibuja por su cuenta
     if (MODEL_CLEAR.some(([id, , , r]) => distM(cla, clo, PLACE[id].lat, PLACE[id].lon) < r)) return;
     let h = num(tags.height) || num(tags['building:height']);
     if (!h && tags['building:levels']) h = parseFloat(tags['building:levels']) * 3.6;
