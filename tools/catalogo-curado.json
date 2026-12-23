@@ -106,6 +106,8 @@
     "simulaciones/wenchang": "tierra",
     "simulaciones/kourou": "tierra",
     "simulaciones/tanegashima": "tierra",
+    "simulaciones/sriharikota": "tierra",
+    "simulaciones/sriharikota/cohetes": "tierra",
     "simulaciones/cabo-canaveral": "tierra",
     "simulaciones/cabo-canaveral/marte": "marte",
     "simulaciones/puerto-espacial-guayaquil": "tierra",
@@ -1061,6 +1063,46 @@
         "kaguya",
         "puerto espacial",
         "despegue"
+      ]
+    },
+    "simulaciones/sriharikota": {
+      "palabras": [
+        "cohete",
+        "lanzamiento",
+        "india",
+        "isro",
+        "sriharikota",
+        "satish dhawan",
+        "chandrayaan",
+        "lvm3",
+        "pslv",
+        "slv-3",
+        "rohini",
+        "kalam",
+        "puerto espacial",
+        "despegue",
+        "chennai"
+      ]
+    },
+    "simulaciones/sriharikota/cohetes": {
+      "palabras": [
+        "cohete",
+        "india",
+        "isro",
+        "slv-3",
+        "aslv",
+        "pslv",
+        "gslv",
+        "lvm3",
+        "sslv",
+        "vikram-1",
+        "skyroot",
+        "a escala",
+        "comparar",
+        "104 satélites",
+        "cartosat",
+        "por piezas",
+        "etapas"
       ]
     },
     "simulaciones/cabo-canaveral": {
@@ -3731,6 +3773,33 @@
       "dato": "Los cohetes grandes de Japón despegan de Tanegashima; el 20 de octubre de 2026 un H3 lanzó desde allí la sonda MMX hacia Fobos, una luna de Marte.",
       "ids": [
         "simulaciones/tanegashima"
+      ]
+    },
+    {
+      "claves": [
+        "sriharikota",
+        "isro",
+        "india",
+        "lvm3",
+        "slv-3"
+      ],
+      "dato": "India lanza desde Sriharikota, una isla en el golfo de Bengala; de allí salió el 14 de julio de 2023 la Chandrayaan‑3, que se posó cerca del polo sur de la Luna.",
+      "ids": [
+        "simulaciones/sriharikota"
+      ]
+    },
+    {
+      "claves": [
+        "pslv",
+        "104 satélites",
+        "104 satelites",
+        "gslv",
+        "sslv",
+        "vikram-1"
+      ],
+      "dato": "El 15 de febrero de 2017 un cohete PSLV de India soltó 104 satélites en un solo vuelo.",
+      "ids": [
+        "simulaciones/sriharikota/cohetes"
       ]
     },
     {

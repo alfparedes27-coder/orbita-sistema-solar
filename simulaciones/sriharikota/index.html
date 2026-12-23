@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Sriharikota 3D</title>
+<meta name="description" content="Recorrido 3D del puerto espacial de Sriharikota (India): la plataforma de donde salió la Chandrayaan‑3 hacia el polo sur de la Luna, la del PSLV que soltó 104 satélites en un solo vuelo y la del SLV‑3, el primer cohete indio que llegó a la órbita. Con cuatro vuelos para ver.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D del puerto espacial de Sriharikota"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>India · ISRO</b><span>Puerto espacial de Sriharikota</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=india" title="Volver a India">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <a class="hudbtn" href="cohetes/" title="Los cohetes de India, a escala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V8M15 20V5M20 20V9M3 21h19"/></svg><span class="t">Cohetes</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía · 12:30</option><option value="tarde">Atardecer · 17:18</option><option value="noche">Noche · 19:30</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Sriharikota…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio } from '../sitio/motor.js';
+import { crearDespegue, recursos } from '../sitio/despegue.js';
+import { cohete, materiales } from './cohetes.js';
+
+// centro de la escena: entre las dos plataformas en uso
+const SITE = { lat: 13.7268, lon: 80.2325 };
+
+// =====================================================================
+// 1. Lugares (coordenadas: Wikipedia; estado a diciembre de 2026)
+// =====================================================================
+// op: isro (en uso) · hist (retirada) · obra (en obras) · pub (alrededores)
+const PLACES = [
+  { id: 'slp', label: 'Plataforma 2 · LVM3', name: 'Segunda plataforma · LVM3 y GSLV', short: 'De aquí salió la Chandrayaan‑3', ops: ['isro'], link: { href: '#despegue-luna', label: 'Ver salir a la Chandrayaan‑3 →' },
+    lat: 13.72, lon: 80.230556, lh: 95, view: { dist: 380, el: 0.22, az: 1.9 }, major: true,
+    desc: 'De aquí salen los cohetes grandes de India: el GSLV y el LVM3. El 14 de julio de 2023 despegó la Chandrayaan‑3, que 40 días después se posó cerca del polo sur de la Luna. El cohete se arma en un edificio cerrado y viaja de pie, sobre rieles, hasta esta torre. También se le puso un brazo para que suban los astronautas del Gaganyaan y una tirolesa para que escapen si algo sale mal.',
+    spec: [['En uso desde', '5 may. 2005'], ['Cohetes', 'GSLV, LVM3 y PSLV'], ['Torre', '76 m'], ['Chandrayaan‑2', '22 jul. 2019'], ['Chandrayaan‑3', '14 jul. 2023'], ['Último de la lista', 'GSLV‑F18, 30 oct. 2026']] },
+  { id: 'flp', label: 'Plataforma 1 · PSLV', name: 'Primera plataforma · PSLV', short: '104 satélites en un solo vuelo', ops: ['isro'], link: { href: '#despegue-pslv', label: 'Ver el vuelo de los 104 satélites →' },
+    lat: 13.733333, lon: 80.234722, lh: 90, view: { dist: 380, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La casa del PSLV, el cohete más usado de India. Aquí el cohete se arma en el mismo lugar de donde despega: una torre de 76,5 m y 3 200 toneladas lo rodea y, antes de lanzar, se aparta sobre rieles. De aquí salieron la Chandrayaan‑1 a la Luna, la Mangalyaan a Marte y los 104 satélites de 2017. El 18 de julio de 2026 despegó también el Vikram‑1, el primer cohete privado de India que llegó a la órbita.',
+    spec: [['En uso desde', '1993'], ['Cohetes', 'PSLV, SSLV y Vikram‑1'], ['Torre móvil', '76,5 m · 3 200 t'], ['104 satélites', '15 feb. 2017'], ['Fallas recientes', '18 may. 2025 y 12 ene. 2026']] },
+  { id: 'slv', label: 'Plataforma del SLV‑3', name: 'Plataforma del SLV‑3 (retirada)', short: 'Donde India llegó por primera vez a la órbita', ops: ['hist'], link: { href: '#despegue-slv', label: 'Ver el vuelo de 1980 →' },
+    lat: 13.666389, lon: 80.227222, lh: 55, view: { dist: 190, el: 0.2, az: 1.9 }, major: true,
+    desc: 'El 10 de agosto de 1979 el primer SLV‑3 salió de aquí y cayó al mar 317 segundos después. Once meses más tarde, el 18 de julio de 1980, el segundo puso en órbita el satélite Rohini, de 35 kg. India fue el sexto país en lograrlo con su propio cohete. El jefe del proyecto era A. P. J. Abdul Kalam, que años después fue presidente de India. La plataforma dejó de usarse en 1994: el cohete y la torre del modelo muestran cómo pudo verse en 1980.',
+    spec: [['En uso', '1979 a 1994'], ['Cohetes', 'SLV‑3 y ASLV'], ['Torre móvil', '40 m'], ['Primer intento', '10 ago. 1979 (falló)'], ['Primer éxito', '18 jul. 1980']] },
+  { id: 'vab', label: 'Edificio de armado', name: 'Edificio de armado de cohetes', short: 'Aquí se arma el LVM3, de pie', ops: ['isro'],
+    lat: 13.7275, lon: 80.2262, lh: 95, view: { dist: 520, el: 0.25, az: 1.9 },
+    desc: 'Un edificio de 82 metros de alto, más que un edificio de 25 pisos. Adentro se arma el cohete de pie, sobre una mesa con ruedas. Cuando está listo se abre la puerta y sale a paso de caminata hacia la plataforma, a cerca de un kilómetro. Desde 2019 hay un segundo edificio, para poder preparar dos cohetes a la vez.',
+    spec: [['Tamaño', '82 × 40 × 32 m'], ['Hasta la plataforma', '≈ 1 km'], ['Segundo edificio', 'jul. 2019']] },
+  { id: 'tlp', label: 'Plataforma 3 (en obras)', name: 'Tercera plataforma', short: 'Para el cohete que llevará astronautas a la Luna', ops: ['obra'], minor: true,
+    lat: 13.7075, lon: 80.2315, lh: 40, view: { dist: 1500, el: 0.4, az: 1.9 },
+    desc: 'El gobierno la aprobó el 16 de enero de 2025. Será para el NGLV, un cohete de 91 metros, el doble de alto que el LVM3. Debe estar lista unos cuatro años después de aprobada. No se ha publicado su punto exacto: el que ves aquí es solo una suposición.',
+    spec: [['Aprobada', '16 ene. 2025'], ['Costo', '3 984,86 crores de rupias'], ['Cohete', 'NGLV (91 m)'], ['Ubicación', 'sin publicar']] },
+  { id: 'lago', label: 'Lago Pulicat', name: 'Lago Pulicat', short: 'Flamencos al lado de los cohetes', ops: ['pub'],
+    lat: 13.7, lon: 80.185, lh: 20, view: { dist: 5200, el: 0.45, az: 1.5 },
+    desc: 'Sriharikota es una isla larga y delgada: al este tiene el golfo de Bengala y al oeste esta laguna de agua salobre, a donde llegan miles de flamencos. Se eligió en 1969 porque casi no vivía nadie y porque hacia el este solo hay mar. Los primeros cohetes, pequeños, salieron el 9 y 10 de octubre de 1971.',
+    spec: [['Área del puerto', '145 km²'], ['Costa', '27 km'], ['Ciudad grande cercana', 'Chennai, ≈ 80 km al sur'], ['Hora', 'UTC+5:30']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+const CFG = {
+  short: 'Sriharikota',
+  decl: -23.4, eot: 1.5, tzMer: 82.5,            // 23 de diciembre; hora de India (UTC+5:30)
+  tod: { dia: { hour: 12.5 }, tarde: { hour: 17.3 }, noche: { hour: 19.5 } },
+  osmBoxes: ['13.64,80.17,13.79,80.27'],
+  modelClear: [['slp', 0, 0, 75], ['flp', 0, 0, 65], ['slv', 0, 0, 40]],
+  home: { lat: 13.722, lon: 80.232, az: 2.1, el: 0.45, dist: 6500 },
+  ops: { isro: { name: 'En uso (ISRO)', short: 'En uso', color: '#ffb547' }, hist: { name: 'Historia', color: '#c9b8a0' }, obra: { name: 'En obras', color: '#7fc8ff' }, pub: { name: 'Alrededores', color: '#7ee2a8' } },
+  groups: [['isro', 'En uso'], ['hist', 'Historia'], ['obra', 'En obras'], ['pub', 'Alrededores']],
+  opMain: p => p.ops[0],
+  heightHint: null,
+  cabin: { href: '#despegue-luna', label: 'Ver los despegues →' },
+  tours: [
+    { id: 'slv', title: 'El cohete que falló y luego hizo historia', steps: [
+      { p: 'slv', t: '10 de agosto de 1979. India prueba su primer cohete para llegar a la órbita: el SLV‑3, de 22 metros y un metro de ancho. Es tan delgado que podrías abrazarlo entre dos personas.' },
+      { p: 'slv', t: 'La primera etapa trabaja bien. En la segunda falla una válvula de las que mantienen derecho al cohete. Sin control, cae al mar a los 317 segundos.', cabin: true },
+      { p: 'slv', t: 'El jefe del proyecto era A. P. J. Abdul Kalam. Ese día fue su jefe, Satish Dhawan, quien dio la cara ante los periodistas. El puerto espacial lleva hoy el nombre de Dhawan.' },
+      { p: 'slv', t: '18 de julio de 1980. Segundo intento, con la falla corregida. Unos 8 minutos después, el satélite Rohini está en órbita. India es el sexto país que lo logra con su propio cohete.', cabin: true },
+      { p: 'flp', t: 'Exactamente 46 años después, el 18 de julio de 2026, despegó de aquí el Vikram‑1, hecho por la empresa Skyroot. Llegó a la órbita al primer intento.' },
+    ] },
+    { id: 'pslv', title: 'El PSLV: un récord y dos caídas', steps: [
+      { p: 'flp', t: 'El primer PSLV falló, en 1993. Después se volvió el cohete de confianza de India. Alterna etapas de combustible sólido y líquido: sólida, líquida, sólida, líquida.' },
+      { p: 'flp', t: '15 de febrero de 2017: un solo PSLV lleva 104 satélites. El récord anterior era de 37. Los fue soltando uno tras otro, en direcciones distintas, para que no se chocaran. Tardó unos 12 minutos.', cabin: true },
+      { p: 'flp', t: '18 de mayo de 2025: falla la tercera etapa y se pierde el satélite. 12 de enero de 2026: vuelve a fallar la tercera etapa y se pierden otros 16. Hasta principios de diciembre de 2026 el PSLV no había vuelto a volar.' },
+      { p: 'flp', t: 'De 64 vuelos fallaron 5. Un cohete muy probado también puede fallar: por eso cada falla se investiga antes de volver a lanzar.' },
+    ] },
+    { id: 'luna', title: 'De esta isla al polo sur de la Luna', steps: [
+      { p: 'vab', t: 'El LVM3 se arma aquí adentro, de pie. Mide 43,5 metros y, con el combustible, pesa 642 toneladas: como unos 100 elefantes.' },
+      { p: 'slp', t: 'En 2019 salió de aquí la Chandrayaan‑2. Su módulo Vikram se estrelló en la Luna por un error en los últimos minutos. India estudió la falla y volvió a construir el módulo, más resistente.' },
+      { p: 'slp', t: '14 de julio de 2023, 14:35: sale la Chandrayaan‑3. El 23 de agosto se posó entera. India fue el cuarto país en posarse en la Luna y el primero en hacerlo tan cerca del polo sur.', cabin: true },
+      { p: 'tlp', t: 'Lo que sigue: astronautas en el LVM3, con la nave Gaganyaan, y una plataforma nueva para un cohete dos veces más alto.' },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 2. Despegues
+// =====================================================================
+const BRO = 'https://www.isro.gov.in/media_isro/pdf/Missions/LVM3/LVM3M4_Chandrayaan3_brochure.pdf';
+const D = crearDespegue({ THREE, CFG, sitio: 'Sriharikota', escenas: {
+  luna: { boton: 'LVM3 · Chandrayaan‑3', titulo: 'La Chandrayaan‑3 sale hacia la Luna', etiqueta: 'LVM3', t0: -10, t1: 480, rumbo: 107, vista: { az: 2.3, el: 0.16 },
+    vuelta: { lat: PLACE.slp.lat, lon: PLACE.slp.lon, view: PLACE.slp.view },
+    nota: '14 jul. 2023, 14:35 hora de India. Los tiempos y las alturas de cada separación son los del folleto de la misión de la ISRO: son los planeados, y el vuelo real pudo cambiar en unos segundos. Aproximados: el rumbo, la distancia, la curva entre esos puntos y cómo se ve la plataforma.',
+    fuentes: [['ISRO · folleto del LVM3‑M4', BRO]],
+    perfil: [[0, 0, 0], [30, 0.2, 2.2], [60, 3.5, 12], [100, 32, 39], [127, 72, 62.171], [194.96, 205, 114.805], [250, 370, 150], [305.56, 580, 175.352], [400, 1010, 192], [480, 1420, 188]],
+    eventos: [[-10, 'El LVM3 está listo: 642 toneladas. En la punta va la Chandrayaan‑3, de 3 895 kg.'], [0, '¡Despegue! Al principio solo empujan los dos cohetes laterales. El motor del centro está apagado.'], [15, 'Se inclina hacia el este, sobre el golfo de Bengala.'], [108, 'T+1:48 · se encienden los dos motores del centro.'], [127, 'T+2:07 · a 62 km se sueltan los laterales. Entre los dos quemaron más de 400 toneladas.'], [195, 'T+3:15 · a 115 km se abre la cofia. Ya se ve la Chandrayaan‑3.'], [305.5, 'T+5:06 · se suelta la etapa del centro.'], [308, 'Se enciende el motor de hidrógeno. Empujará casi 11 minutos.'], [450, 'A los 16 minutos quedará en una órbita muy alargada: de 170 a 36 500 km. Desde ahí irá subiendo, vuelta tras vuelta, hasta la Luna.']] },
+  pslv: { boton: 'PSLV · 104 satélites', titulo: 'Un cohete con 104 satélites', etiqueta: 'PSLV', t0: -10, t1: 520, rumbo: 142, vista: { az: 2.4, el: 0.16 },
+    vuelta: { lat: PLACE.flp.lat, lon: PLACE.flp.lon, view: PLACE.flp.view },
+    nota: 'PSLV‑C37, 15 feb. 2017, 9:28 hora de India. Publicado: los 104 satélites, los 1 378 kg y la órbita de 506 km. Los tiempos de las etapas son los de otros vuelos parecidos del PSLV. Aproximados: la curva, la distancia y el rumbo. El cohete real sale hacia el sureste para no pasar sobre Sri Lanka y luego gira al sur; aquí va siempre derecho.',
+    fuentes: [['ISRO · PSLV‑C37', 'https://www.isro.gov.in/mission_PSLV_C37.html']],
+    perfil: [[0, 0, 0], [30, 0.4, 3], [69, 12, 23], [111, 52, 54], [156, 135, 113], [264, 500, 226], [380, 1010, 340], [500, 1720, 440], [520, 1850, 452]],
+    eventos: [[-10, 'El PSLV lleva 104 satélites: uno grande, de 714 kg, y 103 pequeños.'], [0, '¡Despegue! Empujan la primera etapa y cuatro de los seis cohetes laterales.'], [25, 'T+0:25 · se encienden los otros dos laterales.'], [69, 'T+1:09 · se sueltan los cuatro primeros.'], [92, 'T+1:32 · se sueltan los otros dos.'], [111, 'T+1:51 · se suelta la primera etapa. Sigue la segunda, de combustible líquido.'], [156, 'T+2:36 · se abre la cofia.'], [264, 'T+4:24 · se suelta la segunda etapa y empuja la tercera. Esta es la que falló en 2025 y en 2026.'], [380, 'La tercera ya quemó todo. El cohete sigue subiendo por el impulso.'], [500, 'Queda la cuarta etapa. A los 16 min 48 s llega a 506 km de altura y empieza a soltar los satélites. Mira cómo en «Cohetes».']] },
+  slv: { boton: 'SLV‑3 · 1980', titulo: 'India llega a la órbita', etiqueta: 'SLV‑3', tam: 0.42, t0: -10, t1: 500, rumbo: 133, vista: { az: 2.3, el: 0.14 },
+    vuelta: { lat: PLACE.slv.lat, lon: PLACE.slv.lon, view: PLACE.slv.view },
+    nota: '18 jul. 1980, cerca de las 8:03 hora de India (las fuentes dan entre 8:01 y 8:04). Publicado: el satélite Rohini de 35 kg, la órbita de 305 × 919 km y los 8 minutos hasta la órbita. El rumbo se calculó con la inclinación de la órbita, 44,7°. Aproximados: los tiempos de cada etapa, la curva, los colores y la torre.',
+    fuentes: [['ISRO · SLV‑3', 'https://www.isro.gov.in/SLV.html']],
+    perfil: [[0, 0, 0], [20, 0.6, 3], [50, 12, 20], [100, 78, 78], [150, 205, 135], [250, 520, 215], [350, 850, 270], [440, 1150, 302], [500, 1500, 306]],
+    eventos: [[-10, 'Segundo intento. El SLV‑3 pesa 17 toneladas y lleva un satélite de 35 kilos.'], [0, '¡Despegue! Es de combustible sólido: una vez encendido, no se puede apagar.'], [50, 'Se suelta la primera etapa. Empieza la segunda: la que falló hace once meses.'], [100, 'Esta vez la segunda etapa funciona. Se suelta, y también la cofia.'], [103, 'Empuja la tercera etapa.'], [150, 'Sin motor, sigue subiendo por el impulso.'], [440, 'Se suelta la tercera etapa. La cuarta da el último empujón.'], [480, '8 minutos después del despegue: Rohini está en órbita. India es el sexto país que lo logra con su propio cohete.']] },
+  falla: { boton: 'SLV‑3 · 1979, la falla', titulo: 'El primer intento, que no llegó', etiqueta: 'SLV‑3', tam: 0.42, cerca: [[54, 130], [165, 200], [285, 317]], t0: -10, t1: 317, rumbo: 133, vista: { az: 2.3, el: 0.14 },
+    vuelta: { lat: PLACE.slv.lat, lon: PLACE.slv.lon, view: PLACE.slv.view },
+    nota: '10 ago. 1979. Publicado: que falló una válvula de control de la segunda etapa y que cayó en el golfo de Bengala a los 317 segundos. Lo demás es aproximado: la altura máxima, la distancia y las vueltas que da el cohete. La caída se calculó con la gravedad para que llegue al mar en ese segundo.',
+    fuentes: [['ISRO · SLV‑3', 'https://www.isro.gov.in/SLV.html']],
+    perfil: [[0, 0, 0], [20, 0.6, 3], [50, 12, 20], [90, 45, 62], [130, 97, 87.7], [175, 155, 98], [220, 214, 88], [260, 266, 63], [290, 305, 33.8], [310, 330, 9.4], [317, 335, 0]],
+    eventos: [[-10, 'Primer vuelo de un cohete indio hecho para llegar a la órbita.'], [0, '¡Despegue!'], [50, 'La primera etapa cumplió. Se enciende la segunda.'], [58, 'Una válvula de control no funciona. El cohete ya no puede mantenerse derecho.'], [90, 'Da vueltas. Ya no va a llegar a la órbita.'], [175, 'Llega a lo más alto y empieza a caer.'], [300, 'Cae hacia el golfo de Bengala.'], [317, 'T+5:17 · cae al mar. El equipo encontró la causa, la corrigió y volvió a intentarlo once meses después.']] },
+} });
+
+// =====================================================================
+// 3. Modelos (cohetes a escala, en cohetes.js; torres y plataformas, aproximadas)
+// =====================================================================
+const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const ON = (a, b) => t => t < a ? 0 : t < a + 1.2 ? (t - a) / 1.2 : t < b ? 1 : 0;
+
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, M_WHITE, lattice, placeAt, redLight, flood, canvasTex, TEX_BODY_N }) {
+  const R = recursos(THREE, canvasTex), M = materiales(THREE);
+  M.blanco.normalMap = TEX_BODY_N; M.blanco.normalScale.set(0.3, 0.3);
+  const M_TW = new THREE.MeshStandardMaterial({ color: 0xb9543a, roughness: 0.6, metalness: 0.25 }), M_GR = new THREE.MeshStandardMaterial({ color: 0xc9ced2, roughness: 0.6, metalness: 0.2 });
+  const M_PIT = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 });
+  const caja = (w, h, d, mat, p, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m; };
+  const reja = (w, h, p, x, z, mat = M_TW, col = 0.5) => { const m = new THREE.Mesh(lattice(w, h, 5, col, col * 0.5), mat); m.position.set(x, 1.5, z); m.castShadow = true; p.add(m); return m; };
+  const suelo = (g, L, foso) => { caja(L, 1.5, L, M_CONC, g, 0, 0.75, 0); caja(foso, 0.3, L * 0.55, M_PIT, g, 0, 1.55, L * 0.34); };
+  const rayos = (g, r, h) => { for (const [a, b] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const l = new THREE.Mesh(lattice(3.2, h, 6, 0.4, 0.2, 0.25), M_STEEL); l.position.set(a, 1.5, b); l.castShadow = true; g.add(l); redLight(g, a, h + 2.5, b); } };
+  const armar = (id, g, Y) => { const c = cohete(THREE, id, M); c.pila.position.y = Y; g.add(c.pila); c.fuego = c.bocas.map(b => { const f = R.flame(b.r, b.L); f.position.y = -0.8; b.obj.add(f); return f; }); return c; };
+  const et = c => c.partes.filter(p => p.tipo === 'etapa'), la = c => c.partes.filter(p => p.tipo === 'lateral'), co = c => c.partes.filter(p => p.tipo === 'cofia');
+  const abreCofia = (c, t, v) => co(c).map(p => ({ obj: p.obj, t, empuje: [0, 1, p.k ? -v : v], giro: 1, vida: 25 }));
+  const fuera = (p, t, v) => ({ obj: p.obj, t, empuje: [Math.cos(p.a) * v, 1, Math.sin(p.a) * v], giro: 0.5 });
+
+  // el SLV-3 de 1979 y el de 1980 comparten plataforma: solo se ve el del vuelo elegido
+  let s80 = null, s79 = null;
+  const cual = () => { const f = D.SIM.open && D.SIM.sc === 'falla'; if (s79) s79.pila.visible = f; if (s80) s80.pila.visible = !f; };
+
+  // ===== Segunda plataforma: torre fija de 76 m y LVM3 sobre su mesa móvil =====
+  { const g = new THREE.Group(), Y = 8; suelo(g, 90, 16); caja(20, Y - 2, 16, M_DARK, g, 0, 1.5 + (Y - 2) / 2, 0); for (const k of [-1, 1]) caja(0.7, 0.4, 110, M_STEEL, g, k * 7, 1.7, -55);
+    reja(11, 74, g, -17, 0); caja(5.5, 72, 5.5, M_GR, g, -17, 37.5, 0); for (let i = 1; i < 8; i++) caja(11.6, 0.5, 11.6, M_GR, g, -17, 1.5 + i * 9.2, 0); redLight(g, -17, 78, 0);
+    const br = [Y + 22, Y + 30, Y + 38].map(y => { const p = new THREE.Group(); p.position.set(-11.5, y, 2); g.add(p); caja(8.2, 1.4, 1.6, M_GR, p, 4.1, 0, 0); return p; });
+    rayos(g, 46, 110); for (const [a, b] of [[38, 14], [-34, 30]]) flood(g, a, 32, b, 0, 28, 0, 7000);
+    const c = armar('lvm3', g, Y), [a, b] = et(c), [L1, L2] = la(c), F = c.fuego;
+    placeAt(g, PLACE.slp.lat, PLACE.slp.lon);
+    D.registrarMontaje('luna', { pad: g, pila: c.pila, rec: R, humoDir: [0, 1],
+      piezas: [fuera(L1, 127, 9), fuera(L2, 127, 9), ...abreCofia(c, 194.96, 6), { obj: a.obj, t: 305.56, empuje: [0, -5, 0], giro: 0.2 }],
+      llamas: [{ obj: F[0], on: ON(108, 304) }, { obj: F[1], on: ON(308, 954) }, { obj: F[2], on: ON(-0.6, 126) }, { obj: F[3], on: ON(-0.6, 126) }],
+      alPaso: t => { cual(); br.forEach(p => { p.rotation.y = 1.4 * sm((t + 5) / 4); }); } }); }
+
+  // ===== Primera plataforma: PSLV y su torre móvil de 76,5 m, ya apartada sobre los rieles =====
+  { const g = new THREE.Group(), Y = 7; suelo(g, 76, 13); caja(14, Y - 2, 14, M_DARK, g, 0, 1.5 + (Y - 2) / 2, 0);
+    for (const k of [-1, 1]) caja(0.8, 0.4, 170, M_STEEL, g, k * 13, 1.7, -85);
+    reja(6, 48, g, -11, 0); redLight(g, -11, 52, 0); for (const y of [Y + 20, Y + 32]) caja(4.5, 1.1, 1.2, M_GR, g, -6, y, 0);
+    const mst = new THREE.Group(); mst.position.set(0, 0, -150); g.add(mst);
+    for (const k of [-1, 1]) { reja(9, 75, mst, k * 12, -5); caja(1, 70, 13, M_GR, mst, k * 16.4, 38, -4); } caja(33, 70, 1, M_GR, mst, 0, 38, -11); caja(34, 5, 22, M_TW, mst, 0, 75.5, -2); for (let i = 1; i < 8; i++) caja(24, 0.5, 9, M_GR, mst, 0, 1.5 + i * 9, -6); redLight(mst, 0, 80, 0);
+    rayos(g, 42, 95); for (const [a, b] of [[32, 12], [-30, 28]]) flood(g, a, 30, b, 0, 28, 0, 7000);
+    const c = armar('pslv', g, Y), [a, b, e3] = et(c), L = la(c), F = c.fuego, tarde = new Set([1, 4]);
+    placeAt(g, PLACE.flp.lat, PLACE.flp.lon);
+    D.registrarMontaje('pslv', { pad: g, pila: c.pila, rec: R, humoDir: [0, 1],
+      piezas: [...L.map((p, i) => fuera(p, tarde.has(i) ? 92 : 69, 8)), { obj: a.obj, t: 111, empuje: [0, -5, 0], giro: 0.2 }, ...abreCofia(c, 156, 6), { obj: b.obj, t: 264, empuje: [0, -5, 0], giro: 0.2 }, { obj: e3.obj, t: 500, empuje: [0, -4, 0], giro: 0.2 }],
+      llamas: [{ obj: F[0], on: ON(-0.3, 110) }, { obj: F[1], on: ON(112, 262) }, { obj: F[2], on: ON(265, 376) }, ...L.map((p, i) => ({ obj: F[3 + i], on: tarde.has(i) ? ON(25, 74) : ON(0, 49) }))],
+      alPaso: cual }); }
+
+  // ===== Plataforma del SLV-3 en 1980: torre móvil de 40 m apartada =====
+  { const g = new THREE.Group(), Y = 4; suelo(g, 44, 7); caja(6, Y - 1.5, 6, M_DARK, g, 0, 1.5 + (Y - 1.5) / 2, 0); reja(2.6, 24, g, -4.5, 0, M_STEEL, 0.25);
+    const mst = new THREE.Group(); mst.position.set(0, 0, -44); g.add(mst); for (const k of [-1, 1]) reja(4.5, 38, mst, k * 6, 0, M_TW, 0.35); caja(17, 1.6, 7, M_GR, mst, 0, 40, 0); for (let i = 1; i < 6; i++) caja(12, 0.3, 4.5, M_GR, mst, 0, 1.5 + i * 6.4, 0); redLight(mst, 0, 42, 0);
+    for (const k of [-1, 1]) caja(0.4, 0.3, 60, M_STEEL, g, k * 6, 1.65, -30); flood(g, 16, 16, 12, 0, 14, 0, 2600);
+    s80 = armar('slv3', g, Y); s79 = armar('slv3', g, Y); placeAt(g, PLACE.slv.lat, PLACE.slv.lon);
+    { const c = s80, E = et(c), F = c.fuego;
+      D.registrarMontaje('slv', { pad: g, pila: c.pila, rec: R, humoDir: [0, 1], piezas: [{ obj: E[0].obj, t: 50, empuje: [0, -4, 0], giro: 0.3 }, { obj: E[1].obj, t: 100, empuje: [0, -4, 0], giro: 0.3 }, ...abreCofia(c, 100, 4), { obj: E[2].obj, t: 440, empuje: [0, -3, 0], giro: 0.3 }],
+        llamas: [{ obj: F[0], on: ON(-0.2, 49) }, { obj: F[1], on: ON(51, 91) }, { obj: F[2], on: ON(103, 148) }], alPaso: cual }); }
+    { const c = s79, E = et(c), F = c.fuego, q = new THREE.Quaternion(), eje = new THREE.Vector3(0.7, 0.25, 0.66).normalize();
+      D.registrarMontaje('falla', { pad: g, pila: c.pila, rec: R, humoDir: [0, 1], piezas: [{ obj: E[0].obj, t: 50, empuje: [0, -4, 0], giro: 0.3 }], llamas: [{ obj: F[0], on: ON(-0.2, 49) }, { obj: F[1], on: ON(51, 90) }],
+        alPaso: t => { cual(); if (t <= 58) return; const d = c.pila.position.x / Math.sin(133 * Math.PI / 180) / 1000; c.pila.position.y -= d * d / 12.742;   // el mar se curva
+          const u = t - 58; c.pila.quaternion.multiply(q.setFromAxisAngle(eje, u < 25 ? 0.022 * u * u : 13.75 + 1.1 * (u - 25))); } }); }
+    cual(); }
+
+  // ===== Edificio de armado: 82 × 40 × 32 m, con la puerta hacia la plataforma =====
+  { const g = new THREE.Group(); caja(32, 82, 40, M_GR, g, 0, 41, 0); caja(32.6, 6, 40.6, M_TW, g, 0, 74, 0); caja(14, 62, 0.6, M_DARK, g, 0, 31, 20.2); caja(18, 26, 34, M_WHITE, g, -25, 13, 0); redLight(g, 0, 84, 0); placeAt(g, PLACE.vab.lat, PLACE.vab.lon, 0); }
+};
+
+iniciarSitio({ SITE, PLACES, CFG });
+</script>
+</body>
+</html>

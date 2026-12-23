@@ -766,6 +766,64 @@
    ]
   },
   {
+   "id": "simulaciones/sriharikota",
+   "ruta": "simulaciones/sriharikota/",
+   "titulo": "Sriharikota 3D",
+   "resumen": "Recorrido 3D del puerto espacial de Sriharikota (India): la plataforma de donde salió la Chandrayaan‑3 hacia el polo sur de la Luna, la del PSLV que soltó 104 satélites en un solo vuelo y la del SLV‑3, el primer cohete indio que llegó a la…",
+   "mundo": "tierra",
+   "tipo": "indice",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "cohete",
+    "lanzamiento",
+    "india",
+    "isro",
+    "satish dhawan",
+    "chandrayaan",
+    "lvm3",
+    "pslv",
+    "slv-3",
+    "rohini",
+    "kalam",
+    "puerto espacial",
+    "despegue",
+    "chennai"
+   ]
+  },
+  {
+   "id": "simulaciones/sriharikota/cohetes",
+   "ruta": "simulaciones/sriharikota/cohetes/",
+   "titulo": "Los cohetes de India, a escala",
+   "resumen": "Los cohetes de India uno al lado del otro y a escala: del pequeño SLV‑3 de 1980 al LVM3 que llevó la Chandrayaan‑3 a la Luna. Ábrelos por piezas y mira cómo un PSLV soltó 104 satélites en un solo vuelo.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sriharikota",
+   "palabras": [
+    "simulaciones",
+    "sriharikota",
+    "cohetes",
+    "cohete",
+    "india",
+    "isro",
+    "slv-3",
+    "aslv",
+    "pslv",
+    "gslv",
+    "lvm3",
+    "sslv",
+    "vikram-1",
+    "skyroot",
+    "a escala",
+    "comparar",
+    "104 satélites",
+    "cartosat",
+    "por piezas",
+    "etapas"
+   ]
+  },
+  {
    "id": "simulaciones/starbase",
    "ruta": "simulaciones/starbase/",
    "titulo": "Starbase · SpaceX",
@@ -4908,6 +4966,33 @@
    "dato": "Los cohetes grandes de Japón despegan de Tanegashima; el 20 de octubre de 2026 un H3 lanzó desde allí la sonda MMX hacia Fobos, una luna de Marte.",
    "ids": [
     "simulaciones/tanegashima"
+   ]
+  },
+  {
+   "claves": [
+    "sriharikota",
+    "isro",
+    "india",
+    "lvm3",
+    "slv-3"
+   ],
+   "dato": "India lanza desde Sriharikota, una isla en el golfo de Bengala; de allí salió el 14 de julio de 2023 la Chandrayaan‑3, que se posó cerca del polo sur de la Luna.",
+   "ids": [
+    "simulaciones/sriharikota"
+   ]
+  },
+  {
+   "claves": [
+    "pslv",
+    "104 satélites",
+    "104 satelites",
+    "gslv",
+    "sslv",
+    "vikram-1"
+   ],
+   "dato": "El 15 de febrero de 2017 un cohete PSLV de India soltó 104 satélites en un solo vuelo.",
+   "ids": [
+    "simulaciones/sriharikota/cohetes"
    ]
   },
   {

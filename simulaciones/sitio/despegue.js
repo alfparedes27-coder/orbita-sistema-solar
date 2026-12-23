@@ -74,6 +74,7 @@ const nf = (x, d = 0) => x.toLocaleString('es', { maximumFractionDigits: d, mini
  *   fuentes (opcional, por escena): [[título, enlace], …] que se listan bajo «¿Qué es exacto?».
  *   sitio: texto corto para el panel (p. ej. 'Vostochny').
  *   escenas: { id: { boton, titulo, nota, t0, t1, perfil, rumbo, eventos, vista:{az,el} } }  (vista: cámara al abrir)
+ *   tam (opcional): tamaño para la cámara; 0,4 la acerca a un cohete pequeño. cerca (opcional): [[t0, t1], …] ratos con la cámara cerca.
  *   Cada escena se completa desde CFG.models con escena.montar = { pad (Group de la plataforma), pila (Group del cohete,
  *   hijo de pad, con su base en y = base), base, piezas:[{obj, t, empuje:[x,y,z] m/s, giro}], llamas:[{obj, on:(t)=>0..1}],
  *   alPaso(t) (opcional: brazos, torres), rec (lo que devuelve recursos()), humoDir [x, z] (hacia donde sale el foso) }
@@ -207,7 +208,7 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
   function abrir(id) {
     if (!M[id]) return;
     for (const k in M) if (k !== id) { aplicar(k, escenas[k].t0, true); limpiar(M[k]); }
-    SIM.open = true; SIM.sc = id; SIM.play = false; SIM.zoomK = 1; SIM.lastDist = 0; SIM.follow = true; SIM.t = escenas[id].t0;
+    SIM.open = true; SIM._ob = null; SIM.sc = id; SIM.play = false; SIM.zoomK = 1; SIM.lastDist = 0; SIM.follow = true; SIM.t = escenas[id].t0;
     sec.hidden = false; document.body.classList.add('lsim-on');
     if (API) API.exitWalk();
     limpiar(M[id]); ui(aplicar(id, SIM.t, true));
@@ -226,7 +227,7 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
   $('ls-play').addEventListener('click', () => { const e = escenas[SIM.sc]; if (SIM.t >= e.t1) { SIM.t = e.t0; limpiar(M[SIM.sc]); aplicar(SIM.sc, SIM.t, true); } SIM.play = !SIM.play; ui(); });
   $('ls-reset').addEventListener('click', () => { SIM.play = false; SIM.t = escenas[SIM.sc].t0; limpiar(M[SIM.sc]); ui(aplicar(SIM.sc, SIM.t, true)); });
   $('ls-speed').addEventListener('click', () => { SIM.speed = SIM.speed === 1 ? 5 : SIM.speed === 5 ? 20 : 1; ui(); });
-  $('ls-follow').addEventListener('click', () => { SIM.follow = !SIM.follow; SIM.lastDist = 0; ui(); });
+  $('ls-follow').addEventListener('click', () => { SIM.follow = !SIM.follow; SIM._ob = null; SIM.lastDist = 0; ui(); });
   const desdeHash = () => { const h = location.hash.slice(1); if (h.startsWith('despegue')) { const id = h.split('-')[1] || ids[0]; if (M[id]) abrir(id); } };
   addEventListener('hashchange', desdeHash);
 
@@ -249,15 +250,18 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
     lb.hidden = !ok; if (ok) { lb.textContent = (F && F.etiqueta) || e.etiqueta || 'Cohete'; lb.style.transform = `translate(${((_w.x + 1) / 2 * innerWidth + 12).toFixed(0)}px,${((1 - _w.y) / 2 * innerHeight - 26).toFixed(0)}px)`; }
     // cámara: sigue al cohete y se aleja con la altura; respeta el acercamiento de la persona
     if (SIM.follow) {
-      ob.getWorldPosition(_w); _w.y += 25;
+      ob.getWorldPosition(_w); _w.y += 25 * (e.tam || 1);
       const C = api.CAM; C.fly = null;
+      // avanza con el cohete: a varios km/s, solo perseguirlo lo dejaba fuera de la pantalla
+      if (SIM.play && SIM._ob === ob && SIM._lw) C.tgt.add(_w).sub(SIM._lw); SIM._ob = ob; (SIM._lw || (SIM._lw = new THREE.Vector3())).copy(_w);
       if (F && F.dist) C.tgt.copy(_w); else C.tgt.lerp(_w, 1 - Math.exp(-dt * (SIM.play ? 12 : 5)));
       if (SIM.lastDist && Math.abs(C.dist - SIM.lastDist) > 0.5) SIM.zoomK *= C.dist / SIM.lastDist;
       // cerca de cada separación la cámara se acerca para que se vea cómo se sueltan las piezas
       let cerca = 0; for (const pz of m.piezas || []) { const u = SIM.t - pz.t; if (u > -6 && u < 14) cerca = Math.max(cerca, u < -3 ? (u + 6) / 3 : u > 9 ? (14 - u) / 5 : 1); }
+      for (const [a, b] of e.cerca || []) if (SIM.t > a && SIM.t < b) cerca = 1;
       if (F && F.dist) cerca = 0;
-      const lejosD = F && F.dist ? F.dist : Math.min(160000, Math.max(220, 240 + s.h * 550 + s.d * 160));
-      const want = lejosD * Math.pow(260 / lejosD, cerca) * SIM.zoomK;
+      const tam = e.tam || 1, lejosD = F && F.dist ? F.dist : Math.min(160000, Math.max(220 * tam, 240 * tam + s.h * 550 + s.d * 160));
+      const want = lejosD * Math.pow(260 * tam / lejosD, cerca) * SIM.zoomK;
       C.dist += (want - C.dist) * (1 - Math.exp(-dt * (SIM.play ? 3 : 5))); SIM.lastDist = C.dist;
     }
     if (!SIM._ui || now - SIM._ui > 120) { ui(s); SIM._ui = now; }
