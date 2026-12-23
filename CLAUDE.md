@@ -2,6 +2,13 @@
 
 Alfredo les habla a 4 o 5 chats al mismo tiempo y todos construyen y publican. No le pidas que pause, que espere ni que elija un solo chat: el orden lo ponen los chats entre ellos, con el turno.
 
+0. **Antes de construir, aparta el tema** (un tema por comando, con su número si lo tiene):
+
+   ```
+   python3 tools/turno.py apartar "180 hangar de cohetes"
+   ```
+
+   Si otro chat ya está con eso, te lo dice: pasa al tema siguiente y cuéntaselo a Alfredo en una línea. También muestra lo parecido que ya está publicado. (El 23 dic 2026 dos chats hicieron el mismo hangar porque esto no existía.)
 1. **Construye tu página sin turno.** Tu carpeta es tuya: trabaja todo lo que necesites en paralelo.
 2. **Pide el turno solo al final**, cuando ya probaste lo tuyo y te falta anotarlo en lo que comparten todos (`index.html`, `simulaciones/index.html`, `README.md`, `tools/catalogo-curado.json`, `datos/`, los motores de `simulaciones/comun`, `cometas`, `sitio` y `comun-mas`) y publicar:
 

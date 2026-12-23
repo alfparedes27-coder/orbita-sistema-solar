@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Turno para publicar: deja que varios chats trabajen a la vez sin escribir encima de otro.
 
+  python3 tools/turno.py apartar "180 hangar de cohetes"   ANTES de construir: avisa si otro chat ya está con eso o si ya existe
+  python3 tools/turno.py temas               en qué está cada chat
+  python3 tools/turno.py liberar "180"       si al final no se va a hacer (sin tema: libera todo lo de este chat)
   python3 tools/turno.py pedir "Starlink"    espera a que el otro termine, toma el turno y trae lo último
   python3 tools/turno.py publicar            junta, revisa, publica en main y suelta el turno
   python3 tools/turno.py publicar --seguir   lo mismo, sin soltarlo (por ejemplo, para poner al día las notas)
@@ -11,7 +14,7 @@ El turno vive en la rama «turno» de GitHub, que solo guarda un aviso (libre u 
 commit encima del último aviso: si dos chats lo intentan a la vez, GitHub acepta uno solo. Si un chat se corta con el turno en la
 mano, vence solo a los 10 minutos. Mientras espera no hace falta hacer nada: el programa mira cada pocos segundos.
 """
-import json, os, random, re, shutil, subprocess, sys, tempfile, time
+import json, os, random, re, shutil, subprocess, sys, tempfile, time, unicodedata
 
 DURA, RAMA, LISTAS = 600, 'turno', {'datos/catalogo.js', 'datos/catalogo.json'}
 
@@ -36,21 +39,21 @@ def yo():
     return open(f).read().strip()
 
 
-def leer():
-    p = git('fetch', '-q', 'origin', f'+refs/heads/{RAMA}:refs/turno/estado')
+def leer(rama=RAMA):
+    p = git('fetch', '-q', 'origin', f'+refs/heads/{rama}:refs/turno/{rama}')
     if p.returncode:
         if "couldn't find remote ref" in p.stderr: return None, {}
         return False, {}                       # sin conexión: se vuelve a intentar
-    s = git('rev-parse', 'refs/turno/estado').stdout.strip()
+    s = git('rev-parse', f'refs/turno/{rama}').stdout.strip()
     return s, json.loads(git('show', f'{s}:turno.json').stdout or '{}')
 
 
-def escribir(padre, estado):
+def escribir(padre, estado, rama=RAMA):
     b = git('hash-object', '-w', '--stdin', entrada=json.dumps(estado, ensure_ascii=False), falla=True).stdout.strip()
     t = git('mktree', entrada=f'100644 blob {b}\tturno.json\n', falla=True).stdout.strip()
-    m = 'libre' if estado['estado'] == 'libre' else f"ocupado: {estado['tema']}"
+    m = estado.get('aviso') or 'libre' if estado.get('estado', 'libre') == 'libre' else f"ocupado: {estado['tema']}"
     c = git('commit-tree', t, *(['-p', padre] if padre else []), '-m', m, falla=True).stdout.strip()
-    return git('push', '-q', 'origin', f'{c}:refs/heads/{RAMA}').returncode == 0
+    return git('push', '-q', 'origin', f'{c}:refs/heads/{rama}').returncode == 0
 
 
 def vigente(e): return e.get('estado') == 'ocupado' and e.get('hasta', 0) > time.time()
@@ -74,6 +77,52 @@ def soltar():
     s, e = leer()
     if s and e.get('quien') == yo() and e.get('estado') == 'ocupado': escribir(s, {'estado': 'libre', 'quien': yo(), 'tema': e['tema'], 'hasta': 0})
     dice('Turno libre.')
+
+
+# --- temas apartados: rama «temas», para que dos chats no construyan lo mismo. Cada uno vale 12 horas ---
+COMUN = set('para como desde hasta entre sobre todos todas todo toda real reales vivo mapa pagina simulacion simulador minijuego juego nuevo nueva nuevas tierra luna marte espacio espacial espaciales nave naves mision misiones hace hacer escala'.split())
+
+
+def raices(t):
+    t = unicodedata.normalize('NFD', t.lower()); t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
+    n = set(re.findall(r'\b\d{1,3}\b', t)); w = {x[:-1] if x.endswith('s') else x for x in re.findall(r'[a-z0-9]{4,}', t) if x not in COMUN and not x.isdigit()}
+    return n, w
+
+
+def parecido(a, b):
+    ia, ib = (re.match(r'\s*(\d{3})\b', x) for x in (a, b))                # número de la lista de ideas
+    if ia and ib: return ia[1] == ib[1]
+    (na, wa), (nb, wb) = raices(a), raices(b); j = wa & wb; na -= {ia[1]} if ia else set(); nb -= {ib[1]} if ib else set()
+    if len(j) == 1 and na and nb and not na & nb: return False              # Apolo 8 no es Apolo 13
+    return bool(j) and (len(j)*2 >= min(len(wa), len(wb)) or bool(na & nb)) or bool(na & nb) and not (wa and wb)
+
+
+def temas_vivos(e): return [x for x in e.get('temas', []) if x['hasta'] > time.time()]
+
+
+def apartar(tema, igual):
+    for _ in range(12):
+        s, e = leer('temas')
+        if s is False: time.sleep(2); continue
+        L = temas_vivos(e); otros = [x for x in L if x['quien'] != yo() and parecido(x['tema'], tema)]
+        if otros and not igual:
+            dice('Otro chat ya está construyendo eso:', ', '.join(f"«{x['tema']}»" for x in otros)); dice('Pasa al tema siguiente de la lista. Si de verdad es otra cosa, repite con --igual.'); sys.exit(5)
+        L = [x for x in L if not (x['quien'] == yo() and x['tema'] == tema)] + [{'quien': yo(), 'tema': tema, 'hasta': int(time.time()) + 12*3600}]
+        if escribir(s, {'temas': L, 'aviso': f'apartado: {tema}'}, 'temas'): break
+        time.sleep(random.uniform(1, 3))
+    else: sys.exit('No pude apartar el tema: sin conexión con GitHub.')
+    dice(f'Apartado para este chat por 12 horas: «{tema}».'); git('fetch', '-q', 'origin', 'main')
+    try: P = json.loads(git('show', 'origin/main:datos/catalogo.json').stdout); P = next(v for v in P.values() if isinstance(v, list) and v and isinstance(v[0], dict) and 'titulo' in v[0])
+    except (ValueError, StopIteration): P = []
+    ya = [x for x in P if parecido(x['titulo'], tema)][:8]
+    if ya: dice('Ojo, ya hay publicado algo parecido (míralo antes de empezar):'); [dice('  -', x['titulo'], '·', x['ruta']) for x in ya]
+
+
+def liberar(tema):
+    for _ in range(12):
+        s, e = leer('temas'); L = [x for x in temas_vivos(e) if x['quien'] != yo() or tema and not parecido(x['tema'], tema)]
+        if s is not False and escribir(s, {'temas': L, 'aviso': 'liberado'}, 'temas'): return dice('Listo: ya no está apartado.')
+        time.sleep(random.uniform(1, 3))
 
 
 def chocan(): return set(git('diff', '--name-only', '--diff-filter=U').stdout.split())
@@ -185,6 +234,10 @@ def main():
         if c: dice('Lo tuyo choca con eso en:', ', '.join(sorted(c)), '· júntalo dejando los dos lados.')
     elif o == 'publicar': publicar('--seguir' in a, espera)
     elif o == 'soltar': soltar()
+    elif o == 'apartar' and len(a) > 1: igual = '--igual' in a; apartar(' '.join(x for x in a[1:] if x != '--igual'), igual)
+    elif o == 'liberar': liberar(' '.join(a[1:]))
+    elif o == 'temas':
+        L = temas_vivos(leer('temas')[1]); dice('Nadie ha apartado nada.' if not L else '\n'.join(f"{'este chat' if x['quien'] == yo() else x['quien']}: {x['tema']}" for x in L))
     elif o == 'ver':
         s, e = leer(); dice(f"Ocupado por {'este chat' if e['quien'] == yo() else 'otro chat'}: «{e['tema']}», vence en {int(e['hasta'] - time.time())} s" if vigente(e) else 'Libre')
     else: sys.exit(__doc__)
