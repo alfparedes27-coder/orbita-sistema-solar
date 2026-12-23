@@ -743,7 +743,10 @@ const CRAFT = [
   src:'Trayectoria: posiciones de JPL Horizons (objeto −143205) y, entre una y otra, cálculo propio con la gravedad de los planetas; los acercamientos salen iguales a los de la tabla de la NASA. El auto del dibujo es genérico: no copia el modelo real.'},
  {id:'jwst', name:'Telescopio James Webb', short:'James Webb', color:'#ffd27a', model:'l2', launch:jdISO('2021-12-25T12:20:00Z'),
   fact:'El telescopio espacial más grande. No orbita la Tierra: está a 1,5 millones de km, cerca del punto L2, donde el Sol, la Tierra y la Luna quedan siempre del mismo lado. Así su parasol lo mantiene a −230 °C para ver luz infrarroja.',
-  data:{Lanzamiento:'25 dic 2021','Ubicación':'Punto L2 Sol–Tierra','Espejo':'6,5 m'}}
+  data:{Lanzamiento:'25 dic 2021','Ubicación':'Punto L2 Sol–Tierra','Espejo':'6,5 m'}},
+ {id:'roman', name:'Telescopio Roman', short:'Roman', color:'#ff9ec4', model:'l2', launch:jdISO('2026-08-30T11:26:04Z'), llega:jdISO('2026-12-08T18:00:00Z'), halo:[-6.2e5, 4.2e5, 2.1],
+  fact:'El telescopio espacial más nuevo. Ve tan fino como el Hubble, pero en cada foto abarca unas cien veces más cielo. Llegó cerca del punto L2, vecino del James Webb, el 8 de diciembre de 2026. Lleva el nombre de Nancy Grace Roman, la primera jefa de astronomía de la NASA.',
+  data:{Lanzamiento:'30 ago 2026','Ubicación':'Punto L2 Sol–Tierra','Espejo':'2,4 m','Cámara':'300 megapíxeles'}}
 ];
 
 // Satélites artificiales: altura (km), inclinación (°), período (min). La fase en la órbita es ilustrativa;
@@ -754,8 +757,10 @@ const SATS = [
   data:{Altura:'≈ 420 km','Una vuelta':'93 min','Velocidad':'7,7 km/s','Habitada desde':'2 nov 2000'}},
  {id:'tiangong', name:'Estación Tiangong', short:'Tiangong', color:'#ffd6d6', alt:385, inc:41.47, P:92.2, node:200,
   fact:'La estación espacial de China, terminada en 2022. Tiene espacio para tres astronautas.', data:{Altura:'≈ 390 km','Una vuelta':'92 min'}},
- {id:'hubble', name:'Telescopio Hubble', short:'Hubble', color:'#cfe3ff', alt:515, inc:28.47, P:94.6, node:120,
-  fact:'Lanzado en 1990, ha tomado algunas de las imágenes más famosas del universo. Como orbita la Tierra, los astronautas pudieron visitarlo cinco veces para repararlo y mejorarlo.', data:{Altura:'≈ 515 km','Una vuelta':'95 min','Lanzamiento':'24 abr 1990'}},
+ {id:'hubble', name:'Telescopio Hubble', short:'Hubble', color:'#cfe3ff', alt:472, inc:28.47, P:94.0, node:120,
+  fact:'Lanzado en 1990, ha tomado algunas de las imágenes más famosas del universo. Como orbita la Tierra, los astronautas pudieron visitarlo cinco veces para repararlo y mejorarlo. Cada año baja un poco por el roce con el aire.', data:{Altura:'≈ 472 km','Una vuelta':'94 min','Lanzamiento':'24 abr 1990'}},
+ {id:'chandra', name:'Observatorio Chandra', short:'Chandra', color:'#b79bff', alt:74413, inc:55.7802, P:3809, node:117.3662, elip:{a:80791.8, e:.7885402, w:310.4951, M:359.8201, n:.37805204, ep:2461180.78492},
+  fact:'Un telescopio que ve rayos X: estrellas que explotaron, gas a millones de grados y materia que cae en agujeros negros. Su órbita muy estirada lo lleva hasta un tercio del camino a la Luna, lejos de la radiación que rodea a la Tierra.', data:{'Lo más cerca':'10 700 km','Lo más lejos':'138 100 km','Una vuelta':'63 h 29 min','Lanzamiento':'23 jul 1999'}},
  {id:'gps', name:'Satélite GPS', short:'GPS', color:'#b6f0c8', alt:20180, inc:55, P:717.97, node:300,
   fact:'Unos 31 satélites GPS giran en seis planos distintos. Tu teléfono escucha a por lo menos cuatro y, midiendo cuánto tarda cada señal, calcula dónde estás.', data:{Altura:'20 200 km','Una vuelta':'11 h 58 min','En servicio':'≈ 31 satélites'}},
  {id:'goes19', name:'GOES-19 (geoestacionario)', short:'GOES-19', color:'#ffe08a', alt:35786, inc:0, geoLon:-75.2,
@@ -974,13 +979,13 @@ function orbitPhasePos(b, t){
 }
 const L2_ARRIVE = jdISO('2022-01-24T19:00:00Z');   // el James Webb llega a L2
 function jwstState(b, t){
-  const E = earthPos(t), u = V.norm(E), arrive = L2_ARRIVE;
-  const side = V.norm(V.cross([0,0,1], u)), ph = TAU*(t - arrive)/180;
-  let rel = V.add(V.mul(u, 1.5e6), V.add(V.mul(side, Math.cos(ph)*8e5), [0,0,Math.sin(ph)*5e5]));     // km, halo ilustrativo
+  const E = earthPos(t), u = V.norm(E), arrive = b.llega || L2_ARRIVE, [hx, hz, hf] = b.halo || [8e5, 5e5, 0];
+  const side = V.norm(V.cross([0,0,1], u)), ph = TAU*(t - arrive)/180 + hf;
+  let rel = V.add(V.mul(u, 1.5e6), V.add(V.mul(side, Math.cos(ph)*hx), [0,0,Math.sin(ph)*hz]));     // km, halo ilustrativo
   const f = Math.min(1, Math.max(0, (t - b.launch)/(arrive - b.launch)));
   if (f < 1) rel = V.mul(u, 1.5e6*Math.sqrt(f) + 7000);
-  const rkm = V.len(rel); rel = V.mul(rel, (S.real ? rkm/AU_KM : dispR(byId.tierra)*1.35*Math.sqrt(rkm/byId.tierra.R))/rkm);
-  return {p:V.add(E, rel), v:V.mul(V.sub(earthPos(t+0.01), earthPos(t-0.01)), 50), mode:f < 1 ? 'transfer' : 'orbit'};
+  const rkm = V.len(rel), cierto = V.add(E, V.mul(rel, 1/AU_KM)); rel = V.mul(rel, (S.real ? rkm/AU_KM : dispR(byId.tierra)*1.35*Math.sqrt(rkm/byId.tierra.R))/rkm);
+  return {cierto, p:V.add(E, rel), v:V.mul(V.sub(earthPos(t+0.01), earthPos(t-0.01)), 50), mode:f < 1 ? 'transfer' : 'orbit'};
 }
 function craftState(b, t){
   if (b.launch && t < b.launch) return null;
@@ -1006,7 +1011,11 @@ function moonFrameAngle(m, t){
   const h = [...m.id].reduce((s,c)=>s*31 + c.charCodeAt(0), 7) % 360;          // fase ilustrativa
   return (h + 360/m.P*(t - J2000))*DEG;
 }
+// órbita alargada (Chandra): elipse a escala. En la vista didáctica se encoge entera, sin deformarla.
+function elipSat(sa, t){ const q = sa.elip, M = (q.M*DEG + TAU*q.n*(t - q.ep)) % TAU; let E = M; for (let k=0;k<14;k++) E -= (E - q.e*Math.sin(E) - M)/(1 - q.e*Math.cos(E)); return [q.a*(Math.cos(E) - q.e), q.a*Math.sqrt(1 - q.e*q.e)*Math.sin(E)]; }
+const escElip = (sa, real) => real ? 1/AU_KM : dispR(byId.tierra)*1.35*Math.sqrt(sa.elip.a/byId.tierra.R)/sa.elip.a;
 function satRel(sa, t, real){
+  if (sa.elip){ const [x, y] = elipSat(sa, t), [p, , q] = satBasis(sa); return V.mul(V.add(V.mul(p, x), V.mul(q, y)), escElip(sa, real)); }
   const Rk = byId.tierra.R, rk = Rk + sa.alt; let v;
   if (sa.geoLon !== undefined){ const g = (gmst(t) + sa.geoLon)*DEG; v = [Math.cos(g), Math.sin(g), 0]; }
   else {
@@ -1018,6 +1027,7 @@ function satRel(sa, t, real){
 function satBasis(sa){   // plano de la órbita en eclíptica: [nodo, normal, perpendicular]
   const i = sa.inc*DEG, O = (sa.node||0)*DEG;
   const n = eq2ecl([Math.cos(O), Math.sin(O), 0]), q = eq2ecl([-Math.sin(O)*Math.cos(i), Math.cos(O)*Math.cos(i), Math.sin(i)]);
+  if (sa.elip){ const w = sa.elip.w*DEG, c = Math.cos(w), d = Math.sin(w), P = V.add(V.mul(n, c), V.mul(q, d)), Q = V.add(V.mul(n, -d), V.mul(q, c)); return [P, V.cross(Q, P), Q]; }
   return [n, V.cross(q, n), q];
 }
 function moonRel(m, t, real){
@@ -2111,6 +2121,10 @@ const SIM_TILES = [
   ['luna', 'simulaciones/luna/reentrada/', '<path d="M9 13 13 5l6 6-8 4z"/><path d="M7.5 12c0 3 1.5 4.5 4.5 4.5M5 9l-3-3M6.5 6.5 5 3M3.5 12.5 1 12"/>', 'Minijuego · pilotas tú', 'La reentrada del Apolo', 'Vuelve de la Luna a 11 km/s: gira la cápsula para no rebotar, no quemarte y caer junto al barco'],
   ['marte', 'simulaciones/marte/grua/', '<path d="M6 4h12v3H6zM9 7v7M15 7v7M7 14h10v3H7z"/><circle cx="8.5" cy="19.5" r="1.7"/><circle cx="15.5" cy="19.5" r="1.7"/>', 'Minijuego · pilotas tú', 'Baja el Perseverance', 'Paracaídas, cohetes y grúa: busca un sitio sin rocas y posa el rover'],
   ['marte', 'simulaciones/marte/ingenuity/', '<path d="M2 6h20M4 9.5h16M12 4v7"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M9 16l-4 5M15 16l4 5"/>', 'Minijuego · pilotas tú', 'Pilota el Ingenuity', 'El primer vuelo en otro planeta, el récord y el vuelo programado, como los pilotos de verdad'],
+  ['jwst', 'simulaciones/telescopios/webb/', '<path d="M12 3l3 1.7v3.5L12 10 9 8.2V4.7z"/><path d="M12 10v4M2 17l10-3 10 3M2 20l10-3 10 3"/>', 'Simulación 3D · hazlo tú', 'El James Webb se despliega', 'Desdóblalo paso por paso, mira cómo lo enfrían cinco telas y junta sus 18 espejos'],
+  ['hubble', 'simulaciones/telescopios/hubble/', '<rect x="7" y="9" width="11" height="6" rx="1"/><path d="M7 9L4 6M10 9V3h4v6M10 15v6h4v-6"/>', 'Simulación 3D · hazlo tú', 'Las visitas que salvaron al Hubble', 'Mira cómo veía cuando era miope, cámbiale la cámara y descubre por qué se está cayendo'],
+  ['roman', 'simulaciones/telescopios/roman/', '<path d="M3 9h3v6H3zM7 8h3v6H7zM11 7.5h3v6h-3zM15 8h3v6h-3zM19 9h2v6h-2z"/>', 'Simulación 3D · nuevo en 2026', 'El telescopio Roman', 'Cuánto cielo cabe en una sola foto, su viaje de 100 días y cómo se tapa una estrella para ver su planeta'],
+  ['chandra', 'simulaciones/telescopios/chandra/', '<path d="M3 7c6 0 9 2 18 5M3 17c6 0 9-2 18-5"/><circle cx="21" cy="12" r="1"/>', 'Simulación 3D · rayos X', 'Chandra, ojos de rayos X', 'Espejos que se miran de lado, una órbita estirada y lo que tus ojos no pueden ver'],
   ['iss', 'simulaciones/estaciones/iss/', '<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/>', 'Simulación 3D · órbita real', 'La estación por dentro y por fuera', 'Dónde está ahora, recorrido por sus 18 módulos y el armado con el despegue de cada pieza'],
   ['iss', 'simulaciones/estaciones/acoplamiento/', '<path d="M3 12h6M15 12h6M12 3v6M12 15v6"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/>', 'Minijuego · pilotas tú', 'Acóplate a la estación', 'Lleva una Crew Dragon o una Soyuz hasta el puerto, con la física y los límites reales'],
   ['iss', 'simulaciones/estaciones/mochilas/', '<circle cx="12" cy="5" r="2.4"/><rect x="8" y="8.5" width="8" height="7" rx="2"/><path d="M8 10H4M16 10h4M10 15.5V21M14 15.5V21M4 8v4M20 8v4"/>', 'Minijuego · pilotas tú', 'Mochilas de gas', 'Vuela fuera de la nave con los cuatro aparatos que se usaron de verdad: Gemini, MMU, 21KS y SAFER'],
@@ -2238,13 +2252,14 @@ function updateCard(force){
     const d = V.len(b.pos); rows.push(['Distancia al Sol', fmt(d/LY, d/LY < 100 ? 2 : 0) + ' años luz']);
     rows.push(['En unidades astronómicas', fmt(d) + ' UA']); rows.push(['Su luz tarda en llegar', fmt(d/LY, d/LY < 100 ? 1 : 0) + ' años']);
   } else if (b.kind==='sat'){
-    rows.push(['Distancia a ti', fmt(b.alt) + ' km sobre la superficie']);
-    rows.push(['Velocidad orbital', fmt(Math.sqrt(398600.4418/(byId.tierra.R + b.alt)), 2) + ' km/s']);
+    const rk = b.elip ? Math.hypot(...elipSat(b, st.jd)) : byId.tierra.R + b.alt, ak = b.elip ? b.elip.a : rk;
+    rows.push(['Distancia a ti', fmt(rk - byId.tierra.R) + ' km sobre la superficie']);
+    rows.push(['Velocidad orbital', fmt(Math.sqrt(398600.4418*(2/rk - 1/ak)), 2) + ' km/s']);
   } else if (!b.pos){ rows.push(['Estado', b.launch && st.jd < b.launch ? 'Aún no lanzada' : 'Misión terminada']); }
   else {
-    const earth = byId.tierra.pos;
-    if (b.kind !== 'star' && b.kind !== 'sat') rows.push(['Distancia al Sol', fmtDist(V.len(b.pos))]);
-    if (b.id !== 'tierra' && b.parentBody?.id !== 'tierra' && b.kind!=='star') rows.push(['Distancia a la Tierra', fmtDist(V.len(V.sub(b.pos, earth)))]);
+    const earth = byId.tierra.pos, pos = b.state?.cierto || b.pos;   // en la vista didáctica L2 se dibuja más lejos: la ficha usa el lugar verdadero
+    if (b.kind !== 'star' && b.kind !== 'sat') rows.push(['Distancia al Sol', fmtDist(V.len(pos))]);
+    if (b.id !== 'tierra' && b.parentBody?.id !== 'tierra' && b.kind!=='star') rows.push(['Distancia a la Tierra', fmtDist(V.len(V.sub(pos, earth)))]);
     if (b.kind==='star') rows.push(['Distancia a la Tierra', fmtDist(V.len(earth))]);
     if (b.kind==='moon'){
       const rel = moonRel(b, st.jd, true); rows.push([b.parentBody.id==='tierra' ? 'Distancia a la Tierra' : 'Distancia a ' + b.parentBody.name, fmt(V.len(rel)*AU_KM) + ' km']);
@@ -2253,7 +2268,7 @@ function updateCard(force){
       const v = bodyVel(b, st.jd); if (v) rows.push(['Velocidad (respecto al Sol)', fmt(V.len(v)*AU_KM/86400, 2) + ' km/s']);
     }
     if (b.kind==='craft'){
-      const de = V.len(V.sub(b.pos, earth)); rows.push(['Una señal tarda en llegar', fmtLight(de)]);
+      const de = V.len(V.sub(pos, earth)); rows.push(['Una señal tarda en llegar', fmtLight(de)]);
       rows.push(['Tiempo de misión', fmt((st.jd - b.launch)/365.25, 1) + ' años']);
       rows.push(['Fuente de la posición', b.state.mode==='data' ? 'Datos JPL' : b.state.mode==='launch' ? 'Despegando' : b.state.mode==='orbit' ? 'En órbita (ilustrativa)' : b.state.mode==='transfer' ? 'Viajando a L2' : 'Proyección']);
     } else if (b.kind !== 'star' && b.kind !== 'moon') rows.push(['La luz del Sol tarda', fmtLight(V.len(b.pos))]);
@@ -3308,7 +3323,8 @@ function frame(now){
     const rad = isSat ? (S.real ? (P.R + m.alt)/AU_KM : dispR(P)*1.35*Math.sqrt((P.R + m.alt)/P.R))
                       : (S.real ? (m.id==='luna' ? 384400/AU_KM : m.a/AU_KM) : moonDispDist(m)), rel = V.sub(P.pos, O);
     const basis = isSat ? satBasis(m) : m.id==='luna' ? [[1,0,0],[0,0,1],[0,-1,0]] : (()=>{ const p=POLE[P.id], n=NODE[P.id]; return [n, p, V.cross(n,p)]; })();
-    placeObj(m.orbit, rel, basis, rad, rad, rad);
+    if (m.elip){ const k = escElip(m, S.real)*m.elip.a, e = m.elip.e; placeObj(m.orbit, V.add(rel, V.mul(basis[0], -k*e)), basis, k, k, k*Math.sqrt(1 - e*e)); }
+    else placeObj(m.orbit, rel, basis, rad, rad, rad);
   }
   // Sol: halo
   const sunRel = V.sub([0,0,0], O), sr = dispR(byId.sol);
@@ -3474,7 +3490,7 @@ const mundoDe = b => {
   if (b.id === 'iss' || b.id === 'tiangong') return 'estaciones'; if (b.kind === 'sat') return 'tierra';
   return b.kind === 'craft' ? 'naves' : 'mas-alla'; };
 const TIPO_OBJ = { star:'Estrella', planet:'Planeta', dwarf:'Planeta enano', moon:'Luna', comet:'Cometa', interstellar:'Visitante interestelar', asteroid:'Asteroide', craft:'Nave espacial', sat:'Satélite', nstar:'Estrella' };
-const OTROS = { tierra:'mundo planeta azul', luna:'satelite natural', marte:'planeta rojo', halley:'cometa 1986 2061', halebopp:'cometa hale bopp', oumuamua:'omuamua oumuamua interestelar', atlas3i:'cometa atlas 3i interestelar', borisov:'cometa interestelar', apophis:'apofis 99942 asteroide', iss:'eei iss estacion espacial internacional', hubble:'telescopio espacial', jwst:'james webb telescopio espacial webb', sgra:'sagitario a agujero negro centro galaxia', crab:'cangrejo pulsar supernova', clipper:'europa clipper jupiter', starman:'starman tesla roadster carro coche auto rojo falcon heavy spacex', '67p':'rosetta philae cometa churyumov', polaris:'estrella polar norte', alfacen:'alpha centauri', gps:'navegacion', goes19:'meteorologico clima geoestacionario', eris:'cinturon de kuiper', makemake:'cinturon de kuiper', haumea:'cinturon de kuiper', pluton:'cinturon de kuiper', ganimedes:'ganymede', calisto:'callisto', encelado:'enceladus' };
+const OTROS = { tierra:'mundo planeta azul', luna:'satelite natural', marte:'planeta rojo', halley:'cometa 1986 2061', halebopp:'cometa hale bopp', oumuamua:'omuamua oumuamua interestelar', atlas3i:'cometa atlas 3i interestelar', borisov:'cometa interestelar', apophis:'apofis 99942 asteroide', iss:'eei iss estacion espacial internacional', hubble:'telescopio espacial', roman:'telescopio espacial nancy grace roman wfirst coronografo', chandra:'telescopio espacial rayos x observatorio', jwst:'james webb telescopio espacial webb', sgra:'sagitario a agujero negro centro galaxia', crab:'cangrejo pulsar supernova', clipper:'europa clipper jupiter', starman:'starman tesla roadster carro coche auto rojo falcon heavy spacex', '67p':'rosetta philae cometa churyumov', polaris:'estrella polar norte', alfacen:'alpha centauri', gps:'navegacion', goes19:'meteorologico clima geoestacionario', eris:'cinturon de kuiper', makemake:'cinturon de kuiper', haumea:'cinturon de kuiper', pluton:'cinturon de kuiper', ganimedes:'ganymede', calisto:'callisto', encelado:'enceladus' };
 // buscar entre los 30 000 asteroides con nombre, o por número. La lista se baja la primera vez que se busca
 let astIdx = null; function astBusca(q){ if (!AST || q.length < 3) return []; if (!astIdx){ AST.busca('ceres').then(() => { astIdx = true; const i = document.querySelector('.nv-q input'); if (i && i.value) i.dispatchEvent(new Event('input', { bubbles:true })); }); return []; }
   return AST.buscaYa(q).map(([n, t]) => ({ id:'ast:' + n, k:'obj', t:t || `Asteroide ${fmt(n)}`, d:n > 0xF00000 ? 'Más allá de Neptuno' : `Asteroide número ${fmt(n)}`, tipo:'Asteroide', m:'asteroides', color:'#ffd27a', p:[String(n), t || ''], peso:-.02, ir:async () => { if (st.mode === 'sky') exitSky(); toast(t || 'Asteroide ' + fmt(n), 'Buscando su órbita…'); const o = await AST.hallar(n); if (o) astElige(o, true); else toast('No está en el catálogo', 'Ese número todavía no existe.'); } })); }

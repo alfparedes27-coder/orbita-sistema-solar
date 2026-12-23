@@ -7,6 +7,7 @@
 //   att 'fija'   → orientación fija respecto a las estrellas (Hubble apuntando a su objetivo)
 import * as THREE from 'three';
 import { rng, canvas, tex, normalFrom, solar } from '../simulaciones/estaciones/iss/tex.js';
+import { webb as jwst, hubble, roman, chandra } from '../simulaciones/telescopios/modelos.js';
 import { crearVoyager } from '../voyager/nave.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -66,54 +67,6 @@ function rod(a, b, r, m = mats().alu){ const d = b.clone().sub(a), o = cyl(r, r,
 function rtg(len = 1.1, r = .2){ const g = new THREE.Group(), M = mats(); g.add(cyl(r, r, len, M.rtg, 16)); for (let k = 0; k < 6; k++){ const f = box(.02, len*.95, r*1.4, M.rtg); f.rotation.y = k*Math.PI/6; g.add(f); } return g; }
 
 // ================= modelos =================
-function jwst(){
-  const M = mats(), g = new THREE.Group();
-  // parasol: 5 capas en forma de cometa (21,2 × 14,2 m), la de abajo mira al Sol
-  for (let i = 0; i < 5; i++){
-    const s = 1 - i*.035, sh = new THREE.Shape(); sh.moveTo(-10.6*s, 0); sh.lineTo(-4.5*s, 7.1*s); sh.lineTo(4.5*s, 7.1*s); sh.lineTo(10.6*s, 0); sh.lineTo(4.5*s, -7.1*s); sh.lineTo(-4.5*s, -7.1*s); sh.closePath();
-    const l = mesh(new THREE.ShapeGeometry(sh), i === 0 ? M.kaptonGold : M.kapton); l.rotation.x = -Math.PI/2; l.position.y = i*.26 + Math.sin(i)*.04; g.add(l);
-  }
-  // mástiles y plataformas del parasol
-  for (const s of [-1, 1]){ g.add(rod(V(0, -.2, 0), V(s*10.4, .5, 0), .06)); g.add(rod(V(0, .6, s*6.9), V(0, -.4, 0), .06)); }
-  // bus de la nave (lado del Sol) con panel solar y antena
-  const bus = box(2.6, 1.2, 2.6, M.blackMLI); bus.position.y = -.9; g.add(bus);
-  const sp = panel(5.9, 1.4); sp.position.set(0, -1.5, -2.2); sp.rotation.x = Math.PI; g.add(sp);
-  const hga = dish(.3, .1); hga.position.set(1.0, -1.8, 1.2); hga.rotation.x = Math.PI; g.add(hga);
-  const flap = box(.05, 1.6, 2.4, M.kapton); flap.position.set(-10.9, 1.2, 0); flap.rotation.z = .35; g.add(flap);
-  // telescopio: torre, ISIM negro y espejo de 18 hexágonos dorados (6,5 m)
-  const tel = new THREE.Group(); tel.position.set(0, 2.2, -.6); g.add(tel);
-  tel.add(at(box(.6, 1.6, .6, M.alu), 0, -.6, .6));
-  const isim = box(2.2, 2.6, 1.6, M.blackMLI); isim.position.set(0, 1.8, -1.0); tel.add(isim);
-  const back = new THREE.Group(); back.position.set(0, 3.2, 0); back.rotation.x = -.18; tel.add(back);
-  const hexR = .76, hexG = new THREE.CylinderGeometry(hexR, hexR, .09, 6); hexG.rotateX(Math.PI/2); hexG.rotateZ(Math.PI/6);
-  const cells = [[0,1],[0,-1],[1,0],[-1,0],[1,-1],[-1,1],[0,2],[0,-2],[2,0],[-2,0],[2,-2],[-2,2],[1,1],[-1,-1],[2,-1],[-2,1],[1,-2],[-1,2]];
-  const dx = hexR*Math.sqrt(3)*1.02;
-  for (const [q, r] of cells){ const x = dx*(q + r/2), y = dx*Math.sqrt(3)/2*r, h = mesh(hexG, M.mirror); h.position.set(x, y, -(x*x + y*y)*.012); back.add(h); }
-  back.add(at(box(6.6, 5.8, .35, M.black), 0, 0, -.35));
-  // espejo secundario sobre su trípode (7,4 m adelante)
-  const sec = new THREE.Group(); sec.position.set(0, 0, 7.2); back.add(sec);
-  sec.add(mesh(Object.assign(new THREE.CylinderGeometry(.37, .37, .1, 6).rotateX(Math.PI/2)), M.mirror));
-  for (const [x, y] of [[0, -2.9], [-2.6, 1.6], [2.6, 1.6]]) back.add(rod(V(x, y, .1), V(0, 0, 7.1), .05, M.dark));
-  // piezas de la cara del Sol: el parasol queda abajo (−Y), el telescopio arriba
-  return { g, view:[.55,.8,.45], size:11, att:'antisol', spinNote:'' };
-}
-function hubble(){
-  const M = mats(), g = new THREE.Group(); // eje largo en +Z (apertura en +Z)
-  const body = cyl(2.1, 2.1, 8.2, M.silver, 48); body.rotation.x = Math.PI/2; body.position.z = -1.6; g.add(body);
-  const fwd = cyl(1.55, 1.55, 4.6, M.silver, 48); fwd.rotation.x = Math.PI/2; fwd.position.z = 4.8; g.add(fwd);
-  const ring = cyl(2.12, 2.12, .5, M.white, 48); ring.rotation.x = Math.PI/2; ring.position.z = 2.4; g.add(ring);
-  const aft = cyl(2.1, 2.1, .4, M.white, 48); aft.rotation.x = Math.PI/2; aft.position.z = -5.8; g.add(aft);
-  // compuerta de la apertura, abierta
-  const door = new THREE.Group(); door.position.set(0, 1.55, 7.1); g.add(door);
-  const dd = cyl(1.6, 1.6, .12, M.silver, 40); dd.position.set(0, 0, 1.55); dd.rotation.x = Math.PI/2; door.add(dd); door.rotation.x = -1.65;
-  // dos alas solares rígidas (SA3, 7,1 × 2,5 m)
-  for (const s of [-1, 1]){ const mast = rod(V(s*2.1, 0, 0), V(s*2.8, 0, 0), .07); g.add(mast);
-    const w = panel(2.45, 7.1, M.cells); w.rotation.z = s*Math.PI/2; w.rotation.y = Math.PI/2; w.position.set(s*4.1, 0, 0); g.add(w); }
-  // antenas de alta ganancia en sus brazos
-  for (const s of [-1, 1]){ g.add(rod(V(0, s*2.1, -1), V(0, s*4.2, -1), .05)); const a = dish(.65, .18); a.position.set(0, s*4.3, -1); a.rotation.x = s > 0 ? 0 : Math.PI; a.rotation.z = .5; g.add(a); }
-  g.add(at(box(.5, .4, .3, M.white), 1.2, 1.85, -5.0));
-  return { g, view:[1,.45,.75], size:7.5, att:'fija' };
-}
 function voyager(){ // el modelo detallado, el mismo de la página «Las naves Voyager»
   const N = crearVoyager(); N.az.rotation.y = .5; N.el.rotation.x = -.3;
   return { g: N.root, view:[1,.42,.62], size:4.4, att:'tierra' };
@@ -284,7 +237,7 @@ async function starman(){
   return { g, view:[.62, .5, -1], size:4.6, att:'fija', spin:{ obj:eje, rpm:.21 } };
 }
 
-const BUILD = { starman, jwst, hubble, voyager1:voyager, voyager2:voyager, pioneer10:pioneer, pioneer11:pioneer, newhorizons:newHorizons,
+const BUILD = { starman, jwst:() => jwst(), hubble:() => hubble(), roman:() => roman(), chandra:() => chandra(), voyager1:voyager, voyager2:voyager, pioneer10:pioneer, pioneer11:pioneer, newhorizons:newHorizons,
   cassini:() => cassini(false), juno, parker, clipper, gps, goes19:goes, tiangong, iss };
 export const HAS_MODEL = new Set(Object.keys(BUILD));
 // opts.huygens: Cassini todavía lleva la sonda Huygens
