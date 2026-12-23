@@ -219,7 +219,8 @@
     "neutrinos": "mas-alla",
     "lisa": "mas-alla",
     "telescopios": "mas-alla",
-    "simulaciones/telescopios": "naves"
+    "simulaciones/telescopios": "naves",
+    "simulaciones/marte/rebote": "marte"
   },
   "paginas": {
     "simulaciones": {
@@ -4555,10 +4556,41 @@
           "pedazos choque pegaso krysaor chatarra"
         ]
       ]
+    },
+    "simulaciones/marte/rebote": {
+      "palabras": [
+        "pathfinder",
+        "sojourner",
+        "spirit",
+        "opportunity",
+        "rebote",
+        "rebotar",
+        "bolsas de aire",
+        "burbujas",
+        "globos",
+        "airbag",
+        "petalos",
+        "despliegue",
+        "caida",
+        "1997",
+        "2004"
+      ]
     }
   },
   "_nota_anclas": "'anclas' son enlaces directos dentro de una página: [título, ancla, palabras]. Si el ancla empieza por '?' se usa tal cual. 'parecidos' alimenta el buscador cuando piden algo que el sitio todavía no tiene: 'claves' (cómo lo escribiría alguien), 'dato' (una frase con un hecho comprobado) e 'ids' (páginas, 'obj:<cuerpo del mapa>', 'vista:<eclipses|momentos>') en orden de cercanía.",
   "parecidos": [
+    {
+      "claves": [
+        "bolsas de aire",
+        "burbujas marte",
+        "robot que rebota",
+        "pathfinder"
+      ],
+      "dato": "La Mars Pathfinder cayó en Marte el 4 de julio de 1997 envuelta en bolsas de aire; su primer rebote subió 15,7 metros.",
+      "ids": [
+        "simulaciones/marte/rebote"
+      ]
+    },
     {
       "claves": [
         "marte retrogrado",
