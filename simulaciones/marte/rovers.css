@@ -21,4 +21,4 @@
 .rv-foot{position:absolute;left:0;right:0;bottom:calc(12px + var(--bot));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .rv-slider{pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:500 12.5px var(--f-body)} .rv-slider input{width:min(260px,50vw);accent-color:var(--mars)}
 .rv-hint{font:500 11.5px var(--f-data);color:var(--dim);letter-spacing:.04em}
-@media (max-width:720px){ .rv-top{flex-wrap:wrap} .rv-side{max-height:36vh;font-size:12.5px} .rv-top h2{font-size:18px} }
+@media (max-width:720px){ .rv-top{flex-wrap:wrap} .rv-side{max-height:36vh;font-size:12.5px} .rv-top h2{font-size:18px} .rv-top{gap:8px} .rv-top>div:first-child{width:calc(100% - 48px)} .rv-close{position:absolute;right:var(--gr);top:calc(10px + var(--top))} .rv-tabs{margin-left:0;width:100%;justify-content:flex-start} .rv-side .go{margin:0 0 6px} }

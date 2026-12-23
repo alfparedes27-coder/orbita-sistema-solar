@@ -1,6 +1,7 @@
 // «Explorar el rover»: visor 3D a pantalla completa con el modelo detallado de cada rover, despiece por piezas con la explicación
 // de cada una, panel del lanzamiento y la llegada, y un recorrido animado sobre el terreno (suspensión rocker‑bogie articulada).
 // Cada rover se describe en ROVERS con su constructor; la página de Marte llama a abrirRover(id). Rovers y, desde la tanda 4, módulos fijos (Phoenix, InSight) con su brazo en acción.
+import { LLEGADAS, DURA, crearLlegada } from './llegada.js';
 import * as THREE from 'three';
 import { sombraPerezosa } from '../comun/gpu.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1677,7 +1678,7 @@ function makeTerrain(kind, world) {
 
 // ---------- el visor ----------
 let UI = null;
-export function abrirRover(id, onClose) {
+export function abrirRover(id, onClose, inicio) {
   const R = ROVERS[id]; if (!R) return false;
   if (UI) UI.close();
   const root = document.createElement('div'); root.className = 'rv'; root.innerHTML = `
@@ -1716,22 +1717,35 @@ export function abrirRover(id, onClose) {
   const tags = parts.map(p => { const d = document.createElement('button'); d.className = 'rv-tag'; d.textContent = p.name; d.onclick = () => selectPart(p); labels.appendChild(d); return d; });
   function selectPart(p) { selected = p; renderSide(); tags.forEach((t, i) => t.classList.toggle('sel', parts[i] === p));
     parts.forEach(q => q.obj.traverse(o => { if (!o.isMesh) return; if (o.userData.m0) { o.material = o.userData.m0; o.userData.m0 = null; } if (q === p) { o.userData.m0 = o.material; o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x2f6cff); o.material.emissiveIntensity = .35; } })); }
+  const ACTO = !!(R.lander && R.act && (R.crash || LUNA));                                     // estos ya traen su llegada en «En acción» o «Qué pasó»
+  const PUERTO = { vk1: ['cabo-canaveral', 'Ver el puerto de donde salió: Cabo Cañaveral'], vk2: ['cabo-canaveral', 'Ver el puerto de donde salió: Cabo Cañaveral'], mpf: ['cabo-canaveral', 'Ver el puerto de donde salió: Cabo Cañaveral'], mpl: ['cabo-canaveral', 'Ver el puerto de donde salió: Cabo Cañaveral'], zhurong: ['wenchang', 'Ver el puerto de donde salió: Wenchang'], mars2: ['baikonur', 'Ver el puerto de donde salió: Baikonur'], mars3: ['baikonur', 'Ver el puerto de donde salió: Baikonur'], mars6: ['baikonur', 'Ver el puerto de donde salió: Baikonur'], beagle: ['baikonur', 'Ver el puerto de donde salió: Baikonur'], schia: ['baikonur', 'Ver el puerto de donde salió: Baikonur'] };
+  let lleg = null, llT = 0, libre = false; const enActo = () => mode === 'recorrido' || mode === 'lanzamiento' && ACTO;
+  function stepLlegada(dt) { llT = Math.min(DURA, llT + dt); const r = lleg.paso(llT), T = LLEGADAS[id][1]; let k = 0; T.forEach((x, i) => { if (llT >= x) k = i; }); if (k !== actStep) { actStep = k; side.querySelectorAll('[data-step]').forEach(li => li.classList.toggle('on', +li.dataset.step === k)); hint.textContent = `${k + 1} de ${R.edl.length} · ${R.edl[k][0]}`; }
+    if (scene.fog) { const k = cam.position.distanceTo(ctl.target); scene.fog.near = Math.max(14, k * 1.15); scene.fog.far = scene.fog.near + 40; }
+    const f = V3(r.cen.x, r.foco + Math.min(TY, r.R * .5), r.cen.z), d = f.clone().sub(ctl.target); ctl.target.add(d); cam.position.add(d); if (!libre) { const v = cam.position.clone().sub(ctl.target); v.setLength(THREE.MathUtils.lerp(v.length(), r.dist * (cam.aspect < 1 ? (r.dist > 10 * r.R ? 2.1 : 1.45) : 1), .06)); cam.position.copy(ctl.target).add(v); } }
+  ctl.addEventListener('start', () => libre = true);
   function renderSide() {
     if (mode === 'modelo') side.innerHTML = `<div class="kv"><span>Masa</span><b>${R.mass}</b><span>Tamaño</span><b>${R.size}</b><span>${R.speedLabel || 'Velocidad'}</span><b>${R.speed}</b></div><p>Arrastra para girarlo y acércate con la rueda o pellizcando. En <b>Piezas</b> se separa en sus partes; ${R.crash ? 'en <b>Qué pasó</b> ves la reconstrucción de su llegada' : R.lander && R.world === 'luna' ? 'en <b>En acción</b> ves su llegada y su trabajo' : R.lander ? 'en <b>En acción</b> lo ves trabajar con su brazo' : 'en <b>Recorrido</b> lo ves andar'}.</p><ul class="rv-firsts">${R.firsts.map(f => `<li>${f}</li>`).join('')}</ul>`;
     if (mode === 'piezas') side.innerHTML = (selected ? `<h3>${selected.name}</h3><p>${selected.info}</p>` : `<h3>Despiece</h3><p>Mueve el control de abajo para separar las piezas y toca el nombre de cada una para saber qué hace.</p>`) + `<div class="rv-list">${parts.map(p => `<button data-p="${p.id}" ${selected === p ? 'aria-pressed="true"' : ''}>${p.name}</button>`).join('')}</div>`;
     if (mode === 'recorrido' && R.lander) side.innerHTML = `<h3>${R.act.title}</h3><p>${R.act.text}</p>${R.seismo ? '<canvas id="rv-seis" width="560" height="150" aria-label="Sismograma en vivo"></canvas>' : ''}${R.scan ? '<canvas id="rv-scan" width="320" height="200" aria-label="La foto de la cámara, línea por línea"></canvas>' : ''}<div class="kv" id="rv-actkv"></div><ol class="rv-steps">${R.act.steps.map((s, i) => `<li data-step="${i}">${s}</li>`).join('')}</ol>`;
     else if (mode === 'recorrido') side.innerHTML = `<h3>Conduciendo</h3><p>El rover avanza a <b>${R.speed}</b>; aquí lo ves <b>6 veces más rápido</b>. Mira cómo cada rueda sigue el suelo y los balancines se inclinan: ninguna rueda se despega.</p>${R.driveText ? `<p>${R.driveText}</p>` : '<p>En la realidad recorre unos 100 m en un buen día: los conductores en la Tierra planean la ruta con las fotos del día anterior, y el rover la sigue solo, frenando si ve una piedra o una pendiente peligrosa.</p>'}${rover.spirit ? '<p><b>Spirit anda en reversa</b>: su rueda delantera derecha se trabó en 2006 y la arrastra. Mira el surco claro que deja: así destapó la sílice de aguas termales.</p>' : id === 'merb' ? '<p>Las bolitas grises del suelo son los «arándanos» de hematita que encontró Opportunity en Meridiani: se formaron dentro de rocas empapadas en agua y quedaron sueltas cuando el viento gastó la roca.</p>' : ''}<div class="kv"><span>Distancia</span><b id="rv-dist">0 m</b><span>Tiempo real equivalente</span><b id="rv-time">0 min</b></div>${R.driveNote ? `<p>${R.driveNote}</p>` : ''}${rover.group.userData.ing ? '<p>Ingenuity vuela alrededor: en Marte voló hasta 24 m de alto y 700 m de distancia en un solo vuelo.</p>' : ''}`;
-    if (mode === 'lanzamiento') side.innerHTML = `<h3>Despegue y viaje</h3><div class="kv">${R.launch.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('')}</div><h3>${R.edlTitle || 'Los siete minutos de terror'}</h3><div class="kv">${R.edl.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('')}</div>${R.noSim ? '' : `<a class="go" href="../cabo-canaveral/marte/#${id}/llegada">Ver la animación del aterrizaje →</a><a class="go alt" href="../cabo-canaveral/marte/#${id}">${R.padName || 'Ver el despegue en Cabo Cañaveral'} →</a>`}`;
+    if (mode === 'lanzamiento') { const m = { yutu: 'ce3', yutu2: 'ce4' }[id], P = PUERTO[id];
+      side.innerHTML = `${LLEGADAS[id] || ACTO ? `<button class="go" id="rv-otra">↺ ${LUNA ? 'Verlo' : 'Ver la llegada'} otra vez</button>` : m ? `<button class="go" id="rv-mod">Ver cómo bajó del módulo ${ROVERS[m].name} →</button>` : ''}${R.noSim ? '' : `<a class="go alt" href="../cabo-canaveral/marte/#${id}/llegada">Verla completa, con la altura y la velocidad reales →</a><a class="go alt" href="../cabo-canaveral/marte/#${id}">${R.padName || 'Ver el despegue en Cabo Cañaveral'} →</a>`}${P ? `<a class="go alt" href="../${P[0]}/">${P[1]} →</a>` : ''}
+        ${ACTO ? `<h3>${R.act.title}</h3><p>${R.act.text}</p>${R.scan ? '<canvas id="rv-scan" width="320" height="200" aria-label="La foto de la cámara, línea por línea"></canvas>' : ''}<div class="kv" id="rv-actkv"></div><ol class="rv-steps">${R.act.steps.map((x, i) => `<li data-step="${i}">${x}</li>`).join('')}</ol>` : ''}
+        <h3>${R.edlTitle || 'Los siete minutos de terror'}</h3>${LLEGADAS[id] ? `<ol class="rv-steps">${R.edl.map(([a, b], i) => `<li data-step="${i}">${a}: ${b}</li>`).join('')}</ol><p style="color:var(--dim)">Reconstrucción: el orden es el real, pero la altura y el tiempo están muy acortados, y el robot aparece ya abierto.</p>` : `<div class="kv">${R.edl.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('')}</div>`}<h3>Despegue y viaje</h3><div class="kv">${R.launch.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('')}</div>`;
+      const o = side.querySelector('#rv-otra'); if (o) o.onclick = () => setMode('lanzamiento'); const q = side.querySelector('#rv-mod'); if (q) q.onclick = () => abrirRover(m, onClose, 'lanzamiento'); side.scrollTop = 0; }
     side.querySelectorAll('[data-p]').forEach(b => b.onclick = () => selectPart(parts.find(p => p.id === b.dataset.p)));
   }
   function setMode(m) {
+    if (lleg) { lleg.quita(); lleg = null; if (mode === 'lanzamiento' && m !== 'recorrido') cam.position.set(...VW.cam); }
     mode = m; root.querySelectorAll('.rv-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
     slider.hidden = m !== 'piezas'; labels.hidden = m !== 'piezas'; ctl.autoRotate = m === 'modelo';
     if (m !== 'piezas') { explode = 0; range.value = 0; if (selected) { selected = null; parts.forEach(pp => pp.obj.traverse(o => { if (o.isMesh && o.userData.m0) { o.material = o.userData.m0; o.userData.m0 = null; } })); } tags.forEach(t => t.classList.remove('sel')); }
     if (m === 'piezas' && explode === 0) { range.value = 60; explode = .6; }
-    if (m !== 'recorrido') { rover.group.position.set(0, hNoise(0, 0), 0); rover.group.rotation.set(0, 0, 0); if (rover.susp) poseSuspension(0, 0, 0, 0, 0, 0); if (rover.reset) rover.reset(); sun.position.set(...SUN0); sun.intensity = LUNA ? 3.2 : 2.6; actT = 0; actKv = ''; actStep = -1; drive.s = 0; drive.x = drive.z = drive.heading = 0; dist = 0; ctl.target.set(0, TY, 0); marks.count = 0; markN = 0; terrain.visible = m !== 'piezas'; if (scene.fog) scene.fog.near = 14; }
-    else { terrain.visible = true; cam.position.set(...VW.drv); }
-    hint.textContent = m === 'piezas' ? 'Toca una pieza o su nombre' : m === 'recorrido' ? (R.lander ? 'Arrastra para mirar alrededor' : 'La cámara sigue al rover; arrastra para mirar alrededor') : m === 'modelo' ? 'Arrastra para girar · rueda para acercar' : '';
+    if (m !== 'recorrido' || m === 'recorrido' && R.lander) { rover.group.position.set(0, hNoise(0, 0), 0); rover.group.rotation.set(0, 0, 0); if (rover.susp) poseSuspension(0, 0, 0, 0, 0, 0); if (rover.reset) rover.reset(); sun.position.set(...SUN0); sun.intensity = LUNA ? 3.2 : 2.6; actT = 0; actKv = ''; actStep = -1; drive.s = 0; drive.x = drive.z = drive.heading = 0; dist = 0; ctl.target.set(0, TY, 0); marks.count = 0; markN = 0; terrain.visible = m !== 'piezas'; if (scene.fog) { scene.fog.near = 14; scene.fog.far = 48; } }
+    if (enActo()) { terrain.visible = true; cam.position.set(...VW.drv); }
+    if (m === 'lanzamiento' && LLEGADAS[id]) { lleg = crearLlegada(THREE, scene, rover, id, hNoise(0, 0)); llT = 0; libre = false; const r = lleg.paso(0); ctl.maxDistance = 90; if (scene.fog) scene.fog.near = 30; ctl.target.set(0, r.foco, 0); cam.position.set(...VW.cam).setLength(r.dist * (innerWidth < innerHeight ? 1.45 : 1)).add(ctl.target); } else ctl.maxDistance = 30;
+    hint.textContent = m === 'piezas' ? 'Toca una pieza o su nombre' : m === 'recorrido' ? (R.lander ? 'Arrastra para mirar alrededor' : 'La cámara sigue al rover; arrastra para mirar alrededor') : m === 'modelo' ? 'Arrastra para girar · rueda para acercar' : m === 'lanzamiento' && ACTO ? 'Arrastra para mirar alrededor' : '';
     renderSide();
   }
   root.querySelectorAll('.rv-tabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
@@ -1803,25 +1817,28 @@ export function abrirRover(id, onClose) {
     x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, SH - 18, SW, 18); x.fillStyle = '#ddd'; x.font = '12px monospace'; x.fillText(s.noise ? `Telefotómetro · ${Math.round(c / SW * 318)} líneas` : c < SW ? `Cámara 2 · línea ${c} de ${SW}` : 'Cámara 2 · foto completa', 6, SH - 5);
   }
   // --- bucle ---
-  let last = performance.now();
+  let last = performance.now(), vista = 0, vw = 0, vh = 0;
   function frame(now) {
     if (!running) return; requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     const w = canvas.clientWidth, h = canvas.clientHeight; if (canvas.width !== Math.floor(w * renderer.getPixelRatio())) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     if (mode === 'piezas') { for (const p of parts) { p.obj.position.copy(p.home).addScaledVector(p.dir, explode * 1.1); } }
     else for (const p of parts) p.obj.position.copy(p.home);
-    if (mode === 'recorrido') { if (rover.act) stepAct(dt); else stepDrive(dt); }
+    if (lleg) stepLlegada(dt);
+    if (enActo()) { if (rover.act) stepAct(dt); else stepDrive(dt); }
     else { const ing = rover.group.userData.ing; if (ing) { ing.position.set(2.6, 0, -.4); ing.rotation.set(0, 0, 0); ing.userData.rot.forEach((r, i) => r.rotation.y += (i ? 1 : -1) * .5); } }
     if (mode === 'piezas') for (let i = 0; i < parts.length; i++) { const p = parts[i]; const b = new THREE.Box3().setFromObject(p.obj); b.getCenter(tmpV); tmpV.project(cam); const vis = tmpV.z < 1; tags[i].hidden = !vis; tags[i].style.left = (tmpV.x + 1) / 2 * w + 'px'; tags[i].style.top = (1 - tmpV.y) / 2 * h + 'px'; }
+    // en el teléfono el panel tapa media pantalla: la nave se centra en el hueco que queda libre
+    { let dy = 0; if (w <= 720) { const c = canvas.getBoundingClientRect(), t = root.querySelector('.rv-top').getBoundingClientRect(), p = side.getBoundingClientRect(); dy = Math.max(0, h / 2 - ((t.bottom - c.top) + (p.top - c.top)) / 2); } if (Math.abs(dy - vista) > 1 || w !== vw || h !== vh) { vista = dy; vw = w; vh = h; if (dy) cam.setViewOffset(w, h, 0, dy, w, h); else cam.clearViewOffset(); } }
     ctl.update(); renderer.render(scene, cam);
   }
   requestAnimationFrame(frame);
   // al cerrar se devuelve el contexto WebGL: el navegador solo permite unos 16 y, al pasarse, apaga el más viejo (el del mapa)
   function close() { if (!running) return; running = false; removeEventListener('keydown', onKey); renderer.dispose(); renderer.forceContextLoss(); root.remove(); UI = null; window.__rv = null; onClose && onClose(); }
   const onKey = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', onKey); root.querySelector('.rv-close').onclick = close;
-  setMode('modelo');
+  setMode(inicio || 'modelo');
   UI = { close };
-  window.__rv = { rover, hNoise, THREE, marks, setAct: t => { actT = t; } };   // para pruebas
+  window.__rv = { rover, hNoise, THREE, marks, setAct: t => { actT = t; }, setLlegada: t => { llT = t; } };   // para pruebas
   return true;
 }
 export { buildMSL };   // modelo suelto del Perseverance, para los minijuegos de marte/grua y marte/ingenuity
