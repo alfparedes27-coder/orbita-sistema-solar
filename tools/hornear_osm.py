@@ -25,6 +25,7 @@ SITES = {
     'simulaciones/kourou/edificios-osm.bin': ['5.22,-52.81,5.28,-52.75', '5.29,-52.85,5.32,-52.82', '5.14,-52.70,5.18,-52.63'],
     'simulaciones/tanegashima/edificios-osm.bin': ['30.39,130.96,30.415,130.99'],
     'simulaciones/wenchang/edificios-osm.bin': ['19.575,110.905,19.665,110.98'],
+    'simulaciones/sriharikota/edificios-osm.bin': ['13.64,80.17,13.79,80.27'],
 }
 
 def empaquetar(doc):
