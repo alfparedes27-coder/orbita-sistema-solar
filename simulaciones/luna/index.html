@@ -1145,7 +1145,7 @@ function setPose(t,P){ const p=profAt(P,t), x=rangeLeft(P,t);
     if(P.kind==='luna9'){ const k=t-P.td, cap=stay.userData.cap; lm.visible=t<P.td; stay.visible=true;
       if(cap){ const B=Math.max(0,k), hb=k<0?0:8*Math.exp(-B/12)*Math.abs(Math.sin(B*0.9)), done=k>60;
         cap.position.set(Math.min(B,60)*0.1-3.5, t<P.td? -50 : (done?0.9:0.9+hb), 1.5); cap.visible=t>=P.td-0.01;
-        cap.userData.bags.visible=t>=P.td && k<70; const open=THREE.MathUtils.clamp((k-200)/40,0,1); cap.userData.pet.forEach((q,i)=>q.rotation.x=-open*1.9); cap.userData.ant.visible=open>=1; if(!done) cap.rotation.z=-B*0.6; else cap.rotation.z=0; } }
+        cap.userData.bags.visible=t>=P.td && k<70; const open=THREE.MathUtils.clamp((k-200)/40,0,1); cap.userData.pet.forEach((q,i)=>q.rotation.x=open*1.95); cap.userData.ant.visible=open>=1; if(!done) cap.rotation.z=-B*0.6; else cap.rotation.z=0; } }
     else if(P.kind==='sample'){ stay.visible=true; lm.visible=true; if(plume) plume.visible=t<P.td-1; const asc=stay.userData.asc, k=t-P.td;
       if(asc){ const lift=(t<1e8&&k>25)?k-25:0; asc.position.set(lm.position.x,lm.position.y+1.96+1.5*lift*lift,0); asc.userData.pl.visible=lift>0&&lift<44; } }
     else if(P.kind==='ye85'){ stay.visible=true; lm.visible=true; if(plume){ plume.visible=t<P.td-.5; plume.scale.setScalar(t>300?.5:1); } const asc=stay.userData.asc, k=t-P.td, cl=(a,b)=>THREE.MathUtils.clamp((k-a)/(b-a),0,1), sm=x=>x*x*(3-2*x), U=lm.userData;

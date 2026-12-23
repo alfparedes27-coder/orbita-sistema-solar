@@ -52,6 +52,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row:first-of-type{border-top:0}
 .row span{color:var(--dim)} .row b{font:500 12.5px var(--f-data);text-align:right}
 .note{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.35}
+.curva{margin:8px 0 0} .curva svg{display:block;width:100%;height:auto} .curva path{fill:none;stroke-width:1.6} .curva .eje{stroke:var(--line2);stroke-width:1} .curva .otra{stroke:#6b7288;stroke-width:.8;opacity:.55} .curva .par{stroke:var(--faint);stroke-width:1;stroke-dasharray:2 3}
+.curva path.alt{stroke:var(--mars)} .curva path.vel{stroke:var(--craft)} .curva circle{stroke:#05060b;stroke-width:1} .curva circle.alt{fill:var(--mars)} .curva circle.vel{fill:var(--craft)} .curva text{fill:var(--dim);font:500 8px var(--f-data)}
+.curva figcaption{font-size:11px;color:var(--dim)} .curva i{display:inline-block;width:12px;height:2px;vertical-align:3px;margin:0 3px 0 6px} .curva i:first-child{margin-left:0} .ka{background:var(--mars)} .curva i.kv{background:var(--craft)} .ko{background:#6b7288}
 .event{margin-top:8px;padding:7px 9px;border-left:3px solid var(--mars);background:rgba(255,138,76,.08);border-radius:4px;font-size:13px;line-height:1.35}
 .bottom{position:fixed;left:var(--gl);right:var(--gr);bottom:calc(10px + var(--bot));display:flex;flex-direction:column;gap:8px;align-items:center;z-index:5;pointer-events:none}
 .bottom>*{pointer-events:auto}
@@ -71,16 +74,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .info{font-size:12.5px;line-height:1.45;color:var(--ink)}
 .info p{margin:6px 0}
 .src{position:fixed;right:var(--gr);bottom:calc(150px + var(--bot));z-index:3;font-size:11px;padding:6px 10px;max-width:265px}
+.src[open]{z-index:6;max-height:66vh;overflow:auto;background:#0a0c14}
 .src summary{cursor:pointer;color:var(--dim)} .src p{margin:6px 0;color:var(--dim);line-height:1.4}
 .lbl{position:fixed;left:0;top:0;pointer-events:none;font:600 11px var(--f-display);letter-spacing:.06em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-140%);z-index:2}
 .lbl.sel{color:var(--mars)}
-@media (max-width:820px){
-  .log{display:none}
-  .clock{top:auto;bottom:calc(158px + var(--bot));min-width:0}
-  .tele{top:auto;bottom:calc(158px + var(--bot));width:200px}
-  .tele .note,.tele .event{display:none}
-  .src{display:none}
-  .big{font-size:17px}
+#mas{display:none}
+@media (max-width:820px),(max-height:520px){
+  .log,.src,.kick,.lab{display:none}
+  .top{gap:6px} .back{padding:9px 10px} .title{padding:7px 12px} .title h1{margin:0}
+  .missions,.bar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:5px} .missions::-webkit-scrollbar,.bar::-webkit-scrollbar{display:none}
+  .missions{gap:5px;width:100%} .mis{flex:none;padding:6px 10px} .mis span{display:none}
+  .bottom{gap:5px} .bar button{flex:none;min-height:36px;padding:5px 11px} .views{justify-content:center}
+  .tele{top:auto;right:var(--gr);left:var(--gl);width:auto;bottom:calc(15px + var(--bot) + var(--hb,150px));padding:8px 10px;max-height:62vh;overflow:auto}
+  .tele h3{margin:0 58px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:.08em}
+  #mas{display:block;float:right;margin:-3px -4px 0 6px;background:none;border:1px solid var(--line2);border-radius:7px;font:500 11.5px var(--f-data);padding:5px 9px}
+  #rows{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 10px;clear:left} .row{display:block;border:0;padding:0;line-height:1.25} .row span{display:block;font-size:10.5px} .row b{display:block;text-align:left;font-size:12px}
+  .tele .note,.tele .curva{display:none} .tele.abierta .note,.tele.abierta .curva{display:block}
+  .event{margin-top:6px;padding:5px 8px;font-size:12.5px}
+  .clock{top:auto;right:var(--gr);min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 10px;bottom:calc(20px + var(--bot) + var(--hb,150px) + var(--ht,120px))}
+  .tele .src{position:static;max-width:none;max-height:none;border:0;border-radius:0;background:none;backdrop-filter:none;padding:6px 0 0;font-size:11.5px} .tele.abierta .src{display:block} .src summary{padding:6px 0}
+  .phase{display:none} .big{font-size:16px} .utc{font-size:11px}
+}
+@media (max-height:520px) and (min-width:600px){
+  .top{flex-wrap:nowrap} .missions{flex:1;width:auto;min-width:0} .title h1{white-space:nowrap}
+  .bottom{flex-direction:row} .bottom .bar{flex:1 1 0;min-width:0} .views{justify-content:flex-start}
+  .tele{left:auto;width:290px;max-height:calc(100vh - 130px)} .clock{right:auto;display:block;bottom:calc(20px + var(--bot) + var(--hb,56px))}
 }
 </style>
 </head>
@@ -102,17 +120,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="log panel"><h3>Cronología (clic para saltar)</h3><ol id="log"></ol></div>
 
 <div class="tele panel" aria-live="off">
-  <h3 id="teleH">Telemetría</h3>
+  <button id="mas" aria-expanded="false">Más</button><h3 id="teleH">Telemetría</h3>
   <div id="rows"></div>
   <div class="event" id="event" hidden></div>
+  <figure class="curva" id="fig" hidden><svg id="curva" viewBox="0 0 256 88" role="img" aria-label="Altura y velocidad durante el descenso"></svg><figcaption><i class="ka"></i>altura (km) <i class="kv"></i>velocidad <i class="ko"></i>las demás</figcaption></figure>
   <div class="note" id="tnote"></div>
 </div>
 
 <details class="src panel">
   <summary>De dónde salen los datos</summary>
   <p>Fechas y horas de despegue y aterrizaje, cohetes, plataformas y coordenadas de aterrizaje: NASA/JPL.</p>
-  <p>Viaje a Marte: trayectoria calculada (problema de Lambert) entre la posición real de la Tierra al separarse la sonda y la de Marte al llegar (Astronomy Engine). Coincide con la energía de lanzamiento publicada en pocos %.</p>
-  <p>Ascenso y entrada en Marte: tiempos y valores nominales aproximados de los kits de prensa, interpolados entre eventos. No es la telemetría cruda de la NASA.</p>
+  <p><b>Llegada a Marte: real.</b> Altura, velocidad, rumbo y horas salen de la reconstrucción del JPL (<a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a>), con una medida cada 10 a 12 segundos. El «Frenado» es la media entre medidas. Las horas del escudo, la brida y las patas son aproximadas.</p>
+  <p>Excepción: el archivo del Perseverance no trae el paracaídas. Desde ahí hasta el suelo son valores publicados, aproximados.</p>
+  <p><b>Viaje:</b> el del Perseverance es el real del JPL. En las otras cinco es una trayectoria calculada (problema de Lambert) entre la posición real de la Tierra al salir y la de Marte al llegar.</p>
+  <p><b>Ascenso:</b> tiempos y valores nominales aproximados de los kits de prensa, interpolados entre eventos.</p>
   <p>Texturas: Tierra (three.js, NASA), Marte (Planet Pixel Emporium).</p>
 </details>
 
@@ -133,40 +154,41 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script type="module">
 import * as THREE from 'three';
 import { moverLinea, soltar, vaciar } from '../../comun/gpu.js';
+import { DESCENSO, VIAJE } from './jpl.js';   // datos reales de JPL Horizons (tools/hornear_descensos_marte.py)
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const AE = window.Astronomy;
 const $ = id => document.getElementById(id);
 
 /* ================= DATOS DE LAS MISIONES ================= */
-// landKind: 'SCET' = hora del evento en Marte; 'ERT' = hora en que llegó la señal a la Tierra.
+// Las horas de entrada y aterrizaje, la altura, la velocidad y el rumbo de llegada salen de jpl.js.
 const MISSIONS = [
  { id:'m2020', name:'Perseverance', full:'Mars 2020 · Perseverance', year:2020, rocket:'atlas', rocketName:'Atlas V 541', pad:'SLC‑41', lat:28.5834, lon:-80.5829, az:105,
-   launch:'2020-07-30T11:50:00Z', sep:57*60+30, land:'2021-02-18T20:55:00Z', landKind:'ERT', edl:'sky', vEntry:5.42,
+   launch:'2020-07-30T11:50:00Z', sep:57*60+30, edl:'sky',
    site:'Cráter Jezero', slat:18.4446, slon:77.4509, mass:'1.025 kg', chute:21.5, aero:4.5,
    status:'Activo. Ha recorrido unos 45 km (agosto de 2026) y guarda muestras de roca en tubos sellados para traerlas algún día a la Tierra.',
    find:'Explora el delta de un río que desembocaba en un lago hace unos 3.500 millones de años, buscando señales de vida microbiana antigua. Llevó al helicóptero Ingenuity: 72 vuelos, el primer vuelo propulsado en otro planeta.' },
  { id:'msl', name:'Curiosity', full:'Mars Science Laboratory · Curiosity', year:2011, rocket:'atlas', rocketName:'Atlas V 541', pad:'SLC‑41', lat:28.5834, lon:-80.5829, az:103,
-   launch:'2011-11-26T15:02:00Z', sep:44*60, land:'2012-08-06T05:17:57Z', landKind:'SCET', edl:'sky', vEntry:5.9,
+   launch:'2011-11-26T15:02:00Z', sep:44*60, edl:'sky',
    site:'Cráter Gale', slat:-4.5895, slon:137.4417, mass:'899 kg', chute:21.5, aero:4.5,
    status:'Activo después de casi 14 años. Ha recorrido unos 37 km subiendo las capas del monte Sharp.',
    find:'Demostró que el cráter Gale tuvo un lago con agua dulce y los ingredientes químicos para la vida microbiana. Primer aterrizaje con grúa aérea.' },
  { id:'phx', name:'Phoenix', full:'Phoenix Mars Lander', year:2007, rocket:'delta', heavy:false, rocketName:'Delta II 7925', pad:'SLC‑17A', lat:28.4467, lon:-80.5658, az:93,
-   launch:'2007-08-04T09:26:34Z', sep:87*60, land:'2008-05-25T23:38:24Z', landKind:'SCET', edl:'retro', vEntry:5.7,
+   launch:'2007-08-04T09:26:34Z', sep:87*60, edl:'retro',
    site:'Vastitas Borealis (polo norte)', slat:68.2188, slon:234.2508, mass:'350 kg', chute:11.7, aero:2.65,
    status:'Funcionó 157 soles. Perdió contacto el 2 de noviembre de 2008 al llegar el invierno marciano; el hielo luego dañó sus paneles.',
    find:'Excavó y tocó hielo de agua bajo el suelo, detectó percloratos y vio nieve cayendo de las nubes. No es un rover: es un módulo fijo con brazo robótico.' },
  { id:'merb', name:'Opportunity', full:'Mars Exploration Rover B · Opportunity', year:2003, rocket:'delta', heavy:true, rocketName:'Delta II 7925H', pad:'SLC‑17B', lat:28.4458, lon:-80.5658, az:96,
-   launch:'2003-07-08T03:18:15Z', sep:83*60, land:'2004-01-25T05:05:00Z', landKind:'ERT', edl:'bags', vEntry:5.5,
+   launch:'2003-07-08T03:18:15Z', sep:83*60, edl:'bags',
    site:'Meridiani Planum (cráter Eagle)', slat:-1.9462, slon:354.4734, mass:'185 kg', chute:15, aero:2.65,
    status:'Iba a durar 90 soles y trabajó casi 15 años. Una tormenta de polvo global la apagó en junio de 2018. Recorrió 45,16 km.',
    find:'Al rebotar, rodó y cayó justo dentro del pequeño cráter Eagle. Encontró esferitas de hematita ("arándanos") que se forman en agua.' },
  { id:'mera', name:'Spirit', full:'Mars Exploration Rover A · Spirit', year:2003, rocket:'delta', heavy:false, rocketName:'Delta II 7925', pad:'SLC‑17A', lat:28.4467, lon:-80.5658, az:93,
-   launch:'2003-06-10T17:58:47Z', sep:36*60, land:'2004-01-04T04:35:00Z', landKind:'ERT', edl:'bags', vEntry:5.4,
+   launch:'2003-06-10T17:58:47Z', sep:36*60, edl:'bags',
    site:'Cráter Gusev', slat:-14.5684, slon:175.4726, mass:'185 kg', chute:15, aero:2.65,
    status:'Iba a durar 90 soles y trabajó más de 6 años. Quedó atascada en arena en 2009; último contacto el 22 de marzo de 2010. Recorrió 7,73 km.',
    find:'Con una rueda rota que arrastraba, desenterró sílice casi pura: señal de aguas termales o vapor en el pasado de Marte.' },
  { id:'insight', name:'InSight', full:'InSight (+ CubeSats MarCO)', year:2018, rocket:'atlas', srbs:0, rocketName:'Atlas V 401', pad:'SLC‑3E', base:'Vandenberg (California)', lat:34.6402, lon:-120.5895, az:158,
-   launch:'2018-05-05T11:05:01Z', sep:93*60, land:'2018-11-26T19:52:59Z', landKind:'ERT', edl:'retro', vEntry:5.5,
+   launch:'2018-05-05T11:05:01Z', sep:93*60, edl:'retro',
    site:'Elysium Planitia', slat:4.502, slon:135.623, mass:'358 kg', chute:11.8, aero:2.65,
    status:'Terminada. Midió más de 1.300 sismos; el polvo cubrió sus paneles y el último contacto fue el 15 de diciembre de 2022.',
    find:'Escuchó el interior de Marte con un sismógrafo: midió el grosor de la corteza y descubrió que el núcleo es líquido y más grande de lo esperado. Es la única de esta lista que no despegó de Cabo Cañaveral.' },
@@ -191,35 +213,44 @@ function ascent(m){
    [s-10.5*mi,197,8.9,'Enciende la tercera etapa Star‑48B'],[s-9*mi,270,11.4,'Se apaga la Star‑48B'],[s-5*mi,600,10.9,'Frenado del giro con pesas yo‑yo'],
    [s,1000,10.6,'Separación de la sonda: empieza el viaje']];
 }
-/* ---- Perfiles de entrada, descenso y aterrizaje (aprox.) [s desde la entrada, alt km, vel km/s, texto, clave] ---- */
+/* ---- Cronología de entrada, descenso y aterrizaje [s desde la entrada, texto, clave]. Entrada, calor, frenado, paracaídas y suelo salen de los datos del JPL ---- */
 function edlProfile(m){
-  const v=m.vEntry;
-  if(m.edl==='sky') return { td:412, ev:[
-   [-600,1400,4.9,'Se separa la etapa de crucero','cruiseSep'],[-570,1300,4.92,'Se expulsan 2 pesos de tungsteno para inclinar la cápsula'],
-   [0,125,v,'Interfaz de entrada: toca la atmósfera','entry'],[60,62,v*0.97,'Entrada guiada: pequeños propulsores corrigen el rumbo'],
-   [80,42,v*0.78,'Calentamiento máximo: el escudo llega a ~1.300 °C'],[90,33,v*0.58,'Frenado máximo: unos 10 g'],
-   [190,14,0.9,'Se expulsan 6 pesos de 25 kg para enderezar la cápsula'],
-   [241,11,0.43,'Se abre el paracaídas supersónico (21,5 m)','chute'],[261,9.6,0.16,'Se suelta el escudo térmico','shield'],
-   [300,6.5,0.12, m.id==='m2020'?'Navegación por terreno: compara fotos con un mapa y elige dónde bajar':'El radar mide la altura y la velocidad'],
-   [373,2.1,0.088,'Se suelta la cubierta trasera con el paracaídas','backshell'],[375,2.05,0.088,'Descenso propulsado: 8 motores'],
-   [404,0.021,0.00075,'Grúa aérea: baja al rover colgado de cables','crane'],[412,0,0,'¡Contacto! Las 6 ruedas tocan el suelo','touch'],
-   [414,0,0,'Se cortan los cables; la etapa de descenso se va a estrellar lejos','fly']]};
-  if(m.edl==='retro') return { td:431, ev:[
-   [-420,950,5.0,'Se separa la etapa de crucero','cruiseSep'],[0,125,v,'Interfaz de entrada: toca la atmósfera','entry'],
-   [85,40,v*0.8,'Calentamiento máximo'],[100,32,v*0.55,'Frenado máximo: unos 9 g'],
-   [220,12.9,0.42,m.id==='phx'?'Se abre el paracaídas (7 s más tarde de lo previsto)':'Se abre el paracaídas','chute'],[235,12,0.24,'Se suelta el escudo térmico','shield'],
-   [245,11.5,0.2,'Se despliegan las 3 patas'],[300,7,0.1,'El radar detecta el suelo'],
-   [388,0.94,0.056,'Se suelta del paracaídas; encienden 12 retrocohetes','backshell'],[426,0.012,0.0024,'Baja a velocidad constante: 2,4 m/s'],
-   [431,0,0,m.id==='phx'?'¡Contacto! Tres patas sobre el suelo helado':'¡Contacto! Tres patas sobre la llanura de Elysium','touch']]};
-  return { td:360, ev:[
-   [-900,1900,4.8,'Se separa la etapa de crucero','cruiseSep'],[0,128,v,'Interfaz de entrada: toca la atmósfera','entry'],
-   [80,42,v*0.8,'Calentamiento máximo'],[95,33,v*0.55,'Frenado máximo: unos 6 g'],
-   [245,8.6,0.43,'Se abre el paracaídas (15 m)','chute'],[265,8.0,0.16,'Se suelta el escudo térmico','shield'],
-   [275,7.5,0.1,'El módulo baja colgado de una brida de 20 m','bridle'],[335,2.4,0.075,'El radar mide la altura'],
-   [352,0.28,0.07,'Se inflan las bolsas de aire','bags'],[356,0.13,0.06,'Disparan los retrocohetes RAD para frenar','rad'],
-   [358,0.012,0.004,'Se corta la brida: caída libre de unos 12 m','cut'],[360,0,0.012,'¡Primer rebote!','touch'],
-   [600,0,0,'Se detiene tras unos 26 rebotes y cientos de metros rodando','stop'],
-   [3600,0,0,'Se desinflan las bolsas y se abren los pétalos del módulo','petals']]};
+  const J=DESCENSO[m.id], k=J.ev, N=J.nodos, g=Math.round(Math.max(...N.slice(1).map((n,i)=>n[0]<k.chute?(N[i][3]-n[3])/(n[0]-N[i][0]):0))*1000/9.81);
+  const comun=[[0,'Interfaz de entrada: toca la atmósfera','entry'],[k.freno,`Frenado máximo: unos ${g} g`]];
+  if(m.edl==='sky') return { td:k.touch, ev:[
+   [-600,'Se separa la etapa de crucero','cruiseSep'],[-570,'Se expulsan 2 pesos de tungsteno para inclinar la cápsula'],...comun,
+   [60,'Entrada guiada: pequeños propulsores corrigen el rumbo'],[k.calor,'Calentamiento máximo: el escudo llega a ~1.300 °C'],
+   [k.chute-15,'Se expulsan 6 pesos de 25 kg para enderezar la cápsula'],
+   [k.chute,'Se abre el paracaídas supersónico (21,5 m)','chute'],[k.shield,'Se suelta el escudo térmico','shield'],
+   [k.chute+60,m.id==='m2020'?'Navegación por terreno: compara fotos con un mapa y elige dónde bajar':'El radar mide la altura y la velocidad'],
+   [k.backshell,'Se suelta la cubierta trasera con el paracaídas','backshell'],[k.backshell+2,'Descenso propulsado: 8 motores'],
+   [k.crane,'Grúa aérea: baja al rover colgado de cables','crane'],[k.touch,'¡Contacto! Las 6 ruedas tocan el suelo','touch'],
+   [k.touch+2,'Se cortan los cables; la etapa de descenso se va a estrellar lejos','fly']].sort((a,b)=>a[0]-b[0])};
+  if(m.edl==='retro') return { td:k.touch, ev:[
+   [-420,'Se separa la etapa de crucero','cruiseSep'],...comun,[k.calor,'Calentamiento máximo'],
+   [k.chute,m.id==='phx'?'Se abre el paracaídas (7 s más tarde de lo previsto)':'Se abre el paracaídas','chute'],[k.shield,'Se suelta el escudo térmico','shield'],
+   [k.shield+10,'Se despliegan las 3 patas'],[k.chute+75,'El radar busca el suelo'],
+   [k.backshell,'Se suelta del paracaídas; encienden 12 retrocohetes','backshell'],[k.touch-6,'Baja a velocidad constante: 2,4 m/s'],
+   [k.touch,m.id==='phx'?'¡Contacto! Tres patas sobre el suelo helado':'¡Contacto! Tres patas sobre la llanura de Elysium','touch']].sort((a,b)=>a[0]-b[0])};
+  return { td:k.touch, ev:[
+   [-900,'Se separa la etapa de crucero','cruiseSep'],...comun,[k.calor,'Calentamiento máximo'],
+   [k.chute,'Se abre el paracaídas (15 m)','chute'],[k.shield,'Se suelta el escudo térmico','shield'],
+   [k.bridle,'El módulo baja colgado de una brida de 20 m','bridle'],[k.bags-26,'El radar mide la altura'],
+   [k.bags,'Se inflan las bolsas de aire','bags'],[k.rad,'Disparan los retrocohetes RAD para frenar','rad'],
+   [k.cut,'Se corta la brida: caída libre de unos 12 m','cut'],[k.touch,'¡Primer rebote!','touch'],
+   [k.touch+240,'Se detiene tras unos 26 rebotes y cientos de metros rodando','stop'],
+   [3600,'Se desinflan las bolsas y se abren los pétalos del módulo','petals']].sort((a,b)=>a[0]-b[0])};
+}
+/* Altura, velocidad, frenado y distancia al sitio en cualquier instante: curva suave que pasa por las medidas del JPL */
+function pendientes(N,tc){ // de la velocidad, con un quiebre donde se abre el paracaídas
+  const d=N.slice(1).map((n,i)=>(n[3]-N[i][3])/(n[0]-N[i][0]));
+  return N.map((n,i)=>{ const a=d[i-1]??d[i], b=d[i]??d[i-1]; return Math.abs(n[0]-tc)<.06||a*b<=0?[a*b<=0?0:a,a*b<=0?0:b]:[(a+b)/2,(a+b)/2]; }); }
+function descenso(m,t){
+  const N=m.nod, S=m.nodS; let i=0; const n=N.length; if(t<=N[0][0]) return {alt:N[0][1]+N[0][2]*(t-N[0][0]),v:N[0][3],g:0,dr:N[0][4]}; if(t>=N[n-1][0]) return {alt:0,v:0,g:0,dr:0};
+  while(N[i+1][0]<t) i++; const a=N[i],b=N[i+1],h=b[0]-a[0],u=(t-a[0])/h,u2=u*u,u3=u2*u, H=(p,q,mp,mq)=>(2*u3-3*u2+1)*p+(u3-2*u2+u)*h*mp+(3*u2-2*u3)*q+(u3-u2)*h*mq;
+  const vh=x=>-Math.sqrt(Math.max(0,x[3]*x[3]-x[2]*x[2]));
+  const s0=S[i][1], s1=S[i+1][0], v=H(a[3],b[3],s0,s1), dv=((6*u2-6*u)*(a[3]-b[3]))/h+(3*u2-4*u+1)*s0+(3*u2-2*u)*s1;
+  return { alt:Math.max(0,H(a[1],b[1],a[2],b[2])), v:Math.max(0,v), g:-dv*1000/9.81, dr:Math.max(0,H(a[4],b[4],vh(a),vh(b))) };
 }
 
 /* ================= MECÁNICA ORBITAL ================= */
@@ -256,28 +287,39 @@ function prep(m){
   m.tL = Date.parse(m.launch);
   m.asc = ascent(m);
   m.prof = edlProfile(m);
-  let tLand = Date.parse(m.land);
-  const E0 = helio(AE.Body.Earth,new Date(tLand)), M0 = helio(AE.Body.Mars,new Date(tLand));
+  const J = DESCENSO[m.id]; m.nod = J.nodos; m.nodS = pendientes(m.nod,J.ev.chute); m.rumbo = J.rumbo;
+  m.tEntry = Date.parse(J.entrada); m.tTouch = m.tEntry + m.prof.td*1000; m.tSep = m.tL + m.sep*1000;
+  const E0 = helio(AE.Body.Earth,new Date(m.tTouch)), M0 = helio(AE.Body.Mars,new Date(m.tTouch));
   m.owlt = nrm(add(M0.r,E0.r,-1))*AU_KM/C_KMS; // s
-  if(m.landKind==='ERT') tLand -= m.owlt*1000;
-  m.tTouch = tLand; m.tEntry = tLand - m.prof.td*1000; m.tSep = m.tL + m.sep*1000;
   m.tEDL = m.tEntry + m.prof.ev[0][0]*1000;
   // Viaje: Lambert entre la Tierra (separación) y Marte (entrada)
   const dtD=(m.tEntry-m.tSep)/864e5, E=helio(AE.Body.Earth,new Date(m.tSep)), Ma=helio(AE.Body.Mars,new Date(m.tEntry));
   const L=lambert(E.r,Ma.r,dtD); m.r1=E.r; m.v1=L.v1; m.cruiseDays=dtD;
   const vinf=nrm(add(L.v1,E.v,-1))*KMS; m.c3=vinf*vinf; m.vinfArr=nrm(add(L.v2,Ma.v,-1))*KMS;
-  m.pathKm = 0; let prev=m.r1; for(let i=1;i<=400;i++){const p=kepler(m.r1,m.v1,dtD*i/400).r; m.pathKm+=nrm(add(p,prev,-1))*AU_KM; prev=p;}
+  if(VIAJE[m.id]) m.jpl = VIAJE[m.id].map(f=>({ d:((f[0]-2440587.5)*864e5-TDB*1000-m.tSep)/864e5, r:f.slice(1,4), v:f.slice(4) }));
+  m.pathKm = 0; let prev=m.r1; for(let i=1;i<=400;i++){const p=viaje(m,dtD*i/400).r; m.pathKm+=nrm(add(p,prev,-1))*AU_KM; prev=p;}
   // cronología completa
   const ev=[]; m.asc.forEach(a=>ev.push({t:m.tL+a[0]*1000, txt:a[3], ph:'launch'}));
   ev.push({t:m.tSep+86400e3*Math.round(dtD/2), txt:'Mitad del viaje', ph:'cruise'});
   ev.push({t:m.tSep+10*86400e3, txt:'Primera corrección de trayectoria (TCM‑1, aprox.)', ph:'cruise'});
-  m.prof.ev.forEach(e=>ev.push({t:m.tEntry+e[0]*1000, txt:e[3], ph: e[4]==='touch'||e[0]>m.prof.td?'mars':'edl', key:e[4]}));
+  m.prof.ev.forEach(e=>ev.push({t:m.tEntry+e[0]*1000, txt:e[1], ph: e[2]==='touch'||e[0]>m.prof.td?'mars':'edl', key:e[2]}));
   ev.sort((a,b)=>a.t-b.t); m.events=ev;
-  // tabla para integrar el recorrido horizontal (ascenso y EDL)
+  // tabla para integrar el recorrido horizontal del ascenso
   m.tOrbit = m.asc[m.rocket==='atlas'?9:10][0];
   m.pitch = t=> t<10?0:Math.PI/2*Math.min(1,Math.pow((t-10)/(m.tOrbit-10),0.5));
   m.ascDR = integrateDR(m.asc.map(a=>[a[0],a[1],a[2]]), m.pitch);
-  m.edlDR = integrateDR(m.prof.ev.filter(e=>e[0]<=m.prof.td).map(e=>[e[0],e[1],e[2]]));
+}
+/* Viaje: con los puntos del JPL si los hay (arcos de Kepler desde el punto anterior y el siguiente, mezclados); si no, el arco calculado */
+const TDB=69.184, GMT=MU*3.0034896e-6;   // TDB − UTC en 2020 y GM de la Tierra
+function kep(r0,v0,dt,mu){ const k=Math.sqrt(mu/MU), q=kepler(r0,mul(v0,1/k),dt*k); return { r:q.r, v:mul(q.v,k) }; }
+function viaje(m,dd){
+  const J=m.jpl; if(!J) return kepler(m.r1,m.v1,dd); const mz=(a,b,w)=>({ r:add(mul(a.r,1-w),b.r,w), v:add(mul(a.v,1-w),b.v,w) }), D=x=>new Date(m.tSep+x*864e5);
+  if(dd<J[1].d){ // cerca de la Tierra manda su gravedad: hipérbola alrededor de ella y, desde el día 4, órbita alrededor del Sol
+    const b=kepler(J[1].r,J[1].v,dd-J[1].d); if(dd>=4) return b; const E0=helio(AE.Body.Earth,D(J[0].d)), E=helio(AE.Body.Earth,D(dd)), q=kep(add(J[0].r,E0.r,-1),add(J[0].v,E0.v,-1),dd-J[0].d,GMT);
+    return mz({ r:add(q.r,E.r), v:add(q.v,E.v) },b,Math.max(0,Math.min(1,(dd-1.5)/2.5))); }
+  const n=J.length; let i=1; while(i<n-1&&J[i+1].d<dd) i++; const a=J[i], A=kepler(a.r,a.v,dd-a.d);
+  if(i<n-1){ const b=J[i+1]; return mz(A,kepler(b.r,b.v,dd-b.d),(dd-a.d)/(b.d-a.d)); }
+  const w=(dd-a.d)/(m.cruiseDays-a.d), Z=kepler(a.r,a.v,m.cruiseDays-a.d).r, X=helio(AE.Body.Mars,D(m.cruiseDays)).r; return { r:add(A.r,add(X,Z,-1),w*w), v:A.v };
 }
 function interp(tab,t,col){ // tab: [[t,...]] ordenado
   if(t<=tab[0][0]) return tab[0][col]; const n=tab.length; if(t>=tab[n-1][0]) return tab[n-1][col];
@@ -393,7 +435,7 @@ function buildLaunch(m){
     for(let i=0;i<2500;i++){x.fillStyle=`rgba(${60+Math.random()*40|0},${80+Math.random()*50|0},${40+Math.random()*30|0},.5)`;x.fillRect(Math.random()*512,Math.random()*512,3+Math.random()*8,3+Math.random()*8);}
     x.fillStyle='#d8cfb4';x.fillRect(330,0,30,512); x.fillStyle='#1f4f6e';x.fillRect(360,0,152,512); return new THREE.CanvasTexture(c);})();
   gTex.colorSpace=THREE.SRGBColorSpace;
-  const ground=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshStandardMaterial({map:gTex,roughness:1,transparent:true,opacity:1}));
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshStandardMaterial({map:gTex,roughness:1}));
   ground.rotation.x=-Math.PI/2; ground.position.y=0.0005; ground.rotation.z=0; yawFix.add(ground);
   const pad=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.1,0.006,40),M(0x9a9a96,{roughness:1})); pad.position.y=0.003; yawFix.add(pad);
   const tw=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.07,0.012),M(m.rocket==='atlas'?0x6a6f74:0xb8402e,{roughness:0.8,wireframe:false})); tw.position.set(-0.02,0.035,0); yawFix.add(tw);
@@ -438,9 +480,9 @@ function updateLaunch(m,tS){
   if(tS>sepT){ const k=tS-sepT; p.sc.position.y=(A?47.9:34.8)+k*0.4; }
   else p.sc.position.y=A?47.9:34.8;
   // cámara: sigue al cohete, se aleja con la altura
-  const d=R1.position.clone().sub(prev); C1.position.add(d); ctl1.target.copy(R1.position);
+  const d=R1.position.clone().sub(prev); C1.position.add(d); ctl1.target.copy(R1.position).addScaledVector(fw,tS>m.sep?0:R1.scale.x*22);   // apunta a la mitad del cohete, no a los motores
   const want=Math.min(2500,Math.max(0.14,st.alt*0.04+0.14)), cur=C1.position.distanceTo(ctl1.target);
-  if(!userZoom1) C1.position.sub(ctl1.target).multiplyScalar(THREE.MathUtils.lerp(cur,want,0.05)/cur).add(ctl1.target);
+  if(!userZoom1) C1.position.sub(ctl1.target).multiplyScalar(THREE.MathUtils.lerp(cur,want*lejos,0.05)/cur).add(ctl1.target);
   C1.up.copy(R1.position).normalize();
   // escala visual cuando la cámara está lejos
   R1.scale.setScalar(0.001*Math.max(1,C1.position.distanceTo(R1.position)/0.25));
@@ -450,6 +492,7 @@ function updateLaunch(m,tS){
 }
 const ctl1=new OrbitControls(C1,canvas); ctl1.enableDamping=true; ctl1.minDistance=0.03; let userZoom1=false; ctl1.addEventListener('start',()=>userZoom1=false);
 canvas.addEventListener('wheel',()=>{userZoom1=true;userZoomE=true;},{passive:true});
+canvas.addEventListener('touchstart',e=>{ if(e.touches.length>1) userZoom1=userZoomE=true; },{passive:true});   // acercar con dos dedos
 
 /* ================= ESCENA 2: VIAJE INTERPLANETARIO ================= */
 const S2=new THREE.Scene(), C2=new THREE.PerspectiveCamera(45,1,0.01,1e5), U=100; // 1 UA = 100
@@ -472,13 +515,13 @@ function buildCruise(m){
   const eP=[],mP=[]; for(let i=0;i<=366;i++) eP.push(toV(helio(AE.Body.Earth,new Date(m.tSep+i*86400e3)).r));
   for(let i=0;i<=687;i+=2) mP.push(toV(helio(AE.Body.Mars,new Date(m.tEntry-(687-i)*86400e3)).r));
   orbE.geometry.setFromPoints(eP); orbM.geometry.setFromPoints(mP);
-  const P=[]; for(let i=0;i<=600;i++) P.push(toV(kepler(m.r1,m.v1,m.cruiseDays*i/600).r));
+  const P=[]; for(let i=0;i<=600;i++) P.push(toV(viaje(m,m.cruiseDays*i/600).r));
   pathAll.geometry.setFromPoints(P); pathAll.computeLineDistances(); pathDone.geometry.setFromPoints(P); m._P=P;
   C2.position.set(0,300,220); ctl2.target.set(0,0,0); ctl2.update(); lab2[3].textContent=m.name;
   vaciar(craft2,craftDot); const sc=spacecraft(m); sc.scale.setScalar(0.25); craft2.add(sc);
 }
 function cruiseState(m,t){
-  const dd=Math.max(0,Math.min(m.cruiseDays,(t-m.tSep)/864e5)); const k=kepler(m.r1,m.v1,dd);
+  const dd=Math.max(0,Math.min(m.cruiseDays,(t-m.tSep)/864e5)); const k=viaje(m,dd);
   const d=new Date(t), E=helio(AE.Body.Earth,d), Ma=helio(AE.Body.Mars,d);
   return {day:dd, r:k.r, v:nrm(k.v)*KMS, dSun:nrm(k.r)*AU_KM, dE:nrm(add(k.r,E.r,-1))*AU_KM, dM:nrm(add(k.r,Ma.r,-1))*AU_KM, E, Ma};
 }
@@ -498,8 +541,8 @@ const marsG=new THREE.Mesh(new THREE.SphereGeometry(RM,320,200),new THREE.MeshSt
 const matmo=new THREE.Mesh(new THREE.SphereGeometry(RM*1.012,96,64),new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:'varying vec3 vN;varying vec3 vP;void main(){vN=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*p;}',
   fragmentShader:'varying vec3 vN;varying vec3 vP;void main(){float f=pow(1.0-abs(dot(normalize(-vP),vN)),3.0);gl_FragColor=vec4(1.0,0.62,0.4,1.0)*f*0.9;}'}));
-S3.add(matmo); S3.add(stars(3000,9e5));
-const sun3=new THREE.DirectionalLight(0xfff1e0,2.4); S3.add(sun3); S3.add(new THREE.AmbientLight(0x5a4030,0.7));
+const est3=stars(3000,9e5); est3.material.transparent=true; est3.material.depthWrite=false; S3.add(matmo,est3);
+const sun3=new THREE.DirectionalLight(0xfff1e0,2.4); S3.add(sun3); const amb3=new THREE.AmbientLight(0x5a4030,0.7); S3.add(amb3);
 const local3=new THREE.Group(); S3.add(local3);
 const veh=new THREE.Group(); S3.add(veh);
 const ctl3=new OrbitControls(C3,canvas); ctl3.enableDamping=true; ctl3.minDistance=0.006; let userZoomE=false;
@@ -578,43 +621,49 @@ function buildMars(m){
   if(V3){ veh.remove(V3); soltar(V3); } V3=edlVehicle(m); veh.add(V3);
   vaciar(local3);
   marsFrame=frame(m.slat,m.slon,llM); const {up,e,n}=marsFrame;
-  const az=(80+((m.slon*7)%40))*Math.PI/180; marsFrame.dir=e.clone().multiplyScalar(Math.sin(az)).add(n.clone().multiplyScalar(Math.cos(az))).normalize();
+  const az=m.rumbo*Math.PI/180; marsFrame.dir=e.clone().multiplyScalar(Math.sin(az)).add(n.clone().multiplyScalar(Math.cos(az))).normalize();
   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),up); marsFrame.q=q;
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(30,96),new THREE.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{map:{value:TT}},
-    vertexShader:'varying vec2 vU;varying float vR;void main(){vU=uv;vR=length(position.xy)/30.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform sampler2D map;varying vec2 vU;varying float vR;void main(){vec3 a=texture2D(map,vU*6.0).rgb;vec3 b=texture2D(map,vU*90.0).rgb;vec3 c=mix(a,b,0.45);gl_FragColor=vec4(pow(c,vec3(2.2))*1.0,1.0-smoothstep(0.55,1.0,vR));}'}));
-  disc.rotation.x=-Math.PI/2; const L=new THREE.Group(); L.position.copy(up.clone().multiplyScalar(RM+0.0001)); L.quaternion.copy(q); L.add(disc); local3.add(L);
+  const gS=new THREE.RingGeometry(0.0001,30,96,28), pS=gS.attributes.position, uS=gS.attributes.uv, w3=new THREE.Vector3(); gS.rotateX(-Math.PI/2);
+  for(let i=0;i<pS.count;i++){ // los anillos se juntan hacia el centro; cada punto baja lo que baja la superficie del planeta
+    const k=Math.hypot(pS.getX(i),pS.getZ(i))/30, x=pS.getX(i)*k, z=pS.getZ(i)*k, y=-(x*x+z*z)/(2*RM); pS.setXYZ(i,x,y,z);
+    w3.set(x,y+RM,z).applyQuaternion(q).normalize(); let u=Math.atan2(w3.z,-w3.x)/(2*Math.PI); const u0=m.slon/360; u+=Math.round(u0-u); uS.setXY(i,u,1-Math.acos(w3.y)/Math.PI); }
+  const mS=new THREE.MeshStandardMaterial({map:marsTex,roughness:1,metalness:0,transparent:true});
+  mS.onBeforeCompile=o=>{ o.uniforms.det={value:TT}; o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position.xz;');
+    o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D det;varying vec2 vK;').replace('#include <map_fragment>',`#include <map_fragment>
+      vec3 dm=textureLod(det,vec2(.5),10.).rgb, d1=texture2D(det,vK/5.).rgb/dm, d2=texture2D(det,vK/.33+.37).rgb/dm, d3=texture2D(det,vK/.021+.71).rgb/dm;
+      diffuseColor.rgb*=mix(vec3(1.),d1,.55)*mix(vec3(1.),d2,.6)*mix(vec3(1.),d3,.6); diffuseColor.a*=1.-smoothstep(12.,29.,length(vK));`); };
+  const disc=new THREE.Mesh(gS,mS); disc.renderOrder=-1;   // antes que las llamas, para no taparlas
+  const L=new THREE.Group(); L.position.copy(up.clone().multiplyScalar(RM+0.0001)); L.quaternion.copy(q); L.add(disc); local3.add(L);
   // piedras
   const rk=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.001,0),M(0x7a4a30,{roughness:1}),400), mm=new THREE.Matrix4();
   for(let i=0;i<400;i++){ const r=Math.sqrt(Math.random())*0.25, a=Math.random()*7, s=0.1+Math.pow(Math.random(),4)*1.4;
     mm.compose(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r),new THREE.Quaternion().random(),new THREE.Vector3(s,s*0.6,s)); rk.setMatrixAt(i,mm); }
   L.add(rk); marsFrame.L=L;
   sun3.position.copy(up.clone().multiplyScalar(1).add(e.clone().multiplyScalar(-0.9)).add(n.clone().multiplyScalar(0.3)).multiplyScalar(1e5));
-  // trayectoria total de la llegada: recorrido horizontal hasta el contacto
-  marsFrame.DRtot=drAt(m.edlDR,m.prof.td);
+  // la línea del descenso sobre el mapa: 200 puntos desde la entrada hasta el suelo
+  const pts=[]; for(let i=0;i<=200;i++) pts.push(edlPos(m,-60+(m.prof.td+60)*i/200).pos); moverLinea(ruta3.geometry,pts); dibujaCurva(m);
   siteMarkers.forEach(s=>{ s.material.color.set(s.userData.m===m?0xffe0a0:0xff9a60); });
   labels.forEach((l,i)=>l.classList.toggle('sel',MISSIONS[i]===m));
   setMarsCamera(true);
 }
 function edlPos(m,tE){
-  const {up,dir}=marsFrame, P=m.prof.ev, last=m.prof.td;
-  const alt=interp(P.filter(e=>e[0]<=last),Math.min(tE,last),1), v=interp(P.filter(e=>e[0]<=last),Math.min(tE,last),2);
-  const dr=drAt(m.edlDR,Math.min(tE,last))-marsFrame.DRtot, th=dr/RM;
-  return { alt, v, pos: up.clone().multiplyScalar(Math.cos(th)).add(dir.clone().multiplyScalar(Math.sin(th))).multiplyScalar(RM+alt+0.0015) };
+  const {up,dir}=marsFrame, d=descenso(m,tE), th=-d.dr/RM;
+  return { ...d, pos: up.clone().multiplyScalar(Math.cos(th)).add(dir.clone().multiplyScalar(Math.sin(th))).multiplyScalar(RM+d.alt+0.0015) };
 }
+const ruta3=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffc27a,transparent:true,opacity:0.75,depthWrite:false})); ruta3.frustumCulled=false; S3.add(ruta3);
 let edlCamInit=false;
 function setMarsCamera(edl){
   const {up,e,n}=marsFrame;
   if(edl){ edlCamInit=false; }
-  else { C3.position.copy(up.clone().multiplyScalar(RM*2.6)).add(n.clone().multiplyScalar(-RM*0.5)); ctl3.target.set(0,0,0); C3.up.set(0,1,0); ctl3.minDistance=RM*1.15; ctl3.update(); }
+  else { C3.position.copy(up.clone().multiplyScalar(RM*2.6)).add(n.clone().multiplyScalar(-RM*0.5)).multiplyScalar(Math.max(1,.94/C3.aspect,lejos)); ctl3.target.set(0,0,0); C3.up.set(0,1,0); ctl3.minDistance=RM*1.15; ctl3.update(); }
 }
-const kv=(m,key)=>{const e=m.prof.ev.find(x=>x[4]===key);return e?e[0]:1e9;};
+const kv=(m,key)=>{const e=m.prof.ev.find(x=>x[2]===key);return e?e[0]:1e9;};
 function updateEDL(m,tE){
   const P=V3.userData.P, D=m.aero, s=edlPos(m,tE), s2=edlPos(m,tE+1), {up,dir}=marsFrame;
   const td=m.prof.td, tChute=kv(m,'chute'), tShield=kv(m,'shield'), tBack=kv(m,'backshell');
   const shellOff=tE>=tBack?(tE-tBack)*12:0;
   P.cs.visible=tE<kv(m,'cruiseSep');
-  const heat=Math.max(0,Math.sin(Math.PI*THREE.MathUtils.clamp((tE-5)/190,0,1))); P.plasma.material.opacity=heat; P.plasma.visible=heat>0.01;
+  const cal=x=>x.v**3*Math.exp(-x.alt/21), heat=THREE.MathUtils.smoothstep(tE<tChute?cal(s)/(m.calMax||(m.calMax=cal(descenso(m,DESCENSO[m.id].ev.calor)))):0,0.02,0.75); P.plasma.material.opacity=heat; P.plasma.visible=heat>0.01;
   P.plasma.scale.setScalar(D*(2+heat*2.5)); P.trail.material.opacity=heat*0.45;
   P.hs.visible=tE<tShield+15; P.hs.position.y=-D*0.1-(tE>tShield?(tE-tShield)**2*1.86:0);
   P.chute.visible=tE>=tChute && tE<tBack+20; if(P.chute.visible){ const k=Math.min(1,(tE-tChute)/1.5); P.chute.scale.set(0.2+0.8*k,1,0.2+0.8*k); }
@@ -653,12 +702,13 @@ function updateEDL(m,tE){
   // cámara de persecución
   if(!edlCamInit){ const {e,n}=marsFrame; C3.position.copy(V3.position).add(e.clone().multiplyScalar(-0.03)).add(marsFrame.up.clone().multiplyScalar(0.01)).add(n.clone().multiplyScalar(-0.02));
     ctl3.target.copy(V3.position); ctl3.minDistance=0.004; edlCamInit=true; userZoomE=false; }
-  const aim=V3.position.clone().add(marsFrame.up.clone().multiplyScalar(V3.userData.P.chute.visible?(m.edl==='bags'?(m.chute*1.7-(V3.userData.drop||0))/2000:m.chute*0.0009):0));
+  const solo=THREE.MathUtils.smoothstep(tE-tBack,0,4);   // al soltar el paracaídas, la cámara se queda con el vehículo
+  const aim=V3.position.clone().add(marsFrame.up.clone().multiplyScalar(V3.userData.P.chute.visible?(m.edl==='bags'?(m.chute*1.7-(V3.userData.drop||0))/2000:m.chute*0.0009*(1-solo)):0));
   const d=aim.sub(ctl3.target); ctl3.target.add(d); C3.position.add(d);
-  const want = tE>td? (m.edl==='bags'?0.03:0.022) : (tE>tChute? 0.045 + (m.chute/1000)*2 : 0.035);
-  const cur=C3.position.distanceTo(ctl3.target); if(!userZoomE) C3.position.sub(ctl3.target).multiplyScalar(THREE.MathUtils.lerp(cur,want,0.04)/cur).add(ctl3.target);
-  C3.up.copy(marsFrame.up);
-  const sky=THREE.MathUtils.clamp(1-s.alt/45,0,1); renderer.setClearColor(new THREE.Color(0x000000).lerp(new THREE.Color(0xc8a07a),sky*0.9));
+  const want = tE>td? (m.edl==='bags'?0.03:0.022) : (tE>tChute? THREE.MathUtils.lerp((m.edl==='bags'?0.055:0.045)+(m.chute/1000)*2,0.03,solo) : 0.035);
+  const cur=C3.position.distanceTo(ctl3.target); if(!userZoomE) C3.position.sub(ctl3.target).multiplyScalar(THREE.MathUtils.lerp(cur,want*lejos,0.04)/cur).add(ctl3.target);
+  C3.up.copy(marsFrame.up); ruta3.material.opacity=0.75*THREE.MathUtils.smoothstep(s.alt,2,12);
+  const sky=THREE.MathUtils.clamp(1-s.alt/45,0,1); est3.material.opacity=1-sky; amb3.intensity=0.7+sky*4; /* abajo, el cielo polvoriento también alumbra */ renderer.setClearColor(new THREE.Color(0x000000).lerp(new THREE.Color(0xc8a07a),sky*0.9));
   return s;
 }
 
@@ -674,10 +724,10 @@ function jump(t){ simT=t; auto=true; $('auto').setAttribute('aria-pressed','true
 $('views').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ auto=false; $('auto').setAttribute('aria-pressed','false'); setView(b.dataset.v); });
 $('auto').onclick=()=>{ auto=!auto; $('auto').setAttribute('aria-pressed',auto+''); };
 function setView(v){ if(v===view && curScene) return; view=v; $('views').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v===v)+''));
-  if(v==='mars') setMarsCamera(false); if(v==='edl') edlCamInit=false; if(v==='cruise'){ follow2=false; C2.position.set(0,300,220); ctl2.target.set(0,0,0); }
+  if(v==='mars') setMarsCamera(false); if(v==='edl') edlCamInit=false; if(v==='cruise'){ follow2=false; C2.position.set(0,300,220).multiplyScalar(Math.max(1,.86/C2.aspect,lejos)); ctl2.target.set(0,0,0); }
   [ctl1,ctl2,ctl3].forEach(c=>c.enabled=false); ({launch:ctl1,cruise:ctl2,edl:ctl3,mars:ctl3})[v].enabled=true; curScene=v; }
 MISSIONS.forEach(m=>{ const b=document.createElement('button'); b.className='mis'; b.innerHTML=`<b>${m.name}</b><span>${m.year} · ${m.rocketName}</span>`; b.onclick=()=>selectMission(m); m.btn=b; $('missions').appendChild(b); });
-function selectMission(m){ mis=m; $('kick').textContent=(m.base?'Vandenberg':'Cabo Cañaveral')+' → Marte'; MISSIONS.forEach(x=>x.btn.setAttribute('aria-pressed',(x===m)+''));
+function selectMission(m){ mis=m; $('kick').textContent=(m.base?'Vandenberg':'Cabo Cañaveral')+' → Marte'; MISSIONS.forEach(x=>x.btn.setAttribute('aria-pressed',(x===m)+'')); { const c=$('missions'); c.scrollLeft=m.btn.offsetLeft-c.offsetLeft-(c.clientWidth-m.btn.offsetWidth)/2; }
   buildLaunch(m); buildCruise(m); buildMars(m); buildLog(m); jump(m.tL-30e3); setSpeed(1); view=''; setView('launch');
   try{ if(location.hash.slice(1).split('/')[0]!==m.id) history.replaceState(null,'','#'+m.id); }catch(e){} }
 function buildLog(m){ const ol=$('log'); ol.innerHTML=''; m.events.forEach(ev=>{ const li=document.createElement('li'); li.innerHTML=`<i>${relLabel(m,ev.t)}</i>${ev.txt}`; li.onclick=()=>{ jump(ev.t-(ev.ph==='cruise'?0:8e3)); setSpeed(ev.ph==='cruise'?1e5:1); }; ev.li=li; ol.appendChild(li); }); }
@@ -690,6 +740,17 @@ const fmt=(x,d=0)=>x.toLocaleString('es-EC',{maximumFractionDigits:d,minimumFrac
 let rowsT=0, rowsH='';
 function rows(arr){ const now=performance.now(); if(now-rowsT<150) return; rowsT=now; // el panel se refresca ~7 veces por segundo, no en cada cuadro
   const h=arr.map(([a,b])=>`<div class="row"><span>${a}</span><b>${b}</b></div>`).join(''); if(h!==rowsH){ rowsH=h; $('rows').innerHTML=h; } }
+const PUNTO=['norte','nornoreste','noreste','estenoreste','este','estesureste','sureste','sursureste','sur','sursuroeste','suroeste','oestesuroeste','oeste','oestenoroeste','noroeste','nornoroeste'];
+/* ---- curva del descenso: altura y velocidad de esta misión; en gris, la altura de las otras cinco ---- */
+const CX=t=>26+t/450*224, CY=u=>74-u*66;
+function trazo(m,f){ let d=''; for(let i=0;i<=120;i++){ const t=m.prof.td*i/120; d+=(i?'L':'M')+CX(t).toFixed(1)+' '+CY(f(descenso(m,t))).toFixed(1); } return d; }
+const deAlt=x=>Math.min(1.05,x.alt/140), deVel=x=>x.v/6;
+function dibujaCurva(m){ const J=DESCENSO[m.id].ev;
+  $('curva').innerHTML=`<path d="M26 8V74H250" class="eje"/>`+MISSIONS.filter(x=>x!==m).map(x=>`<path d="${trazo(x,deAlt)}" class="otra"/>`).join('')+
+    `<path d="M${CX(J.chute)} 8V74" class="par"/><text x="${CX(J.chute)+3}" y="15">paracaídas</text><path d="${trazo(m,deVel)}" class="vel"/><path d="${trazo(m,deAlt)}" class="alt"/>
+    <text x="22" y="12" text-anchor="end">140</text><text x="22" y="76" text-anchor="end">0</text><text x="26" y="84">0 s</text><text x="250" y="84" text-anchor="end">450 s</text><circle r="3.2" class="alt" id="pa"/><circle r="3.2" class="vel" id="pv"/>`; }
+function mueveCurva(m,t){ const d=descenso(m,Math.max(0,Math.min(t,m.prof.td-.05))), x=CX(Math.max(0,Math.min(t,m.prof.td))).toFixed(1); $('pa').setAttribute('cx',x); $('pv').setAttribute('cx',x);
+  const f=t>=m.prof.td; $('pa').setAttribute('cy',CY(f?0:deAlt(d)).toFixed(1)); $('pv').setAttribute('cy',CY(f?0:deVel(d)).toFixed(1)); }
 let toastT=0; function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; el.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.hidden=true,450);},4200); }
 let slowed=false, lastEv=null;
 
@@ -697,8 +758,14 @@ function phaseOf(m,t){ if(t<m.tSep+120e3) return 'launch'; if(t<m.tEDL) return '
 
 /* ================= BUCLE ================= */
 let lastF=performance.now();
-function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); [C1,C2,C3].forEach(c=>{c.aspect=w/h;c.updateProjectionMatrix();}); }
-addEventListener('resize',resize); resize();
+let lejos=1;   // cuánto se aleja la cámara del descenso cuando el hueco es pequeño
+const chico=matchMedia('(max-width:820px),(max-height:520px)'), echado=matchMedia('(max-height:520px) and (min-width:600px)'), eTop=document.querySelector('.top'), eBot=document.querySelector('.bottom'), eTele=document.querySelector('.tele'), eReloj=document.querySelector('.clock');
+function resize(){ const w=innerWidth,h=innerHeight, c=chico.matches; renderer.setSize(w,h,false);
+  document.documentElement.style.setProperty('--hb',eBot.offsetHeight+'px'); document.documentElement.style.setProperty('--ht',eTele.offsetHeight+'px');
+  const y0=eTop.getBoundingClientRect().bottom, y1=Math.max(y0+80,(c&&!echado.matches?eReloj:eBot).getBoundingClientRect().top), fh=(y1-y0)/h, fw=(c?w:w-580)/h; lejos=Math.min(2.2,Math.max(1,.62/fh,.5/fw));
+  [C1,C2,C3].forEach(k=>{ k.aspect=w/h; k.setViewOffset(w,h,0,Math.round((h-y0-y1)/2),w,h); k.updateProjectionMatrix(); }); }
+addEventListener('resize',resize); { const o=new ResizeObserver(resize); [eTop,eBot,eTele,eReloj].forEach(e=>o.observe(e)); } resize();
+$('mas').onclick=()=>{ if(chico.matches) eTele.appendChild(document.querySelector('.src')); const a=eTele.classList.toggle('abierta'); $('mas').setAttribute('aria-expanded',a); $('mas').textContent=a?'Menos':'Más'; };
 function loop(now){
   requestAnimationFrame(loop); const dt=Math.min(0.1,(now-lastF)/1000); lastF=now; const m=mis;
   if(!paused) simT+=dt*1000*speed;
@@ -726,20 +793,21 @@ function loop(now){
     setT('teleH','Viaje · '+m.full);
     rows([['Día del viaje',fmt(st.day,1)+' de '+fmt(m.cruiseDays,0)],['Distancia a la Tierra',fmt(st.dE)+' km'],['Distancia a Marte',fmt(st.dM)+' km'],['Distancia al Sol',fmt(st.dSun/AU_KM,3)+' UA'],
       ['Velocidad (respecto al Sol)',fmt(st.v*3600)+' km/h'],['Retraso de la señal',fmt(st.dE/C_KMS/60,1)+' min'],['Camino total',fmt(m.pathKm/1e6)+' millones de km']]);
-    setT('tnote',`Trayectoria calculada (Lambert) con las posiciones reales de la Tierra y Marte. Energía de lanzamiento calculada C3 = ${fmt(m.c3,1)} km²/s².`);
+    setT('tnote',m.jpl?'Trayectoria real reconstruida por el JPL: 11 posiciones medidas, una cada 20 días, unidas con la gravedad del Sol.':`Trayectoria calculada (Lambert) con las posiciones reales de la Tierra y Marte. Energía de lanzamiento calculada C3 = ${fmt(m.c3,1)} km²/s².`);
   } else { 
     if(view==='edl'){ const st=updateEDL(m,tE); scene=S3; cam=C3; ctl=ctl3;
       setT('teleH','Llegada · '+m.name+' → '+m.site);
-      rows([['Altitud',st.alt>=1?fmt(st.alt,1)+' km':fmt(st.alt*1000,0)+' m'],['Velocidad',fmt(st.v*3600)+' km/h'],['Tiempo desde la entrada',(tE<0?'−':'+')+hms(tE)],
-        ['La Tierra lo ve',fmt(m.owlt/60,1)+' min después'],['Masa del '+(m.edl==='retro'?'módulo':'rover'),m.mass]]);
-      setT('tnote','Valores nominales aproximados de los kits de prensa. Cuando la señal llegó a la Tierra, el vehículo ya estaba en el suelo: los "7 minutos de terror".');
+      rows([['Altura sobre el sitio',st.alt>=1?fmt(st.alt,1)+' km':fmt(st.alt*1000,0)+' m'],['Velocidad',fmt(st.v*3600)+' km/h'],['Frenado',fmt(Math.max(0,st.g),1)+' g'],
+        ['Falta para el sitio',st.dr>=10?fmt(st.dr)+' km':fmt(st.dr,1)+' km'],['La Tierra lo ve',fmt(m.owlt/60,1)+' min después']]);
+      mueveCurva(m,tE);
+      setT('tnote',m.id==='m2020'&&tE>DESCENSO.m2020.hasta?'Desde el paracaídas: valores publicados, aproximados. El archivo del JPL del Perseverance no incluye esta parte.':'Descenso real reconstruido por el JPL con las mediciones de la nave.');
     } else { V3.visible=false; scene=S3; cam=C3; ctl=ctl3; renderer.setClearColor(0x000000);
       setT('teleH',m.name+' · '+m.site);
       const sol=Math.max(0,(simT-m.tTouch)/88775244);
-      rows([['Coordenadas',fmt(Math.abs(m.slat),2)+'° '+(m.slat>=0?'N':'S')+', '+fmt(m.slon,2)+'° E'],['Aterrizó',new Date(m.tTouch).toISOString().slice(0,16).replace('T',' ')+' UTC'],['Sol (día marciano)',fmt(sol,1)],['Viaje',fmt(m.cruiseDays,0)+' días']]);
+      rows([['Coordenadas',fmt(Math.abs(m.slat),2)+'° '+(m.slat>=0?'N':'S')+', '+fmt(m.slon,2)+'° E'],['Aterrizó',new Date(m.tTouch).toISOString().slice(0,16).replace('T',' ')+' UTC'],['Sol (día marciano)',fmt(sol,1)],['Viaje',fmt(m.cruiseDays,0)+' días'],['Masa del '+(m.edl==='retro'?'módulo':'rover'),m.mass],['Llegó volando hacia el',PUNTO[Math.round(m.rumbo/22.5)%16]+' ('+fmt(m.rumbo)+'°)']]);
       { const e=$('tnote'), h=`<div class="info"><p>${m.find}</p><p><b>Estado:</b> ${m.status}</p></div>`; if(e._v!==h){ e._v=h; e.innerHTML=h; } }
     }
-    if(view==='mars'){ marsG.rotation.y=0; }
+    if(view==='mars'){ marsG.rotation.y=0; ruta3.material.opacity=0.75; est3.material.opacity=1; amb3.intensity=0.7; }
     V3.visible = view==='edl';
   }
   ctl.update();
@@ -749,7 +817,7 @@ function loop(now){
   labels.forEach((l,i)=>{ if(view!=='mars'){ l.hidden=true; return; } const p=siteMarkers[i].position.clone(), cn=p.clone().normalize(), toC=C3.position.clone().sub(p).normalize();
     if(cn.dot(toC)<0.05){ l.hidden=true; return; } p.project(C3); l.hidden=false; l.style.left=((p.x+1)/2*innerWidth)+'px'; l.style.top=((1-p.y)/2*innerHeight)+'px'; });
   siteMarkers.forEach(s=>{ s.visible=view==='mars'; const k=s.userData.m===m?1+0.25*Math.sin(now/300):0.7; s.scale.set(140*k,140*k,1); });
-  local3.visible=view==='edl';
+  local3.visible=view==='edl'; ruta3.visible=view==='edl'||view==='mars'; $('fig').hidden=view!=='edl';
   renderer.render(scene,cam);
 }
 canvas.addEventListener('dblclick',()=>{ if(view==='cruise'){ follow2=!follow2; toast(follow2?'Siguiendo a la nave (doble clic para soltar).':'Vista libre del sistema solar.'); } });
