@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Tanegashima 3D</title>
+<meta name="description" content="Recorrido 3D del Centro Espacial de Tanegashima (Japón): las dos plataformas de Yoshinobu con el cohete H3, el edificio de montaje de 81 m y la vieja torre de Osaki, sobre el mapa satelital real, con el despegue de la sonda MMX hacia la luna Fobos de Marte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D del centro espacial de Tanegashima"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>Japón · JAXA</b><span>Centro Espacial de Tanegashima</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=japon" title="Volver a Japón">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía · 12:15</option><option value="tarde">Atardecer · 17:10</option><option value="noche">Noche · 19:00</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Tanegashima…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio, distM } from '../sitio/motor.js';
+import { crearDespegue, recursos } from '../sitio/despegue.js';
+
+// centro de la escena: el complejo de lanzamiento de Yoshinobu
+const SITE = { lat: 30.4009, lon: 130.9767 };
+
+// =====================================================================
+// 1. Lugares (coordenadas de las plataformas: Launch Library 2; estado a diciembre de 2026)
+// =====================================================================
+// op: act (en servicio) · hist (historia) · pub (la isla)
+const PLACES = [
+  { id: 'lp2', label: 'Plataforma 2 · H3', name: 'Plataforma 2 de Yoshinobu · H3', short: 'De aquí sale el cohete H3', ops: ['act'], link: { href: '#despegue-mmx', label: 'Ver el despegue de la sonda MMX aquí →' },
+    lat: 30.400938, lon: 130.97564, lh: 90, view: { dist: 420, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La plataforma del H3, el cohete nuevo de Japón. Antes lanzó los H‑IIB, que llevaban las naves de carga Kounotori a la Estación Espacial (2009–2020). El cohete se arma de pie sobre una plataforma con ruedas dentro del edificio de montaje y viaja hasta aquí unas 12 horas antes del despegue; el viaje dura unos 30 minutos. El 20 de octubre de 2026 despegó de aquí la sonda MMX, que va a traer a la Tierra un pedazo de Fobos, una luna de Marte.',
+    spec: [['Cohete', 'H3 (57 a 63 m)'], ['Primer despegue', '10 sep. 2009 (H‑IIB, Kounotori 1)'], ['H3 de regreso', '12 jun. 2026 (tras la falla de dic. 2025)'], ['Michibiki 7', '11 ago. 2026'], ['MMX', '20 oct. 2026, 4:41 hora de Japón']] },
+  { id: 'lp1', label: 'Plataforma 1 · H‑IIA', name: 'Plataforma 1 de Yoshinobu', short: 'La del H‑IIA, retirado en 2025', ops: ['hist'],
+    lat: 30.400813, lon: 130.977748, lh: 60, view: { dist: 380, el: 0.22, az: 1.9 },
+    desc: 'La primera plataforma grande de Japón, de 1994. De aquí salieron el H‑II y el H‑IIA, que voló 50 veces y falló una sola. Lanzó la sonda Kaguya a la Luna (2007), Hayabusa2 al asteroide Ryugu (2014) y el módulo SLIM, que alunizó en 2024, junto con el telescopio XRISM (2023). El último H‑IIA despegó el 28 de junio de 2025. Hoy está vacía; JAXA piensa usarla también para el H3.',
+    spec: [['Despegues', '57 (1994 – 2025)'], ['Kaguya', '14 sep. 2007'], ['Hayabusa2', '3 dic. 2014'], ['SLIM y XRISM', '7 sep. 2023'], ['Último H‑IIA', '28 jun. 2025 (GOSAT‑GW)']] },
+  { id: 'vab', label: 'Edificio de montaje (VAB)', name: 'Edificio de montaje de Yoshinobu', short: '81 m de alto: caben dos cohetes', ops: ['act'], lat: 30.4045, lon: 130.9765, lh: 95, view: { dist: 520, el: 0.25, az: 1.9 }, auto: true,
+    desc: 'El edificio donde los cohetes se arman de pie: 81 m de alto, 64 de ancho y 34,5 de fondo, con lugar para dos cohetes a la vez. Al final se les pone encima la cofia con el satélite y salen sobre la plataforma con ruedas hacia la plataforma de lanzamiento. La etiqueta se pone sobre el edificio que trae OpenStreetMap: si no lo encuentra, no aparece.',
+    spec: [['Alto', '81 m'], ['Ancho y fondo', '64 × 34,5 m'], ['Cohetes a la vez', '2']] },
+  { id: 'osaki', label: 'Torre de Osaki', name: 'Complejo de Osaki', short: 'La plataforma de los primeros cohetes', ops: ['hist'],
+    lat: 30.3993934, lon: 130.9702486, lh: 70, view: { dist: 360, el: 0.22, az: 1.9 },
+    desc: 'De aquí despegaron entre 1975 y 1996 los primeros cohetes del centro: el N‑I (el primero, con el satélite Kiku, en 1975), el N‑II, el H‑I y el J‑I, unos 24 en total. Su torre de servicio móvil mide 60 m de alto y pesa 2 700 toneladas. Hoy ya no se usa.',
+    spec: [['Cohetes', 'N‑I, N‑II, H‑I, J‑I'], ['Años', '1975 – 1996'], ['Torre', '60 m, 2 700 t']] },
+  { id: 'isla', label: 'Isla de Tanegashima', name: 'Isla de Tanegashima', short: 'El puerto espacial más grande de Japón', ops: ['pub'],
+    lat: 30.55, lon: 130.98, lh: 60, view: { dist: 30000, el: 0.6, az: 2.0 }, major: true,
+    desc: 'Una isla larga y angosta al sur de Kyushu, la isla más al sur de las cuatro grandes de Japón. En 1543 llegaron aquí unos portugueses que trajeron las primeras armas de fuego a Japón: por eso en japonés antiguo a esas armas se las llamaba «tanegashima». El centro espacial abrió en 1969 en la punta sureste, con unos 9,7 km² junto al mar. Al este y al sur solo hay océano Pacífico, donde caen las etapas.',
+    spec: [['Centro espacial', 'desde 1969'], ['Superficie', '≈ 9,7 km²'], ['Operador', 'JAXA (antes NASDA)'], ['Latitud', '30,4° N'], ['Hora', 'UTC+9']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+// el edificio de montaje: se ubica sobre el edificio de OpenStreetMap de su tamaño más cercano a las plataformas
+const VAB = { cand: [], at: 0, done: false };
+const CFG = {
+  short: 'Tanegashima',
+  decl: -23.4, eot: 1.5, tzMer: 135,            // 23 de diciembre; Japón usa UTC+9 (meridiano 135° E)
+  tod: { dia: { hour: 12.25 }, tarde: { hour: 17.17 }, noche: { hour: 19 } },
+  osmBoxes: ['30.39,130.96,30.415,130.99'],
+  modelClear: [['lp2', 0, 0, 45], ['lp1', 0, 0, 45], ['osaki', 0, 0, 35]],
+  home: { lat: 30.40, lon: 130.97, az: 2.0, el: 0.5, dist: 14000 },
+  ops: { act: { name: 'En servicio', color: '#ff8a7a' }, hist: { name: 'Historia', color: '#e8c27a' }, pub: { name: 'La isla', color: '#7ee2a8' } },
+  groups: [['act', 'En servicio'], ['hist', 'Historia'], ['pub', 'La isla']],
+  opMain: p => p.ops[0],
+  // el VAB mide 64 × 34,5 m (≈ 2 200 m²) y 81 m de alto: OpenStreetMap no siempre trae la altura
+  heightHint(b, A) {
+    const d = distM(b.cla, b.clo, PLACE.lp2.lat, PLACE.lp2.lon);
+    if (d > 150 && d < 900 && A > 1700 && A < 3200) { VAB.cand.push({ la: b.cla, lo: b.clo, d }); VAB.at = performance.now(); return { h: 81, ind: true }; }
+    return null;
+  },
+  cabin: { href: '#despegue-mmx', label: 'Ver el despegue de la sonda MMX →' },
+  tours: [
+    { id: 'h3', title: 'Así sale un H3', steps: [
+      { p: 'vab', t: 'El H3 se arma de pie en el edificio de montaje de 81 m, sobre una plataforma con ruedas. Primero la etapa principal, con sus motores LE‑9; luego los propulsores sólidos SRB‑3 (dos o cuatro, o ninguno en la versión más barata), la segunda etapa y, al final, la cofia con el satélite.' },
+      { p: 'lp2', t: 'Unas 12 horas antes del despegue, la plataforma con ruedas lleva el cohete de pie hasta la plataforma 2. El viaje dura unos 30 minutos.' },
+      { p: 'lp2', t: 'Se carga el hidrógeno líquido y el oxígeno líquido. El despegue se dirige desde un centro de control nuevo, a unos 3 km, con 3 o 4 veces menos personas que las que necesitaba el H‑IIA.' },
+      { p: 'lp2', t: 'Despegue: el agua cae sobre la plataforma para frenar el ruido y el calor. A los 2 minutos se sueltan los propulsores; a los 5, la primera etapa. Abre «Despegue» para ver el de la sonda MMX.', cabin: true },
+    ] },
+    { id: 'mmx', title: 'MMX: rumbo a una luna de Marte', steps: [
+      { p: 'lp2', t: '20 de octubre de 2026, 4:41 de la madrugada: un H3 en su versión más potente, con cuatro propulsores y cofia larga, despega en plena noche con la sonda MMX (Exploración de las Lunas de Marte).' },
+      { p: 'lp2', t: 'Algo más de una hora después, la sonda se separa del cohete y empieza su viaje. Debe llegar a Marte en 2027.' },
+      { p: 'lp2', t: 'Allí estudiará las dos lunas de Marte, Fobos y Deimos, y bajará a Fobos para tomar al menos 10 gramos de su suelo. También lleva un pequeño robot con ruedas, IDEFIX, hecho por Francia y Alemania.' },
+      { p: 'lp2', t: 'Si todo sale bien, la muestra llegará a la Tierra en 2031. Nadie ha traído nunca un pedazo de una luna de Marte: servirá para saber si Fobos es un asteroide atrapado o un pedazo de Marte arrancado por un gran choque.' },
+    ] },
+    { id: 'historia', title: 'Historia: de los primeros cohetes al H3', steps: [
+      { p: 'isla', t: '1543: unos marineros portugueses llegan a Tanegashima y traen las primeras armas de fuego a Japón. 1969: abre el centro espacial, en la punta sureste de la isla.' },
+      { p: 'osaki', t: '1975: despega el primer N‑I con el satélite Kiku. Desde Osaki salieron los N‑I, N‑II, H‑I y J‑I hasta 1996.' },
+      { p: 'lp1', t: '1994: primer H‑II, el primer cohete grande hecho completamente en Japón. 2001–2025: el H‑IIA, con 50 vuelos, lanza sondas a la Luna, a Venus y a asteroides.' },
+      { p: 'lp2', t: '2009–2020: el H‑IIB lleva nueve naves de carga Kounotori a la Estación Espacial. 2023: el primer H3 falla; 2024: el segundo funciona. Desde entonces el H3 es el cohete principal de Japón.' },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 2. Despegue de la sonda MMX: perfil aproximado (no es la telemetría real)
+// =====================================================================
+// H3‑24L: 4 propulsores SRB‑3 y cofia larga. Tiempos del plan de vuelo publicado por JAXA para el H3 n.º 8 (H3‑22):
+// propulsores 117 s, cofia 225 s, apagado de la primera etapa 300 s, separación 308 s, segunda etapa 321 s.
+// Con cuatro propulsores cambian un poco. Rumbo al este‑sureste, aproximado.
+const D = crearDespegue({ THREE, CFG, sitio: 'Tanegashima', escenas: {
+  mmx: { boton: 'H3‑24L · sonda MMX', titulo: 'Despegue del H3 con la sonda MMX', etiqueta: 'H3', t0: -10, t1: 480, rumbo: 105, vista: { az: 2.3, el: 0.16 },
+    vuelta: { lat: PLACE.lp2.lat, lon: PLACE.lp2.lon, view: PLACE.lp2.view },
+    nota: 'Vuelo n.º 10 del H3, 20 oct. 2026, 4:41 hora de Japón. Los tiempos son los del plan de vuelo publicado por JAXA para un H3 de dos propulsores (vuelo n.º 8); con cuatro cambian un poco. El rumbo, la altura y la distancia son aproximados.',
+    fuentes: [['JAXA: MMX en el H3 n.º 10', 'https://global.jaxa.jp/press/2026/08/20260820-1_e.html'], ['JAXA: plan de vuelo del H3 n.º 8', 'https://www.jaxa.jp/projects/files/youtube/h3f8/jaxa_doc01_20251215.pdf']],
+    perfil: [[0, 0, 0], [30, 0.2, 1.6], [60, 2, 7.5], [90, 9, 19], [117, 24, 37], [160, 65, 72], [225, 160, 120], [300, 340, 165], [400, 750, 195], [560, 1500, 215]],
+    eventos: [[-10, 'Ya cae agua sobre la plataforma para proteger el cohete del calor y del ruido.'], [-1, 'Un instante antes del despegue se encienden los dos motores LE‑9 de la primera etapa.'], [0, 'Se encienden los cuatro propulsores SRB‑3: ¡despegue!'], [12, 'El cohete gira hacia el este, sobre el océano Pacífico.'], [117, 'T+1:57 · se sueltan los cuatro propulsores.'], [225, 'T+3:45 · se suelta la cofia: la sonda MMX queda al aire, ya casi fuera de la atmósfera.'], [300, 'T+5:00 · se apagan los motores LE‑9.'], [308, 'T+5:08 · se suelta la primera etapa.'], [321, 'T+5:21 · enciende el motor LE‑5B‑3 de la segunda etapa. Más de una hora después, la sonda se separa rumbo a Marte.']] },
+} });
+
+// =====================================================================
+// 3. Modelos
+// =====================================================================
+// H3‑24L ≈ 63 m: primera etapa ≈ 37 m y 5,2 m de diámetro, SRB‑3 ≈ 15 m y 2,5 m, segunda etapa ≈ 12 m, cofia larga.
+// Plataforma con ruedas, mástil umbilical, pararrayos y torre de agua: disposición aproximada.
+const M_H3 = new THREE.MeshStandardMaterial({ color: 0xf1f2f0, roughness: 0.45, metalness: 0.08 });
+const M_H3D = new THREE.MeshStandardMaterial({ color: 0x30343a, roughness: 0.6, metalness: 0.3 });
+const M_ML = new THREE.MeshStandardMaterial({ color: 0x8c9196, roughness: 0.7, metalness: 0.3 });
+const M_TWR = new THREE.MeshStandardMaterial({ color: 0xd8dbde, roughness: 0.6, metalness: 0.3 });
+const M_RED = new THREE.MeshStandardMaterial({ color: 0xc23a2c, roughness: 0.6, metalness: 0.2 });
+const lathe2 = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg);
+const sombra = g => g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, lattice, placeAt, redLight, flood, canvasTex, TEX_BODY_N }) {
+  M_H3.normalMap = TEX_BODY_N; M_H3.normalScale.set(0.3, 0.3); M_H3.needsUpdate = true;
+  const R = recursos(THREE, canvasTex);
+  const M_PIT = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 });
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const cil = (r, h, mat, parent, y, r2 = r) => mesh(new THREE.CylinderGeometry(r2, r, h, 40), mat, parent, 0, y + h / 2, 0);
+
+  // ===== Plataforma 2 · H3‑24L sobre la plataforma con ruedas =====
+  {
+    const g = new THREE.Group(), Y0 = 11;
+    mesh(new THREE.BoxGeometry(70, 2, 70), M_CONC, g, 0, 1, 0);
+    mesh(new THREE.BoxGeometry(14, 0.3, 50), M_PIT, g, 0, 2.05, 28);                                  // salida del foso de llamas
+    mesh(new THREE.BoxGeometry(26, Y0 - 2, 22), M_ML, g, 0, 2 + (Y0 - 2) / 2, 0);                     // plataforma con ruedas
+    for (const x of [-10, 10]) for (const z of [-8, 8]) mesh(new THREE.BoxGeometry(4, 2, 3), M_DARK, g, x, 3, z);
+    const ml = new THREE.Mesh(lattice(5, 60, 4, 0.5, 0.25), M_TWR); ml.position.set(-9, Y0, 0); ml.castShadow = true; g.add(ml); redLight(g, -9, Y0 + 62, 0);
+    for (const y of [20, 34, 44]) mesh(new THREE.BoxGeometry(4.5, 0.8, 1.2), M_TWR, g, -5.5, Y0 + y, 0);
+    const pila = new THREE.Group(); pila.position.y = Y0; g.add(pila);
+    const core = new THREE.Group(); pila.add(core);
+    cil(2.6, 37, M_H3, core, 0); cil(2.62, 3, M_H3D, core, 0);
+    for (const s of [-1, 1]) mesh(lathe2([[0.35, 0], [0.9, -2]], 20), M_H3D, core, s * 1.1, 0, 0);
+    const coreFl = R.flame(1.8, 40); coreFl.position.y = -2; core.add(coreFl);
+    const srb = [];
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4, b = new THREE.Group();
+      cil(1.25, 13.2, M_H3, b, 0); mesh(lathe2([[1.25, 0], [1.0, 0.8], [0.45, 1.6], [0, 1.9]]), M_H3, b, 0, 13.2, 0);
+      mesh(lathe2([[0.45, 0], [0.95, -1.4]], 20), M_H3D, b, 0, 0, 0);
+      const fl = R.flame(1.6, 38); fl.position.y = -1.4; b.add(fl);
+      b.position.set(Math.cos(a) * 3.95, 0.6, Math.sin(a) * 3.95); sombra(b); pila.add(b); srb.push({ obj: b, a, fl });
+    }
+    const seg = new THREE.Group(); seg.position.y = 37; pila.add(seg);
+    cil(2.6, 1.8, M_H3D, seg, 0); cil(2.6, 8.5, M_H3, seg, 1.8);
+    const segFl = R.flame(0.9, 22); segFl.position.y = 0.5; seg.add(segFl);
+    const cof = [0, 1].map(k => { const h = new THREE.Group(); h.position.y = 10.3; seg.add(h);
+      const L = 15.7, r = 2.6, pts = [[r, 0], [r, 9.5], [r * 0.8, 12], [r * 0.45, 14.3], [r * 0.12, 15.6], [0, L]];
+      mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 32, k * Math.PI, Math.PI), M_H3, h); return h; });
+    // pararrayos, torre de agua y luces
+    for (const [x, z] of [[-30, -28], [30, -28]]) { const t = new THREE.Mesh(lattice(3.5, 95, 5, 0.45, 0.22, 0.3), M_RED); t.position.set(x, 2, z); t.castShadow = true; g.add(t); redLight(g, x, 97, z); }
+    const ag = new THREE.Group(); ag.position.set(32, 0, 14); g.add(ag); ag.add(new THREE.Mesh(lattice(7, 30, 5, 0.45, 0.22), M_STEEL)); ag.children[0].position.y = 2; cil(5, 8, M_TWR, ag, 32); sombra(ag);
+    for (const [x, z] of [[-28, 24], [28, -24]]) { const t = new THREE.Mesh(lattice(2.5, 32, 5, 0.35, 0.18), M_STEEL); t.position.set(x, 2, z); g.add(t); flood(g, x, 33, z, 0, 30, 0, 6500); }
+    const piezas = [
+      ...srb.map(P => ({ obj: P.obj, t: 117, empuje: [Math.cos(P.a) * 7, 2, Math.sin(P.a) * 7], giro: 0.7 })),
+      ...cof.map((h, k) => ({ obj: h, t: 225, empuje: [k ? 6 : -6, 2, 0], giro: 1.1, vida: 25 })),
+      { obj: core, t: 308, empuje: [0, -4, 0], giro: 0.2 },
+    ];
+    const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
+    const llamas = [...srb.map(P => ({ obj: P.fl, on: ON(0, 115) })), { obj: coreFl, on: ON(-1, 300) }, { obj: segFl, on: ON(321, 900) }];
+    sombra(core); sombra(seg);
+    placeAt(g, PLACE.lp2.lat, PLACE.lp2.lon);
+    D.registrarMontaje('mmx', { pad: g, pila, piezas, llamas, rec: R, humoDir: [0, 1] });
+  }
+  // ===== Plataforma 1: vacía desde el último H‑IIA =====
+  {
+    const g = new THREE.Group();
+    mesh(new THREE.BoxGeometry(60, 2, 60), M_CONC, g, 0, 1, 0); mesh(new THREE.BoxGeometry(22, 6, 18), M_CONC, g, 0, 3, 0);
+    mesh(new THREE.BoxGeometry(12, 0.3, 40), M_PIT, g, 0, 2.05, 24);
+    const t = new THREE.Mesh(lattice(3.5, 85, 5, 0.45, 0.22, 0.3), M_RED); t.position.set(24, 2, -24); g.add(t); redLight(g, 24, 87, -24);
+    placeAt(g, PLACE.lp1.lat, PLACE.lp1.lon);
+  }
+  // ===== Osaki: la torre de servicio de 60 m =====
+  {
+    const g = new THREE.Group();
+    mesh(new THREE.BoxGeometry(40, 2, 40), M_CONC, g, 0, 1, 0);
+    const tw = new THREE.Group(); tw.position.set(0, 0, -6); g.add(tw);
+    mesh(new THREE.BoxGeometry(16, 60, 13), M_TWR, tw, 0, 32, 0);
+    for (const y of [14, 30, 46]) mesh(new THREE.BoxGeometry(16.2, 2.2, 13.2), M_RED, tw, 0, y, 0);
+    mesh(new THREE.BoxGeometry(6, 44, 0.4), M_PIT, tw, 0, 26, 6.6);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.5, 0.4, 40), M_STEEL, g, s * 5, 2.2, 0);
+    redLight(g, 0, 63, -6);
+    placeAt(g, PLACE.osaki.lat, PLACE.osaki.lon);
+  }
+};
+
+// el edificio de montaje: cuando terminan de llegar los edificios, la etiqueta se pone sobre el candidato más cercano a la plataforma 2
+const prevFrame = CFG.onFrame;
+CFG.onFrame = (dt, now, api) => {
+  prevFrame && prevFrame(dt, now, api);
+  if (VAB.done) return;
+  if (!VAB.cand.length) { if (now > 90000) VAB.done = true; return; }
+  if (now - VAB.at < 2500) return;
+  VAB.done = true;
+  const best = VAB.cand.sort((a, b) => a.d - b.d)[0], p = PLACE.vab;
+  p.lat = best.la; p.lon = best.lo; p.pos = api.geoToLocal(best.la, best.lo, 40 + p.lh); p.found = true;   // el suelo allí está a ≈ 30–50 m
+};
+
+iniciarSitio({ SITE, PLACES, CFG });
+// mientras no se encuentre el edificio, su etiqueta no se muestra
+{ const p = PLACE.vab, hide = () => { if (!p.found) { if (p.pos) p.pos.set(0, -1e7, 0); if (p.item) p.item.hidden = true; requestAnimationFrame(hide); } else if (p.item) p.item.hidden = false; }; hide(); }
+</script>
+</body>
+</html>

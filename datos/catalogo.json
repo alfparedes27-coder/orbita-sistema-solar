@@ -567,6 +567,32 @@
    ]
   },
   {
+   "id": "simulaciones/kourou",
+   "ruta": "simulaciones/kourou/",
+   "titulo": "Kourou 3D",
+   "resumen": "Recorrido 3D del Puerto Espacial Europeo de Kourou (Guayana Francesa): la plataforma del Ariane 6 con su torre móvil de 90 m, la del Vega‑C, la del Ariane 5 que lanzó el telescopio James Webb y la de la Soyuz, sobre el mapa satelital real…",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "kourou",
+    "cohete",
+    "lanzamiento",
+    "europa",
+    "esa",
+    "ariane",
+    "ariane 6",
+    "ariane 5",
+    "vega",
+    "guayana",
+    "james webb",
+    "puerto espacial",
+    "despegue",
+    "soyuz"
+   ]
+  },
+  {
    "id": "simulaciones/omelek",
    "ruta": "simulaciones/omelek/",
    "titulo": "Falcon 1: los cuatro intentos",
@@ -999,6 +1025,32 @@
      "cuenta",
      "tanqueros evaporacion artemis"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/tanegashima",
+   "ruta": "simulaciones/tanegashima/",
+   "titulo": "Tanegashima 3D",
+   "resumen": "Recorrido 3D del Centro Espacial de Tanegashima (Japón): las dos plataformas de Yoshinobu con el cohete H3, el edificio de montaje de 81 m y la vieja torre de Osaki, sobre el mapa satelital real, con el despegue de la sonda MMX hacia la…",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tanegashima",
+    "cohete",
+    "lanzamiento",
+    "japón",
+    "japon",
+    "jaxa",
+    "h3",
+    "h-iia",
+    "mmx",
+    "fobos",
+    "hayabusa",
+    "kaguya",
+    "puerto espacial",
+    "despegue"
    ]
   },
   {
@@ -4039,6 +4091,30 @@
    "ids": [
     "simulaciones/vostochny",
     "simulaciones/baikonur"
+   ]
+  },
+  {
+   "claves": [
+    "ariane",
+    "kourou",
+    "vega-c",
+    "guayana francesa"
+   ],
+   "dato": "El puerto espacial de Europa está en Kourou, en la Guayana Francesa (Sudamérica), a 5° del ecuador; de allí salió el telescopio James Webb el 25 de diciembre de 2021.",
+   "ids": [
+    "simulaciones/kourou"
+   ]
+  },
+  {
+   "claves": [
+    "h3",
+    "tanegashima",
+    "jaxa",
+    "mmx"
+   ],
+   "dato": "Los cohetes grandes de Japón despegan de Tanegashima; el 20 de octubre de 2026 un H3 lanzó desde allí la sonda MMX hacia Fobos, una luna de Marte.",
+   "ids": [
+    "simulaciones/tanegashima"
    ]
   }
  ]

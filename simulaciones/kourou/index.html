@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Kourou 3D</title>
+<meta name="description" content="Recorrido 3D del Puerto Espacial Europeo de Kourou (Guayana Francesa): la plataforma del Ariane 6 con su torre móvil de 90 m, la del Vega‑C, la del Ariane 5 que lanzó el telescopio James Webb y la de la Soyuz, sobre el mapa satelital real, con el despegue de un Ariane 64.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D del puerto espacial de Kourou"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>Europa · ESA, CNES y Arianespace</b><span>Puerto espacial de Kourou</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=guayana" title="Volver a la Guayana Francesa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía · 12:30</option><option value="tarde">Atardecer · 17:30</option><option value="noche">Noche · 19:30</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Kourou…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { iniciarSitio, distM } from '../sitio/motor.js';
+import { crearDespegue, recursos } from '../sitio/despegue.js';
+
+// centro de la escena: entre la plataforma del Ariane 6 y las del Vega‑C y el Ariane 5
+const SITE = { lat: 5.249, lon: -52.778 };
+
+// =====================================================================
+// 1. Lugares (coordenadas de Wikipedia; estado a diciembre de 2026)
+// =====================================================================
+// op: act (en servicio) · hist (historia) · pub (ciudad y centro técnico)
+const PLACES = [
+  { id: 'ela4', label: 'ELA‑4 · Ariane 6', name: 'ELA‑4 · plataforma del Ariane 6', short: 'El cohete europeo más grande (desde 2024)', ops: ['act'], link: { href: '#despegue-ariane64', label: 'Ver el despegue de un Ariane 64 aquí →' },
+    lat: 5.26258, lon: -52.79074, lh: 100, view: { dist: 520, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La plataforma del Ariane 6, terminada en 2021 después de ocho años de obra. El cohete se arma dentro de una torre móvil de 90 m de alto que pesa 8 200 toneladas, más que la Torre Eiffel. Unas horas antes del despegue, la torre se aparta 120 m sobre rieles en unos 20 minutos. Bajo la mesa de lanzamiento hay deflectores de acero y túneles por donde salen las llamas. Alrededor hay cuatro mástiles pararrayos y una torre de agua para mojar la plataforma al despegar. El edificio donde se unen las dos etapas, acostadas, está a 1 km.',
+    spec: [['Cohete', 'Ariane 62 (2 propulsores) y Ariane 64 (4)'], ['Primer despegue', '9 jul. 2024'], ['Primer Ariane 64', '12 feb. 2026, 32 satélites Amazon Leo'], ['Despegues', '10 (hasta el 24 nov. 2026)'], ['Torre móvil', '90 m, 8 200 t, se aparta 120 m'], ['Altura del cohete', '56 o 62 m'], ['Peso al despegar', '540 t (A62) o 870 t (A64)']] },
+  { id: 'elv', label: 'ELV · Vega‑C', name: 'ELV · plataforma del Vega‑C', short: 'El cohete europeo pequeño', ops: ['act'],
+    lat: 5.23611, lon: -52.775, lh: 60, view: { dist: 300, el: 0.22, az: 1.9 },
+    desc: 'Aquí estuvo la primera plataforma de los Ariane (ELA‑1): de aquí despegó el Ariane 1 el 24 de diciembre de 1979. Desde 2012 lanza los Vega, cohetes italianos pequeños para satélites livianos, y desde 2022 el Vega‑C. Su primera etapa, el motor P120C, es la misma que usan los propulsores del Ariane 6.',
+    spec: [['Cohete', 'Vega‑C (≈ 35 m)'], ['Primer Vega', '13 feb. 2012'], ['Primer Vega‑C', '13 jul. 2022'], ['Antes', 'Ariane 1, 2 y 3 (desde 1979)']] },
+  { id: 'ela3', label: 'ELA‑3 · James Webb', name: 'ELA‑3 · plataforma del Ariane 5', short: 'De aquí salió el telescopio James Webb', ops: ['hist'],
+    lat: 5.239, lon: -52.768, lh: 70, view: { dist: 380, el: 0.22, az: 1.9 }, major: true,
+    desc: 'La plataforma del Ariane 5, que voló 117 veces entre 1996 y el 5 de julio de 2023. De aquí salieron la sonda Rosetta hacia un cometa (2004), BepiColombo hacia Mercurio (2018), el telescopio James Webb el 25 de diciembre de 2021 y la sonda JUICE hacia las lunas de Júpiter (2023). Hoy está sin uso. El Ariane 5 del modelo es una recreación de cómo se veía el día del James Webb.',
+    spec: [['Cohete', 'Ariane 5 (retirado)'], ['Despegues', '1996 – 2023'], ['James Webb', '25 dic. 2021, 09:20 hora local'], ['Rosetta', '2 mar. 2004'], ['BepiColombo', '20 oct. 2018'], ['JUICE', '14 abr. 2023']] },
+  { id: 'els', label: 'ELS · Soyuz', name: 'ELS · plataforma de la Soyuz', short: 'Cohetes rusos en Sudamérica (2011–2022)', ops: ['hist'],
+    lat: 5.3051, lon: -52.834, lh: 50, view: { dist: 500, el: 0.3, az: 1.9 },
+    desc: 'Entre 2011 y 2022 despegaron de aquí cohetes Soyuz rusos con satélites europeos, como los primeros de la red de navegación Galileo. Los vuelos se cortaron en 2022, después de la invasión rusa de Ucrania. En septiembre de 2024 la plataforma fue asignada a MaiaSpace, una empresa francesa que prepara un cohete nuevo, el Maia.',
+    spec: [['Primer despegue', '21 oct. 2011 (Galileo)'], ['Último', 'feb. 2022'], ['Futuro', 'cohete Maia (MaiaSpace)']] },
+  { id: 'ctec', label: 'Centro técnico · Júpiter', name: 'Centro técnico del CSG', short: 'La sala de control Júpiter', ops: ['pub'],
+    lat: 5.1689, lon: -52.6903, lh: 40, view: { dist: 1600, el: 0.4, az: 1.9 },
+    desc: 'Aquí están las oficinas del Centro Espacial Guayanés (CSG) y la sala de control Júpiter, desde donde se dirige cada despegue a más de 10 km de las plataformas. Unas 1 700 personas trabajan directamente en el puerto espacial. La ubicación del punto es aproximada.',
+    spec: [['Operan', 'CNES, ESA y Arianespace'], ['Sala de control', 'Júpiter'], ['Trabajadores', '≈ 1 700 directos (2020)']] },
+  { id: 'kou', label: 'Kourou', name: 'Ciudad de Kourou', short: 'A 500 km del ecuador', ops: ['pub'],
+    lat: 5.159, lon: -52.65, lh: 40, view: { dist: 4200, el: 0.45, az: 2.1 }, major: true,
+    desc: 'Una ciudad pequeña junto al mar, en la Guayana Francesa, que es parte de Francia y de la Unión Europea aunque está en Sudamérica. Francia la eligió en 1964 para su puerto espacial: está a 5° del ecuador y al este y al norte solo hay océano, así que los pedazos de cohete que caen no pasan sobre ciudades. Al puerto de Pariacabo llegan por barco, desde Europa, las piezas de los cohetes.',
+    spec: [['País', 'Francia (Guayana Francesa)'], ['Latitud', '5° N'], ['Velocidad de giro de la Tierra', '≈ 1 667 km/h'], ['Hora', 'UTC−3']] },
+];
+const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
+
+const CFG = {
+  short: 'Kourou',
+  decl: -23.4, eot: 1.5, tzMer: -45,            // 23 de diciembre; la Guayana Francesa usa UTC−3 (meridiano 45° O)
+  tod: { dia: { hour: 12.5 }, tarde: { hour: 17.5 }, noche: { hour: 19.5 } },
+  osmBoxes: ['5.22,-52.81,5.28,-52.75', '5.29,-52.85,5.32,-52.82', '5.14,-52.70,5.18,-52.63'],
+  modelClear: [['ela4', 0, 0, 150], ['elv', 0, 0, 70], ['ela3', 0, 0, 70]],
+  home: { lat: 5.23, lon: -52.74, az: 2.0, el: 0.5, dist: 26000 },
+  ops: { act: { name: 'En servicio', color: '#7fc8ff' }, hist: { name: 'Historia', color: '#e8c27a' }, pub: { name: 'Ciudad y control', color: '#7ee2a8' } },
+  groups: [['act', 'En servicio'], ['hist', 'Historia'], ['pub', 'Ciudad y control']],
+  opMain: p => p.ops[0],
+  // el edificio de montaje del Ariane 6 (112 × 41 m, 20 m de alto, a 1 km de la plataforma): OpenStreetMap no trae su altura
+  heightHint(b, A) {
+    if (distM(b.cla, b.clo, PLACE.ela4.lat, PLACE.ela4.lon) < 2200 && A > 3500 && A < 6500) return { h: 20, ind: true };
+    return null;
+  },
+  cabin: { href: '#despegue-ariane64', label: 'Ver el despegue del Ariane 64 →' },
+  tours: [
+    { id: 'ecuador', title: '¿Por qué Europa despega desde Sudamérica?', steps: [
+      { p: 'kou', t: 'La Tierra gira hacia el este. En el ecuador, el suelo se mueve a unos 1 670 km/h; en París, a unos 1 100 km/h. Un cohete que sale hacia el este se lleva esa velocidad de regalo, así que cuanto más cerca del ecuador, menos combustible necesita.' },
+      { p: 'kou', t: 'Kourou está a 5° del ecuador: el suelo va a unos 1 667 km/h. Guayaquil, a 2° del ecuador, va casi igual de rápido: por eso tu puerto espacial imaginario de Guayaquil sería tan bueno como este.' },
+      { p: 'ela4', t: 'Además, al este y al norte solo hay océano Atlántico. Los propulsores y las etapas que se sueltan caen al mar, lejos de las ciudades.' },
+      { p: 'ctec', t: 'Por eso Francia eligió este lugar en 1964, y desde 1975 lo usa también la Agencia Espacial Europea (ESA).' },
+    ] },
+    { id: 'ariane6', title: 'Así se arma y despega un Ariane 6', steps: [
+      { p: 'kou', t: 'Las piezas del cohete se fabrican en Europa y cruzan el Atlántico en barco. El Canopée, un barco de carga con velas, las lleva hasta el puerto de Pariacabo, en Kourou.' },
+      { p: 'ela4', t: 'En un edificio de 112 m de largo, a 1 km de la plataforma, se unen acostadas las dos etapas: la principal, con el motor Vulcain 2.1, y la superior, con el motor Vinci, que se puede apagar y volver a encender en el espacio.' },
+      { p: 'ela4', t: 'Un transportador lleva la pareja de etapas, acostada, hasta la plataforma. Dentro de la torre móvil de 90 m se pone de pie y se le agregan los propulsores sólidos P120C: dos en el Ariane 62, cuatro en el Ariane 64. Al final se coloca la cofia con los satélites.' },
+      { p: 'ela4', t: 'Unas 4 o 5 horas antes del despegue, la torre se aparta 120 m sobre sus rieles. Entonces se carga el oxígeno líquido (−183 °C) y el hidrógeno líquido (−253 °C).' },
+      { p: 'ela4', t: 'Despegue: los propulsores dan casi toda la fuerza durante los primeros 2 minutos y luego se sueltan. Abre «Despegue» para ver el primer Ariane 64, el del 12 de febrero de 2026.', cabin: true },
+    ] },
+    { id: 'webb', title: 'De aquí salió el telescopio James Webb', steps: [
+      { p: 'ela3', t: '25 de diciembre de 2021, 9:20 de la mañana en Kourou: un Ariane 5 despega de esta plataforma con el telescopio espacial James Webb, doblado como un origami dentro de la cofia.' },
+      { p: 'ela3', t: 'Unos 27 minutos después, el telescopio se separa del cohete y empieza un viaje de un mes hasta un punto a 1,5 millones de km de la Tierra, cuatro veces más lejos que la Luna.' },
+      { p: 'ela3', t: 'El Ariane 5 lo dejó en un camino tan exacto que el Webb ahorró combustible: según la NASA, le alcanza para mucho más de los 10 años que se esperaban.' },
+    ] },
+    { id: 'historia', title: 'Historia del puerto espacial', steps: [
+      { p: 'kou', t: '1964: Francia elige Kourou. En 1968 despega el primer cohete, y el 10 de marzo de 1970 un Diamant B pone en órbita los primeros satélites lanzados desde aquí.' },
+      { p: 'elv', t: '24 de diciembre de 1979: primer Ariane 1, desde esta plataforma. Después vinieron el Ariane 2, el 3 y el Ariane 4 (1988–2003), en la plataforma vecina ELA‑2.' },
+      { p: 'ela3', t: '1996–2023: el Ariane 5, el cohete pesado europeo, con 117 vuelos. Lanzó satélites de comunicaciones, las naves de carga ATV para la Estación Espacial y el James Webb.' },
+      { p: 'els', t: '2011–2022: cohetes Soyuz rusos despegan desde Sudamérica. 2012: primer Vega.' },
+      { p: 'ela4', t: '2024: primer Ariane 6. 2026: primer Ariane 64, el cohete europeo más potente, con 32 satélites de internet de Amazon Leo.' },
+    ] },
+  ],
+};
+
+// =====================================================================
+// 2. Despegue: perfil aproximado de altura y distancia (no es la telemetría real)
+// =====================================================================
+// Amazon Leo usa órbitas de 51,9° de inclinación: desde 5,26° N el rumbo es ≈ 38° (noreste), como dijo NASASpaceflight.
+// Tiempos: propulsores 137 s (ESA, primer vuelo), núcleo ≈ 7 min 41 s; la cofia, aproximada.
+const D = crearDespegue({ THREE, CFG, sitio: 'Kourou', escenas: {
+  ariane64: { boton: 'Ariane 64 · 12 feb. 2026', titulo: 'Despegue del primer Ariane 64', etiqueta: 'Ariane 64', t0: -10, t1: 560, rumbo: 38, vista: { az: 2.4, el: 0.16 },
+    vuelta: { lat: PLACE.ela4.lat, lon: PLACE.ela4.lon, view: PLACE.ela4.view },
+    nota: 'Vuelo VA267, 12 feb. 2026, 13:45 hora de Kourou, con 32 satélites de Amazon Leo. El rumbo (noreste, ≈ 38°) está calculado para órbitas de 51,9°. Los tiempos de los propulsores y del núcleo son los publicados por la ESA para el Ariane 6; la cofia, la altura y la distancia son aproximadas.',
+    fuentes: [['ESA: Ariane 6', 'https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_6_the_launch_zone'], ['CNES: Ariane 64', 'https://cnes.fr/en/news/new-ariane-6-four-booster-a64-variant-changes-game']],
+    perfil: [[0, 0, 0], [30, 0.2, 1.6], [60, 2.2, 7.5], [100, 12, 25], [137, 30, 55], [200, 90, 100], [300, 300, 145], [400, 650, 170], [461, 950, 180], [560, 1600, 190]],
+    eventos: [[-10, 'La torre móvil ya se apartó 120 m. El cohete está lleno de oxígeno e hidrógeno líquidos.'], [-7, 'Se enciende el motor Vulcain 2.1 de la etapa principal y se revisa que funcione bien.'], [0, 'Se encienden los cuatro propulsores sólidos P120C: ¡despegue! Pesa unas 870 toneladas.'], [12, 'El cohete gira hacia el noreste, sobre el océano Atlántico.'], [137, 'T+2:17 · se sueltan los cuatro propulsores y caen al mar.'], [210, 'T+3:30 · se suelta la cofia de 20 m (aproximado).'], [461, 'T+7:41 · se apaga el Vulcain, se suelta la etapa principal y enciende el motor Vinci de la etapa superior.']] },
+} });
+
+// =====================================================================
+// 3. Modelos
+// =====================================================================
+// Ariane 64: núcleo de 5,4 m, 4 propulsores P120C de 3,4 m, cofia larga de 20 m, ≈ 62 m. Las medidas de cada etapa son aproximadas.
+// Vega‑C ≈ 35 m; Ariane 5 ≈ 53 m (recreación del vuelo del James Webb). Disposición de torres, mástiles y rieles: aproximada.
+const M_AR = new THREE.MeshStandardMaterial({ color: 0xf2f3f1, roughness: 0.45, metalness: 0.08 });
+const M_ARG = new THREE.MeshStandardMaterial({ color: 0x2b2f35, roughness: 0.6, metalness: 0.3 });
+const M_BOO = new THREE.MeshStandardMaterial({ color: 0xe4e6e4, roughness: 0.55, metalness: 0.1 });
+const M_GAN = new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.6, metalness: 0.3 });
+const M_GANB = new THREE.MeshStandardMaterial({ color: 0x2a5fa8, roughness: 0.5, metalness: 0.3 });
+const M_ORA = new THREE.MeshStandardMaterial({ color: 0xc9772f, roughness: 0.75, metalness: 0.05 });
+const lathe2 = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg);
+const sombra = g => g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+
+CFG.models = function ({ THREE, M_STEEL, M_DARK, M_CONC, lattice, placeAt, redLight, flood, canvasTex, TEX_BODY_N }) {
+  for (const m of [M_AR, M_BOO]) { m.normalMap = TEX_BODY_N; m.normalScale.set(0.3, 0.3); m.needsUpdate = true; }
+  const R = recursos(THREE, canvasTex);
+  const M_PIT = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 1 });
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const cil = (r, h, mat, parent, y, r2 = r) => mesh(new THREE.CylinderGeometry(r2, r, h, 40), mat, parent, 0, y + h / 2, 0);
+  const torreLat = (g, x, z, w, h, mat = M_STEEL, luz = true) => { const t = new THREE.Mesh(lattice(w, h, Math.max(4, w), 0.45, 0.22, 0.3), mat); t.position.set(x, 2, z); t.castShadow = true; g.add(t); if (luz) redLight(g, x, h + 2, z); return t; };
+  const cofia2 = (parent, y, r, L, mat) => [0, 1].map(k => { const h = new THREE.Group(); h.position.y = y; parent.add(h);
+    const pts = [[r * 0.98, 0], [r, L * 0.05], [r, L * 0.62], [r * 0.8, L * 0.8], [r * 0.45, L * 0.93], [r * 0.12, L * 0.995], [0, L]];
+    mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 32, k * Math.PI, Math.PI), mat, h); return h; });
+
+  // ===== ELA‑4 · Ariane 64 =====
+  {
+    const g = new THREE.Group(), Y0 = 8;
+    mesh(new THREE.BoxGeometry(110, 2, 90), M_CONC, g, 0, 1, 0);
+    mesh(new THREE.BoxGeometry(26, Y0 - 2, 26), M_CONC, g, 0, 2 + (Y0 - 2) / 2, 0);              // mesa de lanzamiento sobre los deflectores
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(10, 0.3, 40), M_PIT, g, s * 22, 2.05, 0);   // salidas de los túneles de llamas
+    const pila = new THREE.Group(); pila.position.y = Y0; g.add(pila);
+    const core = new THREE.Group(); pila.add(core);
+    cil(2.7, 29, M_AR, core, 0); cil(2.72, 1.4, M_ARG, core, 0.6);
+    mesh(lathe2([[0.4, 0], [1.25, -2.4]], 24), M_ARG, core, 0, 0.6, 0);                              // tobera del Vulcain
+    const coreFl = R.flame(1.6, 40); coreFl.position.y = -1.6; core.add(coreFl);
+    const prop = [];
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4, b = new THREE.Group();
+      cil(1.7, 11.6, M_BOO, b, 0); mesh(lathe2([[1.7, 0], [1.4, 1.2], [0.7, 2.6], [0, 3.2]]), M_BOO, b, 0, 11.6, 0);
+      mesh(lathe2([[0.6, 0], [1.3, -1.6]], 20), M_ARG, b, 0, 0, 0);
+      const fl = R.flame(2.0, 46); fl.position.y = -1.6; b.add(fl);
+      b.position.set(Math.cos(a) * 4.5, 0.4, Math.sin(a) * 4.5); sombra(b); pila.add(b); prop.push({ obj: b, a, fl });
+    }
+    const sup = new THREE.Group(); sup.position.y = 29; pila.add(sup);
+    cil(2.7, 3.5, M_ARG, sup, 0); cil(2.7, 7.5, M_AR, sup, 3.5);
+    const vinci = R.flame(1.0, 22); vinci.position.y = 0.5; sup.add(vinci);
+    const cof = cofia2(sup, 11, 2.7, 20, M_AR);
+    // torre móvil de 90 m, apartada 120 m sobre sus rieles; mástil umbilical junto al cohete
+    const gan = new THREE.Group(); gan.position.z = -120; g.add(gan);
+    mesh(new THREE.BoxGeometry(34, 90, 30), M_GAN, gan, 0, 47, 0);
+    mesh(new THREE.BoxGeometry(34.2, 3, 30.2), M_GANB, gan, 0, 80, 0);
+    mesh(new THREE.BoxGeometry(12, 70, 0.4), M_PIT, gan, 0, 42, 15.1);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.7, 0.6, 150), M_STEEL, g, s * 13, 2.3, -70);
+    const mast = new THREE.Mesh(lattice(5, 48, 4, 0.5, 0.25), M_STEEL); mast.position.set(-11, 2, 0); mast.castShadow = true; g.add(mast);
+    for (const y of [26, 36]) mesh(new THREE.BoxGeometry(6, 1, 1.2), M_STEEL, g, -6, y, 0);
+    // cuatro pararrayos y la torre de agua
+    for (const [x, z] of [[-48, -38], [48, -38], [-48, 38], [48, 38]]) torreLat(g, x, z, 3.5, 105);
+    const ag = new THREE.Group(); ag.position.set(60, 0, -20); g.add(ag);
+    ag.add(new THREE.Mesh(lattice(8, 38, 6, 0.5, 0.25), M_STEEL)); ag.children[0].position.y = 2; cil(6, 9, M_GAN, ag, 40); sombra(ag);
+    for (const [x, z] of [[-40, 0], [40, 0]]) { const t = new THREE.Mesh(lattice(2.5, 35, 5, 0.35, 0.18), M_STEEL); t.position.set(x, 2, z); g.add(t); flood(g, x, 36, z, 0, 30, 0, 7000); }
+    const piezas = [
+      ...prop.map(P => ({ obj: P.obj, t: 137, empuje: [Math.cos(P.a) * 8, 2, Math.sin(P.a) * 8], giro: 0.7 })),
+      ...cof.map((h, k) => ({ obj: h, t: 210, empuje: [k ? 6 : -6, 2, 0], giro: 1.1, vida: 25 })),
+      { obj: core, t: 461, empuje: [0, -4, 0], giro: 0.2 },
+    ];
+    const ON = (a, b) => t => t < a ? 0 : t < a + 1.5 ? (t - a) / 1.5 : t < b ? 1 : 0;
+    const llamas = [...prop.map(P => ({ obj: P.fl, on: ON(0, 137) })), { obj: coreFl, on: ON(-7, 455) }, { obj: vinci, on: ON(470, 900) }];
+    sombra(core); sombra(sup);
+    placeAt(g, PLACE.ela4.lat, PLACE.ela4.lon);
+    D.registrarMontaje('ariane64', { pad: g, pila, piezas, llamas, rec: R, humoDir: [1, 0] });
+  }
+
+  // ===== ELV · Vega‑C, con su torre móvil apartada =====
+  {
+    const g = new THREE.Group(), r = new THREE.Group(); r.position.y = 6; g.add(r);
+    mesh(new THREE.BoxGeometry(60, 2, 60), M_CONC, g, 0, 1, 0); mesh(new THREE.BoxGeometry(12, 4, 12), M_CONC, g, 0, 4, 0);
+    cil(1.7, 13.5, M_AR, r, 0); cil(1.72, 1, M_ARG, r, 0.5); cil(1.2, 1.5, M_ARG, r, 13.5, 1.7); cil(1.2, 7.5, M_AR, r, 15);
+    cil(0.95, 3.5, M_ARG, r, 22.5); cil(1.65, 1.5, M_AR, r, 26, 1.1);
+    mesh(lathe2([[1.65, 0], [1.66, 4.5], [1.2, 6.5], [0.4, 8.0], [0, 8.3]]), M_AR, r, 0, 27.5, 0);
+    const gan = new THREE.Group(); gan.position.z = -70; g.add(gan);
+    mesh(new THREE.BoxGeometry(18, 50, 16), M_GAN, gan, 0, 27, 0); mesh(new THREE.BoxGeometry(18.2, 2.5, 16.2), M_GANB, gan, 0, 44, 0);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.6, 0.5, 80), M_STEEL, g, s * 7, 2.25, -38);
+    for (const [x, z] of [[-26, 22], [26, 22]]) torreLat(g, x, z, 2.5, 60);
+    sombra(r); placeAt(g, PLACE.elv.lat, PLACE.elv.lon);
+  }
+
+  // ===== ELA‑3 · recreación del Ariane 5 del James Webb =====
+  {
+    const g = new THREE.Group(), r = new THREE.Group(); r.position.y = 7; g.add(r);
+    mesh(new THREE.BoxGeometry(70, 2, 70), M_CONC, g, 0, 1, 0); mesh(new THREE.BoxGeometry(20, 5, 16), M_DARK, g, 0, 4.5, 0);   // mesa móvil
+    cil(2.7, 30.5, M_AR, r, 0); mesh(lathe2([[0.4, 0], [1.1, -2.2]], 24), M_ARG, r, 0, 0.3, 0);
+    for (const s of [-1, 1]) { const b = new THREE.Group(); cil(1.5, 27.5, M_BOO, b, 0); mesh(lathe2([[1.5, 0], [1.2, 1.5], [0.6, 3.2], [0, 4]]), M_BOO, b, 0, 27.5, 0); b.position.set(s * 4.4, 0.6, 0); r.add(b); }
+    cil(2.7, 4.5, M_ARG, r, 30.5); cil(2.7, 2.5, M_AR, r, 35);
+    mesh(lathe2([[2.7, 0], [2.71, 9], [2.2, 12.5], [1.2, 15], [0.3, 16.4], [0, 16.6]]), M_AR, r, 0, 37.5, 0);
+    const mast = new THREE.Mesh(lattice(5, 56, 4, 0.5, 0.25), M_ORA); mast.position.set(-14, 2, 0); mast.castShadow = true; g.add(mast); redLight(g, -14, 59, 0);
+    for (const y of [24, 36, 46]) mesh(new THREE.BoxGeometry(8, 1, 1.4), M_STEEL, g, -8.5, y, 0);
+    for (const [x, z] of [[-30, -30], [30, 30]]) torreLat(g, x, z, 3, 80);
+    sombra(r); placeAt(g, PLACE.ela3.lat, PLACE.ela3.lon);
+  }
+};
+
+// arranque: el motor compartido dibuja el terreno, los edificios, la luz y la interfaz con estos datos
+iniciarSitio({ SITE, PLACES, CFG });
+</script>
+</body>
+</html>

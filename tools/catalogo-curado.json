@@ -102,6 +102,8 @@
     "simulaciones/baikonur": "tierra",
     "simulaciones/vostochny": "tierra",
     "simulaciones/jiuquan": "tierra",
+    "simulaciones/kourou": "tierra",
+    "simulaciones/tanegashima": "tierra",
     "simulaciones/cabo-canaveral": "tierra",
     "simulaciones/cabo-canaveral/marte": "marte",
     "simulaciones/puerto-espacial-guayaquil": "tierra",
@@ -979,6 +981,40 @@
         "zhuque",
         "despegue",
         "yang liwei"
+      ]
+    },
+    "simulaciones/kourou": {
+      "palabras": [
+        "cohete",
+        "lanzamiento",
+        "europa",
+        "esa",
+        "ariane",
+        "ariane 6",
+        "ariane 5",
+        "vega",
+        "guayana",
+        "james webb",
+        "puerto espacial",
+        "despegue",
+        "soyuz"
+      ]
+    },
+    "simulaciones/tanegashima": {
+      "palabras": [
+        "cohete",
+        "lanzamiento",
+        "japón",
+        "japon",
+        "jaxa",
+        "h3",
+        "h-iia",
+        "mmx",
+        "fobos",
+        "hayabusa",
+        "kaguya",
+        "puerto espacial",
+        "despegue"
       ]
     },
     "simulaciones/cabo-canaveral": {
@@ -3045,6 +3081,30 @@
       "ids": [
         "simulaciones/vostochny",
         "simulaciones/baikonur"
+      ]
+    },
+    {
+      "claves": [
+        "ariane",
+        "kourou",
+        "vega-c",
+        "guayana francesa"
+      ],
+      "dato": "El puerto espacial de Europa está en Kourou, en la Guayana Francesa (Sudamérica), a 5° del ecuador; de allí salió el telescopio James Webb el 25 de diciembre de 2021.",
+      "ids": [
+        "simulaciones/kourou"
+      ]
+    },
+    {
+      "claves": [
+        "h3",
+        "tanegashima",
+        "jaxa",
+        "mmx"
+      ],
+      "dato": "Los cohetes grandes de Japón despegan de Tanegashima; el 20 de octubre de 2026 un H3 lanzó desde allí la sonda MMX hacia Fobos, una luna de Marte.",
+      "ids": [
+        "simulaciones/tanegashima"
       ]
     }
   ]

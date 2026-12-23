@@ -178,9 +178,10 @@ button{cursor:pointer}
 .mlbl{font:600 7px/1 var(--f-display);letter-spacing:.18em;fill:#6f7f9e;pointer-events:none;text-transform:uppercase}
 .zoomed .ecu{animation:none;fill-opacity:.95;filter:drop-shadow(0 0 3px rgba(255,181,71,.8))}
 .zoomed .ecu-ring,.zoomed .ecu-lbl.far{display:none}
-.city,.nbz{display:none}.z-ecuador .c-ecuador,.z-florida .c-florida,.z-texas .c-texas,.z-california .c-california,.z-kazajistan .c-kazajistan,.z-rusia .c-rusia,.z-china .c-china,.z-ecuador .nbz{display:inline}
+.city,.nbz{display:none}.z-ecuador .c-ecuador,.z-florida .c-florida,.z-texas .c-texas,.z-california .c-california,.z-kazajistan .c-kazajistan,.z-rusia .c-rusia,.z-china .c-china,.z-guayana .c-guayana,.z-japon .c-japon,.z-ecuador .nbz{display:inline}
 .z-kazajistan .ecu{stroke-width:.25}.z-kazajistan .cland{stroke-width:.2}.z-kazajistan .city text{stroke-width:.7px}.z-kazajistan .city circle{stroke-width:.4}
-.z-rusia .ecu:not(#sm-rusia),.z-china .ecu:not(#sm-china),.z-kazajistan .ecu:not(#sm-kazajistan){fill:#1a2639;fill-opacity:1;filter:none}
+.z-rusia .ecu:not(#sm-rusia),.z-china .ecu:not(#sm-china),.z-kazajistan .ecu:not(#sm-kazajistan),.z-japon .ecu:not(#sm-japon),.z-guayana .ecu:not(#sm-guayana){fill:#1a2639;fill-opacity:1;filter:none}
+.z-guayana .ecu,.z-japon .ecu{stroke-width:.07}.z-guayana .cland,.z-japon .cland{stroke-width:.05}.z-guayana .cbord,.z-japon .cbord{stroke-width:.06}.z-guayana .city text,.z-japon .city text{stroke-width:.2px}.z-guayana .city circle,.z-japon .city circle{stroke-width:.1}
 .z-rusia .ecu{stroke-width:.14}.z-rusia .cland{stroke-width:.1}.z-rusia .cbord{stroke-width:.12}.z-rusia .city text{stroke-width:.4px}.z-rusia .city circle{stroke-width:.2}
 .z-china .ecu{stroke-width:.1}.z-china .cland{stroke-width:.08}.z-china .cbord{stroke-width:.1}.z-china .city text{stroke-width:.28px}.z-china .city circle{stroke-width:.15}
 .smtabs{display:flex;gap:4px;justify-content:center}.smtabs button{border:1px solid var(--line-strong);background:none;color:var(--dim);border-radius:99px;padding:7px 14px;font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.smtabs button[aria-selected="true"]{border-color:var(--sol);color:var(--sol);background:rgba(255,181,71,.1)}
@@ -2384,6 +2385,16 @@ const SIMS = {
       kind:'Recorrido 3D · lugares reales · despegues',
       desc:'El cosmódromo nuevo de Rusia, en la taiga del Lejano Oriente: la plataforma de la Soyuz con su torre cerrada de 52 m, la del cohete pesado Angara y la ciudad de Tsiolkovski. Mira despegar una Soyuz o un Angara sobre el mapa real y suelta sus piezas.' },
   ],
+  guayana: [
+    { id:'kourou', path:'simulaciones/kourou/', title:'Puerto espacial de Kourou',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'El puerto espacial de Europa, a 5° del ecuador: la plataforma del Ariane 6 con su torre móvil de 90 m, la del Vega‑C, la del Ariane 5 que lanzó el telescopio James Webb y la de la Soyuz. Mira despegar el primer Ariane 64 sobre el mapa real.' },
+  ],
+  japon: [
+    { id:'tanegashima', path:'simulaciones/tanegashima/', title:'Centro Espacial de Tanegashima',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'El puerto espacial principal de Japón, en una isla al sur de Kyushu: las plataformas del H3 y del H‑IIA, el edificio de montaje de 81 m y la torre de Osaki. Mira despegar el H3 con la sonda MMX, que va a traer un pedazo de Fobos, una luna de Marte.' },
+  ],
   china: [
     { id:'jiuquan', path:'simulaciones/jiuquan/', title:'Centro de Lanzamiento de Jiuquan',
       kind:'Recorrido 3D · lugares reales · despegue',
@@ -2398,9 +2409,11 @@ const COUNTRY = {
   california:{ name:'California', area:'Estados Unidos', view:'america', path:'cal', box:'cb', blurb:'En Pasadena, junto a un cauce seco llamado Arroyo Seco, está el JPL: el laboratorio de la NASA que arma y maneja las naves que exploran otros mundos. De aquí no despega nada; las naves viajan a los puertos espaciales.' },
   kazajistan:{ name:'Kazajistán', area:'Asia Central', view:'asia', path:'kaz', box:'kb', blurb:'El cosmódromo de Baikonur está en la estepa de Kazajistán, junto al río Syr Daria. Rusia lo alquila hasta 2050. Desde aquí despegaron el Sputnik en 1957 y Yuri Gagarin en 1961, y hoy salen las Soyuz hacia la Estación Espacial. Aquí también está el Museo de los cosmonautas.' },
   rusia:{ name:'Rusia', area:'Lejano Oriente ruso', view:'asia', path:'rus', box:'rb', blurb:'Vostochny es el cosmódromo que Rusia construyó en su propio territorio, en la taiga de la región de Amur, a unos 5 500 km de Moscú y cerca de la frontera con China. Despegó por primera vez en 2016; en invierno allí hace −40 °C.' },
+  guayana:{ name:'Guayana Francesa', area:'Sudamérica · Francia y Europa', view:'america', path:'guf', box:'gfb', blurb:'La Guayana Francesa está en Sudamérica, pero es parte de Francia y de la Unión Europea. Allí, en Kourou, está el puerto espacial de Europa: a 5° del ecuador, con el océano Atlántico al este y al norte. De allí salieron el Ariane 5 con el telescopio James Webb y hoy salen el Ariane 6 y el Vega‑C.' },
+  japon:{ name:'Japón', area:'Asia Oriental', view:'asia', path:'jpn', box:'jb', blurb:'El puerto espacial principal de Japón está en Tanegashima, una isla al sur de Kyushu. Allí despegan los cohetes H3 de la agencia JAXA, como el que lanzó en octubre de 2026 la sonda MMX hacia las lunas de Marte. Japón tiene otro, más pequeño, en Uchinoura.' },
   china:{ name:'China', area:'Asia Oriental', view:'asia', path:'chn', box:'chb', blurb:'Jiuquan es el puerto espacial más antiguo (1958) y más grande de China: unos 2 800 km² en el desierto de Gobi. De allí salió el primer satélite chino en 1970 y de allí salen todos los astronautas chinos. Es también el que más cohetes lanza en China.' },
 };
-const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas','california'] }, asia:{ name:'Europa y Asia', regions:['kazajistan','rusia','china'] } };
+const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas','california','guayana'] }, asia:{ name:'Europa y Asia', regions:['kazajistan','rusia','china','japon'] } };
 const simCount = () => Object.values(SIMS).reduce((n,a)=>n+a.length,0);
 const simHref = x => SIM_BASE + x.path;
 let smReturn = null, smResume = false, smAnim = 0, smBuilt = false, smMap = null;
@@ -2426,7 +2439,7 @@ function drawView(view){
     return `<circle class="ecu-ring" cx="${cx}" cy="${cy}" r="${rr}"/>
     <path class="ecu" id="sm-${key}" d="${M[c.path]}" tabindex="0" role="button" aria-label="${c.name}: ver simulaciones"><title>${c.name}</title></path>
     <circle class="ecu-hit" id="sm-hit-${key}" cx="${cx}" cy="${cy}" r="${rr*1.05}"/>
-    <text class="ecu-lbl far" x="${key==='kazajistan' ? cx-40 : key==='rusia' ? a0-6 : key==='china' ? cx : key==='texas' ? a0-2 : key==='california' ? a0-4 : a1+8}" y="${key==='kazajistan' ? b0-8 : key==='rusia' ? b0+2 : key==='china' ? b1+16 : key==='texas' ? b1+16 : cy+4}" ${key==='california' || key==='rusia' ? 'text-anchor="end"' : key==='china' ? 'text-anchor="middle"' : ''}>${c.name.toUpperCase()}</text>`;
+    <text class="ecu-lbl far" x="${key==='kazajistan' ? cx-40 : key==='rusia' ? a0-6 : key==='japon' ? a0-4 : key==='china' || key==='guayana' ? cx : key==='texas' ? a0-2 : key==='california' ? a0-4 : a1+8}" y="${key==='kazajistan' ? b0-8 : key==='rusia' ? b0+2 : key==='guayana' ? b0-8 : key==='china' ? b1+16 : key==='texas' ? b1+16 : cy+4}" ${key==='california' || key==='rusia' || key==='japon' ? 'text-anchor="end"' : key==='china' || key==='guayana' ? 'text-anchor="middle"' : ''}>${c.name.toUpperCase()}</text>`;
   };
   const base = `<defs><radialGradient id="s-ocean" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#14305a"/><stop offset=".7" stop-color="#0a1a33"/><stop offset="1" stop-color="#050c1a"/></radialGradient>
       <clipPath id="s-disc"><circle cx="300" cy="300" r="294"/></clipPath></defs>
@@ -2438,7 +2451,11 @@ function drawView(view){
     html = base + `
     <text class="mlbl" x="150" y="400">Océano Pacífico</text><text class="mlbl" x="420" y="250">Océano Atlántico</text>
     <text class="mlbl" x="185" y="128">Estados Unidos</text><text class="mlbl" x="345" y="430">América del Sur</text>
-    ${region('ecuador')}${region('florida')}${region('texas')}${region('california')}
+    ${region('ecuador')}${region('florida')}${region('texas')}${region('california')}${region('guayana')}
+    <g class="city c-guayana">
+      <circle cx="${M.labgf.csg[0]}" cy="${M.labgf.csg[1]}" r=".22"/><text x="${M.labgf.csg[0]-.4}" y="${M.labgf.csg[1]-.35}" text-anchor="end" style="font-size:.6px">Puerto espacial de Kourou</text><text x="${M.labgf.csg[0]-.4}" y="${M.labgf.csg[1]+.3}" text-anchor="end" style="font-size:.45px;fill:var(--sol)">Ariane 6 · Vega‑C</text>
+      ${[['kou','Kourou',.4,.55],['cay','Cayena',.4,.2],['slm','Saint‑Laurent',.4,-.3]].map(([k,n,dx,dy])=>`<circle cx="${M.labgf[k][0]}" cy="${M.labgf[k][1]}" r=".15" style="fill:#cfd8ea;stroke:none"/><text x="${M.labgf[k][0]+dx}" y="${M.labgf[k][1]+dy}" style="font-size:.5px">${n}</text>`).join('')}
+      <text class="mlbl" x="${M.labgf.sur[0]}" y="${M.labgf.sur[1]}" style="font-size:.6px">Surinam</text><text class="mlbl" x="${M.labgf.bra[0]}" y="${M.labgf.bra[1]}" style="font-size:.6px">Brasil</text><text class="mlbl" x="${M.labgf.cay[0]+1}" y="${M.labgf.cay[1]-3}" style="font-size:.55px">Océano Atlántico</text></g>
     <g class="city c-california">
       <circle cx="${M.labca.jpl[0]}" cy="${M.labca.jpl[1]}" r=".5"/><text x="${M.labca.jpl[0]+.9}" y="${M.labca.jpl[1]-.1}" style="font-size:1.4px">JPL</text><text x="${M.labca.jpl[0]+.9}" y="${M.labca.jpl[1]+1.4}" style="font-size:1.1px;fill:var(--sol)">NASA · Pasadena</text>
       ${[['la','Los Ángeles',-1],['sf','San Francisco',-1],['sd','San Diego',-1],['van','Vandenberg',-1]].map(([k,n,sd])=>`<circle cx="${M.labca[k][0]}" cy="${M.labca[k][1]}" r=".32" style="fill:#cfd8ea;stroke:none"/><text x="${M.labca[k][0]+sd*.7}" y="${M.labca[k][1]+.9}" text-anchor="end" style="font-size:1.1px">${n}</text>`).join('')}</g>
@@ -2459,7 +2476,11 @@ function drawView(view){
     const L = M.lab, c = (k, n, o={}) => `<circle cx="${L[k][0]}" cy="${L[k][1]}" r="${o.r||.9}" ${o.dim?'style="fill:#cfd8ea;stroke:none"':''}/><text x="${L[k][0]+(o.dx??1.6)}" y="${L[k][1]+(o.dy??.9)}" ${o.end?'text-anchor="end"':''} style="font-size:${o.fs||2.6}px${o.col?';fill:'+o.col:''}">${n}</text>`;
     html = base + `
     <text class="mlbl" x="170" y="150">Europa</text><text class="mlbl" x="410" y="190">Asia</text><text class="mlbl" x="250" y="470">África</text><text class="mlbl" x="455" y="430">Océano Índico</text>
-    ${region('rusia')}${region('china')}${region('kazajistan')}
+    ${region('rusia')}${region('china')}${region('japon')}${region('kazajistan')}
+    <g class="city c-japon">
+      ${c('tng','Centro Espacial de Tanegashima',{r:.25,col:'var(--sol)',fs:.75,dx:-.45,dy:.25,end:1})}
+      ${c('kag','Kagoshima',{dim:1,r:.18,fs:.6,dx:-.4,dy:.2,end:1})}${c('uch','Uchinoura (JAXA)',{dim:1,r:.18,fs:.6,dx:.4,dy:-.2})}${c('fuk','Fukuoka',{dim:1,r:.18,fs:.6,dx:-.4,dy:.2,end:1})}
+      <text class="mlbl" x="${L.fuk[0]+3}" y="${L.fuk[1]+3}" style="font-size:.7px">Kyushu</text><text class="mlbl" x="${L.tng[0]-4}" y="${L.tng[1]+3}" style="font-size:.6px">Océano Pacífico</text></g>
     <g class="city c-rusia">
       ${c('vost','Cosmódromo de Vostochny',{r:.45,col:'var(--sol)',fs:1.5,dx:.9,dy:-.4})}${c('tsio','Tsiolkovski',{dim:1,r:.28,fs:1.1,dx:.8,dy:1.3})}
       ${c('blag','Blagovéshchensk',{dim:1,r:.3,fs:1.1,dx:.7,dy:.9})}${c('vla','Vladivostok',{dim:1,r:.3,fs:1.1,dx:-.7,dy:.4,end:1})}
@@ -2494,10 +2515,10 @@ function showSimIntro(){
   $('sm-kind').textContent = 'Tierra · simulaciones con física real';
   $('sm-hint').hidden = false; $('sm-svg').setAttribute('class', '');
   const asia = smView === 'asia';
-  $('sm-hint').innerHTML = asia ? 'Toca <b style="color:var(--sol)">Kazajistán</b>, <b style="color:var(--sol)">Rusia</b> o <b style="color:var(--sol)">China</b> en el mapa' : 'Toca <b style="color:var(--sol)">Ecuador</b>, <b style="color:var(--sol)">Florida</b>, <b style="color:var(--sol)">Texas</b> o <b style="color:var(--sol)">California</b> en el mapa';
+  $('sm-hint').innerHTML = asia ? 'Toca <b style="color:var(--sol)">Kazajistán</b>, <b style="color:var(--sol)">Rusia</b>, <b style="color:var(--sol)">China</b> o <b style="color:var(--sol)">Japón</b> en el mapa' : 'Toca <b style="color:var(--sol)">Ecuador</b>, <b style="color:var(--sol)">Florida</b>, <b style="color:var(--sol)">Texas</b>, <b style="color:var(--sol)">California</b> o la <b style="color:var(--sol)">Guayana Francesa</b> en el mapa';
   $('sm-list').innerHTML = (asia
-    ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. En <b style="color:var(--ink)">Rusia</b>, en el Lejano Oriente, está Vostochny, el cosmódromo nuevo, y en <b style="color:var(--ink)">China</b>, Jiuquan, de donde salen todos sus astronautas. Toca un país que parpadea.</p>`
-    : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b>, en <b style="color:var(--ink)">Florida</b>, en <b style="color:var(--ink)">Texas</b> y en <b style="color:var(--ink)">California</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. Para Baikonur, Vostochny y Jiuquan, gira el globo con la pestaña «Europa y Asia».</p>`) + `
+    ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. En <b style="color:var(--ink)">Rusia</b>, en el Lejano Oriente, está Vostochny, el cosmódromo nuevo, en <b style="color:var(--ink)">China</b>, Jiuquan, de donde salen todos sus astronautas, y en <b style="color:var(--ink)">Japón</b>, Tanegashima. El puerto de Europa, Kourou, está en Sudamérica: búscalo en la pestaña «América». Toca un país que parpadea.</p>`
+    : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b>, en <b style="color:var(--ink)">Florida</b>, en <b style="color:var(--ink)">Texas</b> y en <b style="color:var(--ink)">California</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. El puerto espacial de Europa también está aquí, en la <b style="color:var(--ink)">Guayana Francesa</b>. Para Baikonur, Vostochny, Jiuquan y Tanegashima, gira el globo con la pestaña «Europa y Asia».</p>`) + `
     <h4>En órbita</h4>
     ${simTile('simulaciones/estaciones/iss/', '<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/>', 'Estaciones espaciales · órbita real', 'Estación Espacial Internacional', 'Dónde está ahora, recorrido por dentro de sus 18 módulos (cabinas, caminata espacial, laboratorios) y su armado con el despegue de cada pieza.', '')}
     ${simTile('simulaciones/estaciones/mir/', '<circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>', 'Estaciones espaciales · 1986 – 2001', 'Mir', 'Su órbita año por año, por dentro con el traje Orlan, el incendio y el choque de 1997, la caída al Pacífico y su armado con cada Protón.', '')}
@@ -2700,7 +2721,7 @@ async function openMoonSims(){
 // enlace directo a un objeto: …/#ver=jwst
 { const id = new URLSearchParams(location.hash.slice(1)).get('ver'); if (id && byId[id]){ if (byId[id].kind==='nstar') ljCargar(); setTimeout(() => flyTo(byId[id]), 1200); } }
 // enlaces de regreso desde las simulaciones: reabren el lugar desde el que se entró
-//   …/#sims  ·  …/#sims=florida (ecuador, florida, texas, california, kazajistan, rusia, china)  ·  …/#marte  ·  …/#marte=m2020  ·  …/#luna  ·  …/#luna=a11
+//   …/#sims  ·  …/#sims=florida (ecuador, florida, texas, california, guayana, kazajistan, rusia, china, japon)  ·  …/#marte  ·  …/#marte=m2020  ·  …/#luna  ·  …/#luna=a11
 { const hp = new URLSearchParams(location.hash.slice(1));
   if (hp.has('sims') || hp.has('marte') || hp.has('luna')) setTimeout(async () => {
     try {
@@ -3364,7 +3385,7 @@ const IR = OrbitaNav.crear({
   alAbrir: () => { stopSpeak(); },
   acciones: [
     { id:'cielo', t:'Ver el cielo desde la Tierra', corto:'Ver el cielo', d:'Planetas, estrellas y constelaciones desde Ecuador', p:['cielo','noche','constelaciones','estrellas','planetario','horizonte','quito guayaquil cuenca galapagos'], ico:'cielo', atajo:true, ir:() => enterSky() },
-    { id:'sims', t:'Mapa de lanzamientos', d:'Ecuador, Florida, Texas, California, Kazajistán, Rusia y China: toca un lugar', m:'tierra', p:['mapa','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur'], ir:() => openSims() },
+    { id:'sims', t:'Mapa de lanzamientos', d:'Ecuador, Florida, Texas, California, Guayana Francesa, Kazajistán, Rusia, China y Japón: toca un lugar', m:'tierra', p:['mapa','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur','kourou','tanegashima'], ir:() => openSims() },
     { id:'marte', t:'Mapa de aterrizajes en Marte', d:'Dónde se posó cada nave', m:'marte', p:['mapa','aterrizaje','amartizaje'], ir:() => openMarsSims() },
     { id:'luna', t:'Mapa de alunizajes', d:'La cara visible con cada lugar de llegada', m:'luna', p:['mapa','alunizaje','aterrizaje'], ir:() => openMoonSims() },
     { id:'hoy', t:'Volver a hoy', d:'Pone el reloj del mapa en este momento', p:['ahora','fecha','reloj','hoy'], ir:() => $('now').click() }
