@@ -25,7 +25,11 @@ const CSS = `
 #lsim .lsnote{margin:10px 0 0;color:var(--dim);font-size:11.5px;line-height:1.45}
 .lsim-on #info,.lsim-on #tour{display:none!important}
 .lslb{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:3px 8px;border-radius:6px;background:rgba(8,10,16,.72);border:1px solid rgba(255,200,120,.5);color:#ffe2b8;font:600 11px/1.2 var(--f-display);letter-spacing:.06em;white-space:nowrap}
-@media (max-width:700px){#lsim .lsread{grid-template-columns:repeat(2,1fr)}#lsim{bottom:calc(var(--bot) + 8px);max-height:58vh;overflow:auto}#lsim .lsseg button{min-width:110px}}
+#lsim .lsnote summary{cursor:pointer;color:var(--ink);font-weight:600}#lsim .lsnote a{color:#7fd8ff}
+.lsim-on #places{display:none}
+@media (min-width:901px){#lsim{left:12px;transform:none;width:min(430px,42vw)}#lsim .lsread{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){#lsim .lsread{grid-template-columns:repeat(2,1fr)}#lsim{bottom:calc(var(--bot) + 8px);max-height:58vh;overflow:auto}#lsim .lsseg button{min-width:110px}#lsim h2,.lsim-on #tod,.lsim-on #walk-btn,.lsim-on #tour-btn,.lsim-on #places-btn,.lsim-on #foot{display:none}#lsim .kind{margin:0 40px 10px 0}#lsim .lsev{margin-bottom:8px}#lsim .lsrow button{padding:7px 10px}}
+@media (max-width:900px) and (orientation:landscape){#lsim{left:8px;transform:none;width:min(370px,48vw);max-height:calc(100% - 66px)}#lsim .lsread{gap:2px 8px}#lsim .lsread span,#lsim .lsread b{display:inline;margin-right:6px}#lsim .lsread b{font-size:13px}}
 `;
 
 // interpolación cúbica monótona (no se pasa de los puntos dados)
@@ -67,12 +71,14 @@ const nf = (x, d = 0) => x.toLocaleString('es', { maximumFractionDigits: d, mini
 
 /**
  * crearDespegue({ THREE, CFG, sitio, escenas })
+ *   fuentes (opcional, por escena): [[título, enlace], …] que se listan bajo «¿Qué es exacto?».
  *   sitio: texto corto para el panel (p. ej. 'Vostochny').
  *   escenas: { id: { boton, titulo, nota, t0, t1, perfil, rumbo, eventos, vista:{az,el} } }  (vista: cámara al abrir)
  *   Cada escena se completa desde CFG.models con escena.montar = { pad (Group de la plataforma), pila (Group del cohete,
  *   hijo de pad, con su base en y = base), base, piezas:[{obj, t, empuje:[x,y,z] m/s, giro}], llamas:[{obj, on:(t)=>0..1}],
  *   alPaso(t) (opcional: brazos, torres), rec (lo que devuelve recursos()), humoDir [x, z] (hacia donde sale el foso) }
  *   llamando a registrarMontaje(id, montaje).
+ *   foco(t) (opcional): { obj, h, d, v, etiqueta } de lo que hay que seguir en ese momento, si no es la pila (p. ej. un propulsor que vuelve).
  */
 export function crearDespegue({ THREE, CFG, sitio, escenas }) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -90,7 +96,7 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
     <div class="lsread"><div><span>Tiempo</span><b id="ls-t">T−00:10</b></div><div><span>Altura</span><b id="ls-alt">0 m</b></div><div><span>Velocidad</span><b id="ls-v">0 km/h</b></div><div><span>Distancia</span><b id="ls-d">0 m</b></div></div>
     <div class="lstrack"><i id="ls-bar"></i></div><p class="lsev" id="ls-ev"></p>
     <div class="lsrow"><button type="button" class="main" id="ls-play">▶ Lanzar</button><button type="button" id="ls-reset">Reiniciar</button><button type="button" id="ls-speed">Velocidad ×1</button><button type="button" id="ls-follow" aria-pressed="true">Seguir al cohete</button></div>
-    <p class="lsnote" id="ls-note"></p>`;
+    <details class="lsnote"><summary>¿Qué es exacto?</summary><span id="ls-note"></span></details>`;
   document.querySelector('#app').appendChild(sec);
   sec.querySelectorAll('[data-sc]').forEach(b => { b.textContent = escenas[b.dataset.sc].boton; });
   const lb = document.createElement('div'); lb.className = 'lslb'; lb.hidden = true; document.querySelector('#app').appendChild(lb);
@@ -173,10 +179,10 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
     }
     m.humo.geometry.attributes.position.needsUpdate = true;
   }
-  function estelaPaso(m, s) {
+  function estelaPaso(m, s, ob = m.pila) {
     if (SIM.t < 1 || s.h < 0.05) return;
     const l = m.estela, n = l.userData.n, a = l.geometry.attributes.position.array; if (n >= 4000) return;
-    m.pila.getWorldPosition(_w); m.pad.worldToLocal(_w);
+    ob.getWorldPosition(_w); m.pad.worldToLocal(_w);
     if (n > 0 && Math.hypot(a[n * 3 - 3] - _w.x, a[n * 3 - 2] - _w.y, a[n * 3 - 1] - _w.z) < 30) return;
     a[n * 3] = _w.x; a[n * 3 + 1] = _w.y; a[n * 3 + 2] = _w.z; l.userData.n = n + 1; l.geometry.setDrawRange(0, n + 1); l.geometry.attributes.position.needsUpdate = true;
   }
@@ -184,7 +190,7 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
 
   function ui(s) {
     const e = escenas[SIM.sc];
-    $('ls-title').textContent = e.titulo; $('ls-note').textContent = e.nota;
+    $('ls-title').textContent = e.titulo; if (SIM._nota !== SIM.sc) { SIM._nota = SIM.sc; $('ls-note').textContent = e.nota; if (e.fuentes) $('ls-note').insertAdjacentHTML('beforeend', ' Fuentes: ' + e.fuentes.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ') + '.'); }
     sec.querySelectorAll('[data-sc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sc === SIM.sc)));
     $('ls-play').textContent = SIM.play ? '❚❚ Pausa' : (SIM.t > e.t0 + 0.1 && SIM.t < e.t1 ? '▶ Seguir' : '▶ Lanzar');
     $('ls-speed').textContent = 'Velocidad ×' + SIM.speed;
@@ -229,18 +235,21 @@ export function crearDespegue({ THREE, CFG, sitio, escenas }) {
   CFG.onFrame = (dt, now, api) => {
     if (prevFrame) prevFrame(dt, now, api);
     if (!API) { API = api; setTimeout(desdeHash, 1500); }
-    if (!SIM.open || !M[SIM.sc]) return;
+    if (!SIM.open || !M[SIM.sc]) { if (SIM.corrida) { api.cam.clearViewOffset(); SIM.corrida = false; } return; }
+    { // el cohete queda centrado en la parte de la pantalla que el panel deja libre
+      const W = innerWidth, H = innerHeight, c = sec.getBoundingClientRect(), a = document.getElementById('hud').getBoundingClientRect(), z = W > H ? [Math.min(a.bottom, H * 0.3), H - 10, c.right, W] : [a.bottom, Math.max(a.bottom + 120, c.top), 0, W];
+      api.cam.setViewOffset(W, H, Math.round(W / 2 - (z[2] + z[3]) / 2), Math.round(H / 2 - (z[0] + z[1]) / 2), W, H); SIM.corrida = true; }
     const e = escenas[SIM.sc], m = M[SIM.sc];
     if (SIM.play) { SIM.t += dt * SIM.speed; if (SIM.t >= e.t1) { SIM.t = e.t1; SIM.play = false; } }
-    const s = aplicar(SIM.sc, SIM.t); humoPaso(m, SIM.t); estelaPaso(m, s);
+    const s0 = aplicar(SIM.sc, SIM.t), F = m.foco && m.foco(SIM.t), s = F || s0, ob = F ? F.obj : m.pila; humoPaso(m, SIM.t); estelaPaso(m, s, ob);
     const lejos = s.h > 1.5 || s.d > 1.5; m.brillo.visible = lejos && api.CAM.dist > 1500;
     // etiqueta sobre el cohete
-    m.pila.getWorldPosition(_w); _w.project(api.cam);
+    ob.getWorldPosition(_w); _w.project(api.cam);
     const ok = lejos && _w.z < 1 && Math.abs(_w.x) < 1.05 && Math.abs(_w.y) < 1.05;
-    lb.hidden = !ok; if (ok) { lb.textContent = e.etiqueta || 'Cohete'; lb.style.transform = `translate(${((_w.x + 1) / 2 * innerWidth + 12).toFixed(0)}px,${((1 - _w.y) / 2 * innerHeight - 26).toFixed(0)}px)`; }
+    lb.hidden = !ok; if (ok) { lb.textContent = (F && F.etiqueta) || e.etiqueta || 'Cohete'; lb.style.transform = `translate(${((_w.x + 1) / 2 * innerWidth + 12).toFixed(0)}px,${((1 - _w.y) / 2 * innerHeight - 26).toFixed(0)}px)`; }
     // cámara: sigue al cohete y se aleja con la altura; respeta el acercamiento de la persona
     if (SIM.follow) {
-      m.pila.getWorldPosition(_w); _w.y += 25;
+      ob.getWorldPosition(_w); _w.y += 25;
       const C = api.CAM; C.fly = null;
       C.tgt.lerp(_w, 1 - Math.exp(-dt * (SIM.play ? 12 : 5)));
       if (SIM.lastDist && Math.abs(C.dist - SIM.lastDist) > 0.5) SIM.zoomK *= C.dist / SIM.lastDist;

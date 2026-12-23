@@ -73,7 +73,11 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
+import * as THREE from 'three';
 import { iniciarSitio, distM } from '../sitio/motor.js';
+import { crearDespegue, recursos, pchip } from '../sitio/despegue.js';
+import { propulsor } from '../starbase/comun/fabrica.js';
+import { naveMovil } from '../starbase/comun/nave.js';
 
 // centro de la escena: entre el Centro Espacial Kennedy y la Estación de la Fuerza Espacial
 const SITE = { lat: 28.565, lon: -80.62 };
@@ -86,9 +90,9 @@ const PLACES = [
   { id: '39a', label: 'LC-39A', name: 'Complejo de Lanzamiento 39A', short: 'Falcon Heavy y la primera plataforma de Starship en Florida', ops: ['nasa', 'spacex'], lat: 28.6083, lon: -80.6041, lh: 120, view: { dist: 900, el: 0.32, az: 3.6 }, major: true,
     desc: 'De aquí partieron el Apolo 11 hacia la Luna y la mayoría de los transbordadores espaciales. La NASA se la arrienda a SpaceX desde 2014. Desde diciembre de 2025 ya no despegan Falcon 9 de aquí: la plataforma quedó para el Falcon Heavy y para Starship, y en febrero de 2026 SpaceX retiró el brazo de acceso de la tripulación.',
     spec: [['Propietario', 'NASA'], ['Operador', 'SpaceX (desde 2014)'], ['Cohetes', 'Falcon Heavy · Starship'], ['Primer lanzamiento', '9 nov. 1967 (Apolo 4)'], ['Apolo 11', '16 jul. 1969']] },
-  { id: '39a-ss', label: 'Torre de Starship (39A)', name: 'Torre de Starship (39A)', short: 'Torre de lanzamiento y captura con «palillos»', ops: ['spacex'], lat: 28.6110, lon: -80.6041, lh: 165, view: { dist: 520, el: 0.22, az: 3.3 }, minor: true,
-    desc: 'A unos 300 m de la plataforma del Falcon Heavy. La torre, de casi 150 m, tiene dos brazos («palillos») que sostienen el cohete y deben atraparlo al volver. En octubre de 2026 estaba casi terminada y en pruebas; el primer lanzamiento de Starship desde Florida aún no tiene fecha confirmada.',
-    spec: [['Altura de la torre', '≈ 150 m'], ['Starship completo', '≈ 124 m'], ['Lanzamientos aprobados', 'hasta 44 al año'], ['Estado (nov. 2026)', 'pruebas antes de activarla']] },
+  { id: '39a-ss', link: { href: '#despegue-starship', label: 'Ver el primer Starship de Florida (plan) →' }, label: 'Torre de Starship (39A)', name: 'Torre de Starship (39A)', short: 'Torre de lanzamiento y captura con «palillos»', ops: ['spacex'], lat: 28.6110, lon: -80.6041, lh: 165, view: { dist: 520, el: 0.22, az: 3.3 }, minor: true,
+    desc: 'A unos 300 m de la plataforma del Falcon Heavy. La torre, de casi 150 m, tiene dos brazos («palillos») que sostienen el cohete y deben atraparlo al volver. El 17 de diciembre de 2026 llegó el primer propulsor, el Booster 24, para llenarlo de combustible y vaciarlo como prueba. Será el vuelo 17, con la nave Ship 44. Elon Musk dijo que sería en enero de 2027, pero SpaceX no ha dado fecha.',
+    spec: [['Altura de la torre', '≈ 146 m'], ['Starship completo', '124,4 m'], ['Lanzamientos aprobados', 'hasta 44 al año'], ['Estado (dic. 2026)', 'pruebas con el Booster 24'], ['Primer vuelo', 'previsto para enero de 2027']] },
   { id: '39b', label: 'LC-39B', name: 'Complejo de Lanzamiento 39B', short: 'El cohete SLS de la NASA · misiones Artemis', ops: ['nasa'], lat: 28.6272, lon: -80.6208, lh: 200, view: { dist: 1300, el: 0.3, az: 3.9 }, major: true,
     desc: 'La plataforma del SLS, el cohete lunar de la NASA. El 1 de abril de 2026 despegó de aquí Artemis II, el primer vuelo tripulado del SLS con la nave Orion. Tres torres de casi 600 pies (≈ 180 m) sostienen cables que desvían los rayos lejos del cohete. Tras Artemis II, la torre de lanzamiento móvil volvió al edificio de ensamblaje para reparaciones.',
     spec: [['Operador', 'NASA'], ['Cohete', 'SLS (Space Launch System)'], ['Artemis I', '16 nov. 2022 (sin tripulación)'], ['Artemis II', '1 abr. 2026 (4 astronautas)'], ['Pararrayos', '3 torres de ≈ 180 m']] },
@@ -163,6 +167,7 @@ const CFG = {
   opMain: p => p.ops.includes('boeing') ? 'boeing' : p.ops.includes('spacex') && !p.ops.includes('nasa') ? 'spacex' : p.ops.includes('nasa') ? 'nasa' : p.ops[0],
   // el VAB y su nave baja, si OpenStreetMap no trae la altura
   heightHint(b, A) { const d = distM(b.cla, b.clo, PLACE.vab.lat, PLACE.vab.lon); if (d > 170) return null; return { h: A > 20000 ? 160 : A > 3000 ? 64 : 0, ind: true }; },
+  cabin: { href: '#despegue-starship', label: 'Ver ese despegue (plan) →' },
   tours: [
     { id: 'sls', title: 'Así se lanza el SLS de Artemis', steps: [
       { p: 'vab', t: 'Las piezas llegan por separado: la etapa central del SLS viaja en la barcaza Pegasus por el canal hasta el VAB, y los segmentos de los cohetes laterales llegan en tren. Dentro de una de las naves altas se apilan de pie sobre la torre de lanzamiento móvil, con la nave Orion arriba.' },
@@ -178,6 +183,12 @@ const CFG = {
       { p: 'puerto', t: 'Si aterrizó en el mar, la barcaza vuelve a Puerto Cañaveral con la etapa de pie sobre la cubierta. Allí una grúa la levanta y la acuesta para llevarla por carretera.' },
       { p: 'slc40', t: 'De vuelta en el hangar, se revisa y se prepara para volar otra vez. Reusar la primera etapa es lo que más abarató los lanzamientos.' },
     ] },
+    { id: 'starship', title: 'Starship llega a Florida', steps: [
+      { p: '39a', t: 'La plataforma 39A ya tiene historia: de aquí salieron el Apolo 11 y la mayoría de los transbordadores. SpaceX la alquila desde 2014.' },
+      { p: '39a-ss', t: 'Al lado levantó otra torre, de casi 150 metros y con brazos, solo para el Starship. Debajo hay una fosa enfriada con agua para las llamas.' },
+      { p: '39a-ss', t: 'Los cohetes todavía vienen de Texas, en barco. Aquí los recibe otra Gigabay, un edificio como el que levanta en Starbase, y la idea es fabricarlos algún día en Florida.' },
+      { p: '39a-ss', t: 'En diciembre de 2026 el Booster 24 fue el primero en pararse en esta plataforma, para una prueba de llenado. El primer vuelo se espera para enero de 2027, sin fecha oficial.', cabin: true },
+    ] },
     { id: 'visita', title: 'La visita pública', steps: [
       { p: 'kscvc', t: 'Todo empieza en el Complejo de Visitantes: el transbordador Atlantis, el Jardín de Cohetes y el Salón de la Fama de los Astronautas. De aquí salen los buses que entran a la zona restringida.' },
       { p: 'vab', t: 'El bus pasa junto al VAB. De cerca se entiende su tamaño: la bandera pintada en su pared es más alta que un edificio de 20 pisos.' },
@@ -186,6 +197,12 @@ const CFG = {
     ] },
   ],
 };
+// el primer Starship de Florida: vuelo 17, previsto. Usa los tiempos del vuelo 16, el último que salió de Texas
+const D17 = crearDespegue({ THREE, CFG, sitio: 'Florida, plataforma 39A', escenas: { starship: { boton: 'Starship · vuelo 17 (plan)', titulo: 'El primer Starship de Florida', etiqueta: 'Starship', t0: -12, t1: 404, rumbo: 90, vista: { az: 3.7, el: 0.16 }, vuelta: { lat: 28.6110, lon: -80.6041, view: { dist: 620, el: 0.22, az: 3.3 } },
+  perfil: [[0, 0, 0], [4, 0, 0.045], [10, 0.02, 0.33], [20, 0.16, 1.53], [40, 1.28, 5.7], [60, 4.3, 12.4], [80, 10.3, 21.4], [100, 20, 32.7], [120, 34.6, 46.3], [140, 55, 62], [170, 95, 80], [220, 172, 106], [300, 322, 133], [404, 570, 152]],
+  nota: 'Es un plan: este vuelo todavía no ha ocurrido y SpaceX no ha dado fecha. Usamos los tiempos del vuelo 16, que salió de Texas. El rumbo hacia el este y el camino son supuestos.', fuentes: [['Starship Wiki · vuelo 17', 'https://starship-spacex.fandom.com/wiki/Starship_Flight_17'], ['Orbital Wire · el Booster 24 en la 39A', 'https://orbital-wire.com/launch-mission-tracking/spacex-starship-booster-florida-fueling-test/']],
+  eventos: [[-12, 'Plataforma 39A. De aquí al lado salió el Apolo 11 en 1969.'], [0, 'Despegue. Sería el vuelo 17, con el Booster 24 y la nave Ship 44.'], [25, 'Sube sobre el Atlántico. En Florida el mar queda a un kilómetro de la plataforma.'], [58, 'El momento de más esfuerzo del aire.'], [140, 'La nave enciende sus motores todavía unida al propulsor y se separa.'], [145, 'El propulsor da la vuelta y frena para regresar.'], [182, 'Motores apagados. Sube un poco más y cae hacia la torre.'], [300, 'La nave sigue hacia la órbita. El plan es que lleve satélites Starlink V3 y que también vuelva a la torre.'], [370, 'Frena para aterrizar.'], [389, 'Atrapado. Si sale bien, Florida tendrá su primera captura.']] } } });
+window.__d17 = D17;
 CFG.models = function ({ THREE, M_STEEL, M_DARK, M_RED, M_CONC, M_WHITE, M_WHITE_PLAIN, M_BLACK, M_SOOT, M_PANEL, M_CABLE, lattice, placeAt, redLight, flood, cables, makeF9, PLACE, distM, canvasTex, maxAniso, TEX_BODY_N, lerp, clamp, smooth, DEG }) {
   // --- 39A: torre fija (FSS) del Falcon Heavy, con su pararrayos ---
   {
@@ -197,21 +214,38 @@ CFG.models = function ({ THREE, M_STEEL, M_DARK, M_RED, M_CONC, M_WHITE, M_WHITE
     redLight(g, 0, 111, -22); flood(g, 40, 30, 40, 0, 40, 0); flood(g, -40, 30, 40, 0, 40, 0);
     placeAt(g, PLACE['39a'].lat, PLACE['39a'].lon);
   }
-  // --- 39A: torre de Starship, «palillos» y mesa de lanzamiento ---
+  // --- 39A: torre de Starship, «palillos», mesa de lanzamiento y el Starship del vuelo 17 (previsto) ---
   {
     const g = new THREE.Group();
     const tw = new THREE.Mesh(lattice(10, 144, 8, 1.1, 0.5), M_DARK); tw.castShadow = true; g.add(tw);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 6, 8), M_STEEL); rod.position.y = 147; g.add(rod);
-    const car = new THREE.Mesh(new THREE.BoxGeometry(12, 9, 12), M_STEEL); car.position.set(0, 112, 0); g.add(car);
-    for (const k of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3, 33), M_DARK); arm.position.set(k * 7.5, 110, 20); arm.rotation.y = -k * 0.18; arm.castShadow = true; g.add(arm); }
+    const car = new THREE.Mesh(new THREE.BoxGeometry(14, 9, 13), M_STEEL); car.position.set(0, 111, 0); g.add(car);
+    const palos = [];
+    for (const k of [-1, 1]) { const p = new THREE.Group(); p.position.set(k * 6, 110, 6); p.rotation.y = k * 0.2; g.add(p); const arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3, 34), M_DARK); arm.position.z = 17; arm.castShadow = true; p.add(arm); palos.push([p, k]); }
     // mesa de lanzamiento (anillo sobre seis patas)
     const olm = new THREE.Group(); olm.position.set(0, 0, 32);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 4, 40, 1, true), M_STEEL); ring.position.y = 20; olm.add(ring);
     const deck = new THREE.Mesh(new THREE.RingGeometry(5.5, 11, 40), M_STEEL); deck.rotation.x = -Math.PI / 2; deck.position.y = 22; olm.add(deck);
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, leg = new THREE.Mesh(new THREE.BoxGeometry(2.2, 18, 2.2), M_CONC); leg.position.set(Math.cos(a) * 10, 9, Math.sin(a) * 10); leg.castShadow = true; olm.add(leg); }
     g.add(olm);
-    redLight(g, 0, 150, 0);
+    redLight(g, 0, 150, 0); flood(g, 45, 30, 70, 0, 60, 32, 9000); flood(g, -45, 30, 70, 0, 60, 32, 9000);
+    // nave (la «pila» que sigue el perfil) y propulsor, que vuelve por su cuenta
+    const R17 = recursos(THREE, canvasTex), BASE = 21, nave = new THREE.Group(), prop = new THREE.Group(), N = naveMovil({}); nave.position.set(0, BASE + 72.4, 32); prop.position.set(0, BASE, 32); N.g.rotation.y = Math.PI; N.aletas(0.2, 0.2); nave.add(N.g); prop.add(propulsor()); g.add(nave, prop);
+    const fN = R17.flame(3.4, 36), fP = R17.flame(4.4, 60); nave.add(fN); prop.add(fP);
+    const alza = pchip([[140, 55, 62], [150, 65.5, 70.2], [165, 72.6, 81], [182, 74, 90], [212, 66, 98], [262, 43, 85], [312, 20, 50], [346, 7, 16.5], [362, 2.6, 6], [370, 1.3, 2.7], [378, 0.4, 0.75], [385, 0.03, 0.09], [389, 0, 0.0183]]), sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+    let est = { h: 0, d: 0, v: 0 };
+    const alPaso = t => {
+      if (t < 140) { prop.quaternion.copy(nave.quaternion); prop.position.copy(new THREE.Vector3(0, -72.4, 0).applyQuaternion(nave.quaternion)).add(nave.position); fP.visible = false; const k = t < 0 ? 0 : 1; if (k) { fP.visible = true; fP.scale.set(1, fP.userData.L * (0.9 + Math.random() * 0.2), 1); } est = null; }
+      else {
+        const T = Math.min(t, 389), [d, h] = alza(T), [d2, h2] = alza(Math.min(389, T + 0.5)), vx = (d2 - d) / 0.5, vh = (h2 - h) / 0.5, cae = Math.atan2(-vx, -vh); let th;
+        if (t < 152) th = 0.95 + (-1.25 - 0.95) * sm((t - 140) / 12); else if (t < 182) th = -1.25; else if (t < 230) th = -1.25 + (cae + 1.25) * sm((t - 182) / 48); else th = t > 376 ? cae * (1 - sm((t - 376) / 8)) : cae;
+        prop.position.set(d * 1000, BASE + h * 1000, 32); prop.rotation.set(0, 0, -th); const k = t >= 145 && t < 182 ? 0.55 : t >= 370 && t < 389 ? (t < 379 ? 0.5 : 0.25) : 0; fP.visible = k > 0; if (k) fP.scale.set(0.8, fP.userData.L * Math.sqrt(k) * (0.9 + Math.random() * 0.2), 0.8);
+        est = { obj: prop, h, d, v: t >= 389 ? 0 : Math.hypot(vx, vh) * 3600, etiqueta: 'Propulsor' };
+      }
+      for (const [p, k] of palos) p.rotation.y = k * (t > 380 ? 0.2 - 0.185 * sm((t - 387) / 2) : 0.2);
+    };
     placeAt(g, PLACE['39a-ss'].lat, PLACE['39a-ss'].lon);
+    D17.registrarMontaje('starship', { pad: g, pila: nave, piezas: [], llamas: [{ obj: fN, on: t => t >= 139 ? 1 : 0 }], rec: R17, humoDir: [0, 1], alPaso, foco: () => est });
   }
   // --- 39B: tres torres pararrayos de ≈ 180 m con cables ---
   {
