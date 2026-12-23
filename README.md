@@ -39,6 +39,12 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `pleyades/`: posiciones y magnitudes de catálogo; profundidad individual ilustrativa; Orlove et al. 2000.
 - `energia-oscura/`: resultados de DESI y DES hasta julio de 2026. **Revisar cuando salga el análisis de cinco años de DESI (previsto para 2027).**
 - `primeras-galaxias/`: récord al 23 dic 2026: MoM‑z14 (z = 14,44). **Revisar si aparece otra más lejana.**
+- `agujero-gira/`: geodésicas de Kerr integradas en el sombreador; giros publicados (muy inciertos). M87: Cui et al. 2023 y arXiv 2612.06406.
+- `estrellas-gigantes/`: radios publicados; Stephenson 2‑18 con el valor revisado en 2026 (≈ 1 840 soles).
+- `burbujas/`: tamaños de Fermi y eROSITA; crecimiento simplificado. El origen sigue en discusión.
+- `quimica-espacial/`: geometrías moleculares redondeadas; frecuencias de reposo de CDMS.
+- `iman-galaxia/`: campo simplificado a partir de Jansson y Farrar 2012, sin turbulencia.
+- `forma-galaxia/`: `cumulos.json` sale del catálogo de Harris (2010) que usa `mas-alla/`.
 - `agujeros-negros/`: Gaia Collaboration, Mazeh et al. 2026 (arXiv 2612.04279) y las fuentes citadas en la página; mapa de Ecuador de Natural Earth (dominio público).
 - Estrellas y constelaciones: [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD), catálogo Hipparcos.
 - Gráficos 3D: [three.js](https://threejs.org) (MIT).
