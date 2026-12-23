@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Haz crecer la red cósmica · Más allá</title>
+<meta name="description" content="Empieza con un universo casi liso y deja que la gravedad trabaje 13 800 millones de años: nacen filamentos, nudos y vacíos. Con 64 000 trozos de materia simulados de verdad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../simulaciones/cometas/comun.css">
+<style>:root{--acc:#c3adff;--acc-ink:#130a30}</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Haz crecer la red cósmica"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Más allá</a>
+  <div class="title panel"><div class="kick">De casi nada a todo esto</div><h1>Haz crecer la red cósmica</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="crece">1 · Hazla crecer</button>
+    <button class="chip" data-v="vacios">2 · Los vacíos</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script src="../viaje/volver.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { THREE, $, V, num, kv, chico, motor, etiqueta, estrellas, D2R, brillo, plano, dedo, boton, fila, chips, rango, hueco, msg, azar, gauss, mezcla, acota, puntos, pantalla, pagina } from '../comun-mas/base.js';
+const { r:ren, camara, orbita } = motor(), cv = $('cv');
+const NP = 64000, AS = [1/31, .1, .16, .24, .34, .46, .6, .78, 1], buf = await (await fetch('red.bin')).arrayBuffer(), W = new Uint16Array(buf, 0, NP*3*AS.length), RK = new Uint8Array(buf, NP*6*AS.length, NP); const L = 100, S = new THREE.Scene(), C = camara(48, .1, 2000), O = orbita(C, 2, 420), G = new THREE.Group(); S.add(G); const Q = puntos(NP, { min:1.05, max:46 }); G.add(Q.o); const dx = new Float32Array(NP*3); { const r = azar(3); for (let i = 0; i < NP*3; i++) dx[i] = (r() - .5)*2.4; } const deco = v => (v/65535*1.5 - .25)*L; const CAJA = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L, L, L)), new THREE.LineBasicMaterial({ color:0x55608c, transparent:true, opacity:.5 })); G.add(CAJA);
+for (let i = 0; i < NP; i++){ const d = RK[i]/255, a = d < .35 ? [.22, .2, .62] : d < .7 ? [.45, .34, .95] : d < .9 ? [1, .55, .62] : [1.25, .95, .6]; Q.c.set(a, i*3); } let ta = 0, anda = true, mo = true, real = false, ultA = -1, vuela = false; const a2 = u => (1/31)*Math.pow(31, u), edad = a => 14.51*2/3/Math.sqrt(.69)*Math.asinh(Math.sqrt(.69/.31)*Math.pow(a, 1.5)); function forma(a){ const b = mo ? a : 1/31 + (a - 1/31)*.03; if (Math.abs(b - ultA) < 1e-5) return; ultA = b; let k = 0; while (k < AS.length - 2 && AS[k + 1] < b) k++; const f = acota((b - AS[k])/(AS[k + 1] - AS[k])), o1 = k*NP*3, o2 = o1 + NP*3, j = 1 - acota((b - .03)/.35); for (let i = 0; i < NP*3; i++){ const p = deco(W[o1 + i])*(1 - f) + deco(W[o2 + i])*f + dx[i]*j; Q.p[i] = ((p % L) + L) % L - L/2; } const con = acota((b - .1)/.9); for (let i = 0; i < NP; i++){ const d = RK[i]/255; Q.s[i] = .95; const m = mezcla(1, d < .35 ? .95 : d < .7 ? 1.25 : d < .9 ? .6 : .2, con); Q.c[i*3] = mezcla(.55, CB[i*3], con)*m; Q.c[i*3+1] = mezcla(.5, CB[i*3+1], con)*m; Q.c[i*3+2] = mezcla(.85, CB[i*3+2], con)*m; } Q.sube(true); } const CB = Float32Array.from(Q.c);
+C.position.set(70, 60, innerWidth < innerHeight ? 250 : 165); const NU = V(.911 - .5, .255 - .5, .182 - .5).multiplyScalar(L), VA = V(.432 - .5, .891 - .5, .818 - .5).multiplyScalar(L); let rT; const lN = etiqueta('Cúmulo de galaxias', 'donde se cruzan los hilos'), lV = etiqueta('Vacío'); const FU = [['Millennium · La gran simulación','https://wwwmpa.mpa-garching.mpg.de/galform/virgo/millennium/'],['Bond, Kofman y Pogosyan 1996 · La red cósmica','https://arxiv.org/abs/astro-ph/9512141'],['Kirshner et al. 1981 · El vacío de Boötes','https://doi.org/10.1086/183623']]; let va = null;
+const sim = dt => { if (anda){ ta = Math.min(1, ta + dt*.075); rT?.pon(ta); if (ta >= 1) anda = false; } forma(a2(ta)); G.scale.setScalar(real ? a2(ta) : 1); if (va){ const e = 1 - Math.exp(-dt*1.3); C.position.lerp(va.p, e); O.target.lerp(va.t, e); if (C.position.distanceTo(va.p) < .4) va = null; } O.autoRotate = !va && ta >= 1; O.autoRotateSpeed = .35; O.update(); ren.render(S, C); };
+const X = pagina(ren, {
+ crece:{ k:'Hazla crecer', h:() => `<h3>La gravedad hace los hilos</h3><p>Al principio la materia estaba repartida casi por igual. Casi: había sitios con <b>una cienmilésima</b> más que otros.</p><p>Donde había un poquito más, la gravedad jaló más. Eso trajo más materia, y jaló todavía más. Trece mil millones de años después hay <b>hilos</b>, <b>nudos</b> donde se cruzan y <b>vacíos</b> en medio. Las galaxias viven en los hilos.</p><p><b>Quita la materia oscura.</b> Sin ella la materia normal empieza tarde, porque la luz la empuja, y no alcanza el tiempo: no estaríamos aquí.</p><p>«Tamaño real» muestra otra cosa: mientras la red crece, el espacio también se estira.</p><div class="note"><b>Simulado de verdad:</b> 64 000 trozos de materia atrayéndose en un cubo de 300 millones de años luz, calculado aparte y guardado en ocho momentos. Cada punto pesa como cientos de Vías Lácteas. <b>Aproximado:</b> el caso sin materia oscura. No es un lugar concreto del universo, sino uno típico.</div>`,
+  entra(){ O.enabled = true; if (!va) O.target.set(0, 0, 0); CAJA.visible = true; }, sale(){ O.enabled = false; }, ctl:() => [rT = rango(0, 1, .001, ta, v => { ta = v; anda = false; }, 'Edad', v => { const e = edad(a2(v)); return e < 1 ? num(e*1000, 0) + ' mill.' : num(e, 1) + ' mil mill.'; }), fila(boton('▶ Desde el principio', () => { ta = 0; anda = true; }), boton('Materia oscura', () => { mo = !mo; ultA = -1; X.mandos(); }, 'chip', mo), boton('Tamaño real', () => { real = !real; X.mandos(); }, 'chip', real), boton('Volar a un nudo', () => { ta = 1; anda = false; real = false; const u = V(.5, .5, .75).normalize(); va = { t:NU.clone(), p:NU.clone().addScaledVector(u, 26) }; X.mandos(); }), boton('Ver todo', () => { va = { t:V(0,0,0), p:V(70, 60, innerWidth < innerHeight ? 250 : 165) }; }))],
+  paso(dt){ sim(dt); lN.pon(NU, C, ta > .9 && mo && !real, 10, -14); }, msg:() => { const a = a2(ta), e = edad(a); return [ta >= 1 ? 'Hoy' : e < 1 ? `${num(Math.round(e*100)*10)} millones de años` : `${num(e, 1)} mil millones de años`, !mo ? 'Sin materia oscura sigue casi lisa.' : a < .1 ? 'Casi todo igual.' : a < .3 ? 'Aparecen los primeros hilos.' : a < .8 ? 'Los nudos engordan y los vacíos se vacían.' : 'Hilos, nudos y vacíos.']; } },
+ vacios:{ k:'Los vacíos', h:() => `<h3>Los lugares más solitarios</h3><p>Los vacíos ocupan <b>más de la mitad</b> del universo y casi no tienen galaxias. Estás dentro del más grande de nuestro cubo: mira hacia afuera y verás la red alrededor.</p><p><b>El vacío de Boötes</b> mide unos 330 millones de años luz. Debería tener miles de galaxias y se le conocen unas sesenta. Se descubrió en 1981.</p><p>Si la Vía Láctea estuviera en el centro de uno así, no habríamos sabido que existen otras galaxias hasta los años sesenta. La frase es del astrónomo Greg Aldering.</p><p>Nosotros vivimos al borde de otro: el <b>Vacío Local</b>, que nos empuja, o mejor dicho, no nos jala.</p><a class="chip" href="../laniakea/">Ver nuestro barrio: Laniakea →</a><div class="note">El vacío que ves es de la simulación, no el de Boötes.</div>`,
+  entra(){ ta = 1; anda = false; mo = true; real = false; ultA = -1; O.enabled = true; O.target.copy(VA); C.position.copy(VA).add(V(3, 1, 4)); O.autoRotate = true; }, sale(){ O.enabled = false; C.position.set(70, 60, innerWidth < innerHeight ? 250 : 165); O.target.set(0, 0, 0); }, ctl:() => [fila(boton('Adentro', () => { va = { t:VA.clone(), p:VA.clone().add(V(3, 1, 4)) }; }), boton('Desde afuera', () => { va = { t:VA.clone(), p:VA.clone().add(V(40, 30, 95)) }; }))], paso(dt){ sim(dt); lV.pon(VA, C, C.position.distanceTo(VA) > 20, -14, 0); }, msg:() => ['Dentro de un vacío', 'La galaxia más cercana está a decenas de millones de años luz.'] }
+}, FU); window.__p = { set t(v){ ta = v; anda = false; } };
+</script>
+</body>
+</html>

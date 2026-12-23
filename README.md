@@ -37,6 +37,8 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `galaxias-comidas/`: potencial de la Vía Láctea simplificado (220 km/s); entradas ilustrativas.
 - `cumulo-globular/`: perfil de densidad de Omega Centauri con muestra al azar; Häberle et al. 2024.
 - `pleyades/`: posiciones y magnitudes de catálogo; profundidad individual ilustrativa; Orlove et al. 2000.
+- `energia-oscura/`: resultados de DESI y DES hasta julio de 2026. **Revisar cuando salga el análisis de cinco años de DESI (previsto para 2027).**
+- `primeras-galaxias/`: récord al 23 dic 2026: MoM‑z14 (z = 14,44). **Revisar si aparece otra más lejana.**
 - `agujeros-negros/`: Gaia Collaboration, Mazeh et al. 2026 (arXiv 2612.04279) y las fuentes citadas en la página; mapa de Ecuador de Natural Earth (dominio público).
 - Estrellas y constelaciones: [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD), catálogo Hipparcos.
 - Gráficos 3D: [three.js](https://threejs.org) (MIT).

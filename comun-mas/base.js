@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { $, pestanas, ficha, arranca, fuentes, brillo } from '../simulaciones/cometas/comun.js';
 export * from '../simulaciones/cometas/comun.js'; export * from './plano.js'; export { THREE };
 export const msg = (t, h) => { const m = $('msg'); m.hidden = !t; if (t){ const s = `<b>${t}</b>${h || ''}`; if (m._s !== s) m.innerHTML = m._s = s; } };
-export const azar = (s = 1) => () => (s = s*16807 % 2147483647)/2147483647, gauss = r => Math.sqrt(-2*Math.log(1 - r()*.9999999))*Math.cos(6.2831853*r());
+export const azar = (s = 1) => { s = Math.imul(s | 0, 2654435761) ^ 0x9e3779b9; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }, gauss = r => Math.sqrt(-2*Math.log(1 - r()*.9999999))*Math.cos(6.2831853*r());
 export const mezcla = (a, b, t) => a + (b - a)*Math.min(1, Math.max(0, t)), acota = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // puntos luminosos: cada uno con su lugar, color y tamaño (en unidades de la escena)
 export function puntos(n, { min = 1, max = 90, op = 1, suma = true } = {}){ const g = new THREE.BufferGeometry(), p = new Float32Array(n*3), c = new Float32Array(n*3).fill(1), s = new Float32Array(n).fill(.05); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('tam', new THREE.BufferAttribute(s, 1));
