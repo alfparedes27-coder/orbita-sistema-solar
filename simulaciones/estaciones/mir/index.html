@@ -257,6 +257,7 @@ function panelOrbit(){
   $('hd').innerHTML = `<div class="k">Órbita histórica · 1986 – 2001</div><h2>La Mir en su órbita</h2><p>La Mir ya no existe: cayó al océano Pacífico el 23 de marzo de 2001. Mueve la fecha para verla como era ese día, con la luz real del Sol. Arrastra para girar y usa la rueda o dos dedos para acercarte.</p>`;
   $('bd').innerHTML = `<div id="live"></div>
     <h3>Momentos que puedes ver</h3><div class="mom">${MOMENTS.map(m => `<button data-mom="${m.id}"><span class="ico">${MOM_ICO[m.id]}</span><b>${m.t}</b><span class="s">${fdate(m.d)}</span><span class="d">${m.x}</span></button>`).join('')}</div>
+    <a class="tb pri" href="../mochilas/#serebrov" style="display:inline-block;text-decoration:none;padding:9px 13px;margin:6px 0">🧑‍🚀 Vuela con la mochila de gas de 1990</a>
     <h3>Datos de la estación</h3><dl class="kv">${STATS.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div class="src">Fuentes:<ul><li>Órbita aproximada: inclinación real de 51,6° y una altura típica de 390 km; la posición exacta de cada día no se conserva aquí. Propagación SGP4 con <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>.</li>
     <li><a href="https://www.nasa.gov/history/shuttle-mir/">NASA · Programa Shuttle‑Mir</a></li><li><a href="https://es.wikipedia.org/wiki/Mir_(estaci%C3%B3n_espacial)">Mir (estación espacial)</a></li></ul></div>`;
@@ -551,7 +552,8 @@ function cancelEVA(){ if (EVA.out || EVA.step > 4) return; Q.inner(true); Q.stat
 function panelEVA(){
   $('hd').innerHTML = `<div class="k">Esclusa de Kvant‑2 · actividad extravehicular</div><h2>Caminata espacial</h2><p>Haz cada paso como lo hacen los astronautas de verdad.</p>`;
   $('bd').innerHTML = `<ol class="steps">${EVA_STEPS.map((s, i) => `<li class="${i < EVA.step ? 'done' : i === EVA.step ? 'now' : ''}"><b>${s.t}</b><div class="x">${s.x}${i === EVA.step ? '<div class="prog" id="evaProg"><i></i></div>' : ''}</div></li>`).join('')}</ol>
-    <div class="src">Desde la Mir se hicieron cerca de 80 caminatas espaciales entre 1987 y 2000; desde 1990 casi todas salieron por esta esclusa.</div>`;
+    <div class="src">Desde la Mir se hicieron cerca de 80 caminatas espaciales entre 1987 y 2000; desde 1990 casi todas salieron por esta esclusa. En febrero de 1990 dos cosmonautas volaron desde aquí con una mochila de gas.</div>
+    <a class="tb pri" href="../mochilas/#serebrov" style="display:inline-block;text-decoration:none;padding:9px 13px;margin:6px 0">🧑‍🚀 Vuela con la mochila de gas de 1990</a>`;
   $('bd').querySelector('li.now')?.scrollIntoView({ block:'nearest' });
 }
 function barEVA(){
