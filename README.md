@@ -45,6 +45,11 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `quimica-espacial/`: geometrías moleculares redondeadas; frecuencias de reposo de CDMS.
 - `iman-galaxia/`: campo simplificado a partir de Jansson y Farrar 2012, sin turbulencia.
 - `forma-galaxia/`: `cumulos.json` sale del catálogo de Harris (2010) que usa `mas-alla/`.
+- `magallanes/`: posiciones y distancias reales de las dos nubes; la corriente es aproximada. Tarántula dibujada con `volumen()`. Cielo con Astronomy Engine.
+- `andromeda/`: disco, anillos y tamaños reales; el centro doble son órbitas de Kepler alrededor de 1,4e8 soles.
+- `chorros/`: distancias de los nudos de M87 como se ven en el cielo (1″ = 266 años luz); velocidad aparente con la fórmula exacta.
+- `galaxias-apuros/`: viento de M82 medido por XRISM (2026); la medusa integra gas con la gravedad de la galaxia y el empuje del viento (Gunn y Gott 1972).
+- `galaxias-fantasma/`: dispersiones publicadas; masa con el estimador de Wolf. **Revisar: el origen de la fila de DF2, DF4 y DF9 sigue en discusión.**
 - `agujeros-negros/`: Gaia Collaboration, Mazeh et al. 2026 (arXiv 2612.04279) y las fuentes citadas en la página; mapa de Ecuador de Natural Earth (dominio público).
 - Estrellas y constelaciones: [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD), catálogo Hipparcos.
 - Gráficos 3D: [three.js](https://threejs.org) (MIT).
