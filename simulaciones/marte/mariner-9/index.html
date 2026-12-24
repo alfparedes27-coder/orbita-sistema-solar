@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Mariner 9: el Marte que apareció entre el polvo</title>
+<meta name="description" content="1971. La primera nave en órbita de otro planeta llegó y no se veía nada. Espera con ella a que baje el polvo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Mariner 9: el Marte que apareció entre el polvo, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Marte</a>
+  <div class="title panel"><div class="kick">Marte · nov. 1971</div><h1>Mariner 9</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="tormenta">1 · Esperar a que aclare</button><button class="chip" data-v="volcan">2 · Lo que asomaba</button><button class="chip" data-v="mapa">3 · El primer mapa</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./mariner-9.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La tormenta solar de 1859</title>
+<meta name="description" content="Un aficionado ve un fogonazo en el Sol. Al día siguiente los telégrafos funcionan sin batería. Y en 1989 se apaga Quebec.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="La tormenta solar de 1859, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← El Sol</a>
+  <div class="title panel"><div class="kick">El Sol · Carrington y Quebec</div><h1>La tormenta de 1859</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="fogonazo">1 · El fogonazo</button><button class="chip" data-v="telegrafo">2 · Telégrafo sin batería</button><button class="chip" data-v="quebec">3 · Quebec, 1989</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./carrington.js"></script>
+</body>
+</html>
