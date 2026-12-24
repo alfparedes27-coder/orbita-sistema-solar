@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Juno: los ciclones de los polos de Júpiter</title>
+<meta name="description" content="Mira los polos de Júpiter con sus ciclones en ronda, acompaña a la Juno en una vuelta y prueba cuánta luz del Sol le llega allá.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Juno: los ciclones de los polos de Júpiter, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=jupiter">← Júpiter</a>
+  <div class="title panel"><div class="kick">Júpiter · desde 2016</div><h1>Juno en los polos</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="polos">1 · Los ciclones</button><button class="chip" data-v="vuelta">2 · Una vuelta</button><button class="chip" data-v="luz">3 · Paneles sin casi Sol</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./juno.js"></script>
+</body>
+</html>

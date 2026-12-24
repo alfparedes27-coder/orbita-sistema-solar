@@ -150,6 +150,13 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/cometas/stardust/` (`#cometa`, `#aerogel`, `#regreso`) y `asteroides/near/` (`#bajada`, `#pelota`, `#salto`; la gravedad de Eros se suma por trozos con `cometas/nucleo.js`).
 - `simulaciones/luna/luna-3/` (`#viaje`, `#foto`, `#oculta`): `camino.js` es la trayectoria calculada con la gravedad de la Tierra y la Luna (64 300 km al sacar la foto; real 63 500).
 - `simulaciones/urano/voyager-2/` (`#paso`, `#foto`, `#miranda`, `#iman`) y `mercurio/messenger/` (`#viaje`, `#calor`, `#hielo`, `#final`; los siete tramos del viaje son órbitas de Lambert entre las fechas reales).
+- `simulaciones/comun/rocas.js`: asteroides de uno o varios bultos (`forma`, `cuerpo`, `regadas`), con cráteres y piedras. Usa `cometas/nucleo.js`, que ahora acepta `C.crat(p)` para sumar cráteres.
+- `simulaciones/jupiter/io/` (`#volcanes`, `#loki`, `#marea`), `jupiter/juno/` (`#polos`, `#vuelta`, `#luz`) y `jupiter/1610/` (`#noches`, `#lunas`, `#luz`; lunas con las fórmulas de Meeus, coinciden con lo que anotó Galileo del 7 al 13 de enero de 1610).
+- `simulaciones/luna/nacimiento/` (`#choque`, `#disco`, `#pistas`): `choque.bin` es un cálculo de 3132 pedazos con gravedad propia (posiciones en int16, calor en uint8, 92 momentos).
+- `simulaciones/primeras-fotos/` (`#fotos`, `#adivina`), `cometas/halley/` (`#visitas`, `#cielo`, `#prediccion`) y `anticitera/` (`#maquina`, `#eclipses`, `#luna`).
+- `simulaciones/mercurio/einstein/` (`#orbita`, `#vulcano`, `#espacio`) y `pluton/arrokoth/` (`#paso`, `#forma`, `#union`).
+- `simulaciones/asteroides/visitantes/` (`#caminos`, `#quienes`, `#rapido`), `asteroides/hera/` (`#crater`, `#giro`, `#prueba`) y `asteroides/lucy/` (`#ruta`, `#dinkinesh`, `#donald`).
+- `simulaciones/tierra/eratostenes/` (`#sombra`, `#angulo`, `#tu`), `tierra/mareas/` (`#luna`, `#golfo`, `#dia`; calibrada con la tabla del INOCAR del 25 nov. 2026), `tierra/chimborazo/` (`#centro`, `#montana`, `#peso`) y `tierra/cielo-andes/` (`#cielo`, `#noche`, `#cosecha`; las figuras están en coordenadas galácticas).
 - `simulaciones/sitio/despegue.js`: despegues sobre el mapa real (Vostochny, Jiuquan y Cabo Cañaveral). `foco(t)` en el montaje cambia a quién sigue la cámara (el propulsor que vuelve) y `fuentes` en la escena lista los enlaces.
   `cabo-canaveral/#despegue-starship` es el primer Starship de Florida, **previsto**: usa los tiempos del vuelo 16. Cuando vuele, cambiar fecha, tiempos, rumbo y textos (buscar «plan» en esa página).
 - `simulaciones/y-si/`: sección «¿Y si…?» de simulaciones hipotéticas (botón en el mapa principal y tarjeta en la galería). Primera: `y-si/apophis-impacto/`,

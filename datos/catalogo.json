@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generado": "2026-12-23",
+ "generado": "2026-12-24",
  "nota": "Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.",
  "mundos": [
   {
@@ -118,6 +118,44 @@
    ]
   },
   {
+   "id": "simulaciones/anticitera",
+   "ruta": "simulaciones/anticitera/",
+   "titulo": "El mecanismo de Anticitera",
+   "resumen": "Una computadora de bronce de hace 2100 años. Gira la manivela, separa sus engranajes y predice eclipses con ella.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "anticitera",
+    "antikythera",
+    "mecanismo",
+    "engranajes",
+    "computadora antigua",
+    "saros",
+    "eclipses",
+    "grecia",
+    "perno y ranura"
+   ],
+   "anclas": [
+    [
+     "El mecanismo de Anticitera por dentro",
+     "maquina",
+     "engranajes manivela separar"
+    ],
+    [
+     "Predecir eclipses con el ciclo de Saros",
+     "eclipses",
+     "223 lunas espiral 18 años"
+    ],
+    [
+     "El truco del perno y la ranura",
+     "luna",
+     "luna se apura engranajes 50 dientes"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/peso",
    "ruta": "simulaciones/peso/",
    "titulo": "¿Cuánto pesarías? · Tu peso y tu salto en cada mundo",
@@ -133,6 +171,42 @@
     "salto",
     "masa",
     "cuánto pesaría"
+   ]
+  },
+  {
+   "id": "simulaciones/primeras-fotos",
+   "ruta": "simulaciones/primeras-fotos/",
+   "titulo": "La primera foto de cada mundo",
+   "resumen": "De una mancha a un mundo entero: compara la primera foto de cada planeta con lo que sabemos hoy y juega a reconocerlos.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "primeras",
+    "fotos",
+    "primera foto",
+    "primeras fotos",
+    "fotografia",
+    "historia",
+    "adivina",
+    "mariner 4",
+    "pioneer",
+    "v-2",
+    "tombaugh",
+    "draper"
+   ],
+   "anclas": [
+    [
+     "La primera foto de cada planeta",
+     "fotos",
+     "1840 1946 1959 1965 enfocar"
+    ],
+    [
+     "Adivina el mundo borroso",
+     "adivina",
+     "juego puntos pixeles"
+    ]
    ]
   },
   {
@@ -250,6 +324,45 @@
     "dia de mercurio",
     "polos calientes",
     "colombo"
+   ]
+  },
+  {
+   "id": "simulaciones/mercurio/einstein",
+   "ruta": "simulaciones/mercurio/einstein/",
+   "titulo": "Mercurio, Einstein y el planeta que no existía",
+   "resumen": "La órbita de Mercurio gira un poquito de más. Unos inventaron un planeta para explicarlo. Einstein cambió la gravedad.",
+   "mundo": "mercurio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/mercurio",
+   "palabras": [
+    "simulaciones",
+    "mercurio",
+    "einstein",
+    "relatividad",
+    "vulcano",
+    "le verrier",
+    "43 segundos",
+    "precesion",
+    "perihelio",
+    "eclipse de 1919",
+    "espacio curvo"
+   ],
+   "anclas": [
+    [
+     "La órbita de Mercurio que gira",
+     "orbita",
+     "43 segundos de arco planetas"
+    ],
+    [
+     "Vulcano, el planeta que no existía",
+     "vulcano",
+     "lescarbault eclipse le verrier"
+    ],
+    [
+     "El Sol dobla el espacio y la luz",
+     "espacio",
+     "einstein 1919 estrella"
+    ]
    ]
   },
   {
@@ -1587,6 +1700,131 @@
    ]
   },
   {
+   "id": "simulaciones/tierra/chimborazo",
+   "ruta": "simulaciones/tierra/chimborazo/",
+   "titulo": "Chimborazo: el punto más lejos del centro",
+   "resumen": "El Everest es más alto, pero el Chimborazo queda más lejos del centro de la Tierra. Mira por qué y mídelo.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "chimborazo",
+    "everest",
+    "punto mas alto",
+    "centro de la tierra",
+    "cotopaxi",
+    "huascaran",
+    "whymper",
+    "humboldt",
+    "gravedad",
+    "peso",
+    "ecuador"
+   ],
+   "anclas": [
+    [
+     "El Chimborazo, el punto más lejos del centro",
+     "centro",
+     "everest tierra achatada"
+    ],
+    [
+     "Subir al Chimborazo",
+     "montana",
+     "refugio carrel whymper aire glaciar"
+    ],
+    [
+     "¿Dónde pesas menos?",
+     "peso",
+     "balanza polo guayaquil quito gravedad"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/tierra/cielo-andes",
+   "ruta": "simulaciones/tierra/cielo-andes/",
+   "titulo": "El cielo de los Andes",
+   "resumen": "En los Andes no solo unían estrellas: veían animales en las manchas oscuras de la Vía Láctea. Encuéntralos en tu cielo.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "cielo",
+    "andes",
+    "via lactea",
+    "constelaciones oscuras",
+    "llama",
+    "yacana",
+    "yutu",
+    "atoq",
+    "inca",
+    "quechua",
+    "pleyades",
+    "qollqa",
+    "mayu",
+    "estrellas"
+   ],
+   "anclas": [
+    [
+     "Los animales oscuros de la Vía Láctea",
+     "cielo",
+     "llama zorro serpiente sapo perdiz"
+    ],
+    [
+     "El cielo de esta noche en Ecuador",
+     "noche",
+     "quito guayaquil cuenca cusco hora mes"
+    ],
+    [
+     "Las Pléyades y El Niño",
+     "cosecha",
+     "qollqa siembra papa"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/tierra/eratostenes",
+   "ruta": "simulaciones/tierra/eratostenes/",
+   "titulo": "Eratóstenes: medir la Tierra con un palo",
+   "resumen": "Hace 2200 años alguien midió la Tierra con una sombra. Mira cómo lo hizo y repítelo con ciudades de hoy.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "eratostenes",
+    "medir la tierra",
+    "circunferencia",
+    "sombra",
+    "palo",
+    "pozo",
+    "siena",
+    "alejandria",
+    "tierra plana",
+    "radio de la tierra"
+   ],
+   "anclas": [
+    [
+     "El pozo de Siena y el obelisco de Alejandría",
+     "sombra",
+     "eratostenes 7 grados"
+    ],
+    [
+     "¿Y si la Tierra fuera plana?",
+     "angulo",
+     "tres palos estocolmo"
+    ],
+    [
+     "Mide la Tierra con dos ciudades",
+     "tu",
+     "guayaquil quito nueva york sombra"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/tierra/estaciones",
    "ruta": "simulaciones/tierra/estaciones/",
    "titulo": "Las estaciones y la mitad del mundo",
@@ -1653,6 +1891,47 @@
      "¿Contra qué empuja un cohete en el vacío?",
      "vacio",
      "accion reaccion campana sin aire helice"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/tierra/mareas",
+   "ruta": "simulaciones/tierra/mareas/",
+   "titulo": "Las mareas de Guayaquil",
+   "resumen": "Por qué el río Guayas sube y baja cinco metros. Mueve la Luna, elige el día y mira cómo la marea crece al entrar en el golfo.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "mareas",
+    "marea",
+    "guayaquil",
+    "rio guayas",
+    "golfo de guayaquil",
+    "aguaje",
+    "quiebra",
+    "malecon",
+    "el niño",
+    "lechuguines",
+    "puna"
+   ],
+   "anclas": [
+    [
+     "Por qué hay mareas: la Luna y el Sol",
+     "luna",
+     "aguaje quiebra dos bultos"
+    ],
+    [
+     "La marea entra al golfo de Guayaquil",
+     "golfo",
+     "puna embudo rio guayas"
+    ],
+    [
+     "Un día en el Malecón: la marea hora por hora",
+     "dia",
+     "regla lechuguines el niño"
     ]
    ]
   },
@@ -2078,6 +2357,45 @@
     "lunojod",
     "lunokhod",
     "rover soviético"
+   ]
+  },
+  {
+   "id": "simulaciones/luna/nacimiento",
+   "ruta": "simulaciones/luna/nacimiento/",
+   "titulo": "Cómo nació la Luna: el choque con Theia",
+   "resumen": "Mira el choque que formó la Luna, calculado con miles de pedazos que se jalan entre sí, y las pistas que lo cuentan.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "nacimiento",
+    "theia",
+    "origen de la luna",
+    "como nacio la luna",
+    "choque",
+    "impacto gigante",
+    "disco",
+    "nucleo de hierro",
+    "se aleja"
+   ],
+   "anclas": [
+    [
+     "El choque de Theia con la Tierra",
+     "choque",
+     "simulacion pedazos lava"
+    ],
+    [
+     "Del anillo de lava a la Luna",
+     "disco",
+     "roche acrecion"
+    ],
+    [
+     "Las pistas del origen de la Luna",
+     "pistas",
+     "3,8 cm dia de 5 horas nucleo"
+    ]
    ]
   },
   {
@@ -2725,6 +3043,83 @@
    ]
   },
   {
+   "id": "simulaciones/asteroides/hera",
+   "ruta": "simulaciones/asteroides/hera/",
+   "titulo": "Hera: el cráter que dejó la DART",
+   "resumen": "Cuatro años después del choque, la Hera llegó a mirar. Compara lo que se esperaba con lo que encontró.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "hera",
+    "dart",
+    "dimorphos",
+    "didymos",
+    "crater",
+    "estadio",
+    "tumbos",
+    "choque",
+    "esa"
+   ],
+   "anclas": [
+    [
+     "El cráter de la DART, antes y después",
+     "crater",
+     "hera cancha estadio"
+    ],
+    [
+     "Dimorphos da tumbos",
+     "giro",
+     "didymos piedras 33 minutos"
+    ],
+    [
+     "Choca un asteroide: duro o blando",
+     "prueba",
+     "roca grava crater"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/asteroides/lucy",
+   "ruta": "simulaciones/asteroides/lucy/",
+   "titulo": "Lucy: hacia los asteroides de Júpiter",
+   "resumen": "Sigue a la Lucy desde 2021, pasa junto a Dinkinesh y su luna doble y visita Donaldjohanson.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "lucy",
+    "troyanos",
+    "dinkinesh",
+    "selam",
+    "donaldjohanson",
+    "johanson",
+    "asteroides de jupiter",
+    "mani"
+   ],
+   "anclas": [
+    [
+     "El camino de la Lucy a los troyanos",
+     "ruta",
+     "tierra jupiter enjambres"
+    ],
+    [
+     "Dinkinesh y su luna doble Selam",
+     "dinkinesh",
+     "431 km dos bolas pegadas"
+    ],
+    [
+     "Donaldjohanson, el maní que da tumbos",
+     "donald",
+     "everest 8,8 km"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/asteroides/muestras",
    "ruta": "simulaciones/asteroides/muestras/",
    "titulo": "OSIRIS‑REx y Hayabusa2: polvo de asteroide · Asteroides",
@@ -2783,6 +3178,47 @@
      "¿Cuánto saltarías en Eros?",
      "salto",
      "altura tierra luna ceres"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/asteroides/visitantes",
+   "ruta": "simulaciones/asteroides/visitantes/",
+   "titulo": "Los tres visitantes de otras estrellas",
+   "resumen": "ʻOumuamua, Borisov y ATLAS vinieron de otra estrella y no van a volver. Sigue sus caminos y compáralos.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "visitantes",
+    "oumuamua",
+    "borisov",
+    "3i atlas",
+    "atlas",
+    "interestelar",
+    "otra estrella",
+    "visitante",
+    "1i",
+    "2i",
+    "3i"
+   ],
+   "anclas": [
+    [
+     "El camino de ʻOumuamua, Borisov y ATLAS",
+     "caminos",
+     "hiperbola interestelar"
+    ],
+    [
+     "¿Quiénes eran los visitantes?",
+     "quienes",
+     "tamaño forma galleta puro cometa"
+    ],
+    [
+     "¿Vuelve o se va? 42 km por segundo",
+     "rapido",
+     "velocidad de escape del sol"
     ]
    ]
   },
@@ -2855,6 +3291,46 @@
      "El núcleo de Halley",
      "nucleo",
      "chorros"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/cometas/halley",
+   "ruta": "simulaciones/cometas/halley/",
+   "titulo": "El cometa Halley en la historia",
+   "resumen": "Treinta visitas del cometa Halley en más de dos mil años. Síguelo por su camino, mira qué tan grande se vio y descubre cómo Halley adivinó que volvería.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "cometas",
+    "halley",
+    "cometa halley",
+    "1066",
+    "bayeux",
+    "giotto",
+    "837",
+    "1910",
+    "1986",
+    "edmond halley",
+    "visitas"
+   ],
+   "anclas": [
+    [
+     "Las 30 visitas del Halley",
+     "visitas",
+     "240 a c 837 1066 1986"
+    ],
+    [
+     "Cómo se vio el Halley en el cielo",
+     "cielo",
+     "cola 1301 1910"
+    ],
+    [
+     "Halley descubre que el cometa vuelve",
+     "prediccion",
+     "1531 1607 1682 orbitas"
     ]
    ]
   },
@@ -3062,6 +3538,46 @@
    ]
   },
   {
+   "id": "simulaciones/jupiter/1610",
+   "ruta": "simulaciones/jupiter/1610/",
+   "titulo": "Galileo en 1610 y la velocidad de la luz",
+   "resumen": "Mira por el telescopio de Galileo noche por noche, descubre las cuatro lunas de Júpiter y mide la luz con los eclipses de Ío, como Rømer.",
+   "mundo": "jupiter",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jupiter",
+   "palabras": [
+    "simulaciones",
+    "jupiter",
+    "1610",
+    "galileo galilei",
+    "telescopio",
+    "lunas de jupiter",
+    "lunas galileanas",
+    "romer",
+    "rømer",
+    "velocidad de la luz",
+    "eclipse de io",
+    "sidereus nuncius"
+   ],
+   "anclas": [
+    [
+     "Las noches de Galileo en 1610",
+     "noches",
+     "dibujo asteriscos telescopio"
+    ],
+    [
+     "Las lunas de Júpiter desde arriba",
+     "lunas",
+     "io europa ganimedes calisto"
+    ],
+    [
+     "Rømer mide la velocidad de la luz",
+     "luz",
+     "eclipse io retraso 22 minutos"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/jupiter/galileo",
    "ruta": "simulaciones/jupiter/galileo/",
    "titulo": "Caída en Júpiter · sonda Galileo",
@@ -3075,6 +3591,87 @@
     "galileo",
     "sonda",
     "atmósfera"
+   ]
+  },
+  {
+   "id": "simulaciones/jupiter/io",
+   "ruta": "simulaciones/jupiter/io/",
+   "titulo": "Ío: la luna de los 400 volcanes",
+   "resumen": "Mira los volcanes de Ío lanzar azufre a cientos de kilómetros, vuela sobre su lago de lava y descubre por qué está tan caliente.",
+   "mundo": "jupiter",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jupiter",
+   "palabras": [
+    "simulaciones",
+    "jupiter",
+    "io",
+    "volcan",
+    "volcanes",
+    "azufre",
+    "loki",
+    "pele",
+    "prometeo",
+    "tvashtar",
+    "lava",
+    "lago de lava",
+    "linda morabito",
+    "juno"
+   ],
+   "anclas": [
+    [
+     "Los volcanes de Ío",
+     "volcanes",
+     "pele tvashtar chorro calor infrarrojo"
+    ],
+    [
+     "Loki, el lago de lava de Ío",
+     "loki",
+     "costra espejo isla orilla"
+    ],
+    [
+     "¿Por qué arde Ío?",
+     "marea",
+     "europa ganimedes resonancia calor estirar"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/jupiter/juno",
+   "ruta": "simulaciones/jupiter/juno/",
+   "titulo": "Juno: los ciclones de los polos de Júpiter",
+   "resumen": "Mira los polos de Júpiter con sus ciclones en ronda, acompaña a la Juno en una vuelta y prueba cuánta luz del Sol le llega allá.",
+   "mundo": "jupiter",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jupiter",
+   "palabras": [
+    "simulaciones",
+    "jupiter",
+    "juno",
+    "ciclones",
+    "polos de jupiter",
+    "polo norte",
+    "polo sur",
+    "pentagono",
+    "radiacion",
+    "cinturones",
+    "paneles solares"
+   ],
+   "anclas": [
+    [
+     "Los ciclones de los polos de Júpiter",
+     "polos",
+     "ocho cinco pentagono calor tierra"
+    ],
+    [
+     "Una vuelta de la Juno",
+     "vuelta",
+     "radiacion 4200 km orbita polar"
+    ],
+    [
+     "Paneles solares en Júpiter",
+     "luz",
+     "vatios lejos sol"
+    ]
    ]
   },
   {
@@ -3414,6 +4011,44 @@
     "new horizons",
     "caronte",
     "corazón"
+   ]
+  },
+  {
+   "id": "simulaciones/pluton/arrokoth",
+   "ruta": "simulaciones/pluton/arrokoth/",
+   "titulo": "Arrokoth: el muñeco de nieve más lejano",
+   "resumen": "Pasa junto a Arrokoth con la New Horizons, hazlo girar y mira cómo dos mundos se juntaron sin romperse.",
+   "mundo": "pluton",
+   "tipo": "simulacion",
+   "padre": "simulaciones/pluton",
+   "palabras": [
+    "simulaciones",
+    "pluton",
+    "arrokoth",
+    "ultima thule",
+    "wenu",
+    "weeyo",
+    "new horizons",
+    "kuiper",
+    "muñeco de nieve",
+    "2014 mu69"
+   ],
+   "anclas": [
+    [
+     "La New Horizons pasa por Arrokoth",
+     "paso",
+     "3538 km año nuevo"
+    ],
+    [
+     "La forma de Arrokoth",
+     "forma",
+     "wenu weeyo collar 35 km"
+    ],
+    [
+     "Cómo se juntaron las dos mitades de Arrokoth",
+     "union",
+     "nube granitos despacio"
+    ]
    ]
   },
   {
