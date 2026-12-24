@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>NEAR: el primer aterrizaje en un asteroide</title>
+<meta name="description" content="Una nave sin patas se posó en el asteroide Eros. Baja con ella, mira sus últimas fotos y prueba a saltar y a lanzar una pelota donde casi no hay gravedad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="NEAR: el primer aterrizaje en un asteroide, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Asteroides</a>
+  <div class="title panel"><div class="kick">Asteroide Eros · 2000 y 2001</div><h1>NEAR en Eros</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="bajada">1 · La bajada</button><button class="chip" data-v="pelota">2 · Lanza una pelota</button><button class="chip" data-v="salto">3 · Tu salto</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./near.js"></script>
+</body>
+</html>

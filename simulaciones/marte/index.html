@@ -97,6 +97,7 @@ details.g summary span{color:var(--faint);font:500 12px var(--f-data)}
 <aside class="cat panel" aria-label="Catálogo de misiones">
   <h2>Todas las misiones a Marte</h2>
   <p class="sub">Desde 1960, en 3 grupos. Dentro de cada grupo, de 3 en 3 por fecha. Toca las que llegaron al suelo para verlas en el mapa.</p>
+  <a class="go alt" href="climate-orbiter/" style="margin:0 0 8px">📐 La nave perdida por mezclar unidades (1999) →</a>
   <div class="scroll" id="cat"></div>
 </aside>
 
@@ -329,7 +330,7 @@ function openCard(s){
   if(tab==='story') h=I.story;
   if(tab==='launch') h=`<div class="kv">${I.launch.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}<span>Coordenadas</span><b>${fc(s)}</b></div>
     <a class="go" href="${SIM}#${s.id}/llegada">Ver la animación del aterrizaje →</a><a class="go alt" href="${SIM}#${s.id}">Ver todo desde el despegue en Cabo Cañaveral →</a>`;
-  $('cbody').innerHTML=btn+(s.id==='m2020'?'<a class="go" href="grua/">🪂 Bajar el Perseverance: pilotas tú →</a><a class="go" href="ingenuity/">🚁 Pilotar el Ingenuity →</a>':'')+(['mera','merb'].includes(s.id)?`<a class="go" href="rebote/?${s.id}">🏀 Caer rebotando: la caída completa →</a>`:'')+h; $('cbody').scrollTop=0;
+  $('cbody').innerHTML=btn+(s.id==='vk1'?'<a class="go" href="viking-1/">📷 El Viking 1: la bajada, la primera foto y la vida →</a>':'')+(s.id==='merb'?'<a class="go" href="tormenta/">🌪️ La tormenta que lo apagó →</a>':'')+(s.id==='m2020'?'<a class="go" href="grua/">🪂 Bajar el Perseverance: pilotas tú →</a><a class="go" href="ingenuity/">🚁 Pilotar el Ingenuity →</a>':'')+(['mera','merb'].includes(s.id)?`<a class="go" href="rebote/?${s.id}">🏀 Caer rebotando: la caída completa →</a>`:'')+h; $('cbody').scrollTop=0;
   const ex=$('explore'); if(ex) ex.onclick=()=>{ abrirRover(s.id); history.replaceState(null,'','#'+s.id+'/rover'); };
 }
 const fc=s=>`${Math.abs(s.lat).toFixed(2)}° ${s.lat>=0?'N':'S'}, ${s.lon.toFixed(2)}° E`;

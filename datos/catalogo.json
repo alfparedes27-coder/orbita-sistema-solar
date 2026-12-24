@@ -253,6 +253,49 @@
    ]
   },
   {
+   "id": "simulaciones/mercurio/messenger",
+   "ruta": "simulaciones/mercurio/messenger/",
+   "titulo": "MESSENGER: la primera nave en órbita de Mercurio",
+   "resumen": "Para llegar a Mercurio hay que frenar, no acelerar. Sigue sus quince vueltas al Sol, protégela del calor, busca hielo junto al Sol y acompáñala hasta el choque final.",
+   "mundo": "mercurio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/mercurio",
+   "palabras": [
+    "simulaciones",
+    "mercurio",
+    "messenger",
+    "sombrilla",
+    "hielo en mercurio",
+    "asistencia gravitatoria",
+    "frenar",
+    "choque",
+    "helio",
+    "polos"
+   ],
+   "anclas": [
+    [
+     "Quince vueltas al Sol para llegar a Mercurio",
+     "viaje",
+     "venus tierra gravedad frenar"
+    ],
+    [
+     "La sombrilla de la MESSENGER",
+     "calor",
+     "370 grados inclinar temperatura"
+    ],
+    [
+     "Hielo en Mercurio",
+     "hielo",
+     "crater polo sombra radar"
+    ],
+    [
+     "El choque final de la MESSENGER",
+     "final",
+     "helio 30 abril 2015 crater"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/mercurio/transitos",
    "ruta": "simulaciones/mercurio/transitos/",
    "titulo": "Tránsitos de Mercurio · Mercurio",
@@ -1982,6 +2025,46 @@
    ]
   },
   {
+   "id": "simulaciones/luna/luna-3",
+   "ruta": "simulaciones/luna/luna-3/",
+   "titulo": "Luna 3: la primera foto de la cara oculta de la Luna",
+   "resumen": "En 1959 nadie sabía cómo era el otro lado de la Luna. Sigue a la nave que dio la vuelta, revela el rollo dentro de ella y mira llegar la foto por radio.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "3",
+    "luna 3",
+    "cara oculta",
+    "lado oscuro",
+    "primera foto cara oculta",
+    "mar de moscu",
+    "tsiolkovski",
+    "rollo de pelicula",
+    "sovietica",
+    "misma cara"
+   ],
+   "anclas": [
+    [
+     "El camino de la Luna 3",
+     "viaje",
+     "polo sur gravedad vuelta"
+    ],
+    [
+     "La primera foto de la cara oculta",
+     "foto",
+     "rollo revelar fax ruido mar de moscu"
+    ],
+    [
+     "¿Por qué la Luna esconde una cara?",
+     "oculta",
+     "gira igual rotacion marea lado oscuro"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/luna/lunojod",
    "ruta": "simulaciones/luna/lunojod/",
    "titulo": "Lunojod 1 · Manejo desde la Tierra",
@@ -2306,6 +2389,46 @@
    ]
   },
   {
+   "id": "simulaciones/marte/climate-orbiter",
+   "ruta": "simulaciones/marte/climate-orbiter/",
+   "titulo": "Mars Climate Orbiter: la nave perdida por mezclar unidades",
+   "resumen": "Un programa hablaba en libras y el otro en newtons. Mira cómo se fue torciendo el viaje, intenta salvar la nave y compara la llegada planeada con la real.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "climate",
+    "orbiter",
+    "mars climate orbiter",
+    "unidades",
+    "libras",
+    "newtons",
+    "error de unidades",
+    "metrico",
+    "nave perdida",
+    "navegante"
+   ],
+   "anclas": [
+    [
+     "El error de las unidades: libras y newtons",
+     "unidades",
+     "mars climate orbiter 4,45"
+    ],
+    [
+     "¿Salvas la Mars Climate Orbiter?",
+     "navega",
+     "decidir ajuste tcm-5"
+    ],
+    [
+     "La llegada de la Mars Climate Orbiter",
+     "llegada",
+     "57 km 226 km se quemo"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/marte/grua",
    "ruta": "simulaciones/marte/grua/",
    "titulo": "Baja el Perseverance con la grúa · Marte",
@@ -2439,6 +2562,88 @@
    ]
   },
   {
+   "id": "simulaciones/marte/tormenta",
+   "ruta": "simulaciones/marte/tormenta/",
+   "titulo": "La tormenta que apagó al Opportunity",
+   "resumen": "En 2018 el polvo tapó todo Marte y dejó sin Sol al rover que más años duró allá. Mira oscurecer el cielo, prueba cuánta energía queda y recorre sus 45 kilómetros.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "tormenta",
+    "opportunity",
+    "oppy",
+    "tormenta de polvo",
+    "tau",
+    "bateria",
+    "esta oscureciendo",
+    "paneles solares",
+    "endeavour",
+    "maraton",
+    "meridiani",
+    "arandanos"
+   ],
+   "anclas": [
+    [
+     "La tormenta que apagó al Opportunity",
+     "tormenta",
+     "polvo cielo oscuro ultimo mensaje"
+    ],
+    [
+     "¿Cuánta energía le queda al rover?",
+     "energia",
+     "bateria tau panel nuclear"
+    ],
+    [
+     "Los 45 kilómetros del Opportunity",
+     "camino",
+     "mapa victoria endeavour maraton record"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/marte/viking-1",
+   "ruta": "simulaciones/marte/viking-1/",
+   "titulo": "Viking 1: el primer aterrizaje que funcionó en Marte",
+   "resumen": "Baja con el Viking 1 desde el espacio hasta el suelo, mira llegar la primera foto línea por línea y busca vida con sus experimentos.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "viking",
+    "1",
+    "viking 1",
+    "vk1",
+    "primer aterrizaje en marte",
+    "primera foto de marte",
+    "vida en marte",
+    "perclorato",
+    "cielo azul marte",
+    "chryse"
+   ],
+   "anclas": [
+    [
+     "La bajada del Viking 1",
+     "bajada",
+     "paracaidas escudo motores"
+    ],
+    [
+     "La primera foto desde Marte",
+     "foto",
+     "pata linea por linea cielo azul salmon"
+    ],
+    [
+     "¿Encontró vida el Viking?",
+     "vida",
+     "experimento gas perclorato biologia"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/sriharikota/mangalyaan",
    "ruta": "simulaciones/sriharikota/mangalyaan/",
    "titulo": "Mangalyaan: a Marte al primer intento",
@@ -2540,6 +2745,45 @@
     "apex",
     "aminoacidos",
     "asteroide"
+   ]
+  },
+  {
+   "id": "simulaciones/asteroides/near",
+   "ruta": "simulaciones/asteroides/near/",
+   "titulo": "NEAR: el primer aterrizaje en un asteroide",
+   "resumen": "Una nave sin patas se posó en el asteroide Eros. Baja con ella, mira sus últimas fotos y prueba a saltar y a lanzar una pelota donde casi no hay gravedad.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "near",
+    "eros",
+    "shoemaker",
+    "primer aterrizaje en un asteroide",
+    "433 eros",
+    "pelota",
+    "salto",
+    "gravedad debil",
+    "velocidad de escape"
+   ],
+   "anclas": [
+    [
+     "NEAR se posa en Eros",
+     "bajada",
+     "ultima foto asteroide"
+    ],
+    [
+     "Lanza una pelota en un asteroide",
+     "pelota",
+     "orbita escapar gravedad mani"
+    ],
+    [
+     "¿Cuánto saltarías en Eros?",
+     "salto",
+     "altura tierra luna ceres"
+    ]
    ]
   },
   {
@@ -2651,6 +2895,45 @@
      "Saltar en un cometa",
      "salta",
      "gravedad salto escape"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/cometas/stardust",
+   "ruta": "simulaciones/cometas/stardust/",
+   "titulo": "Stardust: la nave que trajo polvo de un cometa",
+   "resumen": "Cruza la nube del cometa Wild 2 detrás del escudo, atrapa granos de polvo en aerogel y cae a la Tierra más rápido que ningún otro objeto hecho por personas.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "cometas",
+    "stardust",
+    "wild 2",
+    "aerogel",
+    "polvo de cometa",
+    "muestras",
+    "glicina",
+    "utah",
+    "capsula",
+    "annefrank"
+   ],
+   "anclas": [
+    [
+     "Volar por la nube del cometa Wild 2",
+     "cometa",
+     "escudo chispas 237 km"
+    ],
+    [
+     "Atrapar un grano en aerogel",
+     "aerogel",
+     "disparar tunel zanahoria aluminio"
+    ],
+    [
+     "La cápsula Stardust vuelve a la Tierra",
+     "regreso",
+     "46 400 km/h utah paracaidas mas rapida"
     ]
    ]
   },
@@ -2981,6 +3264,54 @@
     "simulaciones",
     "urano",
     "anillos"
+   ]
+  },
+  {
+   "id": "simulaciones/urano/voyager-2",
+   "ruta": "simulaciones/urano/voyager-2/",
+   "titulo": "Voyager 2 en Urano: la única visita",
+   "resumen": "Cinco horas y media en 1986: es todo lo que hemos visto de cerca de Urano. Cruza el blanco de anillos y lunas, saca una foto sin que salga movida y tira una piedra desde el acantilado más alto.",
+   "mundo": "urano",
+   "tipo": "simulacion",
+   "padre": "simulaciones/urano",
+   "palabras": [
+    "simulaciones",
+    "urano",
+    "voyager",
+    "2",
+    "voyager 2",
+    "miranda",
+    "verona rupes",
+    "acantilado",
+    "campo magnetico",
+    "iman",
+    "foto movida",
+    "ariel",
+    "titania",
+    "oberon",
+    "puck"
+   ],
+   "anclas": [
+    [
+     "El paso de la Voyager 2 por Urano",
+     "paso",
+     "24 enero 1986 lunas anillos"
+    ],
+    [
+     "Sacar una foto sin que salga movida",
+     "foto",
+     "exposicion girar la nave miranda"
+    ],
+    [
+     "Tira una piedra del acantilado más alto",
+     "miranda",
+     "verona rupes 20 km doce minutos"
+    ],
+    [
+     "El imán torcido de Urano",
+     "iman",
+     "campo magnetico 59 grados tierra saturno"
+    ]
    ]
   },
   {
