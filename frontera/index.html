@@ -229,7 +229,7 @@ $('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setVi
 $('slider').oninput = e => { yr = +e.target.value; playing = false; $('play').textContent = '▶ Reproducir'; };
 $('play').onclick = () => { playing = !playing; if (playing && yr > 2030.5) yr = 1977.7; $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'; };
 $('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .22, w, h); camera.updateProjectionMatrix(); if (view === 'escala') drawEscala(); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .22*(window.pliegue ?? 1), w, h); camera.updateProjectionMatrix(); if (view === 'escala') drawEscala(); }
 addEventListener('resize', resize); resize();
 let last = performance.now(), lastLive = 0;
 function loop(now){
@@ -259,5 +259,6 @@ setView(view); requestAnimationFrame(loop);
 window.frontera = { setView, posAt };
 </script>
 <script src="../viaje/volver.js" defer></script>
+<script src="../simulaciones/comun/plegar.js" data-boton="#mini" defer></script>
 </body>
 </html>

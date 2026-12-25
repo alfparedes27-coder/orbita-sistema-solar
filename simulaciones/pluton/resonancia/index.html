@@ -219,5 +219,6 @@ addEventListener('resize', size);
 (function(){ const h = location.hash.slice(1); if (TXT[h]) view = h; document.querySelectorAll('#views .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === view)); if (view === 'sin') yr = sinYear; $('slider').value = yr; card(); size(); requestAnimationFrame(loop); })();
 window.resonancia = { S, best, iN, iU, DN, DU, setView, setYear };
 </script>
+<script src="../../comun/plegar.js" data-boton="#mini" defer></script>
 </body>
 </html>

@@ -209,5 +209,6 @@ function frame(now){
 (function(){ const h = decodeURIComponent(location.hash.slice(1)); const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); const f = W.find(w => norm(w.n) === norm(h)); if (f) sel = f; table(); requestAnimationFrame(frame); })();
 window.peso = { W, select: n => { sel = W.find(w => w.n === n); t0 = performance.now(); table(); } };
 </script>
+<script src="../comun/plegar.js" data-boton="#mini" defer></script>
 </body>
 </html>

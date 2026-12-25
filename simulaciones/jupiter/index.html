@@ -460,7 +460,7 @@ function drawIo(s, t){
 }
 
 /* ---------- Bucle ---------- */
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; fitView(); camera.updateProjectionMatrix(); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; const a = fitDist; fitView(); if (resize.ya && innerWidth <= 980 && a > 0) camera.position.multiplyScalar(fitDist/a); resize.ya = 1; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const fmt = new Intl.DateTimeFormat('es-EC', { dateStyle:'medium', timeStyle:'short', timeZone:'America/Guayaquil' });
 const v3 = new THREE.Vector3();
@@ -503,5 +503,6 @@ setView('top'); setTab('baile');
 requestAnimationFrame(frame);
 </script>
 <script src="../../viaje/volver.js" defer></script>
+<script src="../comun/plegar.js" data-texto=".card.panel" data-mandos=".clock.panel" defer></script>
 </body>
 </html>

@@ -152,6 +152,10 @@ input[type=range]{width:100%;accent-color:var(--sun)}
       <button class="chip" id="paint">🖌 Pinta una línea de polo a polo</button>
       <button class="chip" id="earthScale" aria-pressed="false">🌍 Tierra a escala</button>
     </div>
+    <div class="lab">Más páginas del Sol</div>
+    <p style="margin:0 0 8px"><a style="color:var(--acc,#ffc94a)" href="carrington/">La tormenta de 1859 y el apagón de Quebec, en 3D →</a></p>
+    <p style="margin:0 0 8px"><a style="color:var(--acc,#ffc94a)" href="baricentro/">El Sol también se mueve: su baile con Júpiter y Saturno →</a></p>
+    <p style="margin:0 0 8px"><a style="color:var(--acc,#ffc94a)" href="sdo/">El Sol de hoy en muchos colores, con fotos de la NASA →</a></p>
     <div class="tele" id="rotTele" style="margin-top:10px"></div>
   </div>
 
@@ -173,9 +177,6 @@ input[type=range]{width:100%;accent-color:var(--sun)}
   <!-- ===== Vista 3: tormenta ===== -->
   <div data-pane="tormenta" hidden>
     <h2>Lanza una tormenta solar</h2>
-    <p style="margin:0 0 8px"><a style="color:var(--acc,#ffc94a)" href="carrington/">La tormenta de 1859 y el apagón de Quebec, en 3D →</a></p>
-    <p style="margin:0 0 8px"><a style="color:var(--acc,#ffc94a)" href="baricentro/">El Sol también se mueve: su baile con Júpiter y Saturno →</a></p>
-    <p style="margin:0 0 8px"><a style="color:var(--acc,#ffc94a)" href="sdo/">El Sol de hoy en muchos colores, con fotos de la NASA →</a></p>
     <div class="lab">Elige una tormenta</div>
     <div class="grp" id="presets" role="group" aria-label="Tormentas"></div>
     <div class="lab">Velocidad de la nube de plasma: <b id="vLab" style="font-family:var(--f-data);color:var(--ink)">—</b></div>
@@ -535,7 +536,9 @@ const camTargets = {
 let camAnim = null;
 function flyTo(key, ms = 1200){
   const c = camTargets[key];
-  camAnim = { t0:performance.now(), ms, p0:camera.position.clone(), q0:controls.target.clone(), p1:new THREE.Vector3(...c.pos), q1:new THREE.Vector3(...c.tgt) };
+  // en una pantalla angosta hay que alejarse para que quepa todo a lo ancho (el Sol entero, o el Sol y la Tierra)
+  const ancho = { sol:1.12, ciclo:1.12, tormenta:SEP + 1.75 }[key], p = new THREE.Vector3(...c.pos); if (ancho) p.setLength(Math.max(p.length(), ancho/(Math.tan(camera.fov*Math.PI/360)*Math.min(1.6, innerWidth/innerHeight))));
+  camAnim = { t0:performance.now(), ms, p0:camera.position.clone(), q0:controls.target.clone(), p1:p, q1:new THREE.Vector3(...c.tgt) };
 }
 
 function setView(v){
@@ -1234,5 +1237,6 @@ updateCycleTele();
 requestAnimationFrame(frame);
 </script>
 <script src="../../viaje/volver.js" defer></script>
+<script src="../comun/plegar.js" data-texto=".card.panel" data-mandos=".side.panel" defer></script>
 </body>
 </html>

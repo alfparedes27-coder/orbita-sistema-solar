@@ -245,7 +245,7 @@ $('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textCon
 
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   // dejar libre el panel: desplazar el centro de la vista
-  camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .26, w, h); camera.updateProjectionMatrix(); if (w <= 900 && !resize.done){ camera.position.multiplyScalar(2.1); resize.done = true; } }
+  camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .26*(window.pliegue ?? 1), w, h); camera.updateProjectionMatrix(); if (w <= 900 && !resize.done){ camera.position.multiplyScalar(2.1); resize.done = true; } }
 addEventListener('resize', resize); resize();
 let last = performance.now(), lastLive = 0;
 const tmp = new THREE.Vector3();
@@ -278,5 +278,6 @@ if (view === 'mapeo'){ t = 70; $('slider').value = t; paintTo(t); }
 requestAnimationFrame(loop);
 window.magellan = { setView, paintTo, get t(){ return t; }, set t(v){ t = v; paintTo(v); } };
 </script>
+<script src="../../comun/plegar.js" data-boton="#mini" defer></script>
 </body>
 </html>

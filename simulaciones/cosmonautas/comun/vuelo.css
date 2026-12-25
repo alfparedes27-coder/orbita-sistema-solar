@@ -22,3 +22,5 @@ canvas.graf{width:100%;height:120px;display:block;margin:2px 0 8px}
 @media(max-height:480px) and (orientation:landscape){.ficha{left:auto;right:var(--sr);top:calc(56px + var(--st));bottom:auto;width:min(300px,40vw);max-height:calc(100vh - 166px)}.tabs{top:calc(58px + var(--st));max-width:56vw}.ctl{padding:6px 9px;gap:5px}}
 @media(max-height:480px) and (orientation:landscape){.ficha.ancha{bottom:12px;max-height:none}}
 @media(prefers-reduced-motion:reduce){#carga{transition:none}}
+/* «Ocultar el texto»: quedan solo los números del vuelo */
+.ficha.min>*:not(.tele){display:none!important}.ficha.min:not(:has(>.tele)){display:none}.ficha.min>.tele{margin:0;border:0}

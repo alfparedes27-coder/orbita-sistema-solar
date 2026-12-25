@@ -207,7 +207,7 @@ function setView(v){ view = v; document.querySelectorAll('#views .chip').forEach
   $('body').querySelectorAll('.ev button').forEach(b => b.onclick = () => { selEv = +b.dataset.i; $('body').querySelectorAll('.ev button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawMapa(); }); }
 $('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
 $('mini').onclick = () => { $('card').classList.toggle('min'); $('mini').textContent = $('card').classList.contains('min') ? '+' : '–'; };
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .2, w, h); camera.updateProjectionMatrix(); if (view === 'destellos') drawMapa(); if (view === 'fuerza') drawFuerza(); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, w > 900 ? 210 : 0, w > 900 ? 0 : h * .2*(window.pliegue ?? 1), w, h); camera.updateProjectionMatrix(); if (view === 'destellos') drawMapa(); if (view === 'fuerza') drawFuerza(); }
 addEventListener('resize', resize); resize();
 let last = performance.now(); const tmp = new THREE.Vector3();
 function loop(now){
@@ -235,5 +235,6 @@ setView(view); requestAnimationFrame(loop);
 window.magnetar = { setView, quake };
 </script>
 <script src="../viaje/volver.js" defer></script>
+<script src="../simulaciones/comun/plegar.js" data-boton="#mini" defer></script>
 </body>
 </html>

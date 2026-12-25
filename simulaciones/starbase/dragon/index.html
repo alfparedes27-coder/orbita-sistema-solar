@@ -48,7 +48,7 @@ button{font-family:var(--f-body)}
 .st b{color:var(--ink);font-weight:500}
 @media (max-width:900px){
   .side{left:0;right:0;top:auto;bottom:0;width:auto;height:40vh;border-radius:14px 14px 0 0}
-  .bar{left:8px;right:8px;bottom:calc(40vh + 6px);padding:6px} .st{display:none}
+  .bar{left:8px;right:8px;bottom:calc(40vh + 6px);padding:6px} body:has(.side.plg-min) .bar{bottom:calc(58px + var(--bot))} .st{display:none}
 }
 </style>
 </head>
@@ -223,5 +223,6 @@ function tick(t){ requestAnimationFrame(tick); const s=SEATS[seat]; const head=V
     el.style.display=vis?'':'none'; if(vis) el.style.transform=`translate(${(tmp.x*.5+.5)*w}px,${(-tmp.y*.5+.5)*h}px)`; }); }
 setPhase(1); requestAnimationFrame(tick);
 </script>
+<script src="../../comun/plegar.js" data-texto=".side.panel" defer></script>
 </body>
 </html>

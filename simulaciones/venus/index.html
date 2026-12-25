@@ -411,7 +411,7 @@ const v3 = new THREE.Vector3();
 function place(el, pos, show = true){ v3.copy(pos).project(camera); const ok = show && v3.z < 1;
   el.hidden = !ok; if (ok){ el.style.left = (v3.x*.5+.5)*innerWidth + 'px'; el.style.top = (-v3.y*.5+.5)*innerHeight + 'px'; } }
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h;
-  if (w > 980) camera.setViewOffset(w, h, 50, -10, w, h); else camera.setViewOffset(w, h, 0, h*0.2, w, h); camera.updateProjectionMatrix();
+  if (w > 980) camera.setViewOffset(w, h, 50, -10, w, h); else camera.setViewOffset(w, h, 0, h*0.2*(window.pliegue ?? 1), w, h); camera.updateProjectionMatrix();
   const r = vc.getBoundingClientRect(); vr.setSize(r.width, r.height, false); vcam.aspect = r.width/Math.max(1, r.height); vcam.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 let fitted = false;
@@ -448,5 +448,6 @@ select((new URLSearchParams(location.search).get('m')) in MID ? new URLSearchPar
 requestAnimationFrame(frame);
 </script>
 <script src="../../viaje/volver.js" defer></script>
+<script src="../comun/plegar.js" data-texto=".card.panel" data-mandos=".left.panel" defer></script>
 </body>
 </html>

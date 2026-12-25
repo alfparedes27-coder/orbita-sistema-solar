@@ -117,6 +117,7 @@ button{font-family:var(--f-body)}
   .count{display:none}
   .side{top:auto;left:0;right:0;bottom:0;width:auto;height:46vh;border-radius:14px 14px 0 0;border-bottom:0}
   .side.min{height:auto}
+  .side.min #ss{display:none} .side.min #sn::after{content:'  · Toca para leer';font:500 12px var(--f-body,sans-serif);opacity:.7}
   .side.min .acts,.side.min .tabs,.side.min .body{display:none}
   .line{left:0;right:0;bottom:calc(46vh + 6px);padding:6px 16px;background:none;border:0;backdrop-filter:none}
   .side.min~.line{bottom:calc(var(--shh,92px) + 6px)}
@@ -1965,12 +1966,13 @@ canvas.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down.x,e
   const i=hit.object.userData.suit;
   if(i!==cur){ select(i); return; }
   const F=FIG[cur]; for(const k of F.f.order) if(F.f.parts[k].meshes.includes(hit.object)){ pickPart(k); return; } });
-$('sh').onclick=()=>{ if(innerWidth<=860){ $('side').classList.toggle('min'); document.documentElement.style.setProperty('--shh',$('side').offsetHeight+'px'); } };
+$('sh').onclick=()=>{ if(innerWidth<=860){ $('side').classList.toggle('min'); document.documentElement.style.setProperty('--shh',$('side').offsetHeight+'px'); resize(); } };
+if(innerWidth<=860){ $('side').classList.add('min'); requestAnimationFrame(()=>document.documentElement.style.setProperty('--shh',$('side').offsetHeight+'px')); }   // en el teléfono empieza con la ficha plegada
 
 function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<700?40:32; camera.updateProjectionMatrix();
   // en pantalla ancha el panel tapa la derecha: corremos el centro de la vista
   // en el teléfono la hoja de abajo tapa la mitad: subimos el centro de la vista
-  const pw=w>860?416:0, ph=w>860?0:Math.round(h*.46+56);
+  const pw=w>860?416:0, ph=w>860?0:$('side').classList.contains('min')?110:Math.round(h*.46+56);
   camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*(h+ph)/h)*180/Math.PI;
   if(typeof WALK!=='undefined'&&WALK.on) camera.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(w<700?66:58)/2)*(h+ph)/h)*180/Math.PI;   // en primera persona, campo de visión de ojo humano
   camera.aspect=(w+pw)/(h+ph); camera.setViewOffset(w+pw,h+ph,pw,ph,w,h); camera.updateProjectionMatrix(); }

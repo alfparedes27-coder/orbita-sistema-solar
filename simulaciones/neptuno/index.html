@@ -441,7 +441,7 @@ function fitView(){ const W=innerWidth, H=innerHeight, r=freeRect(), cx=(r.x0+r.
   camera.setViewOffset(W, H, W/2-cx, H/2-cy, W, H);
   const need = 40, px = Math.max(60, Math.min(r.x1-r.x0, r.y1-r.y0))/(2*need);
   return (H/2)/(px*Math.tan(camera.fov/2*D2R)); }
-function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect=innerWidth/innerHeight; const d=fitView(); camera.updateProjectionMatrix(); sizeGraph(); drawGraph(); return d; }
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect=innerWidth/innerHeight; const d=fitView(); if (resize.d && innerWidth <= 980) camera.position.multiplyScalar(d/resize.d); resize.d=d; camera.updateProjectionMatrix(); sizeGraph(); drawGraph(); return d; }
 addEventListener('resize', resize);
 { const d = resize(); camera.position.set(0, d*.94, d*.34); controls.target.set(0,0,0); controls.update(); }
 
@@ -668,5 +668,6 @@ window.__sim = {
 };
 </script>
 <script src="../../viaje/volver.js" defer></script>
+<script src="../comun/plegar.js" data-texto=".card.panel" data-mandos=".lab.panel" defer></script>
 </body>
 </html>

@@ -18,6 +18,8 @@ export function motor(){
   const camara = (fov, near, far) => { const c = new THREE.PerspectiveCamera(fov, 1, near, far); cams.push(c); encuadra(c); return c; };
   const orbita = (c, min, max) => { const o = new OrbitControls(c, cv); o.enableDamping = true; o.dampingFactor = .08; o.minDistance = min; o.maxDistance = max; o.enabled = false; return o; };
   addEventListener('resize', ajusta); $('mini').addEventListener('click', () => { const m = $('card').classList.toggle('min'); document.body.classList.toggle('cmin', m); rotulo(); ajusta(); }); const rotulo = () => $('mini').textContent = $('card').classList.contains('min') ? (chico() ? 'Leer la historia' : '+') : chico() ? 'Cerrar' : '–'; if (chico()){ $('card').classList.add('min'); document.body.classList.add('cmin'); } rotulo();
+  // en el teléfono, un botón para quitar también los mandos y ver la escena entera
+  if ($('ctl')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.id = 'vermandos'; const pinta = () => { const no = document.body.classList.contains('sinctl'); b.textContent = no ? 'Mandos' : 'Ocultar mandos'; b.setAttribute('aria-expanded', !no); }; b.onclick = () => { document.body.classList.toggle('sinctl'); pinta(); }; pinta(); $('mini').before(b); }
   { const tp = document.querySelector('.top'); new ResizeObserver(() => document.body.style.setProperty('--topH', tp.offsetHeight + 'px')).observe(tp); } alCambiarPaneles(() => { if (chico()) cams.forEach(encuadra); }); ajusta();
   return { r, camara, orbita, ajusta };
 }

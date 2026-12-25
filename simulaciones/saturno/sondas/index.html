@@ -359,7 +359,7 @@ function ringLabels(){ const v = camera.position, a0 = Math.atan2(v.z, v.x) + .7
 function resize(){ if (innerWidth < 980) $('ctl').style.top = (document.querySelector('.top').getBoundingClientRect().bottom + 6) + 'px'; else $('ctl').style.top = '';
   renderer.setSize(innerWidth, innerHeight, false); for (const c of [camera, cam2]){ c.aspect = innerWidth/innerHeight; 
     // deja a Saturno en el centro del espacio libre entre los paneles
-    if (innerWidth < 980) c.setViewOffset(innerWidth, innerHeight, 0, -innerHeight*.08, innerWidth, innerHeight); else c.setViewOffset(innerWidth, innerHeight, 30, 0, innerWidth, innerHeight);
+    if (innerWidth < 980) c.setViewOffset(innerWidth, innerHeight, 0, -innerHeight*.08*(window.pliegue ?? 1), innerWidth, innerHeight); else c.setViewOffset(innerWidth, innerHeight, 30, 0, innerWidth, innerHeight);
     c.updateProjectionMatrix(); } }
 addEventListener('resize', resize);
 const Y = new THREE.Vector3(0,1,0), qTo = new THREE.Quaternion(), fmtD = new Intl.DateTimeFormat('es-EC', { timeZone:'UTC', day:'numeric', month:'short', year:'numeric' }), fmtH = new Intl.DateTimeFormat('es-EC', { timeZone:'UTC', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
@@ -475,5 +475,6 @@ const h0 = location.hash.slice(1); setShip(SHIPS.some(s => s.id === h0) ? h0 : '
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (SHIPS.some(s => s.id === h)){ if (view === 'mapa') setView('paso'); setShip(h); } else if (h === 'mapa') setView('mapa'); });
 requestAnimationFrame(frame);
 </script>
+<script src="../../comun/plegar.js" data-texto=".card.panel" data-mandos=".ctl.panel" defer></script>
 </body>
 </html>

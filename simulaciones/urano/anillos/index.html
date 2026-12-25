@@ -251,7 +251,7 @@ function resize(){ if (innerWidth < 980){ const b = document.querySelector('.top
 function setCam(){ const a = innerWidth/innerHeight, mob = innerWidth < 980, h = (view === 'tres' ? 130000 : 75000)*(mob ? 1.35 : 1);
   camera.left = -h*a; camera.right = h*a; camera.top = h; camera.bottom = -h; camera.updateProjectionMatrix();
   // en el celular, el panel de abajo tapa parte: se sube un poco la escena
-  camera.setViewOffset(innerWidth, innerHeight, 0, mob ? innerHeight*.08 : 0, innerWidth, innerHeight); }
+  camera.setViewOffset(innerWidth, innerHeight, 0, mob ? innerHeight*.08*(window.pliegue ?? 1) : 0, innerWidth, innerHeight); }
 const LB = [$('l1'), $('l2'), $('l3'), $('l4'), $('l5')];
 function label(el, p, txt){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1 || Math.abs(q.x) > 1.1 || Math.abs(q.y) > 1.1){ el.style.display = 'none'; return; }
   el.style.display = ''; el.textContent = txt; el.style.transform = `translate(${(q.x*.5+.5)*innerWidth+8}px,${(-q.y*.5+.5)*innerHeight-8}px)`; }
@@ -376,5 +376,6 @@ let tt; function toast(html){ const el = $('toast'); el.innerHTML = html; el.sty
 window.__ur = { setView, set T(v){ T = v; }, get T(){ return T; }, pause(){ playing = false; }, play(){ playing = true; }, flux, CROSS, PLANET, reveal };
 requestAnimationFrame(step);
 </script>
+<script src="../../comun/plegar.js" data-texto=".card.panel" data-mandos=".ctl.panel" defer></script>
 </body>
 </html>

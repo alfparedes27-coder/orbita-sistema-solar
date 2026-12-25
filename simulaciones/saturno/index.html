@@ -646,7 +646,7 @@ function labels(){
 // la tarjeta tapa la derecha (computadora) o la parte de abajo (celular): se corre el centro de la imagen
 function fitK(){ return Math.max(1, 0.8/camera.aspect); }
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = cam2.aspect = w/h;
-  for (const c of [camera, cam2]){ if (w > 980) c.setViewOffset(w, h, 190, 0, w, h); else c.setViewOffset(w, h, 0, h*0.16, w, h); c.updateProjectionMatrix(); } }
+  for (const c of [camera, cam2]){ if (w > 980) c.setViewOffset(w, h, 190, 0, w, h); else c.setViewOffset(w, h, 0, h*0.16*(window.pliegue ?? 1), w, h); c.updateProjectionMatrix(); } }
 addEventListener('resize', resize); resize();
 
 /* ---------- Avisos y voz ---------- */
@@ -890,5 +890,6 @@ renderTab();
 requestAnimationFrame(frame);
 </script>
 <script src="../../viaje/volver.js" defer></script>
+<script src="../comun/plegar.js" data-texto=".card.panel" data-mandos=".ctrlp.panel" defer></script>
 </body>
 </html>

@@ -240,5 +240,6 @@ let last = 0; function loop(now){ requestAnimationFrame(loop); const dt = Math.m
 resize(); escena(); const h0 = parseInt(location.hash.slice(1)); ir(h0 >= 0 ? h0 : 0, true); requestAnimationFrame(loop); document.fonts?.ready.then(() => { resize(); });
 window.viaje = { ST, ir, zoomA, get st(){ return { idx, S, play, fly: !!fly, libre }; }, info: () => R.info.render, set play(v){ play = v; card(); if (v) llega(); } };
 </script>
+<script src="../simulaciones/comun/plegar.js" data-boton="#mini" defer></script>
 </body>
 </html>

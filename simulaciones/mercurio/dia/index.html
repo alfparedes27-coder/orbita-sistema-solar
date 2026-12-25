@@ -225,7 +225,7 @@ function setView(v){ view = v; press('#views .chip', b => b.dataset.v === v); hi
   if (v === 'calor'){ controls.target.set(0,0,0); camera.position.copy(lonv(18, 40).multiplyScalar(4.2*k)); controls.minDistance = 1.6; controls.maxDistance = 12; }
   resize(); }
 $('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
-function resize(){ const w = innerWidth, h = innerHeight, m = w <= 900; renderer.setSize(w, h, false); camera.aspect = w/h; camera.setViewOffset(w, h, m ? 0 : 210, m ? h*.2 : view === 'calor' ? 0 : h*.12, w, h); camera.updateProjectionMatrix(); graph = null; }
+function resize(){ const w = innerWidth, h = innerHeight, m = w <= 900; renderer.setSize(w, h, false); camera.aspect = w/h; camera.setViewOffset(w, h, m ? 0 : 210, m ? h*.2*(window.pliegue ?? 1) : view === 'calor' ? 0 : h*.12, w, h); camera.updateProjectionMatrix(); graph = null; }
 addEventListener('resize', resize);
 function lbl(el, p, html){ if (!p){ el.style.display = 'none'; return; } const q = p.clone().project(camera); if (q.z > 1 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1){ el.style.display = 'none'; return; } el.style.display = 'block'; el.innerHTML = html; el.style.transform = `translate(${(q.x+1)/2*innerWidth+10}px,${(1-q.y)/2*innerHeight-8}px)`; }
 let last = performance.now();
@@ -253,5 +253,6 @@ setEcc(E0); setPre('amanecer'); { const h = location.hash.slice(1); setView(CARD
 window.__me = { set t(v){ t = v; }, get t(){ return t; }, pause(){ playing = false; }, setPre, setView, setEcc, REAL, BAND, LON_AM, phi, rad, vel, state:() => ({ t, lon, alt:90 - Math.abs(phi(t, lon)), R:rad(t) }) };
 requestAnimationFrame(loop);
 </script>
+<script src="../../comun/plegar.js" data-boton="#mini" defer></script>
 </body>
 </html>

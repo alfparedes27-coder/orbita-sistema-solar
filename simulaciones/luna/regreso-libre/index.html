@@ -493,5 +493,6 @@ if (innerWidth <= 820) $('side').classList.add('min');
 fetch('trayectorias.json').then(r => r.json()).then(d => { D = d; prep('a13'); prep('a2'); const h = location.hash.slice(1); id = MIS[h] ? h : 'a13'; buildUI(); setCam('todo'); requestAnimationFrame(frame);
   window.__rl = { setMET, get met() { return met; }, setCam, openGame, stateAt: m => stateAt(m), D, setMission }; });
 </script>
+<script src="../../comun/plegar.js" data-texto="#side" defer></script>
 </body>
 </html>
