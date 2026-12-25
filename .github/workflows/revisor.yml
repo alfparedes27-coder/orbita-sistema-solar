@@ -5,11 +5,21 @@ on:
     - cron: '17 8 * * 0'   # domingos, 03:17 en Ecuador
 permissions:
   contents: read
-  issues: write
 jobs:
-  revisar:
+  revisar:   # seis máquinas a la vez, cada una con una parte de las páginas
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
+    outputs:
+      r1: ${{ steps.r.outputs.r1 }}
+      r2: ${{ steps.r.outputs.r2 }}
+      r3: ${{ steps.r.outputs.r3 }}
+      r4: ${{ steps.r.outputs.r4 }}
+      r5: ${{ steps.r.outputs.r5 }}
+      r6: ${{ steps.r.outputs.r6 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Preparar el navegador
@@ -20,12 +30,25 @@ jobs:
       - name: Revisar
         id: r
         run: |
-          if node tools/revisar-sitio.mjs --informe "$RUNNER_TEMP/informe.md"; then echo "mal=0" >> "$GITHUB_OUTPUT"; else echo "mal=1" >> "$GITHUB_OUTPUT"; fi
-          test -s "$RUNNER_TEMP/informe.md" && cat "$RUNNER_TEMP/informe.md" >> "$GITHUB_STEP_SUMMARY"
-      - name: Avisar (cierra el aviso anterior y, si hay algo, abre uno nuevo)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
+          node tools/revisar-sitio.mjs --parte ${{ matrix.parte }}/6 --json "$RUNNER_TEMP/r.json"
+          echo "r${{ matrix.parte }}=$(base64 -w0 "$RUNNER_TEMP/r.json")" >> "$GITHUB_OUTPUT"
+  avisar:    # cierra el aviso anterior y, si hay algo, abre uno nuevo
+    needs: revisar
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PARTES: ${{ toJSON(needs.revisar.outputs) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: |
+          mkdir partes; printf '%s' "$PARTES" | jq -r 'to_entries[]|select(.value!="")|"\(.key) \(.value)"' | while read -r k v; do printf '%s' "$v" | base64 -d > "partes/$k.json"; done
+          mal=0; node tools/revisar-sitio.mjs --juntar partes --esperadas 6 --informe informe.md || mal=1
+          cat informe.md >> "$GITHUB_STEP_SUMMARY"
           for n in $(gh issue list --state open --author 'github-actions[bot]' --search 'in:title "Revisión semanal"' --json number --jq '.[].number'); do gh issue close "$n" --comment "Hay una revisión más nueva."; done
-          if [ "${{ steps.r.outputs.mal }}" = 1 ]; then gh issue create --title "Revisión semanal: $(date +%F)" --body-file "$RUNNER_TEMP/informe.md"; fi
+          if [ "$mal" = 1 ]; then gh issue create --title "Revisión semanal: $(date +%F)" --body-file informe.md; fi
