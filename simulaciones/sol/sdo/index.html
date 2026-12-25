@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>SDO: el Sol en muchos colores · Sol</title>
+<meta name="description" content="El Sol de hoy en once vistas del observatorio SDO de la NASA: cada luz muestra gas a otra temperatura. Compara dos con una cortina, sube por la atmósfera del Sol y conoce la nave y su órbita en forma de ocho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+
+<style>
+#foto{position:fixed;z-index:1;display:none;border-radius:8px;overflow:hidden;touch-action:none;cursor:ew-resize}
+#foto img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .35s}
+#foto img.ya{opacity:1}
+#corte{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #000;display:none}
+#corte::after{content:"⇆";position:absolute;top:50%;left:-15px;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:#fff;color:#111;font:600 16px/32px sans-serif;text-align:center}
+.tono{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="El Sol visto por el observatorio SDO"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Sol</a>
+  <div class="title panel"><div class="kick">SDO · desde 2010</div><h1>El Sol en muchos colores</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="colores">1 · Los colores</button>
+    <button class="chip" data-v="termometro">2 · El termómetro</button>
+    <button class="chip" data-v="nave">3 · La nave</button>
+    <button class="chip" data-v="orbita">4 · La órbita</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="foto"><img id="f1" alt=""><img id="f2" alt=""><div id="corte"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="sdo.js"></script>
+</body>
+</html>
