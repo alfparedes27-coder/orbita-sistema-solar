@@ -1,0 +1,31 @@
+name: Revisor semanal del sitio
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 8 * * 0'   # domingos, 03:17 en Ecuador
+permissions:
+  contents: read
+  issues: write
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Preparar el navegador
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          echo "PLAYWRIGHT_DESDE=$RUNNER_TEMP/pw/node_modules/playwright/index.js" >> "$GITHUB_ENV"
+      - name: Revisar
+        id: r
+        run: |
+          if node tools/revisar-sitio.mjs --informe "$RUNNER_TEMP/informe.md"; then echo "mal=0" >> "$GITHUB_OUTPUT"; else echo "mal=1" >> "$GITHUB_OUTPUT"; fi
+          test -s "$RUNNER_TEMP/informe.md" && cat "$RUNNER_TEMP/informe.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Avisar (cierra el aviso anterior y, si hay algo, abre uno nuevo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for n in $(gh issue list --state open --author 'github-actions[bot]' --search 'in:title "Revisión semanal"' --json number --jq '.[].number'); do gh issue close "$n" --comment "Hay una revisión más nueva."; done
+          if [ "${{ steps.r.outputs.mal }}" = 1 ]; then gh issue create --title "Revisión semanal: $(date +%F)" --body-file "$RUNNER_TEMP/informe.md"; fi

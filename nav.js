@@ -16,6 +16,8 @@ const I = {
   nave: ico('<path d="M12 2.5c3 2.5 4.2 6 4.2 10L12 17l-4.2-4.5c0-4 1.2-7.500 4.200-10z"/><circle cx="12" cy="9" r="1.500"/><path d="M8 13l-2.500 2.500L8 18M16 13l2.500 2.500L16 18"/>'),
   galaxia: ico('<ellipse cx="12" cy="12" rx="9.500" ry="3.800" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/>'),
   sputnik: ico('<circle cx="9" cy="9" r="4.6"/><path d="M12.400 12.200 21 18.500M11.200 13.100 17.500 21M13.400 10.200 21.500 13M9.600 13.600 12.500 21.500"/>'),
+  linea: ico('<path d="M3 12h18"/><circle cx="6" cy="12" r="2.2" fill="currentColor"/><circle cx="13" cy="12" r="2.2" fill="currentColor"/><path d="M6 9V5M13 15v4M19.5 9.5 22 12l-2.5 2.5"/>'),
+  ruta: ico('<circle cx="5" cy="18.500" r="2.200"/><circle cx="19" cy="5.500" r="2.200"/><path d="M7.200 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h7.800"/>'),
   ysi: ico('<path d="M9 9a3 3 0 1 1 4.200 2.750c-.750.330-1.200 1.070-1.200 1.900V14.500"/><circle cx="12" cy="18" r=".700" fill="currentColor"/>')
 };
 // aspecto de cada mundo: [degradado, color de acento, clase, icono]
@@ -123,9 +125,12 @@ function crear(cfg){
       cuerpo.querySelector('.nv-pane').appendChild(w.el); w.el.hidden = false; el.classList.toggle('media', !!w.media); w.al && w.al();
     } else {
       vista = ''; const at = [...(cfg.acciones || []).filter(a => a.atajo).map(a => ({ ico:a.ico, t:a.corto || a.t, x:porId['accion:' + a.id] })), ...(cfg.vistas || []).map(w => ({ ico:w.id, t:w.t, x:porId['vista:' + w.id] }))];
-      cuerpo.innerHTML = (at.length ? `<div class="nv-atajos">${at.map(a => `<button type="button" data-i="${reg(a.x)}">${I[a.ico] || ''}${esc(a.t)}</button>`).join('')}</div>` : '')
+      const LT = porId['linea-de-tiempo'];
+      cuerpo.innerHTML = (LT ? `<div class="nv-orden"><a href="${esc(LT.href)}" target="${destino}">${I.linea}<span><b>Línea de tiempo</b><small>Todo en orden, del principio a este mes</small></span></a><a href="${esc(LT.href)}#rutas" target="${destino}">${I.ruta}<span><b>Rutas</b><small>Páginas en orden, con «Siguiente»</small></span></a></div>` : '')
+        + (at.length ? `<div class="nv-atajos">${at.map(a => `<button type="button" data-i="${reg(a.x)}">${I[a.ico] || ''}${esc(a.t)}</button>`).join('')}</div>` : '')
         + `<h2>Mundos</h2><div class="nv-mundos">${mundos.map(m => `<button type="button" class="nv-mundo" data-m="${m.id}">${astro(m.id)}<span><b>${esc(m.nombre)}</b><small>${cuenta(m.id)}</small></span></button>`).join('')}</div>`
-        + (RAIZ && porId.simulaciones ? `<a class="nv-todas" href="${esc(porId.simulaciones.href)}" target="${destino}">Lista completa de simulaciones</a>` : '');
+        + (RAIZ && porId.simulaciones ? `<a class="nv-todas" href="${esc(porId.simulaciones.href)}" target="${destino}">Lista completa de simulaciones</a>` : '')
+        + (porId.medidor ? `<a class="nv-todas" style="margin-top:0" href="${esc(porId.medidor.href)}" target="${destino}">Medir qué tan fluidas van en este aparato</a>` : '');
     }
     cuerpo.scrollTop = 0;
   }

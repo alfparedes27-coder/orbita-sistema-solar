@@ -215,7 +215,8 @@ button{cursor:pointer}
 .vfall .btn{font-size:13px;padding:12px 18px}
 .vfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 14px;font-size:12px;color:var(--dim)}
 #hud{align-items:center}
-.sky-on .brand,.sky-on #ir-btn{display:none!important}
+.sky-on .brand,.sky-on #puertas{display:none!important}
+#puertas{display:flex;gap:10px;align-items:center}#lt-btn{text-decoration:none;border-color:var(--line-strong,#2d3c5a)}#lt-btn:hover{border-color:var(--sol)}
 #skybar{position:absolute;left:50%;transform:translateX(-50%);top:var(--top);width:min(760px,calc(100% - 32px));padding:10px 12px 8px}
 .sky-on #hud{top:calc(var(--top) + var(--skyh, 96px) + 10px)}
 .skyrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -279,6 +280,7 @@ button{cursor:pointer}
 @media (max-width:720px){
   #date-big{font-size:20px}
   .brand{display:none}
+  #puertas{flex-direction:column;align-items:flex-end;gap:8px}#lt-btn{height:38px;font-size:13.5px;padding:0 13px 0 11px}
   #hud{right:var(--gutR);justify-content:space-between;align-items:flex-start;gap:10px}
   #clock{padding:9px 12px 10px}
   #card{left:var(--gutL);right:var(--gutR);width:auto;top:auto;bottom:calc(var(--bot) + 164px);max-height:34%}
@@ -306,7 +308,10 @@ button{cursor:pointer}
       <div id="date-sub"><span id="time-utc">00:00 UTC</span><span id="scale-chip" class="chip" hidden></span><span id="prec" class="chip"><i></i><em style="font-style:normal">Efemérides JPL</em></span></div>
     </div>
     <div class="brand"><b>Órbita</b><span>Sistema Solar 3D</span></div>
-    <button id="ir-btn" type="button" title="Buscar o elegir a dónde ir (tecla /)"></button>
+    <div id="puertas">
+      <button id="ir-btn" type="button" title="Buscar o elegir a dónde ir (tecla /)"></button>
+      <a id="lt-btn" class="nv-btn" href="linea-de-tiempo/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2.2" fill="currentColor"/><circle cx="13" cy="12" r="2.2" fill="currentColor"/><path d="M6 9V5M13 15v4M19.500 9.500 22 12l-2.500 2.500"/></svg><span>Línea de tiempo</span></a>
+    </div>
   </header>
 
   <nav id="lejos" aria-label="Volver y acercarse" hidden>
@@ -3567,6 +3572,7 @@ const OTROS = { tierra:'mundo planeta azul', luna:'satelite natural', marte:'pla
 // buscar entre los 30 000 asteroides con nombre, o por número. La lista se baja la primera vez que se busca
 let astIdx = null; function astBusca(q){ if (!AST || q.length < 3) return []; if (!astIdx){ AST.busca('ceres').then(() => { astIdx = true; const i = document.querySelector('.nv-q input'); if (i && i.value) i.dispatchEvent(new Event('input', { bubbles:true })); }); return []; }
   return AST.buscaYa(q).map(([n, t]) => ({ id:'ast:' + n, k:'obj', t:t || `Asteroide ${fmt(n)}`, d:n > 0xF00000 ? 'Más allá de Neptuno' : `Asteroide número ${fmt(n)}`, tipo:'Asteroide', m:'asteroides', color:'#ffd27a', p:[String(n), t || ''], peso:-.02, ir:async () => { if (st.mode === 'sky') exitSky(); toast(t || 'Asteroide ' + fmt(n), 'Buscando su órbita…'); const o = await AST.hallar(n); if (o) astElige(o, true); else toast('No está en el catálogo', 'Ese número todavía no existe.'); } })); }
+{ const a = $('lt-btn'); a.href = simHref({ path:SIM_LOCAL ? 'linea-de-tiempo/' + (location.protocol === 'file:' ? 'index.html' : '') : 'linea-de-tiempo/' }); a.target = SIM_TARGET; }
 const IR = OrbitaNav.crear({
   boton: $('ir-btn'), url: r => simHref({ path:r }), destino: SIM_TARGET,
   alAbrir: () => { stopSpeak(); },

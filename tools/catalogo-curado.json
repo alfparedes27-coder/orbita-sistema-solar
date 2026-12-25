@@ -94,6 +94,8 @@
   ],
   "reglas": {
     ".": "inicio",
+    "linea-de-tiempo": "inicio",
+    "medidor": "inicio",
     "simulaciones": "inicio",
     "simulaciones/apophis": "asteroides",
     "simulaciones/asteroides": "asteroides",
@@ -5844,6 +5846,15 @@
           "1935 gramos taladro 2024"
         ]
       ]
+    },
+    "linea-de-tiempo": {
+      "palabras": ["linea de tiempo", "cronologia", "cronologico", "historia", "fechas", "orden", "rutas", "recorrido", "siguiente"],
+      "anclas": [
+        ["Rutas: páginas en orden con «Siguiente»", "rutas", "recorridos caminos paso a paso"]
+      ]
+    },
+    "medidor": {
+      "palabras": ["medidor", "fluidez", "lento", "rendimiento", "fps", "telefono", "celular", "velocidad"]
     },
     "simulaciones/sol/baricentro": {
       "palabras": ["baricentro", "centro de masa", "el sol se mueve", "bamboleo", "jupiter", "saturno", "balanza", "equilibrio"],

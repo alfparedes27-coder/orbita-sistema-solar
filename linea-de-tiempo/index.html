@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Línea de tiempo y rutas · Órbita</title>
+<meta name="description" content="Todo en orden: del principio del universo a lo que pasó este mes. Toca un momento y entra en su simulación, o sigue una de las doce rutas paso a paso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="linea.css">
+</head>
+<body>
+<header id="cab">
+  <div class="fila"><a class="volver" href="../">← Mapa</a><h1>Órbita, en orden</h1><div class="pes" role="tablist"><button data-p="linea" role="tab">Línea de tiempo</button><button data-p="rutas" role="tab">Rutas</button></div></div>
+  <nav id="eras" aria-label="Épocas"></nav>
+</header>
+<main id="lista"></main>
+<section id="cine" hidden aria-label="Simulación abierta">
+  <div id="marco"></div>
+  <div id="barra"><button id="salir" aria-label="Volver a la lista">✕</button><button id="ant">‹<span> Anterior</span></button><div id="donde"><b></b><small></small></div><button id="sig"><span>Siguiente </span>›</button></div>
+</section>
+<script type="module" src="linea.js"></script>
+</body>
+</html>
