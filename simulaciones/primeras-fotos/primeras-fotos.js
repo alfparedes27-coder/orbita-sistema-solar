@@ -1,6 +1,6 @@
 // La primera foto de cada mundo junto al mundo de hoy, y un juego para reconocerlos cuando son una mancha.
 import { THREE, $, V, D2R, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, planeta, mapa, lim, lerp, tramo, az, chips, alElegir, barraD, chico, retrato, latlon, mt } from '../comun/sondas.js';
-const PI = Math.PI, F = [['NASA · Mariner 4', 'https://science.nasa.gov/mission/mariner-4/'], ['NASA · Primeras fotos desde un cohete', 'https://www.nasa.gov/history/afj/ap08fj/a08-earthrise.html'], ['NASA · Pioneer 11', 'https://science.nasa.gov/mission/pioneer-11/'], ['Museo del Aire y el Espacio · Cómo se halló Plutón', 'https://airandspace.si.edu/stories/editorial/clyde-tombaugh']];
+const PI = Math.PI, F = [['NASA · Mariner 4', 'https://science.nasa.gov/mission/mariner-4/'], ['NASA · Primeras fotos desde un cohete', 'https://www.nasa.gov/history/afj/ap08fj/a08-earthrise.html'], ['NASA · Pioneer 11', 'https://science.nasa.gov/mission/pioneer-11/'], ['Museo del Aire y el Espacio · Cómo se halló Plutón', 'https://airandspace.si.edu/stories/editorial/finding-pluto-blink-comparator']];
 /* cada mundo: textura, año, quién, píxeles, encuadre [distancia, lado, alto], sol, y dos frases */
 const W = [
  { k:'luna', n:'La Luna', y:1840, q:'John William Draper', px:90, tex:'luna.webp', g:[0, 0], s:[.5, .2, 1], d:4.1, r:.16, t:'Una placa de metal, un telescopio y veinte minutos sin moverse. Fue desde una azotea de Nueva York.', h:'Hoy tenemos un mapa donde se ven las huellas de los astronautas.' },

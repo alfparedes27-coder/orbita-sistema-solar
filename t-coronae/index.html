@@ -37,7 +37,7 @@ import { noche, mirador } from '../comun-mas/noche.js';
 import { plano, dedo, boton, fila, chips, rango } from '../comun-mas/plano.js';
 const { r:ren, camara, orbita } = motor(), cv = $('cv'), P = plano(), msg = (t, h) => { $('msg').hidden = !t; if (t) $('msg').innerHTML = `<b>${t}</b>${h || ''}`; }; P.c.style.pointerEvents = 'none';
 const RA = 239.8757, DEC = 25.9202, HOY = Date.now(), PORB = 227.5528; let pest = 'sistema';
-const FU = [['Wikipedia · T Coronae Borealis','https://en.wikipedia.org/wiki/T_Coronae_Borealis'],['¿Cuándo explotará? (MNRAS, 2026)','https://doi.org/10.1093/mnras/stag1361'],['NASA · La nova T CrB','https://science.nasa.gov/universe/stars/what-is-the-blaze-star/']];
+const FU = [['Wikipedia · T Coronae Borealis','https://en.wikipedia.org/wiki/T_Coronae_Borealis'],['¿Cuándo explotará? (MNRAS, 2026)','https://doi.org/10.1093/mnras/stag1361'],['NASA · La nova T CrB','https://www.nasa.gov/centers-and-facilities/marshall/nasa-global-astronomers-await-rare-nova-explosion/']];
 // curva: días desde la explosión → brillo (como en 1866 y 1946)
 const CU = [[-30,10.2],[-.5,10.2],[0,6],[.25,2.6],[.6,2.2],[1.5,2.6],[3,3.6],[5,4.8],[7,5.9],[10,7],[15,8],[25,9],[40,9.7],[85,9.9],[105,9.3],[130,8.5],[165,8.3],[200,8.8],[240,9.7],[300,10.1]], mag = d => { if (d <= -30) return 10.2; for (let i = 1; i < CU.length; i++) if (d <= CU[i][0]) return CU[i-1][1] + (CU[i][1] - CU[i-1][1])*(d - CU[i-1][0])/(CU[i][0] - CU[i-1][0]); return 10.1; };
 

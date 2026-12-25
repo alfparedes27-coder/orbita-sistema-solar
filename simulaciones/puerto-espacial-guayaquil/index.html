@@ -233,6 +233,13 @@ button{cursor:pointer}
   #play span{display:none}
   .seglabels{display:none}
 }
+/* en el teléfono manda la escena: los botones de inicio van pegados a los mandos, y los mandos en una sola fila que se desliza */
+@media (max-width:900px){
+  #dock .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#dock .row::-webkit-scrollbar{display:none}#dock .row>*{flex:none}#dock .spacer{display:none}
+  #attrib{white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  #bigplay{top:auto;bottom:calc(var(--bot) + var(--dock,150px) + 14px);transform:translateX(-50%);flex-direction:row;width:calc(100% - 24px);max-width:460px;gap:8px}
+  #bigplay button,#bigplay .alt{flex:1;justify-content:center;padding:12px 10px;font-size:12.5px;letter-spacing:.03em;line-height:1.2;text-transform:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}#bigplay span{display:none}
+}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 
@@ -3076,6 +3083,7 @@ function setPlaying(p) {
   if (p) hideBig();
 }
 playBtn.addEventListener('click', () => { if (tNow >= T_END - 1) setTime(T_START); setPlaying(!playing); });
+new ResizeObserver(() => document.documentElement.style.setProperty('--dock', $('#dock').offsetHeight + 'px')).observe($('#dock'));
 $('#bigplay-btn').addEventListener('click', () => setPlaying(true));
 $('#restart').addEventListener('click', () => { setTime(T_START); setPlaying(false); showBig(); });
 function hideBig() { $('#bigplay').hidden = true; }

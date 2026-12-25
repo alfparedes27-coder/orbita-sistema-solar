@@ -1,7 +1,7 @@
 // Apolo 8: el viaje con sus horas reales, el encendido detrás de la Luna y la foto de la Tierra saliendo.
 import { THREE, $, V, D2R, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, kepler, lim, tramo, sigue, planeta, apolo } from '../../comun/historia.js';
 import { hueco, alCambiarPaneles } from '../../comun/encuadre.js';
-const PI = Math.PI, F = [['NASA · Informe de la misión', 'https://www.nasa.gov/wp-content/uploads/static/history/afj/ap08fj/pdf/a08-missionreport.pdf'], ['NASA · Apolo 8 en órbita de la Luna', 'https://www.nasa.gov/history/50-years-ago-apollo-8-in-lunar-orbit/'], ['NASA · Diario de vuelo', 'https://www.nasa.gov/history/afj/ap08fj/12day3_lunar_encounter.html'], ['Planetary Society', 'https://www.planetary.org/space-missions/apollo-8']];
+const PI = Math.PI, F = [['NASA · Informe de la misión', 'https://apollojournals.org/afj/ap08fj/pdf/a08-missionreport.pdf'], ['NASA · Apolo 8 en órbita de la Luna', 'https://www.nasa.gov/history/50-years-ago-apollo-8-in-lunar-orbit/'], ['NASA · Diario de vuelo', 'https://www.nasa.gov/history/afj/ap08fj/12day3_lunar_encounter.html'], ['Planetary Society', 'https://www.planetary.org/space-missions/apollo-8']];
 /* ---------- 1 · el viaje: 1 unidad = 1000 km ---------- */
 const S1 = escena({ sol:[-.35, .1, -1], luz:3.2, cielo:.16, astros:9000 }), tie = planeta(6.378), lun = mundo('luna.webp', 1.737), nav = apolo(), br = punto(0xffe0a0, .028), MU = 5165.86, DL = 376.8, W = 13.176/24*D2R; nav.scale.setScalar(.1); S1.add(tie, lun, nav, br); tie.rotation.z = .41;
 const T1 = 2.93, T2 = 69.14, T3 = 89.32, T4 = 146.8, FIN = 147.01, aL = (t) => W*(t - T2), pL = (t) => V(Math.cos(aL(t))*DL, 0, -Math.sin(aL(t))*DL);

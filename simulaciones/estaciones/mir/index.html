@@ -260,7 +260,7 @@ function panelOrbit(){
     <a class="tb pri" href="../mochilas/#serebrov" style="display:inline-block;text-decoration:none;padding:9px 13px;margin:6px 0">🧑‍🚀 Vuela con la mochila de gas de 1990</a>
     <h3>Datos de la estación</h3><dl class="kv">${STATS.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <div class="src">Fuentes:<ul><li>Órbita aproximada: inclinación real de 51,6° y una altura típica de 390 km; la posición exacta de cada día no se conserva aquí. Propagación SGP4 con <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>.</li>
-    <li><a href="https://www.nasa.gov/history/shuttle-mir/">NASA · Programa Shuttle‑Mir</a></li><li><a href="https://es.wikipedia.org/wiki/Mir_(estaci%C3%B3n_espacial)">Mir (estación espacial)</a></li></ul></div>`;
+    <li><a href="https://www.nasa.gov/space-shuttle/shuttle-mir/">NASA · Programa Shuttle‑Mir</a></li><li><a href="https://es.wikipedia.org/wiki/Mir_(estaci%C3%B3n_espacial)">Mir (estación espacial)</a></li></ul></div>`;
   $('bd').querySelectorAll('[data-mom]').forEach(b => b.onclick = () => playMoment(b.dataset.mom));
   liveOrbit();   // los datos en vivo aparecen de una vez (antes el panel daba un salto hasta el siguiente refresco)
 }
@@ -388,7 +388,7 @@ function startChoque(){
     $('where').textContent = t < 6 ? 'La Progress M‑34 se acerca a 3 m/s, guiada a mano desde la Mir' : t < T_HIT ? 'Va demasiado rápido y no frena a tiempo…' : t < T_B + 4 ? '¡Choque! Rompe un ala solar y perfora Spektr' : t < T_B + 11 ? 'El aire de Spektr se escapa: la presión baja y suenan las alarmas' : 'Cortan los cables y cierran la escotilla de Spektr: la estación se salva';
     return t < T_B + 17; } });
   $('hd').innerHTML = `<div class="k">25 jun. 1997 · Spektr</div><h2>El choque de la Progress</h2><p>Durante una prueba de acoplamiento manual (sistema TORU), el comandante Vasili Tsibliyev guiaba la nave de carga desde una pantalla. La Progress llegó muy rápido y golpeó un ala solar y el casco de Spektr. Spektr perdió su aire; Aleksandr Lazutkin cortó los cables que pasaban por la escotilla y la cerraron junto con Michael Foale. La Mir perdió casi la mitad de su electricidad y quedó girando: Foale calculó el giro mirando las estrellas por la ventana y con los motores de la Soyuz la volvieron a orientar.</p>`;
-  $('bd').innerHTML = `<div class="src">Fuentes: <ul><li><a href="https://www.nasa.gov/history/shuttle-mir/">NASA · Shuttle‑Mir</a></li><li><a href="https://en.wikipedia.org/wiki/Progress_M-34">Progress M‑34</a></li></ul></div>`;
+  $('bd').innerHTML = `<div class="src">Fuentes: <ul><li><a href="https://www.nasa.gov/space-shuttle/shuttle-mir/">NASA · Shuttle‑Mir</a></li><li><a href="https://en.wikipedia.org/wiki/Progress_M-34">Progress M‑34</a></li></ul></div>`;
   cineBar('25 jun. 1997');
 }
 // 23 de marzo de 2001: la Mir entra a la atmósfera y se rompe sobre el Pacífico Sur
@@ -614,7 +614,7 @@ function pickFlight(i){
   $('bd').innerHTML = `<dl class="kv"><dt>Cohete</dt><dd>${veh.name}${f.orb ? ' ' + f.orb : ''}</dd><dt>Desde</dt><dd>${SITES[f.site]}</dd><dt>País</dt><dd>${veh.pais}</dd></dl>
     <button class="tb pri" id="bL2" style="width:100%;margin:6px 0 10px">🚀 Ver cómo despegó</button>
     <h3>Todos los vuelos del armado</h3><ul class="pl">${FLIGHTS.map((x, k) => `<li><button data-f="${k}" aria-current="${k === i}"><span class="n">${k+1}</span><b>${x.t}</b><span class="s">${fdate(x.d)} · ${VEH[x.veh].name}${x.orb ? ' ' + x.orb : ''}</span></button></li>`).join('')}</ul>
-    <div class="src">Fuentes: <ul><li><a href="https://en.wikipedia.org/wiki/Mir">Mir · cronología de módulos</a></li><li><a href="https://www.nasa.gov/history/shuttle-mir/">NASA · Shuttle‑Mir</a> (STS‑74 y el módulo de acoplamiento)</li></ul></div>`;
+    <div class="src">Fuentes: <ul><li><a href="https://en.wikipedia.org/wiki/Mir">Mir · cronología de módulos</a></li><li><a href="https://www.nasa.gov/space-shuttle/shuttle-mir/">NASA · Shuttle‑Mir</a> (STS‑74 y el módulo de acoplamiento)</li></ul></div>`;
   $('bL2').onclick = () => startLaunch(f);
   $('bd').querySelectorAll('[data-f]').forEach(b => b.onclick = () => pickFlight(+b.dataset.f));
   $('bd').querySelector('[aria-current=true]')?.scrollIntoView({ block:'nearest' });
