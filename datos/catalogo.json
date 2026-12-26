@@ -1446,6 +1446,52 @@
    ]
   },
   {
+   "id": "simulaciones/cabo-canaveral/transportes",
+   "ruta": "simulaciones/cabo-canaveral/transportes/",
+   "titulo": "Todo lo que mueve cohetes en el Kennedy · Cabo Cañaveral",
+   "resumen": "La oruga gigante, el tren de los cohetes, la barcaza, el avión que cargaba transbordadores y la camioneta de los astronautas. A escala y para manejar.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones/cabo-canaveral",
+   "palabras": [
+    "simulaciones",
+    "cabo",
+    "canaveral",
+    "transportes",
+    "oruga",
+    "crawler",
+    "transportador",
+    "astrovan",
+    "pegasus",
+    "747",
+    "tren de la nasa",
+    "camion",
+    "kennedy"
+   ],
+   "anclas": [
+    [
+     "La flota a escala",
+     "flota",
+     "barcaza tren astrovan"
+    ],
+    [
+     "Arma la oruga",
+     "arma",
+     "zapatas gatos"
+    ],
+    [
+     "Maneja la oruga hasta la plataforma",
+     "maneja",
+     "rampa nivel"
+    ],
+    [
+     "¿Quién lo lleva?",
+     "quien",
+     "adivina carga"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/hangar",
    "ruta": "simulaciones/hangar/",
    "titulo": "Hangar de cohetes a escala",
@@ -5990,6 +6036,439 @@
      "Traje de SpaceX",
      "spacex",
      "dragon traje"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller",
+   "ruta": "simulaciones/taller/",
+   "titulo": "Taller de objetos",
+   "resumen": "Doce objetos de verdad para armar pieza por pieza, encenderlos y usarlos: motores, robots, la computadora del Apolo, el baño espacial y la oruga que carga cohetes.",
+   "mundo": "naves",
+   "tipo": "indice",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "objetos",
+    "armar",
+    "piezas",
+    "construir",
+    "maquinas"
+   ]
+  },
+  {
+   "id": "simulaciones/taller/bano-espacial",
+   "ruta": "simulaciones/taller/bano-espacial/",
+   "titulo": "El baño espacial · Taller de objetos",
+   "resumen": "Sin peso, nada cae. Arma el baño de la Estación, préndelo antes de que todo flote y sigue el agua hasta que vuelve a ser agua limpia.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "bano",
+    "espacial",
+    "bano espacial",
+    "inodoro",
+    "uwms",
+    "orina",
+    "reciclar agua",
+    "astronautas"
+   ],
+   "anclas": [
+    [
+     "Arma el baño",
+     "arma",
+     "embudo ventilador"
+    ],
+    [
+     "Prende y apaga el aire",
+     "usa",
+     "gotas flotan"
+    ],
+    [
+     "El agua da la vuelta",
+     "agua",
+     "98 por ciento"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/canadarm2",
+   "ruta": "simulaciones/taller/canadarm2/",
+   "titulo": "Canadarm2: el brazo que camina · Taller de objetos",
+   "resumen": "Diecisiete metros, siete articulaciones y dos manos. Arma el brazo de la Estación Espacial, muévelo tú y hazlo caminar.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "canadarm2",
+    "canadarm",
+    "brazo robotico",
+    "canada",
+    "estacion espacial"
+   ],
+   "anclas": [
+    [
+     "Arma el brazo",
+     "arma",
+     "codo hombro muneca"
+    ],
+    [
+     "Muévelo tú",
+     "mueve",
+     "operador caja"
+    ],
+    [
+     "Mira cómo camina",
+     "camina",
+     "enganche paso"
+    ],
+    [
+     "La mano de tres cables",
+     "mano",
+     "atrapar varilla"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/computadora-apolo",
+   "ruta": "simulaciones/taller/computadora-apolo/",
+   "titulo": "La computadora del Apolo · Taller de objetos",
+   "resumen": "Llevó gente a la Luna con menos memoria que un juguete. Ármala, úsala con su teclado de verdad y teje un programa con hilo.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "computadora",
+    "apolo",
+    "agc",
+    "dsky",
+    "computadora del apolo",
+    "1202",
+    "margaret hamilton",
+    "memoria de cuerda",
+    "verbo",
+    "programa"
+   ],
+   "anclas": [
+    [
+     "Arma la computadora",
+     "arma",
+     "cuerdas bandeja"
+    ],
+    [
+     "Usa el teclado DSKY",
+     "teclado",
+     "verbo nombre alarma 1202"
+    ],
+    [
+     "Teje la palabra LUNA",
+     "teje",
+     "hilo anillo bits"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/espejo-lunar",
+   "ruta": "simulaciones/taller/espejo-lunar/",
+   "titulo": "El espejo que dejaron en la Luna · Taller de objetos",
+   "resumen": "Los astronautas dejaron cien esquinas de vidrio en la Luna, y todavía funcionan. Ármalo, juega con la luz y mide la distancia con un láser.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "espejo",
+    "lunar",
+    "reflector laser",
+    "retrorreflector",
+    "apolo 11",
+    "laser",
+    "distancia a la luna",
+    "esquina de cubo"
+   ],
+   "anclas": [
+    [
+     "Arma el reflector",
+     "arma",
+     "prismas panel"
+    ],
+    [
+     "Por qué la luz siempre vuelve",
+     "rebota",
+     "esquina espejo plano"
+    ],
+    [
+     "Dispara y mide la Luna",
+     "mide",
+     "2,56 segundos fotones"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/lk",
+   "ruta": "simulaciones/taller/lk/",
+   "titulo": "LK: el módulo lunar soviético · Taller de objetos",
+   "resumen": "La nave con la que un solo cosmonauta iba a pisar la Luna. Funcionó en todas sus pruebas y nunca llegó. Ármala, bájala y compárala con la del Apolo.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "lk",
+    "modulo lunar sovietico",
+    "leonov",
+    "n1",
+    "bloque e",
+    "sovietico"
+   ],
+   "anclas": [
+    [
+     "Arma el LK",
+     "arma",
+     "panal tren cabina"
+    ],
+    [
+     "Así iba a bajar en la Luna",
+     "baja",
+     "bloque d alunizaje"
+    ],
+    [
+     "El LK junto al Apolo",
+     "compara",
+     "modulo lunar escala"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/motor-f1",
+   "ruta": "simulaciones/taller/motor-f1/",
+   "titulo": "El motor F-1 del Saturno V · Taller de objetos",
+   "resumen": "Arma pieza por pieza el motor que llevó gente a la Luna, enciéndelo mirando por dentro y descubre por qué le ponían una bomba adentro.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "motor",
+    "f1",
+    "f-1",
+    "motor f1",
+    "saturno v",
+    "turbobomba",
+    "rocketdyne",
+    "inestabilidad"
+   ],
+   "anclas": [
+    [
+     "Arma el motor F-1",
+     "arma",
+     "piezas inyector campana"
+    ],
+    [
+     "Enciéndelo mirando por dentro",
+     "enciende",
+     "oxigeno queroseno turbina"
+    ],
+    [
+     "La bomba dentro del motor",
+     "ondas",
+     "paredes de cobre bafles"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/motor-ionico",
+   "ruta": "simulaciones/taller/motor-ionico/",
+   "titulo": "El motor de iones: suave y rapidísimo · Taller de objetos",
+   "resumen": "Empuja lo que pesan dos hojas de papel, y aun así llevó una nave a dos mundos. Ármalo, enciéndelo y hazle una carrera a un cohete.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "motor",
+    "ionico",
+    "iones",
+    "xenon",
+    "propulsion ionica",
+    "dawn",
+    "deep space 1",
+    "nstar"
+   ],
+   "anclas": [
+    [
+     "Arma el motor de iones",
+     "arma",
+     "rejilla catodo imanes"
+    ],
+    [
+     "Por dentro, con partículas",
+     "enciende",
+     "voltios neutralizador"
+    ],
+    [
+     "La carrera contra un cohete",
+     "carrera",
+     "tortuga liebre"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/moxie",
+   "ruta": "simulaciones/taller/moxie/",
+   "titulo": "MOXIE: la caja que hizo oxígeno en Marte · Taller de objetos",
+   "resumen": "Entra aire de Marte y sale aire para respirar. Arma la caja, enciéndela y calcula cuánto haría falta para una persona.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "moxie",
+    "oxigeno en marte",
+    "electrolisis",
+    "dioxido de carbono",
+    "respirar"
+   ],
+   "anclas": [
+    [
+     "Arma la caja",
+     "arma",
+     "compresor pila celdas"
+    ],
+    [
+     "Pela una molécula",
+     "enciende",
+     "800 grados corriente"
+    ],
+    [
+     "¿Cuántas cajas hacen falta?",
+     "cuanto",
+     "astronauta cohete"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/pila-de-plutonio",
+   "ruta": "simulaciones/taller/pila-de-plutonio/",
+   "titulo": "La pila de plutonio de los rovers · Taller de objetos",
+   "resumen": "No tiene motor ni se recarga, y da luz durante años. Ármala, mira cómo el calor se vuelve electricidad y adelanta el tiempo.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "pila",
+    "de",
+    "plutonio",
+    "mmrtg",
+    "rtg",
+    "pila nuclear",
+    "termopar",
+    "electricidad"
+   ],
+   "anclas": [
+    [
+     "Arma la pila",
+     "arma",
+     "bloques aletas"
+    ],
+    [
+     "Del calor a la luz",
+     "calor",
+     "termopares foco"
+    ],
+    [
+     "Adelanta los años",
+     "anios",
+     "voyager vatios"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/taladro",
+   "ruta": "simulaciones/taller/taladro/",
+   "titulo": "El taladro del Perseverance · Taller de objetos",
+   "resumen": "Tres robots en uno para guardar pedacitos de Marte. Ármalo, míralo sacar una muestra y sigue el tubo por dentro del rover.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "taladro",
+    "perseverance",
+    "muestras de marte",
+    "tubos",
+    "carrusel",
+    "jezero"
+   ],
+   "anclas": [
+    [
+     "Arma los tres robots",
+     "arma",
+     "carrusel broca estante"
+    ],
+    [
+     "El viaje de un tubo",
+     "muestra",
+     "sello foto medida"
+    ],
+    [
+     "Taladra tres rocas",
+     "perfora",
+     "golpes fuerza polvo"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/taller/x-15",
+   "ruta": "simulaciones/taller/x-15/",
+   "titulo": "X-15: el avión que tocó el espacio · Taller de objetos",
+   "resumen": "Un avión cohete de los años sesenta que se soltaba desde el ala de otro avión. Ármalo y planea tu propio vuelo: elige ángulo y motor.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones/taller",
+   "palabras": [
+    "simulaciones",
+    "taller",
+    "x",
+    "15",
+    "x-15",
+    "x15",
+    "avion cohete",
+    "armstrong",
+    "b-52",
+    "mach"
+   ],
+   "anclas": [
+    [
+     "Arma el X-15",
+     "arma",
+     "xlr-99 inconel esquis"
+    ],
+    [
+     "Planea tu vuelo",
+     "vuela",
+     "angulo altura record"
+    ],
+    [
+     "Timones y chorritos",
+     "timones",
+     "peroxido sin aire"
     ]
    ]
   },

@@ -245,6 +245,20 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/marte/retrogrado/`: `calculo.js` (elementos de JPL) saca oposición, retroceso y distancia; comprobado con ALPO para 2027. `#arriba`, `#cielo` (estrellas de `datos/cielo.json`), `#tamanos`.
 - `simulaciones/marte/kepler/` (`#minutos`, `#truco`, `#areas`): círculo con ecuante contra la elipse de Marte de 1600 (e = 0,09308). Con 0,0935/0,0935 el error es 8,1′; con 0,117/0,0695 baja a 1′ y falla la distancia. El cruce de los 687 días se calcula con `comun/orbitas.js`.
 - `simulaciones/marte/phoenix/` (`#zanja`, `#vapor`, `#invierno`): usa `constructores.phoenix` de `marte/rovers.js` (su zanja y su láser salen en `userData` para poder apagarlos). La altura del Sol se calcula con la época del año de Marte a 68,22° N.
+- `simulaciones/taller/`: objetos para armar. `taller.js` da la pestaña de piezas (`taller({ S, piezas:[pieza(id, nombre, texto, separación, dibuja, pista)] })`): paso a paso, separar y «búscala tú». Lo usan todas estas páginas y `cabo-canaveral/transportes`.
+- `simulaciones/taller/motor-f1/` (`#arma`, `#enciende`, `#ondas`): El motor del Saturno V. Once piezas, dos toneladas y media por segundo y una bomba adentro.
+- `simulaciones/taller/motor-ionico/` (`#arma`, `#enciende`, `#carrera`): El motor de iones. Lanza átomos a 40 km por segundo y le gana la carrera a un cohete.
+- `simulaciones/taller/x-15/` (`#arma`, `#vuela`, `#timones`): El avión que tocó el espacio. Elige ángulo y motor y mira hasta dónde llega el X‑15.
+- `simulaciones/taller/lk/` (`#arma`, `#baja`, `#compara`): La nave lunar que esperó. El módulo soviético para un solo cosmonauta, junto al del Apolo.
+- `simulaciones/taller/canadarm2/` (`#arma`, `#mueve`, `#camina`, `#mano`): El brazo que camina. Mueve los 17 metros del Canadarm2 y hazlo andar por la Estación.
+- `simulaciones/taller/taladro/` (`#arma`, `#muestra`, `#perfora`): Guardar un pedazo de Marte. Tres robots, 43 tubos y una roca que se deshace.
+- `simulaciones/taller/moxie/` (`#arma`, `#enciende`, `#cuanto`): Aire hecho en Marte. La caja que sacó oxígeno del aire de otro planeta.
+- `simulaciones/taller/pila-de-plutonio/` (`#arma`, `#calor`, `#anios`): Calor que se vuelve luz. La pila que mantiene vivos a los rovers sin sol ni recarga.
+- `simulaciones/taller/computadora-apolo/` (`#arma`, `#teclado`, `#teje`): La computadora tejida a mano. Úsala con su teclado de verdad y teje un programa con hilo.
+- `simulaciones/taller/espejo-lunar/` (`#arma`, `#rebota`, `#mide`): Un espejo en la Luna. Cien esquinas de vidrio que devuelven la luz desde 1969.
+- `simulaciones/taller/bano-espacial/` (`#arma`, `#usa`, `#agua`): Ir al baño sin caer. El aire en lugar del agua, y el pis que vuelve a ser agua limpia.
+- `simulaciones/cabo-canaveral/transportes/` (`#flota`, `#arma`, `#maneja`, `#quien`): Los que mueven cohetes. La oruga, el tren, la barcaza y el 747 del transbordador, a escala.
+- `simulaciones/cabo-canaveral/transportes/vehiculos.js`: nueve vehículos a tamaño real para otras páginas (`oruga`, `ots`, `srm`, `pct`, `tren`, `pegasus`, `sca`, `astrovan`, `electrica`).
 - `simulaciones/tierra/estaciones/`: primera página de la Tierra como planeta. `sol.js` da el Sol para cualquier ciudad y día (`cenit()` = días sin sombra). `#ciudad`, `#globo`, `#anio`.
 - `simulaciones/cinturon/`: los huecos de Kirkwood. `datos.json` trae el histograma del semieje de 869 927 asteroides numerados del MPCORB del
   Minor Planet Center (7 dic 2026) y 4 000 con sus elementos para el 3D (órbitas de Kepler; «ordenar por semieje» hace visibles los huecos);

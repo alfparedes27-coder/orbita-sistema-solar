@@ -103,7 +103,7 @@ const PLACES = [
   { id: 'lcc', name: 'Centro de Control de Lanzamiento', short: 'Las salas de control de los lanzamientos', ops: ['nasa'], lat: 28.5850, lon: -80.6493, lh: 40, view: { dist: 520, el: 0.3, az: 2.4 }, minor: true,
     desc: 'Junto al VAB. Desde sus salas de control («firing rooms») se dirigieron los lanzamientos del Apolo y del transbordador, y hoy los del SLS. Sus ventanas miran hacia las plataformas 39A y 39B, a unos 5,6 km.',
     spec: [['Operador', 'NASA'], ['Distancia a la 39A', '≈ 5,6 km']] },
-  { id: 'crawler', name: 'Camino de las orugas', short: 'La ruta del VAB a las plataformas', ops: ['nasa'], lat: 28.6025, lon: -80.6295, lh: 25, view: { dist: 4200, el: 0.55, az: 3.5 }, minor: true,
+  { id: 'crawler', link: { href: 'transportes/', label: 'Todo lo que mueve cohetes: la oruga, el tren, la barcaza… →' }, name: 'Camino de las orugas', short: 'La ruta del VAB a las plataformas', ops: ['nasa'], lat: 28.6025, lon: -80.6295, lh: 25, view: { dist: 4200, el: 0.55, az: 3.5 }, minor: true,
     desc: 'Camino de grava de río por el que la oruga transportadora lleva el cohete y su torre desde el VAB hasta las plataformas, a menos de 2 km/h. El viaje hasta la 39B dura unas 10 horas o más.',
     spec: [['Longitud', '≈ 6,8 km hasta la 39B'], ['Velocidad con carga', '≈ 1,6 km/h']] },
   { id: 'slf', link: { href: 'transbordador/', label: 'Aterrizar aquí el transbordador →' }, name: 'Pista de aterrizaje del transbordador', short: 'Una de las pistas más largas del mundo', ops: ['nasa', 'hist'], lat: 28.6150, lon: -80.6945, lh: 25, view: { dist: 6500, el: 0.45, az: 3.0 }, minor: true,
