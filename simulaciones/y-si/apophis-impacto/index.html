@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>¿Y si Apophis chocara? · Simulación hipotética</title>
@@ -117,7 +118,7 @@ function effects(sea){
 
 /* ---------- escena ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas:$('gl'), antialias:true, logarithmicDepthBuffer:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2))); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#05040b');
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 2e5);
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 6400; controls.maxDistance = 60000;

@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Encuentra Neptuno · Como Le Verrier</title>
@@ -364,7 +365,7 @@ gc.addEventListener('pointerdown', e => { const r=gc.getBoundingClientRect(); se
 /* ---------- Escena 3D (1 unidad = 1 UA; eclíptica = plano horizontal) ---------- */
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2)));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 5000);

@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Dragonfly: un dron en Titán · Titán</title>
@@ -97,7 +98,7 @@ import { encuadrar, alCambiarPaneles } from '../../comun/encuadre.js';
 const $ = id => document.getElementById(id), D2R = Math.PI / 180;
 const G = { Tierra: [9.81, 1.225], Marte: [3.71, 0.020], 'Titán': [1.352, 5.26] };   // gravedad m/s², densidad del aire en el suelo kg/m³
 const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2, devicePixelRatio))); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(45, 1, .1, 6000);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true;
 

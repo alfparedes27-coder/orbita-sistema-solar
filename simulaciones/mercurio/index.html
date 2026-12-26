@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>BepiColombo llega a Mercurio</title>
@@ -322,7 +323,7 @@ const VINF_ESA = { 2: Math.sqrt(7.5*7.5 - 2*GMM/(RM+200)), 3: 3.6 };
    ===================================================================== */
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2)));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 5000);
 const controls = new OrbitControls(camera, canvas);

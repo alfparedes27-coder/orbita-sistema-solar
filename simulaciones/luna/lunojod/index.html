@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Lunojod 1 · Manejo desde la Tierra</title>
@@ -248,7 +249,7 @@ const regMat=new THREE.MeshStandardMaterial({map:regCol,normalMap:regNrm,normalS
 
 /* ============ ESCENA, SOL Y TIERRA ============ */
 const canvas=$('gl'), renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio)); renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+renderer.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2,devicePixelRatio))); renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0);
 const cam=new THREE.PerspectiveCamera(50,1,.05,8000);

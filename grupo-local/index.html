@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../simulaciones/comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Más allá de la Vía Láctea · El Grupo Local</title>
@@ -198,7 +199,7 @@ const SUN = gc(-R0, 0, ZSUN);
 /* ---------- escena ---------- */
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2)));
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#020309');
 const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 40000);
 const controls = new OrbitControls(camera, canvas);

@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Rumbo a Venus · Venera y Vega</title>
@@ -266,7 +267,7 @@ MIS.forEach(solve);
 const S = 10, toV = ([x,y,z]) => new THREE.Vector3(x*S, z*S, -y*S);
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2))); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 5000);
 const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.minDistance = 4; controls.maxDistance = 80;
@@ -298,7 +299,7 @@ for (const m of MIS){ const g = new THREE.BufferGeometry().setFromPoints(m.pts.f
 
 /* ---------- Vitrina: el cohete y la nave ---------- */
 const vc = $('vit'), vr = new THREE.WebGLRenderer({ canvas:vc, antialias:true, alpha:true });
-vr.setPixelRatio(Math.min(devicePixelRatio, 2)); vr.outputColorSpace = THREE.SRGBColorSpace; vr.shadowMap.enabled = true;
+vr.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => vr.setPixelRatio(Math.min(devicePixelRatio, 2))); vr.outputColorSpace = THREE.SRGBColorSpace; vr.shadowMap.enabled = true;
 const vs = new THREE.Scene(), vcam = new THREE.PerspectiveCamera(32, 1, 0.1, 2000);
 const vctl = new OrbitControls(vcam, vc); vctl.enableDamping = true; vctl.enablePan = false; vctl.autoRotate = true; vctl.autoRotateSpeed = 1.2;
 vs.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3226, 1.1));

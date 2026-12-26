@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../simulaciones/comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Las naves Voyager por dentro · Más allá</title>
@@ -167,7 +168,7 @@ const PASOS = [
   [['disco', 'patas'], 'El mensaje', 'Por último, el Disco de Oro. Con él, la nave lleva saludos, música y sonidos de la Tierra hacia las estrellas.'] ];
 
 /* ===== escena ===== */
-const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1))); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .05, 600); scene.background = new THREE.Color(0x05070d);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = .09; controls.minDistance = .7; controls.maxDistance = 60; controls.enablePan = false;
 { const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: 0x343d50, side: THREE.BackSide }))); for (const [x, y, z, w, h, d, c] of [[0, 13, 0, 16, .5, 16, 0xffffff], [-13, 3, 6, .5, 10, 10, 0xcfe0ff], [13, 2, -6, .5, 8, 8, 0xffe0b8], [6, -4, 13, 10, 6, .5, 0xaeb8cc], [-4, -2, -13, 10, 6, .5, 0xaeb8cc], [0, -13, 0, 16, .5, 16, 0x4a5164]]){ const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c })); b.position.set(x, y, z); es.add(b); } scene.environment = new THREE.PMREMGenerator(renderer).fromScene(es, .03).texture; }

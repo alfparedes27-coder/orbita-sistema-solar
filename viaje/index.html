@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../simulaciones/comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>El gran viaje: de Guayaquil al borde del universo · Más allá</title>
@@ -104,7 +105,7 @@ const kep = (p, M) => { const [, a, e, i, , , w, O] = p; let E = M; for (let k =
 const posP = p => kep(p, ((p[4] + p[5] * cy - p[6]) % 360) * D), TIERRA = posP(PLA[2]).multiplyScalar(UA);
 const LUNA = (() => { const M = (134.963 + 13.064993 * T) * D, F = (93.272 + 13.229350 * T) * D, l = 218.316 + 13.176396 * T + 6.289 * Math.sin(M), b = 5.128 * Math.sin(F); return eclLB(l, b, (385001 - 20905 * Math.cos(M)) * KM); })();
 /* ===== escena por capas ===== */
-const cv = $('cv'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.toneMapping = THREE.NoToneMapping;
+const cv = $('cv'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); addEventListener('liviano', () => R.setPixelRatio(Math.min(2, devicePixelRatio || 1))); R.toneMapping = THREE.NoToneMapping;
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 1e-4, 1e5); sc.background = new THREE.Color(0x04060c); const LAY = [], LBL = []; const DC = 3.2;
 // una capa vive en metros por unidad (u) y se ve entre S0 y S1 metros por unidad de pantalla
 function capa(u, S0, S1, o = V()){ const g = new THREE.Group(); sc.add(g); const L = { g, u, S0, S1, o, m: [], f: 0 }; LAY.push(L); return L; }

@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Venera 13: dos horas en la superficie de Venus</title>
@@ -218,7 +219,7 @@ const EV = [[0, 'Aterriza a unos 7–8 m/s. Saltan las tapas de las cámaras.'],
 /* ---------- Escena (en metros) ---------- */
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2)));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene(); const SKY = new THREE.Color(0xd49a52); scene.background = SKY; scene.fog = new THREE.FogExp2(0xc8914e, .045);

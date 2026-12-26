@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Robots en Marte</title>
@@ -275,7 +276,7 @@ const CAT=[
 
 /* ============ GLOBO DE MARTE ============ */
 const canvas=$('gl'), renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2,devicePixelRatio))); renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,1,0.01,1000);
 const R=1, tex=new THREE.TextureLoader().load('../tex/marte.webp'); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
 const mars=new THREE.Mesh(new THREE.SphereGeometry(R,128,96),new THREE.MeshStandardMaterial({map:tex,roughness:1,bumpMap:tex,bumpScale:2.5})); scene.add(mars);
@@ -339,7 +340,7 @@ const fc=s=>`${Math.abs(s.lat).toFixed(2)}° ${s.lat>=0?'N':'S'}, ${s.lon.toFixe
 $('close').onclick=()=>{ $('card').hidden=true; sel=null; SITES.forEach(x=>x.lbl.classList.remove('sel')); };
 
 /* ---- visor 3D del robot ---- */
-const rc=$('robo'), rr=new THREE.WebGLRenderer({canvas:rc,antialias:true}); rr.setPixelRatio(Math.min(2,devicePixelRatio)); rr.outputColorSpace=THREE.SRGBColorSpace;
+const rc=$('robo'), rr=new THREE.WebGLRenderer({canvas:rc,antialias:true}); rr.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => rr.setPixelRatio(Math.min(2,devicePixelRatio))); rr.outputColorSpace=THREE.SRGBColorSpace;
 rr.shadowMap.enabled=true; rr.shadowMap.type=THREE.PCFSoftShadowMap;
 const castAll=g=>g.traverse(o=>{ if(o.isMesh && !(o.material.blending===THREE.AdditiveBlending)) o.castShadow=true; });
 const rs=new THREE.Scene(); rs.background=new THREE.Color(0xc79a74); rs.fog=new THREE.Fog(0xc79a74,9,22);

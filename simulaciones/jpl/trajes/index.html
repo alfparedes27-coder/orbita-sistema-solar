@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Sala de trajes espaciales · JPL</title>
@@ -177,7 +178,7 @@ const fmt=(x,d=1)=>x.toFixed(d).replace('.',',');
 /* ================= RENDER: luz de estudio, tonos de cine, sombras suaves ================= */
 const canvas=$('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2,devicePixelRatio)));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;

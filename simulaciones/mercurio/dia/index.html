@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>El Sol que da marcha atrás · Mercurio</title>
@@ -120,7 +121,7 @@ const REAL = retro(), BAND = REAL.ang*Math.PI*2439.7/180;                    // 
 const LON_AM = -180 - REAL.ang/2 - 90 - rad(REAL.dt) + REAL.ang*.98 + 360;  // el borde del Sol asoma y se vuelve a esconder
 const TSUB = r => Math.pow(1361/(r*r)*.93/(.9*5.670374e-8), .25) - 273.15;    // equilibrio con el Sol en el cenit (albedo 0,07; emisividad 0,9)
 
-const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2, devicePixelRatio))); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(40, 1, .1, 12000), controls = new OrbitControls(camera, cv); controls.enableDamping = true;
 let seed = 7; const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
 const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,'rgba(255,250,235,1)'); r.addColorStop(.3,'rgba(255,240,205,.35)'); r.addColorStop(1,'rgba(255,230,180,0)'); g.fillStyle = r; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c); })();

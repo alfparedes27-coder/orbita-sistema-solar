@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Apollo a la Luna</title>
@@ -329,7 +330,7 @@ function lmPos(m,t){ if(!m.und) return null; const g=(t-m.tL)/1000; if(g<m.und||
 
 /* ================= RENDER ================= */
 const canvas=$('gl'), renderer=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2,devicePixelRatio))); renderer.outputColorSpace=THREE.SRGBColorSpace;
 const texL=new THREE.TextureLoader();
 const earthTex=texL.load('../../tex/tierra-dia.webp'); earthTex.colorSpace=THREE.SRGBColorSpace; earthTex.anisotropy=8;
 const moonTex=texL.load('../../tex/luna.webp'); moonTex.colorSpace=THREE.SRGBColorSpace; moonTex.anisotropy=8;

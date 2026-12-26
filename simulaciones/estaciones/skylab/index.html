@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Skylab · 1973 – 1979</title>
@@ -73,7 +74,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = id => document.getElementById(id), DEG = Math.PI/180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- escena (1 unidad = 1 metro; eje de la estación = X; el Sol está hacia +Z) ---------- */
-const renderer = new THREE.WebGLRenderer({ canvas:$('gl'), antialias:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas:$('gl'), antialias:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2)));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#02040a');
 const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 5e7);

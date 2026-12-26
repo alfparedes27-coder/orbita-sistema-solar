@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Los cohetes de India, a escala</title>
@@ -129,7 +130,7 @@ const FUENTES = '<p class="src">Fuentes: <a href="https://www.isro.gov.in/Launch
 
 // ---------- escena ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true });
-renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2, devicePixelRatio))); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
 const cam = new THREE.PerspectiveCamera(32, 1, 0.5, 6000), ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.52;
 const luces = sc => { sc.add(new THREE.HemisphereLight(0xcfe0ff, 0x3a3f4a, 1.6)); const s = new THREE.DirectionalLight(0xfff1dc, 2.6); s.position.set(60, 90, 80); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.normalBias = 0.35; s.shadow.bias = -0.0008; Object.assign(s.shadow.camera, { left: -70, right: 70, top: 70, bottom: -40, far: 320 }); sc.add(s); const b = new THREE.DirectionalLight(0x7fa8ff, 0.7); b.position.set(-60, 30, -60); sc.add(b); return s; };
 const M = materiales(THREE);

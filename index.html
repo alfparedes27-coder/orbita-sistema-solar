@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="simulaciones/comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <meta name="description" content="Simulador 3D del sistema solar con efemérides reales de JPL: planetas, lunas, cometas, naves espaciales, eclipses y el cielo desde Ecuador.">
@@ -1084,7 +1085,7 @@ try {
   renderer = new THREE.WebGLRenderer({canvas, antialias:true, logarithmicDepthBuffer:true, powerPreference:'high-performance'});
 } catch(e){ $('load-msg').textContent = 'Tu navegador no tiene WebGL activado. Prueba con Chrome, Edge o Firefox actualizados.'; throw e; }
 // En pantallas pequeñas se dibuja a 1,5× como máximo: cuatro veces menos píxeles que a 2× en un celular, sin pérdida visible
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, (innerWidth*innerHeight < 1.2e6) ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, (innerWidth*innerHeight < 1.2e6) ? 1.5 : 2)); addEventListener('liviano', () => { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, (innerWidth*innerHeight < 1.2e6) ? 1.5 : 2)); });
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 1e-9, 1e13);

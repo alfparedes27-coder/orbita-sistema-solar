@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>El planeta acostado · Estaciones de Urano</title>
@@ -304,7 +305,7 @@ const RU = 1.2;                                        // radio de Urano dibujad
 const toV = (a, s=1) => new THREE.Vector3(a[0]*s, a[2]*s, -a[1]*s);   // eclíptica → escena (y hacia el norte de la eclíptica)
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2)));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
 const scene = new THREE.Scene();

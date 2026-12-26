@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Misiones en la Luna</title>
@@ -630,7 +631,7 @@ const CAT=[['crew','Con astronautas (Apollo)','Las 6 misiones que llevaron a 12 
 
 /* ============ GLOBO ============ */
 const canvas=$('gl'), renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2,devicePixelRatio))); renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,1,0.01,1000);
 const tex=new THREE.TextureLoader().load('../tex/luna.webp'); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
 // Relieve real: mapa de alturas de la sonda LRO (altímetro láser LOLA), del kit lunar de NASA SVS (dominio público).
@@ -745,7 +746,7 @@ function openCard(s){
 $('close').onclick=()=>{ stopAnim(); $('card').hidden=true; sel=null; SITES.forEach(x=>x.lbl.classList.remove('sel')); };
 
 /* ---- visor 3D: módulo lunar sobre el suelo ---- */
-const rc=$('robo'), rr=new THREE.WebGLRenderer({canvas:rc,antialias:true}); rr.setPixelRatio(Math.min(2,devicePixelRatio)); rr.outputColorSpace=THREE.SRGBColorSpace;
+const rc=$('robo'), rr=new THREE.WebGLRenderer({canvas:rc,antialias:true}); rr.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => rr.setPixelRatio(Math.min(2,devicePixelRatio))); rr.outputColorSpace=THREE.SRGBColorSpace;
 rr.shadowMap.enabled=true; rr.shadowMap.type=THREE.PCFSoftShadowMap;
 const castAll=g=>g.traverse(o=>{ if(o.isMesh && !(o.material.blending===THREE.AdditiveBlending)) o.castShadow=true; });
 const rs=new THREE.Scene(); rs.background=new THREE.Color(0x000000);

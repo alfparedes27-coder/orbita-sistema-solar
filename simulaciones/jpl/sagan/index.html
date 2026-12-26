@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Museo de Carl Sagan</title>
@@ -49,7 +50,7 @@ const $ = id => document.getElementById(id), nf = (x, d = 0) => x.toLocaleString
 const cl = (x, a, b) => Math.min(b, Math.max(a, x));
 
 /* ---------- Escena ---------- */
-const canvas = $('gl'), renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+const canvas = $('gl'), renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2))); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03050c); scene.fog = new THREE.FogExp2(0x03050c, .008); scene.environment = spaceEnv(renderer);
 const camera = new THREE.PerspectiveCamera(48, 1, .05, 900);
 scene.add(new THREE.HemisphereLight(0x9db8ff, 0x15203a, .75)); const key = new THREE.DirectionalLight(0xfff0d8, 1.9); scene.add(key, key.target);

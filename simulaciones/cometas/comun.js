@@ -11,7 +11,7 @@ export const fuentes = (L) => `<p class="src">Fuentes: ${L.map(([t, u]) => `<a h
 export const chico = () => innerWidth <= 900;
 
 export function motor(){
-  const cv = $('cv'), r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, powerPreference:'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.autoClear = false;
+  const cv = $('cv'), r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, powerPreference:'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => r.setPixelRatio(Math.min(devicePixelRatio, 2))); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.autoClear = false;
   const cams = []; const ajusta = () => { r.setSize(innerWidth, innerHeight, false); cams.forEach(encuadra); };
   // la ficha tapa parte de la pantalla: se corre el encuadre hacia el lado libre
   function encuadra(c){ const w = innerWidth, h = innerHeight, min = $('card').classList.contains('min'); if (chico()) return encuadrar(c); c.zoom = 1; c.aspect = w/h; if (min) c.clearViewOffset(); else c.setViewOffset(w, h, 215, 0, w, h); c.updateProjectionMatrix(); }

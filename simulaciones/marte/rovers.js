@@ -1691,7 +1691,7 @@ export function abrirRover(id, onClose, inicio) {
     <div class="rv-foot"><label class="rv-slider" hidden><span>Despiece</span><input type="range" min="0" max="100" value="0"></label><div class="rv-hint"></div></div>`;
   document.body.appendChild(root);
   const canvas = root.querySelector('.rv-gl'), side = root.querySelector('.rv-side'), labels = root.querySelector('.rv-labels'), slider = root.querySelector('.rv-slider'), range = slider.querySelector('input'), hint = root.querySelector('.rv-hint');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2, devicePixelRatio))); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const LUNA = R.world === 'luna', SUN0 = LUNA ? [7, 7.5, 4] : [6, 9, 4];          // en la Luna: cielo negro, sin niebla y luz dura sin aire
   const scene = new THREE.Scene(); scene.background = new THREE.Color(LUNA ? 0x000000 : 0xd9a77c); if (!LUNA) scene.fog = new THREE.Fog(0xd9a77c, 14, 48);
   const cam = new THREE.PerspectiveCamera(38, 1, .05, 200); cam.position.set(5.5, 2.8, 5.8);

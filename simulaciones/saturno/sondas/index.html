@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Las sondas que cruzaron los anillos de Saturno</title>
@@ -231,7 +232,7 @@ function relDust(p, v){ const r = Math.hypot(p[0], p[1]), w = Math.sqrt(GM/r); r
 /* ---------- Escena grande (unidad = 1 000 km) y escena de la sonda (metros) ---------- */
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, logarithmicDepthBuffer:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.autoClear = false;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(devicePixelRatio, 2))); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.autoClear = false;
 const K = .001, T3 = a => new THREE.Vector3(a[0], a[2], -a[1]);           // ecuador de Saturno → escena (y = polo norte)
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020306);
 const camera = new THREE.PerspectiveCamera(42, 1, .05, 2e5), controls = new OrbitControls(camera, canvas);
