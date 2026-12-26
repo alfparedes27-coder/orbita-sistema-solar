@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generado": "2026-12-25",
+ "generado": "2026-12-26",
  "nota": "Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.",
  "mundos": [
   {
@@ -417,6 +417,79 @@
    ]
   },
   {
+   "id": "simulaciones/sol/genesis",
+   "ruta": "simulaciones/sol/genesis/",
+   "titulo": "Génesis: un pedacito de Sol que cayó sin paracaídas · Sol",
+   "resumen": "La nave que atrapó viento del Sol durante más de dos años. En 2004 un sensor puesto al revés dejó la cápsula sin paracaídas, y aun así la ciencia se salvó.",
+   "mundo": "sol",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sol",
+   "palabras": [
+    "simulaciones",
+    "sol",
+    "genesis",
+    "viento solar",
+    "capsula",
+    "utah",
+    "paracaidas",
+    "helicoptero",
+    "sensor al reves"
+   ],
+   "anclas": [
+    [
+     "La trampa de viento del Sol",
+     "atrapa",
+     "bandejas placas oro zafiro"
+    ],
+    [
+     "La caída sin paracaídas",
+     "caida",
+     "utah helicoptero 2004"
+    ],
+    [
+     "El sensor montado al revés",
+     "sensor",
+     "interruptor frenazo g"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/sol/ikaros",
+   "ruta": "simulaciones/sol/ikaros/",
+   "titulo": "IKAROS: navegar con la luz del Sol · Sol",
+   "resumen": "La primera vela que viajó entre planetas. Mira cómo se abrió girando, inclínala para subir a Marte o bajar a Venus y dirígela con ventanitas de cristal líquido.",
+   "mundo": "sol",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sol",
+   "palabras": [
+    "simulaciones",
+    "sol",
+    "ikaros",
+    "vela solar",
+    "jaxa",
+    "presion de la luz",
+    "cristal liquido",
+    "japon"
+   ],
+   "anclas": [
+    [
+     "La vela se abre girando",
+     "abre",
+     "pesas cruz cuadrado"
+    ],
+    [
+     "Navega con la luz",
+     "empuja",
+     "inclinar orbita marte venus"
+    ],
+    [
+     "El timón de cristal líquido",
+     "timon",
+     "ventanitas lcd"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/sol/maunder",
    "ruta": "simulaciones/sol/maunder/",
    "titulo": "70 años casi sin manchas · Sol",
@@ -561,6 +634,37 @@
    ]
   },
   {
+   "id": "simulaciones/sol/stereo",
+   "ruta": "simulaciones/sol/stereo/",
+   "titulo": "STEREO: el Sol entero por primera vez · Sol",
+   "resumen": "Dos naves gemelas se separaron hasta quedar en lados opuestos del Sol y en 2011 lo vieron completo. Mueve la fecha y adivina hacia dónde va una tormenta.",
+   "mundo": "sol",
+   "tipo": "simulacion",
+   "padre": "simulaciones/sol",
+   "palabras": [
+    "simulaciones",
+    "sol",
+    "stereo",
+    "sol entero",
+    "otro lado del sol",
+    "tormenta solar",
+    "eyeccion",
+    "dos naves"
+   ],
+   "anclas": [
+    [
+     "Las gemelas que rodearon el Sol",
+     "gemelas",
+     "2011 cara oculta del sol"
+    ],
+    [
+     "¿Hacia dónde va la tormenta?",
+     "tormenta",
+     "eyeccion de masa juego"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/sol/ulysses",
    "ruta": "simulaciones/sol/ulysses/",
    "titulo": "Ulysses: sobre los polos del Sol · Sol",
@@ -637,6 +741,43 @@
    ]
   },
   {
+   "id": "simulaciones/mercurio/caos",
+   "ruta": "simulaciones/mercurio/caos/",
+   "titulo": "¿Es estable el sistema solar? · Mercurio",
+   "resumen": "Un error de 15 metros hoy se vuelve 150 millones de kilómetros en 100 millones de años. Mira 2500 futuros, estira la órbita de Mercurio y trata de romper el sistema solar.",
+   "mundo": "mercurio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/mercurio",
+   "palabras": [
+    "simulaciones",
+    "mercurio",
+    "caos",
+    "estabilidad",
+    "laskar",
+    "futuro",
+    "choque de planetas",
+    "einstein",
+    "jupiter mas pesado"
+   ],
+   "anclas": [
+    [
+     "Quince metros de error",
+     "error",
+     "caos 100 millones de anos"
+    ],
+    [
+     "2500 futuros",
+     "futuros",
+     "uno por ciento relatividad"
+    ],
+    [
+     "Rompe el sistema solar",
+     "rompe",
+     "jupiter masa gravedad juego"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/mercurio/dia",
    "ruta": "simulaciones/mercurio/dia/",
    "titulo": "El Sol que da marcha atrás · Mercurio",
@@ -693,6 +834,43 @@
      "El Sol dobla el espacio y la luz",
      "espacio",
      "einstein 1919 estrella"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/mercurio/mariner-10",
+   "ruta": "simulaciones/mercurio/mariner-10/",
+   "titulo": "Mariner 10: de Venus a Mercurio con un empujón · Mercurio",
+   "resumen": "La primera nave que usó un planeta para llegar a otro. Su camino real de 1973 a 1975, los tres encuentros con Mercurio y el timón de luz que la salvó.",
+   "mundo": "mercurio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/mercurio",
+   "palabras": [
+    "simulaciones",
+    "mercurio",
+    "mariner",
+    "10",
+    "mariner 10",
+    "venus",
+    "ayuda de gravedad",
+    "colombo",
+    "presion de la luz"
+   ],
+   "anclas": [
+    [
+     "El camino por Venus hasta Mercurio",
+     "camino",
+     "asistencia gravitatoria 176 dias"
+    ],
+    [
+     "El timón de luz",
+     "vela",
+     "paneles presion solar gas"
+    ],
+    [
+     "Siempre la misma cara de Mercurio",
+     "cara",
+     "resonancia giro 58 dias"
     ]
    ]
   },
@@ -2612,6 +2790,47 @@
    ]
   },
   {
+   "id": "simulaciones/luna/apolo-12",
+   "ruta": "simulaciones/luna/apolo-12/",
+   "titulo": "Apolo 12: dos rayos y un aterrizaje exacto · Luna",
+   "resumen": "En noviembre de 1969 dos rayos golpearon el cohete recién salido. Cinco días después, dos astronautas bajaron a 160 metros de una nave vieja y se llevaron su cámara.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "apolo",
+    "12",
+    "apolo 12",
+    "rayo",
+    "conrad",
+    "bean",
+    "gordon",
+    "surveyor 3",
+    "sce a auxiliar",
+    "saturno v",
+    "sismografo"
+   ],
+   "anclas": [
+    [
+     "Los dos rayos del despegue",
+     "rayos",
+     "sce auxiliar john aaron houston"
+    ],
+    [
+     "La visita a la Surveyor 3",
+     "visita",
+     "crater camara intrepid"
+    ],
+    [
+     "La Luna que tembló una hora",
+     "campana",
+     "sismografo temblor"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/luna/apolo-8",
    "ruta": "simulaciones/luna/apolo-8/",
    "titulo": "Apolo 8: la primera vez que salimos de casa",
@@ -2743,6 +2962,37 @@
    ]
   },
   {
+   "id": "simulaciones/luna/destellos",
+   "ruta": "simulaciones/luna/destellos/",
+   "titulo": "Destellos en la Luna · Luna",
+   "resumen": "Piedras que chocan de noche contra la Luna y brillan un instante. Vigílala con un telescopio, caza destellos y haz el cráter del 17 de marzo de 2013.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "destellos",
+    "impactos en la luna",
+    "neliota",
+    "meteoroide",
+    "crater nuevo",
+    "17 de marzo de 2013"
+   ],
+   "anclas": [
+    [
+     "Caza destellos en la Luna",
+     "vigila",
+     "telescopio noche juego"
+    ],
+    [
+     "El choque del 17 de marzo de 2013",
+     "choque",
+     "crater 18 metros 40 kilos"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/luna/eagle",
    "ruta": "simulaciones/luna/eagle/",
    "titulo": "Aluniza el Eagle: ponte en el lugar de Armstrong · Luna",
@@ -2844,6 +3094,43 @@
     "luna llena",
     "luna nueva",
     "cuarto creciente"
+   ]
+  },
+  {
+   "id": "simulaciones/luna/grail",
+   "ruta": "simulaciones/luna/grail/",
+   "titulo": "GRAIL: dos naves que pesaron la Luna por dentro · Luna",
+   "resumen": "Dos naves gemelas volaron una detrás de otra alrededor de la Luna y midieron su distancia con una precisión increíble. Así se vio lo que hay bajo el suelo.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "grail",
+    "ebb",
+    "flow",
+    "gravedad de la luna",
+    "mascon",
+    "corteza",
+    "sally ride"
+   ],
+   "anclas": [
+    [
+     "El baile de las dos naves",
+     "baile",
+     "distancia gravedad mascon"
+    ],
+    [
+     "El mapa de la gravedad lunar",
+     "mapa",
+     "mares crateres corteza"
+    ],
+    [
+     "El final contra una montaña",
+     "final",
+     "sally ride impacto 2012"
+    ]
    ]
   },
   {
@@ -3808,6 +4095,73 @@
    ]
   },
   {
+   "id": "simulaciones/asteroides/tianwen-2",
+   "ruta": "simulaciones/asteroides/tianwen-2/",
+   "titulo": "Tianwen-2 en Kamoʻoalewa, la casi luna · Asteroides",
+   "resumen": "La casi luna de la Tierra, vista desde fuera y desde aquí. Y cómo tocó la Tianwen-2, el 5 de diciembre de 2026, una roca de 20 metros que gira cada 28 minutos.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "tianwen",
+    "2",
+    "tianwen-2",
+    "tianwen 2",
+    "kamooalewa",
+    "casi luna",
+    "cuasi satelite",
+    "china",
+    "muestras",
+    "asteroide"
+   ],
+   "anclas": [
+    [
+     "La casi luna de la Tierra",
+     "luna",
+     "orbita cuasi satelite"
+    ],
+    [
+     "Tianwen-2 toca la roca",
+     "toca",
+     "muestra 5 de diciembre de 2026"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/asteroides/torifune",
+   "ruta": "simulaciones/asteroides/torifune/",
+   "titulo": "Hayabusa2 roza el asteroide Torifune · Asteroides",
+   "resumen": "El 5 de julio de 2026 Hayabusa2 pasó a 400 metros de Torifune, a 5 km por segundo. Vívelo en segundos reales, desde fuera o por la cámara de la nave.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "torifune",
+    "hayabusa2",
+    "2001 cc21",
+    "japon",
+    "jaxa",
+    "sobrevuelo",
+    "2015 bm510"
+   ],
+   "anclas": [
+    [
+     "El cruce a 5 km por segundo",
+     "cruce",
+     "400 metros camara laser"
+    ],
+    [
+     "Dos rocas pegadas",
+     "forma",
+     "binario de contacto motores"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/asteroides/visitantes",
    "ruta": "simulaciones/asteroides/visitantes/",
    "titulo": "Los tres visitantes de otras estrellas",
@@ -3878,6 +4232,42 @@
     "dawn",
     "vesta",
     "ceres"
+   ]
+  },
+  {
+   "id": "simulaciones/cometas/biela",
+   "ruta": "simulaciones/cometas/biela/",
+   "titulo": "El cometa Biela: se partió y llovió · Cometas",
+   "resumen": "El cometa que asustó a la gente en 1832, se partió en dos en 1846 y desapareció. En 1872 volvió convertido en miles de estrellas fugaces.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "cometas",
+    "biela",
+    "andromedidas",
+    "cometa partido",
+    "lluvia de estrellas",
+    "1872",
+    "estrellas fugaces"
+   ],
+   "anclas": [
+    [
+     "El susto de 1832",
+     "susto",
+     "cruce orbita tierra panico"
+    ],
+    [
+     "El cometa se parte en dos",
+     "parte",
+     "1846 dos colas"
+    ],
+    [
+     "La lluvia de 1872 y 1885",
+     "lluvia",
+     "andromeda meteoros por hora"
+    ]
    ]
   },
   {
@@ -4217,6 +4607,43 @@
     "galileo",
     "sonda",
     "atmósfera"
+   ]
+  },
+  {
+   "id": "simulaciones/jupiter/ganimedes",
+   "ruta": "simulaciones/jupiter/ganimedes/",
+   "titulo": "Ganimedes: la luna que es un imán · Júpiter",
+   "resumen": "La luna más grande del sistema solar, la única con imán propio. Mira sus auroras, descubre su océano por cómo se mecen y baja capa por capa.",
+   "mundo": "jupiter",
+   "tipo": "simulacion",
+   "padre": "simulaciones/jupiter",
+   "palabras": [
+    "simulaciones",
+    "jupiter",
+    "ganimedes",
+    "iman",
+    "aurora",
+    "oceano",
+    "hubble",
+    "hielo",
+    "campo magnetico"
+   ],
+   "anclas": [
+    [
+     "El imán y las auroras",
+     "iman",
+     "campo magnetico jupiter"
+    ],
+    [
+     "El océano escondido",
+     "vaiven",
+     "hubble 2 grados 6 grados"
+    ],
+    [
+     "Ganimedes por dentro",
+     "capas",
+     "hielo oceano roca hierro"
+    ]
    ]
   },
   {

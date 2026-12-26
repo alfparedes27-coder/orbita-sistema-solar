@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Génesis: un pedacito de Sol que cayó sin paracaídas · Sol</title>
+<meta name="description" content="La nave que atrapó viento del Sol durante más de dos años. En 2004 un sensor puesto al revés dejó la cápsula sin paracaídas, y aun así la ciencia se salvó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+
+</head>
+<body>
+<canvas id="cv" aria-label="La nave Génesis atrapando viento del Sol"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Sol</a>
+  <div class="title panel"><div class="kick">Génesis · 2001–2004</div><h1>Un pedacito de Sol</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="atrapa">1 · La trampa</button>
+    <button class="chip" data-v="caida">2 · La caída</button>
+    <button class="chip" data-v="sensor">3 · El sensor al revés</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="genesis.js"></script>
+</body>
+</html>

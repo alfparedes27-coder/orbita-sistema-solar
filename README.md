@@ -167,6 +167,13 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/sol/ulysses/` (`#camino`, `#viento`, `#nave`): Lambert Tierra–Júpiter y elipse inclinada 80,2° al ecuador del Sol. Cruza los 70° con 1 día de diferencia respecto de la ESA en 1994–95.
 - `simulaciones/sol/maunder/` (`#anios`, `#dias`, `#pistas`): Eddy (1976) hasta 1699 y SILSO 2.0 × 0,6 desde 1700.
 - `simulaciones/sol/peso-sol/` (`#medir`, `#cambia`, `#balanza`): M = 4π²a³/GT² con ocho planetas, Ío y la Luna; en `#cambia` las órbitas se integran paso a paso.
+- `simulaciones/comun/orbitas.js`: órbitas alrededor del Sol para páginas nuevas (`elementos`, `conica`, `lambert`, `en`, `pla`, `esc`, `fecha`).
+- `simulaciones/mercurio/mariner-10/` (`#camino`, `#vela`, `#cara`): Lambert Tierra–Venus–Mercurio y la órbita de 176 días. La velocidad respecto de Venus sale igual a la llegada y a la salida (8,18 km/s).
+- `simulaciones/mercurio/caos/` (`#error`, `#futuros`, `#rompe`): en `#rompe`, seis cuerpos con gravedad entre todos (leapfrog, 1,2 días); con los valores reales, 2000 años sin cambios y energía conservada a 5 partes en un millón.
+- `simulaciones/luna/apolo-12/` (`#rayos`, `#visita`, `#campana`), `simulaciones/luna/grail/` (`#baile`, `#mapa`, `#final`; el mapa de gravedad es un dibujo a partir de 16 cráteres reales) y `simulaciones/luna/destellos/` (`#vigila`, `#choque`; cráter = 18 m × (masa/40 kg)^⅓).
+- `simulaciones/sol/genesis/` (`#atrapa`, `#caida`, `#sensor`), `simulaciones/sol/ikaros/` (`#abre`, `#empuja`, `#timon`; la vela se integra paso a paso) y `simulaciones/sol/stereo/` (`#gemelas`, `#tormenta`).
+- `simulaciones/asteroides/tianwen-2/` (`#luna`, `#toca`) y `simulaciones/asteroides/torifune/` (`#cruce`, `#forma`).
+- `simulaciones/cometas/biela/` (`#susto`, `#parte`, `#lluvia`) y `simulaciones/jupiter/ganimedes/` (`#iman`, `#vaiven`, `#capas`).
 - `simulaciones/sol/sdo/` (`#colores`, `#termometro`, `#nave`, `#orbita`): las fotos se piden en vivo a `sdo.gsfc.nasa.gov/assets/img/latest`; sin conexión queda un Sol dibujado y la página lo avisa. `sol/sol3d.js` es ese Sol dibujado, con colores a elegir, para usar en otras páginas.
 - `linea-de-tiempo/` (`#linea`, `#rutas`, `#linea/<página>`, `#<ruta>/<número>`): 128 momentos en orden y 12 rutas. Los datos están en `datos/historia.json`: una página nueva con fecha = un renglón más. Las simulaciones se abren en un marco con «Anterior / Siguiente», sin tocar las páginas. Miniaturas: `node tools/fotos-linea.mjs` (solo hace las que faltan) y quedan en `datos/fotos/`.
 - `medidor/`: abre las páginas una por una, cuenta cuadros por segundo y arma un informe para copiar. Guarda el avance en el navegador.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Apolo 12: dos rayos y un aterrizaje exacto · Luna</title>
+<meta name="description" content="En noviembre de 1969 dos rayos golpearon el cohete recién salido. Cinco días después, dos astronautas bajaron a 160 metros de una nave vieja y se llevaron su cámara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+
+</head>
+<body>
+<canvas id="cv" aria-label="El Apolo 12"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← La Luna</a>
+  <div class="title panel"><div class="kick">Apolo 12 · noviembre de 1969</div><h1>Dos rayos y una visita</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="rayos">1 · Los rayos</button>
+    <button class="chip" data-v="visita">2 · La visita</button>
+    <button class="chip" data-v="campana">3 · La Luna tiembla</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="apolo-12.js"></script>
+</body>
+</html>
