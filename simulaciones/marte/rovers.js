@@ -449,11 +449,12 @@ function buildPhoenix(hf) {
   const iceM = Mt(0xdde6ea, { roughness: .4, transparent: true, opacity: 0 }), ice = at(box(.18, .01, 1, iceM), TX, gy(TX, -1.95) + .008, 0); g.add(ice);
   const spoil = new THREE.Group(); for (let k = 0; k < 5; k++) spoil.add(at(new THREE.Mesh(new THREE.DodecahedronGeometry(.05 + k * .008, 0), dirt), TX + (k % 2 ? .05 : -.05), gy(TX, TZ1 + .1) + .01, TZ1 + .06 + k * .04)); g.add(spoil);
   const chunks = []; for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.DodecahedronGeometry(.022 + k * .004, 0), Mt(0xf5f8fa, { roughness: .3 })); c.position.set(TX - .1 + k * .045, gy(TX, -2.1) + .02, -2.12 + (k % 2) * .05); g.add(c); chunks.push(c); }
+  g.userData.zanja = [trench, ice, spoil, ...chunks];
   // granitos que caen de la pala al horno y la nieve del cielo
   const NP = 40, pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 3), 3));
   const grains = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x8a5a3c, size: .025 })); grains.frustumCulled = false; g.add(grains);
   const NS = 260, sGeo = new THREE.BufferGeometry(), sP = new Float32Array(NS * 3), seed = []; for (let i = 0; i < NS; i++) seed.push([(Math.random() - .5) * 9, Math.random(), (Math.random() - .5) * 9]); sGeo.setAttribute('position', new THREE.BufferAttribute(sP, 3));
-  const snow = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .12, transparent: true, opacity: 0, depthWrite: false })); snow.frustumCulled = false; g.add(snow);
+  const snow = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .12, transparent: true, opacity: 0, depthWrite: false })); snow.frustumCulled = false; g.add(snow); g.userData.laser = [beam, snow];
   const DOOR = 4, dp = V3(.28 - .26 + DOOR * .075, 1.3, -.2 - .07 + .045), B = arm.base.position, S = [.32, 1.5, -.3];
   const tz = z => gy(TX, z) + .3, keys = [[0, ...S], [3.5, TX, tz(TZ0) + .25, TZ0], [5.5, TX, tz(TZ0), TZ0], [10.5, TX, tz(TZ1), TZ1], [12, TX, .75, TZ1 + .05], [15, dp.x, dp.y + .32, dp.z - .05], [16, dp.x, dp.y + .32, dp.z - .05, -.75], [19, dp.x, dp.y + .32, dp.z - .05, -.75], [20, dp.x, dp.y + .4, dp.z - .05], [22.5, ...S], [36, ...S]];
   const T = 36, tmp = V3();
@@ -1844,4 +1845,4 @@ export function abrirRover(id, onClose, inicio) {
 export { buildMSL };   // modelo suelto del Perseverance, para los minijuegos de marte/grua y marte/ingenuity
 
 // los mismos modelos, sin el visor, para mostrarlos en el museo de la cosmonáutica
-export const constructores = { sojourner: buildSojourner, spirit: () => buildMER('spirit'), opportunity: () => buildMER('oppy'), luna9: buildLuna9, luna16: buildLuna16, surv3: buildSurveyor, mars3: hf => buildSoviet(hf, 3), viking: hf => buildViking(hf, 1), change4: hf => buildChangE(hf, 4), change6: hf => buildChangE56(hf, 6) };
+export const constructores = { phoenix: buildPhoenix, sojourner: buildSojourner, spirit: () => buildMER('spirit'), opportunity: () => buildMER('oppy'), luna9: buildLuna9, luna16: buildLuna16, surv3: buildSurveyor, mars3: hf => buildSoviet(hf, 3), viking: hf => buildViking(hf, 1), change4: hf => buildChangE(hf, 4), change6: hf => buildChangE56(hf, 6) };
