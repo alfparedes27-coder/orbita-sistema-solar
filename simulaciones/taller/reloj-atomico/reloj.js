@@ -1,0 +1,30 @@
+// El reloj atómico del espacio profundo (DSAC, NASA): lanzado el 25 jun 2019 en un Falcon Heavy (misión STP-2), apagado el 18 sep 2021. Wikipedia.
+// Reloj de iones de mercurio que corrige un oscilador de cuarzo; 17,5 kg, 29 × 26 × 23 cm. Diseñado para desviarse no más de 1 nanosegundo en 10 días. El modelo es un esquema.
+import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, mesh, cil, caja, M, mt, chips, alElegir, linea, punto, mundo, chico } from '../../comun/sondas.js';
+import { pieza, taller, mesa } from '../taller.js';
+const PI = Math.PI, F = [['Wikipedia · Reloj atómico del espacio profundo', 'https://en.wikipedia.org/wiki/Deep_Space_Atomic_Clock'], ['NASA · DSAC', 'https://www.nasa.gov/mission/deep-space-atomic-clock/']];
+const al = mt(0xb9bec6, .35, .8), os = mt(0x2b2e35, .55, .4), mu = mt(0xd8dce2, .25, .9), verde = mt(0x23623f, .6, .1), cuarzo = mt(0xeaf4ff, .05, 0, { transparent:true, opacity:.6 });
+const PZ = () => [
+  pieza('caja', 'Caja', 'Del tamaño de una tostadora: 29 × 26 × 23 cm y 17,5 kg.', [0, -1.2, 0], g => { caja(2.9, .2, 2.6, al, g, 0, .1, 0); for (const s of [-1, 1]) caja(2.9, 2.2, .06, al, g, 0, 1.2, s*1.27); }, 'El fondo y las paredes.'),
+  pieza('escudo', 'Escudos magnéticos', 'Varias capas de metal especial que tapan los campos magnéticos de afuera: cambiarían el ritmo del reloj.', [0, 3, -1.8], g => { for (let i = 0; i < 3; i++) cil(.55 + i*.12, .55 + i*.12, 1.6 - i*.1, mt(0x8a8f99, .3, .9, { transparent:true, opacity:.35 + i*.15, side:THREE.DoubleSide }), g, -.5, 1.1, 0, 40); }, 'Los cilindros grises, uno dentro de otro.'),
+  pieza('trampa', 'Trampa de iones de mercurio', 'Unas barras con electricidad atrapan átomos de mercurio sin tocarlos. Esos átomos «vibran» a un ritmo que nunca cambia: 40 500 millones de veces por segundo.', [-2.4, 1.4, 0], g => { for (let i = 0; i < 4; i++){ const a = i*PI/2 + PI/4; cil(.04, .04, 1.2, mu, g, -.5 + Math.cos(a)*.18, 1.1, Math.sin(a)*.18, 10); } for (let i = 0; i < 20; i++) mesh(new THREE.SphereGeometry(.025, 8, 6), new THREE.MeshBasicMaterial({ color:0x9fffb0 }), g, -.5 + (Math.random() - .5)*.12, .7 + i*.04, (Math.random() - .5)*.12); }, 'Las cuatro barritas con puntos verdes.'),
+  pieza('cuarzo', 'Cristal de cuarzo', 'Como el de un reloj de pulsera. Marca el tiempo, pero se adelanta o atrasa un poquito; los átomos de mercurio lo van corrigiendo.', [2.4, 1, 0], g => { caja(.5, .14, .8, verde, g, .9, .5, .5); mesh(new THREE.CylinderGeometry(.14, .14, .5, 6), cuarzo, g, .9, .72, .5).rotation.z = PI/2; }, 'El cristalito sobre la placa.'),
+  pieza('compu', 'Electrónica', 'Compara el cuarzo con el mercurio y lo ajusta todo el tiempo. Así el reloj casi no se desvía.', [0, .5, 2.4], g => { caja(1.2, .08, .9, verde, g, .8, .3, -.5); for (let i = 0; i < 3; i++) caja(.22, .1, .22, os, g, .5 + i*.3, .38, -.5); }, 'La placa con chips.') ];
+const S1 = escena({ sol:[.5, .9, .7], luz:3, cielo:1, astros:0, fondo:0x0a0e16, sombra:8 }); mesa(S1, 0, 14);
+const t1 = taller({ S:S1, k:'Ármalo', piezas:PZ(), v:{ p:[4.4, 4.4, 6.2], t:[0, 1, 0], near:.05, far:200, min:1.5, max:40, k:1.35 }, ve:{ p:[6, 6, 9.5], t:[0, 1.2, 0], near:.05, far:200, min:1.5, max:40, k:1.45 },
+  html:`<h3>Un reloj que casi no se equivoca</h3><p>El <b>reloj atómico del espacio profundo</b> de la NASA salió el <b>25 de junio de 2019</b> en un Falcon Heavy y funcionó en órbita hasta el <b>18 de septiembre de 2021</b>.</p><p>Por dentro tiene átomos de <b>mercurio</b> atrapados con electricidad. Esos átomos marcan un ritmo que no cambia, y con él se corrige un cristal de <b>cuarzo</b> como el de un reloj de pulsera.</p><p>Fue diseñado para desviarse <b>menos de una milmillonésima de segundo en 10 días</b>: menos de un millonésimo de segundo en 10 años.</p>${kv({ 'Lanzado': '25 jun 2019, Falcon Heavy', 'Apagado': '18 sep 2021', 'Tamaño': '29 × 26 × 23 cm', 'Masa': '17,5 kg', 'Se desvía': 'menos de 1 nanosegundo en 10 días' })}${nota('las cifras. El modelo es un esquema de las partes, no el aparato real.')}${mas(['../rastreador-estrellas/', 'El rastreador de estrellas'], ['../../spacex/falcon-heavy/', 'El Falcon Heavy'])}${fuentes(F)}` });
+
+/* ---------- 2 · navegar sola ---------- */
+const S2 = escena({ sol:[1, .3, .5], luz:3, cielo:.2, astros:6000 }), ti = mundo('tierra-dia.webp', 2, { seg:48 }); ti.position.set(-38, 0, 0); S2.add(ti);
+const nave = punto(0xffffff, 2.4, true); nave.position.set(8, 0, 0); S2.add(nave);
+const pulso = punto(0x9fffb0, 1.2, true); S2.add(pulso);
+let modo = 'ida', t2 = 0;
+const t2o = { S:S2, k:'Navegar sola', v:{ p:[-15, 12, 62], t:[-15, 0, 0], near:.05, far:5000, min:10, max:300, k:2 },
+  html:`<h3>Para que la nave sepa sola dónde está</h3><p>Hoy, para saber dónde está una nave lejana, una antena de la Tierra le manda una señal, la nave la <b>devuelve</b> y en la Tierra se mide cuánto tardó el viaje de ida y vuelta. Después se calcula y se le avisa a la nave.</p><p>Con un reloj atómico <b>a bordo</b>, la nave puede medir sola cuánto tardó una señal que <b>solo viene</b> desde la Tierra, y calcular dónde está sin esperar. Cada nanosegundo de error del reloj es un error de unos <b>30 cm</b> en la distancia, porque eso viaja la luz en ese tiempo.</p>${nota('la idea de la navegación con señales de una sola vía, según Wikipedia. Lo de los 30 cm sale de multiplicar un nanosegundo por la velocidad de la luz. La escena es un esquema.')}${fuentes(F)}`,
+  mandos:chips('mo', [['ida', 'Ida y vuelta (hoy)'], ['sola', 'Solo ida, con reloj a bordo']], 'ida'),
+  liga(){ alElegir('mo', k => { modo = k; t2 = 0; }); }, entra(){ t2 = 0; },
+  paso(dt, s, a){ t2 += dt; const T = modo === 'ida' ? 6 : 3, u = (t2 % T)/3; pulso.position.set(u <= 1 ? -36 + u*44 : 8 - (u - 1)*44, 0, 0); ti.rotation.y = s*.05;
+    a.msg(modo === 'ida' ? 'Ida y vuelta' : 'Solo ida', modo === 'ida' ? (u <= 1 ? 'La Tierra manda la señal…' : '…la nave la devuelve, y en la Tierra se calcula dónde está.') : 'La señal solo viene: la nave mide con su reloj cuánto tardó y sabe sola dónde está.'); },
+  etq:[['Tierra', '', V(-38, 3.5, 0), null, 0], ['Nave', '', V(8, 2, 0), null, 0]] };
+
+pagina({ arma:t1, navega:t2o }, 'arma');

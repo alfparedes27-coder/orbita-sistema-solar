@@ -264,6 +264,9 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 587-588, taller (31 dic 2026):
+  - `simulaciones/taller/rastreador-estrellas/` (`#arma`, `#dibujo`): cómo funciona según Wikipedia; modelo de un rastreador típico. El cielo de `#dibujo` es inventado.
+  - `simulaciones/taller/reloj-atomico/` (`#arma`, `#navega`): DSAC: 25 jun 2019 a 18 sep 2021, 17,5 kg, 29 × 26 × 23 cm, 1 ns en 10 días (Wikipedia). Modelo esquemático.
 - Ideas 581-586, satélites y vuelos (31 dic 2026). `satelites/orbita-tierra.js` dibuja una órbita alrededor de la Tierra con perigeo, apogeo, inclinación y período reales (orientación aproximada); lo usan Vanguard 1, Echo 1, Telstar y Syncom:
   - `simulaciones/satelites/vanguard-1/` (`#orbita`, `#pera`): órbita 654 × 3969 km, 34,25°, 134,27 min (Wikipedia). Última señal en Quito, mayo de 1964. La «pera» de la Tierra está exagerada miles de veces.
   - `simulaciones/satelites/echo-1/` (`#espejo`, `#cielo`): órbita 1524 × 1684 km, 47,2°, 118,3 min (Wikipedia). La señal se dibuja solo cuando Goldstone y Holmdel ven el globo a la vez.
