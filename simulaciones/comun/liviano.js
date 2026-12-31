@@ -18,3 +18,17 @@ function paso(t){ const d = t - a; a = t; if (document.hidden || d > 1000 || d <
  requestAnimationFrame(paso); }
 addEventListener('load', () => requestAnimationFrame(t => { a = t; requestAnimationFrame(paso); }));
 })();
+/* Modo luz roja (593): para mirar el cielo de noche sin perder la vista acostumbrada a la oscuridad. Toda la página se ve en rojo oscuro.
+   Se enciende con ?rojo=1 o con window.luzRoja(true) (botón de la galería) y se recuerda en este navegador. Un botón arriba lo apaga. */
+(function(){
+'use strict';
+const K = 'orbita-rojo', lee = () => { try { return localStorage.getItem(K) === '1'; } catch { return false; } }, pon = v => { try { v ? localStorage.setItem(K, '1') : localStorage.removeItem(K); } catch {} };
+if (/[?&]rojo=1/.test(location.search)) pon(true); if (/[?&]rojo=0/.test(location.search)) pon(false);
+const css = document.createElement('style'); css.textContent = 'html.luz-roja{filter:url(#filtro-luz-roja);background:#000}#luz-roja{position:fixed;right:8px;top:8px;z-index:2147483647;font:600 12px/1 system-ui,sans-serif;padding:6px 10px;border-radius:99px;border:1px solid #a33;background:#200;color:#f55;cursor:pointer}';
+document.head.appendChild(css);
+let b = null; const aplica = () => { const on = lee(); document.documentElement.classList.toggle('luz-roja', on); if (on && !document.getElementById('filtro-luz-roja') && document.body){ const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML = '<svg width="0" height="0" aria-hidden="true"><filter id="filtro-luz-roja" color-interpolation-filters="sRGB"><feColorMatrix values=".19 .38 .06 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></svg>'; document.body.appendChild(d); }
+if (on && !b && document.body){ b = document.createElement('button'); b.id = 'luz-roja'; b.type = 'button'; b.textContent = 'Luz roja · quitar ✕'; b.onclick = () => window.luzRoja(false); document.body.appendChild(b); } if (b) b.hidden = !on; dispatchEvent(new Event('luzroja')); };
+window.luzRoja = v => { pon(v ?? !lee()); aplica(); return lee(); };
+aplica(); if (!document.body) addEventListener('DOMContentLoaded', aplica);
+addEventListener('storage', e => { if (e.key === K) aplica(); });
+})();

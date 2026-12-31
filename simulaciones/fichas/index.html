@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Fichas para imprimir · Simulaciones</title>
+<meta name="description" content="Una hoja por mundo para imprimir: su dibujo, sus números y tres preguntas. Del Sol a Plutón.">
+<style>
+:root{--ink:#eef0f6;--dim:#9aa0b3;--sol:#ffb547;--line:#2a3146}
+*{box-sizing:border-box}body{margin:0;background:#07090f;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}header a{color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+header h1{margin:0 8px 0 0;font-size:22px}.sel{display:flex;flex-wrap:wrap;gap:6px}.sel button,.pri{font:inherit;font-size:13.5px;border:1px solid var(--line);background:none;color:var(--dim);border-radius:99px;padding:6px 12px;cursor:pointer}
+.sel button[aria-pressed=true]{color:var(--ink);border-color:var(--sol)}.pri{background:var(--sol);color:#1a1200;border-color:var(--sol);font-weight:600}
+main{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:10px 16px 40px}
+.hoja{width:210mm;max-width:100%;min-height:297mm;background:#fff;color:#111;border-radius:6px;padding:16mm 15mm;display:flex;flex-direction:column;gap:6mm}
+.hoja h2{margin:0;font-size:30pt;letter-spacing:-.5px}.hoja .sub{margin:-4mm 0 0;color:#555;font-size:12pt}.fila{display:flex;gap:8mm;align-items:center}
+.hoja canvas{width:70mm;height:70mm;flex:none}.hoja table{border-collapse:collapse;width:100%;font-size:12pt}.hoja td{border-bottom:1px solid #ddd;padding:2.2mm 1mm}.hoja td:first-child{color:#555}
+.hoja h3{margin:2mm 0 0;font-size:14pt}.hoja ol{margin:0;padding-left:6mm;font-size:12.5pt}.hoja ol li{margin:0 0 6mm}.hoja .lin{border-bottom:1px dotted #999;height:7mm}
+.hoja .pie{margin-top:auto;font-size:9pt;color:#777}
+.oculta{display:none!important}
+@media print{@page{size:A4;margin:0}body{background:#fff}header{display:none}main{padding:0;gap:0;display:block}.hoja{border-radius:0;page-break-after:always;width:210mm;min-height:297mm}}
+</style>
+</head>
+<body>
+<header><a href="../">← Simulaciones</a><h1>Fichas para imprimir</h1><div class="sel" id="sel"></div><button class="pri" id="imp">Imprimir esta</button><button class="pri" id="todas" style="background:none;color:var(--sol)">Imprimir todas</button></header>
+<main id="hojas"></main>
+<script>
+// 592 · Una ficha por mundo. Números de la hoja de datos de la NASA (Planetary Fact Sheet); lunas de Júpiter (115, dic 2026) y Saturno (293, ago 2026) como en el resto del sitio.
+const M = [
+ ['sol', 'El Sol', 'Nuestra estrella', null, [['Diámetro', '1 392 700 km (109 Tierras)'], ['Temperatura de la superficie', 'unos 5500 °C'], ['Gira sobre sí mismo cada', 'unos 25 días (en su ecuador)'], ['Edad', 'unos 4600 millones de años'], ['Gravedad', '28 veces la de la Tierra']], ['¿Cuántas Tierras caben a lo ancho del Sol?', '¿Por qué nunca hay que mirar el Sol directamente?', '¿Qué edad tiene el Sol?']],
+ ['mercurio', 'Mercurio', 'El planeta más cercano al Sol', 'mercurio', [['Diámetro', '4879 km'], ['Distancia al Sol', '57,9 millones de km'], ['Un día (de amanecer a amanecer)', '176 días de la Tierra'], ['Un año', '88 días'], ['Lunas', '0'], ['Gravedad', '0,38 (pesas menos de la mitad)'], ['Temperatura', 'de −173 °C a 427 °C']], ['¿Qué es más largo en Mercurio: un día o un año?', '¿Por qué es tan frío de noche si está tan cerca del Sol?', '¿Cuántas lunas tiene?']],
+ ['venus', 'Venus', 'El planeta más caliente', 'venus', [['Diámetro', '12 104 km'], ['Distancia al Sol', '108,2 millones de km'], ['Un día (de amanecer a amanecer)', '117 días de la Tierra'], ['Un año', '225 días'], ['Lunas', '0'], ['Gravedad', '0,91'], ['Temperatura', 'unos 464 °C, de día y de noche']], ['¿Por qué Venus es más caliente que Mercurio?', '¿Hacia dónde sale el Sol en Venus?', '¿Cuántos días de la Tierra dura un año en Venus?']],
+ ['tierra', 'La Tierra', 'Nuestro planeta', 'tierra-dia', [['Diámetro', '12 756 km'], ['Distancia al Sol', '149,6 millones de km'], ['Un día', '24 horas'], ['Un año', '365,25 días'], ['Lunas', '1'], ['Gravedad', '1 (la nuestra)'], ['Temperatura media', 'unos 15 °C']], ['¿Por qué cada cuatro años hay un 29 de febrero?', '¿Qué tiene la Tierra que no tiene ningún otro planeta conocido?', '¿Cuánto tarda la luz del Sol en llegar? (Pista: unos 8 minutos)']],
+ ['luna', 'La Luna', 'Nuestra compañera', 'luna', [['Diámetro', '3475 km'], ['Distancia a la Tierra', '384 400 km'], ['De Luna llena a Luna llena', '29,5 días'], ['Gravedad', '0,17 (pesas seis veces menos)'], ['Temperatura', 'de −173 °C a 127 °C'], ['Personas que caminaron en ella', '12 (de 1969 a 1972)']], ['¿Por qué siempre vemos la misma cara de la Luna?', '¿Cuánto pesarías en la Luna?', '¿Cuántas personas caminaron en ella?']],
+ ['marte', 'Marte', 'El planeta rojo', 'marte', [['Diámetro', '6792 km'], ['Distancia al Sol', '227,9 millones de km'], ['Un día', '24 h 40 min'], ['Un año', '687 días'], ['Lunas', '2 (Fobos y Deimos)'], ['Gravedad', '0,38'], ['Temperatura media', 'unos −65 °C']], ['¿Por qué Marte es rojo?', '¿En qué se parece el día de Marte al nuestro?', '¿Cómo se llaman sus dos lunas?']],
+ ['jupiter', 'Júpiter', 'El planeta más grande', 'jupiter', [['Diámetro', '142 984 km (11 Tierras)'], ['Distancia al Sol', '778,5 millones de km'], ['Un día', '9 h 56 min'], ['Un año', '11,9 años'], ['Lunas', '115 conocidas (dic 2026)'], ['Gravedad', '2,5 (en sus nubes)'], ['Temperatura (nubes)', 'unos −110 °C']], ['¿Se puede pisar Júpiter? ¿Por qué?', '¿Qué es la Gran Mancha Roja?', '¿Quién descubrió sus cuatro lunas grandes?']],
+ ['saturno', 'Saturno', 'El de los anillos', 'saturno', [['Diámetro', '120 536 km'], ['Distancia al Sol', '1432 millones de km'], ['Un día', '10 h 33 min'], ['Un año', '29,4 años'], ['Lunas', '293 conocidas (ago 2026)'], ['Gravedad', '1,07 (en sus nubes)'], ['Temperatura (nubes)', 'unos −140 °C']], ['¿De qué están hechos sus anillos?', '¿Por qué flotaría Saturno en una tina gigante?', '¿Cuántos años de la Tierra dura un año en Saturno?']],
+ ['urano', 'Urano', 'El planeta acostado', 'urano', [['Diámetro', '51 118 km'], ['Distancia al Sol', '2867 millones de km'], ['Un día', '17 h 14 min'], ['Un año', '84 años'], ['Lunas', '29'], ['Gravedad', '0,9'], ['Temperatura (nubes)', 'unos −195 °C']], ['¿Por qué decimos que Urano está acostado?', '¿Cuántos años duran sus estaciones?', '¿Qué nave lo visitó? (Pista: Voyager)']],
+ ['neptuno', 'Neptuno', 'El más lejano', 'neptuno', [['Diámetro', '49 528 km'], ['Distancia al Sol', '4515 millones de km'], ['Un día', '16 h 6 min'], ['Un año', '165 años'], ['Lunas', '16'], ['Gravedad', '1,1'], ['Temperatura (nubes)', 'unos −200 °C']], ['¿Cómo se descubrió Neptuno con lápiz y papel?', '¿Cuántas vueltas al Sol dio desde que se descubrió en 1846?', '¿Cómo se llama su luna más grande?']],
+ ['pluton', 'Plutón', 'Un planeta enano', 'pluton', [['Diámetro', '2376 km'], ['Distancia al Sol', '5906 millones de km (en promedio)'], ['Un día', '6,4 días'], ['Un año', '248 años'], ['Lunas', '5'], ['Gravedad', '0,06'], ['Temperatura', 'unos −225 °C']], ['¿Por qué Plutón ya no es un planeta?', '¿Qué forma tiene la mancha clara de Plutón?', '¿Qué nave pasó junto a Plutón en 2015?']]];
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]));
+function esfera(cv, tex, sol){ const n = 360, x = cv.getContext('2d'); cv.width = cv.height = n; const pinta = (px) => { const o = x.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++){ const u = (i + .5)/n*2 - 1, v = 1 - (j + .5)/n*2, r2 = u*u + v*v, k = (j*n + i)*4; if (r2 > 1){ o.data[k + 3] = 0; continue; } const z = Math.sqrt(1 - r2), la = Math.asin(v), lo = Math.atan2(u, z);
+   let R = 255, G = 190, B = 80; if (px){ const tx = Math.floor(((lo/(2*Math.PI) + .5) % 1)*px.width), ty = Math.floor((.5 - la/Math.PI)*px.height), q = (ty*px.width + tx)*4; R = px.data[q]; G = px.data[q + 1]; B = px.data[q + 2]; } const l = sol ? 1 : .35 + .75*Math.max(0, u*.45 + v*.35 + z*.8);
+   o.data[k] = Math.min(255, R*l); o.data[k + 1] = Math.min(255, G*l); o.data[k + 2] = Math.min(255, B*l); o.data[k + 3] = 255; } x.putImageData(o, 0, 0); };
+ if (!tex){ const g = x.createRadialGradient(n/2, n/2, 0, n/2, n/2, n/2); g.addColorStop(0, '#fff6c8'); g.addColorStop(.8, '#ffb02e'); g.addColorStop(1, '#e66b10'); x.fillStyle = g; x.beginPath(); x.arc(n/2, n/2, n/2, 0, 2*Math.PI); x.fill(); return; }
+ const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const cx = c.getContext('2d'); cx.drawImage(im, 0, 0); pinta(cx.getImageData(0, 0, c.width, c.height)); }; im.src = `../tex/${tex}.webp`; pinta(null); }
+$('hojas').innerHTML = M.map(([id, n, sub, tex, kv, pr]) => `<article class="hoja" id="h-${id}"><h2>${esc(n)}</h2><p class="sub">${esc(sub)}</p><div class="fila"><canvas aria-label="${esc(n)}"></canvas><table>${kv.map(([a, b]) => `<tr><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table></div><h3>Tres preguntas</h3><ol>${pr.map(q => `<li>${esc(q)}<div class="lin"></div><div class="lin"></div></li>`).join('')}</ol><p class="pie">Órbita · Números de la NASA (hoja de datos de los planetas). Mi nombre: ______________________</p></article>`).join('');
+M.forEach(([id, , , tex]) => esfera(document.querySelector(`#h-${id} canvas`), tex, id === 'sol'));
+let act = (location.hash.slice(1) || 'tierra'); const muestra = (todo) => document.querySelectorAll('.hoja').forEach(h => h.classList.toggle('oculta', !todo && h.id !== 'h-' + act));
+$('sel').innerHTML = M.map(([id, n]) => `<button data-id="${id}" aria-pressed="${id === act}">${esc(n)}</button>`).join('');
+$('sel').onclick = e => { const b = e.target.closest('button'); if (!b) return; act = b.dataset.id; history.replaceState(null, '', '#' + act); document.querySelectorAll('#sel button').forEach(x => x.setAttribute('aria-pressed', x === b)); muestra(false); };
+$('imp').onclick = () => { muestra(false); print(); }; $('todas').onclick = () => { muestra(true); print(); muestra(false); }; muestra(false);
+</script>
+</body>
+</html>
