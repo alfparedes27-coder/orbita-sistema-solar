@@ -41,4 +41,19 @@ const t2 = { S:S2, k:'La sorpresa', v:{ p:[0, 0, 9], t:[0, 0, 0], near:.05, far:
     if (visto && n >= 256){ cx.strokeStyle = '#ffb547'; cx.lineWidth = 2; cx.beginPath(); cx.arc(330, 70, 14 + 3*Math.sin(s*4), 0, 2*PI); cx.stroke(); } tex.needsUpdate = true;
     a.msg(n < 256 ? 'Llegando desde la Galileo…' : visto ? '¡Dáctilo!' : 'Ya llegó la foto', n < 256 ? 'Con la antena chica, cada foto tardaba muchísimo.' : visto ? 'La primera luna encontrada alrededor de un asteroide.' : '¿Ves algo raro? Toca «¿Qué es ese punto?».'); } };
 
-pagina({ paso:t1, sorpresa:t2 }, 'paso');
+/* ---------- 3 · Gaspra, el primero (29 oct 1991) ---------- */
+const FG = [['Wikipedia · 951 Gaspra', 'https://en.wikipedia.org/wiki/951_Gaspra'], ['NASA · 951 Gaspra', 'https://science.nasa.gov/solar-system/asteroids/951-gaspra/']];
+const GA = forma({ lob:[{ c:[-4, .4, 0], r:[6, 5, 4.3] }, { c:[3.5, -.3, .2], r:[6.2, 5.2, 4.5] }], k:2.5, cra:40, r0:.3, r1:1.6, hondo:.18, semilla:23 });
+const S3 = escena({ sol:[1, .4, .3], luz:3.2, cielo:.05, astros:7000 }), gas = cuerpo(GA, { detalle:det, amp:[.1, .6], color:[0xa69a86, 0x6b6357], rep:.5, alto:.5 }); S3.add(gas);
+const ida3 = cuerpo(ID, { detalle:det, amp:[.6, 3], color:[0xa89c88, 0x6f665a], rep:.55, alto:.6 }); ida3.position.set(0, -32, 0); ida3.visible = false; S3.add(ida3);
+const nave3 = galileo(); S3.add(nave3); let t3 = 0, junto = false, mover = false;
+const t3o = { S:S3, brillo:.06, k:'Gaspra', v:{ p:[0, 8, 45], t:[0, 0, 0], near:.05, far:20000, min:6, max:600, k:1.5 },
+  html:`<h3>Gaspra: el primer asteroide visto de cerca</h3><p>Dos años antes de Ida, el <b>29 de octubre de 1991</b>, la Galileo pasó a unos <b>1600 km</b> del asteroide <b>Gaspra</b>, a unos <b>8 km por segundo</b>. Nunca antes una nave había visitado un asteroide.</p><p>Gaspra mide <b>18,2 × 10,5 × 8,9 km</b>: cabe tres veces a lo largo de Ida. Da una vuelta cada <b>7 horas</b>. Tiene muy pocos cráteres grandes: los científicos piensan que su superficie es joven, quizás porque se partió de un asteroide más grande hace no tanto.</p><p>Lo descubrió <b>Grigori Neújmin</b> en Crimea, el 30 de julio de 1916.</p>${kv({ 'Tamaño': '18,2 × 10,5 × 8,9 km', 'Gira cada': '7,04 horas', 'La Galileo pasó': '29 oct 1991, a 1600 km', 'Velocidad del paso': 'unos 8 km/s' })}${nota('el tamaño, el giro, la fecha y la distancia. La forma fina es un dibujo con dos bultos.')}${fuentes(FG)}`,
+  mandos:`<button class="chip" id="jt">Ponerlo junto a Ida</button>`,
+  liga(){ $('jt').onclick = () => { junto = !junto; ida3.visible = junto; gas.position.set(junto ? 0 : 0, 0, 0); ida3.position.set(0, -30, 0); $('jt').textContent = junto ? 'Gaspra solo' : 'Ponerlo junto a Ida'; mover = true; }; },
+  entra(){ t3 = 0; },
+  paso(dt, s, a){ t3 += dt*600; gas.rotation.y = t3/(7.042*3600)*2*PI; ida3.rotation.y = -t3/ROT*2*PI; const u = ((t3 % 3600)/3600 - .5); nave3.position.set(u*500, 10, 60); nave3.rotation.y += dt*.3; if (mover){ mover = false; a.o.target.set(0, junto ? -15 : 0, 0); a.cam.position.set(0, junto ? -5 : 8, junto ? 120 : 45); }
+    a.msg('29 de octubre de 1991', junto ? 'Gaspra (arriba) e Ida (abajo), a la misma escala.' : 'Gaspra gira cada 7 horas. Pasan 10 minutos por segundo.'); },
+  etq:[['Gaspra', '', V(0, 7, 0), null, 0], ['Ida', '', () => junto ? V(0, -12, 0) : V(0, -9999, 0), null, 0], ['Galileo', '', () => nave3.position.clone().add(V(0, 5, 0)), null, 0]] };
+
+pagina({ paso:t1, sorpresa:t2, gaspra:t3o }, 'paso');

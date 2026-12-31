@@ -48,7 +48,7 @@ float gra(vec3 p, vec3 w){ return texture2D(tG, p.yz).r*w.x + texture2D(tG, p.zx
 export function mallaNucleo(C, { detalle = 70, amp = [.09, .55], color = [0x8d857b, 0x5f5850], rep = .55, alto = .05 } = {}){
   const g = new THREE.IcosahedronGeometry(1, detalle), p = g.attributes.position, n = p.count, mem = new Map(), col = new Float32Array(n*3), c1 = new THREE.Color(color[0]), c2 = new THREE.Color(color[1]), c = new THREE.Color();
   for (let i = 0; i < n; i++){ const d = [p.getX(i), p.getY(i), p.getZ(i)], key = d.map(v => v.toFixed(5)).join(); let q = mem.get(key);
-    if (!q){ const r = radio(C, d), b = C.centro.map((v, k) => v + d[k]*r), h = relieve(C, b, amp), e = r + h; q = [...C.centro.map((v, k) => v + d[k]*e), h/amp[0], .5 + .5*ruido(b[0]*3.1, b[1]*3.1, b[2]*3.1)]; mem.set(key, q); }
+    if (!q){ const r = radio(C, d, C.max ?? 12), b = C.centro.map((v, k) => v + d[k]*r), h = relieve(C, b, amp), e = r + h; q = [...C.centro.map((v, k) => v + d[k]*e), h/amp[0], .5 + .5*ruido(b[0]*3.1, b[1]*3.1, b[2]*3.1)]; mem.set(key, q); }
     p.setXYZ(i, q[0], q[1], q[2]); c.copy(c2).lerp(c1, Math.min(1, Math.max(0, .5 + q[3]*.7))).multiplyScalar(.86 + .28*q[4]); col.set([c.r, c.g, c.b], i*3); }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.deleteAttribute('normal');
   { // normales suaves: los vértices repetidos comparten posición

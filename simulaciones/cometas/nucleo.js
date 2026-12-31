@@ -18,7 +18,7 @@ export const P67 = { nombre:'67P', GM:666.2e-9, giro:12.4, centro:[.42, -.05, 0]
 export const HALLEY = { nombre:'Halley', centro:[.6, 0, 0], sdf(p){ return suma(elip(p, [-2.4, .1, 0], [5.1, 3.6, 3.6]), elip(p, [3.7, -.15, .1], [3.8, 2.9, 2.9]), 1.6); } };
 
 // distancia del centro a la superficie en la dirección d (la forma se ve entera desde su centro)
-export function radio(C, d, max = 12){ const q = (t) => C.sdf([C.centro[0] + d[0]*t, C.centro[1] + d[1]*t, C.centro[2] + d[2]*t]); let a = 0, b = .05; while (q(b) < 0 && b < max){ a = b; b += .05; } for (let i = 0; i < 18; i++){ const m = (a + b)/2; if (q(m) < 0) a = m; else b = m; } return a; }
+export function radio(C, d, max = 12){ const q = (t) => C.sdf([C.centro[0] + d[0]*t, C.centro[1] + d[1]*t, C.centro[2] + d[2]*t]); const st = Math.max(.05, max/240); let a = 0, b = st; while (q(b) < 0 && b < max){ a = b; b += st; } for (let i = 0; i < 18; i++){ const m = (a + b)/2; if (q(m) < 0) a = m; else b = m; } return a; }
 export function relieve(C, p, amp){ const s = 1/amp[1], f = fbm(p[0]*s + 11, p[1]*s + 5, p[2]*s - 3, 6), cap = Math.abs(ruido(p[0]*s*2.2, p[1]*s*2.2, p[2]*s*2.2 + 9)); return amp[0]*(f*1.2 - cap*.5 + (Math.round(f*6)/6 - f)*.55) + (C.crat ? C.crat(p) : 0); }   // terrazas y acantilados
 
 // trozos de masa repartidos por dentro, para calcular la gravedad de una forma rara

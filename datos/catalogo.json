@@ -4828,7 +4828,8 @@
     "ida",
     "dactilo",
     "luna de un asteroide",
-    "galileo 1993"
+    "galileo 1993",
+    "gaspra"
    ],
    "anclas": [
     [
@@ -4840,6 +4841,11 @@
      "La sorpresa",
      "sorpresa",
      "foto"
+    ],
+    [
+     "Gaspra, el primero",
+     "gaspra",
+     "gaspra 1991"
     ]
    ]
   },
@@ -4878,6 +4884,41 @@
      "Donaldjohanson, el maní que da tumbos",
      "donald",
      "everest 8,8 km"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/asteroides/mathilde",
+   "ruta": "simulaciones/asteroides/mathilde/",
+   "titulo": "Mathilde, el asteroide esponja · Asteroides",
+   "resumen": "En 1997 la nave NEAR pasó junto a Mathilde: negra como el carbón, gira cada 17 días y pesa tan poco que tiene que estar llena de huecos.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "mathilde",
+    "near shoemaker",
+    "asteroide esponja",
+    "densidad",
+    "karoo"
+   ],
+   "anclas": [
+    [
+     "El paso",
+     "paso",
+     "near 1997"
+    ],
+    [
+     "La esponja",
+     "esponja",
+     "densidad huecos"
+    ],
+    [
+     "Cráteres gigantes",
+     "crateres",
+     "karoo ishikari"
     ]
    ]
   },
@@ -4940,6 +4981,42 @@
      "¿Cuánto saltarías en Eros?",
      "salto",
      "altura tierra luna ceres"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/asteroides/rosetta-rocas",
+   "ruta": "simulaciones/asteroides/rosetta-rocas/",
+   "titulo": "Šteins y Lutetia, los asteroides de Rosetta · Asteroides",
+   "resumen": "Camino al cometa 67P, la nave Rosetta pasó junto a Šteins, un asteroide con forma de diamante (2008), y junto a Lutetia, de 121 km (2010).",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/asteroides",
+   "palabras": [
+    "simulaciones",
+    "asteroides",
+    "rosetta",
+    "rocas",
+    "steins",
+    "šteins",
+    "lutetia",
+    "diamante"
+   ],
+   "anclas": [
+    [
+     "Šteins, el diamante",
+     "steins",
+     "steins 2008"
+    ],
+    [
+     "Lutetia",
+     "lutetia",
+     "lutetia 2010"
+    ],
+    [
+     "A escala",
+     "escala",
+     "comparar tamaño"
     ]
    ]
   },
@@ -5120,6 +5197,36 @@
    ]
   },
   {
+   "id": "simulaciones/cometas/borrelly",
+   "ruta": "simulaciones/cometas/borrelly/",
+   "titulo": "Borrelly y la Deep Space 1 · Cometas",
+   "resumen": "En 2001 la Deep Space 1, la nave del motor de iones, sacó la foto más nítida de un cometa hasta entonces. Llegó gracias a un rescate: su cámara reemplazó al buscador de estrellas.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "cometas",
+    "borrelly",
+    "19p",
+    "deep space 1",
+    "buscador de estrellas",
+    "rescate"
+   ],
+   "anclas": [
+    [
+     "El paso",
+     "paso",
+     "2001"
+    ],
+    [
+     "El rescate",
+     "rescate",
+     "camara buscador de estrellas"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/cometas/giotto",
    "ruta": "simulaciones/cometas/giotto/",
    "titulo": "Giotto se mete en el cometa Halley · 1986",
@@ -5200,6 +5307,72 @@
    ]
   },
   {
+   "id": "simulaciones/cometas/hartley-2",
+   "ruta": "simulaciones/cometas/hartley-2/",
+   "titulo": "Hartley 2, el cometa maní · Cometas",
+   "resumen": "En 2010 la nave EPOXI pasó junto al cometa Hartley 2: un maní de 2 km con chorros de dióxido de carbono que arrastran pedazos de hielo.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "cometas",
+    "hartley",
+    "2",
+    "hartley 2",
+    "103p",
+    "epoxi",
+    "deep impact",
+    "cometa mani"
+   ],
+   "anclas": [
+    [
+     "El maní",
+     "mani",
+     "epoxi 2010"
+    ],
+    [
+     "Tormenta de nieve",
+     "nieve",
+     "dioxido de carbono hielo"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/cometas/neowise",
+   "ruta": "simulaciones/cometas/neowise/",
+   "titulo": "NEOWISE, el cometa de julio de 2020 · Cometas",
+   "resumen": "El cometa NEOWISE se vio a simple vista en julio de 2020. Su órbita, cómo se veía desde Guayaquil y sus tres colas: polvo, gas y sodio.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "cometas",
+    "neowise",
+    "c/2020 f3",
+    "cometa 2020",
+    "cola de sodio"
+   ],
+   "anclas": [
+    [
+     "El viaje",
+     "viaje",
+     "orbita"
+    ],
+    [
+     "Desde Guayaquil",
+     "cielo",
+     "julio 2020"
+    ],
+    [
+     "Sus colas",
+     "colas",
+     "polvo gas sodio"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/cometas/philae",
    "ruta": "simulaciones/cometas/philae/",
    "titulo": "Philae: el primer aterrizaje en un cometa · 67P",
@@ -5236,6 +5409,38 @@
      "Saltar en un cometa",
      "salta",
      "gravedad salto escape"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/cometas/pons-brooks",
+   "ruta": "simulaciones/cometas/pons-brooks/",
+   "titulo": "Pons-Brooks, el cometa con cuernos · Cometas",
+   "resumen": "En 2023 el cometa 12P/Pons-Brooks tuvo estallidos que le dibujaron cuernos. Su órbita de 71 años y las dos explicaciones que se discuten.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "cometas",
+    "pons",
+    "brooks",
+    "pons-brooks",
+    "12p",
+    "cometa con cuernos",
+    "cometa del diablo",
+    "estallido"
+   ],
+   "anclas": [
+    [
+     "Los cuernos",
+     "cuernos",
+     "estallidos 2023"
+    ],
+    [
+     "Su órbita",
+     "orbita",
+     "71 años"
     ]
    ]
   },
@@ -5366,6 +5571,43 @@
      "Haz caer tu propia roca",
      "laboratorio",
      "tamano velocidad angulo hierro hielo crater"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/meteoros/leonidas",
+   "ruta": "simulaciones/meteoros/leonidas/",
+   "titulo": "Las tormentas de las Leónidas · Meteoros",
+   "resumen": "En 1833 y en 1966 cayeron decenas de miles de estrellas fugaces por hora. Las Leónidas desde Guayaquil y por qué hay tormenta más o menos cada 33 años.",
+   "mundo": "asteroides",
+   "tipo": "simulacion",
+   "padre": "simulaciones/meteoros",
+   "palabras": [
+    "simulaciones",
+    "meteoros",
+    "leonidas",
+    "leónidas",
+    "estrellas fugaces",
+    "lluvia de meteoros",
+    "tempel-tuttle",
+    "1833",
+    "1966"
+   ],
+   "anclas": [
+    [
+     "Tormentas",
+     "tormentas",
+     "1833 1966"
+    ],
+    [
+     "Desde Guayaquil",
+     "cielo",
+     "radiante leo"
+    ],
+    [
+     "Cada 33 años",
+     "porque",
+     "tempel tuttle"
     ]
    ]
   },
