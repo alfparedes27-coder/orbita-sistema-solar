@@ -44,7 +44,8 @@ export function lugar(paradas){
     limpia(); const d = paradas.find(p => p.id === id); G = new THREE.Group(); E.add(G); act = { d }; tm = 0; const etiquetas = [];
     ctx = { g:G, camara:C, controles:O, paso:null, msg:null,
       etq(t, sub, pos, dx, dy){ const e = etiqueta(t, sub), p = V(0,0,0), x = { e, ver:true, pos, pon:q => { x.pos = q; }, txt:e.txt }; etiquetas.push({ x, dx, dy, p }); return x; },
-      mira(dist, alto = .35, centro = [0,0,0], giro = .6){ const k = innerWidth < innerHeight ? 1.45 : 1; O.target.set(...centro); C.position.set(Math.sin(giro)*Math.cos(alto)*dist*k, Math.sin(alto)*dist*k, Math.cos(giro)*Math.cos(alto)*dist*k).add(O.target); O.maxDistance = dist*k*3; O.minDistance = dist*.15; O.update(); },
+      // w: medio ancho de lo que tiene que caber entre los paneles
+      mira(dist, alto = .35, centro = [0,0,0], giro = .6, w = 0){ const libre = (chico() ? innerWidth : Math.max(300, innerWidth - 430))/innerHeight; const k = Math.max(innerWidth < innerHeight ? 1.45 : 1, w/(Math.tan(Math.PI/8)*libre)/dist); O.target.set(...centro); C.position.set(Math.sin(giro)*Math.cos(alto)*dist*k, Math.sin(alto)*dist*k, Math.cos(giro)*Math.cos(alto)*dist*k).add(O.target); O.maxDistance = dist*k*3; O.minDistance = dist*.15; O.update(); },
       mandos(...L){ const c = $('ctl'); c.innerHTML = ''; c.hidden = !L.length; c.append(...L); } };
     act.etiquetas = etiquetas; O.enabled = true; O.autoRotate = false; ctx.mandos(); ctx.mira(12); d.arma(ctx); texto();
   });

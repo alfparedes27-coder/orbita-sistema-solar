@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../simulaciones/comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Tiempo y relatividad · Mundo ficción</title>
+<meta name="description" content="Gemelos que envejecen distinto, relojes junto a estrellas de neutrones, viajes de generaciones y paradojas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="sello">Ciencia ficción</div>
+<div class="top">
+  <a class="back panel" href="../">← Mundo ficción</a>
+  <div class="title panel"><div class="kick">K · Tiempo</div><h1>El tiempo se dobla</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="gemelos">101 · Gemelos</button>
+    <button class="chip" data-v="reloj">102 · Reloj pesado</button>
+    <button class="chip" data-v="carrera-luz">103 · Carrera a la luz</button>
+    <button class="chip" data-v="cielo-99">104 · Cielo al 99 %</button>
+    <button class="chip" data-v="caida">105 · Caer adentro</button>
+    <button class="chip" data-v="calendario">106 · Calendario</button>
+    <button class="chip" data-v="llamada">107 · Llamada</button>
+    <button class="chip" data-v="generaciones">108 · Generaciones</button>
+    <button class="chip" data-v="despertar">109 · Despertar</button>
+    <button class="chip" data-v="maquina">110 · Máquina</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl" hidden></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="paradas.js"></script>
+</body>
+</html>

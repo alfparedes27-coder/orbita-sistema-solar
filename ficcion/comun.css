@@ -10,3 +10,6 @@
 .campo{display:flex;align-items:center;gap:8px;font-size:12px}
 .campo input{flex:1;min-width:0;background:rgba(0,0,0,.45);border:1px solid var(--line2);border-radius:8px;color:inherit;font:16px var(--f-display,system-ui);padding:5px 9px}
 .card .body a{color:var(--acc);text-decoration:underline}
+.flota{position:fixed;left:0;top:0;pointer-events:none;font:700 20px var(--f-display);text-shadow:0 0 12px currentColor,0 1px 3px #000;z-index:5;animation:sube .9s ease-out forwards}
+@keyframes sube{from{opacity:1;margin-top:0;scale:.6}25%{scale:1.25}to{opacity:0;margin-top:-64px;scale:1}}
+.destello{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0}

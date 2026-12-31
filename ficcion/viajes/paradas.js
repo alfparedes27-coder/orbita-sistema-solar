@@ -65,7 +65,7 @@ lugar([
   nota:'La idea de que mirar lejos es mirar atrás es real. Pero adelantar a la luz es inventado, y el telescopio tendría que ser más grande que el sistema solar.',
   arma(X){ const g = X.g, T = planeta(g, 1.2, 'tierra-dia.webp', -6, 0, 0), ondas = Array.from({ length:8 }, () => toro(g, 1, .015, luz(0x9fd8ff, { transparent:true }), -6, 0, 0)); const n = nave(g, .35, 0, 0, 0); let al = 100;
     const hitos = [[0, 'Hoy'], [8, 'Se prepara el regreso a la Luna'], [28, 'La estación espacial empieza a armarse'], [57, 'Primeros pasos en la Luna'], [123, 'Primer vuelo en avión de los Wright'], [204, 'Batalla del Pichincha: Quito se independiza'], [500, 'Barcos de vela cruzan los océanos'], [2600, 'Filósofos griegos miran el cielo'], [4500, 'Se levantan las pirámides de Giza'], [66e6, 'Los dinosaurios desaparecen']];
-    X.mira(16, .2, [0,0,0], 0);
+    X.mira(16, .2, [0,0,0], 0, 7.5);
     X.mandos(rango(0, 7.83, .01, 2, v => al = 10**v, 'Distancia', v => num(10**v) + ' años luz'));
     X.paso = (dt, t) => { T.rotation.y += dt*.3; n.position.x = -3 + Math.min(10, Math.log10(al)*1.3); ondas.forEach((o, i) => { const u = (t*.12 + i/8) % 1; o.scale.setScalar(1.3 + u*13); o.material.opacity = (1 - u)*.5; }); };
     X.msg = () => { const h = hitos.filter(x => al >= x[0]).pop(); return ['Ves luz de hace ' + num(al) + ' años', h[1]]; }; } },
@@ -79,7 +79,7 @@ lugar([
   h:`<p><b>Andrómeda</b> está a unos <b>2,5 millones de años luz</b>. Ni a 100 000 veces la luz se llega en una vida: hace falta un truco nuevo, el salto plegado.</p>`,
   nota:'Real: la distancia, y que Andrómeda y la Vía Láctea se acercan (un choque en miles de millones de años es posible, no seguro). El salto plegado es pura invención.',
   arma(X){ const g = X.g, hacer = (x, col) => { const q = grupo(g, x, 0, 0); nube(q, 2500, (a, i) => { const r = a()*3, th = (i % 2)*Math.PI + r*1.9 + (a() - .5); return [r*Math.cos(th), (a() - .5)*.2, r*Math.sin(th)]; }, .12, col, .8); resplandor(q, 0xffdca0, 1.8); q.rotation.x = .5; return q; }; const A = hacer(-7, 0xbcc8ff), B = hacer(7, 0xd8c0ff); X.etq('Vía Láctea', '', [-7, 2, 0]); X.etq('Andrómeda', '', [7, 2, 0]);
-    const n = nave(g, .3, -7, .5, 0), portal = [toro(g, .8, .07, luz(0xd99cff)), toro(g, .8, .07, luz(0xd99cff))]; portal.forEach(p => p.rotation.y = Math.PI/2); portal[0].position.set(-4.5, .5, 0); portal[1].position.set(4.5, .5, 0); let u = 0, m = 0; X.mira(26, .25, [1.5,0,0], 0);
+    const n = nave(g, .3, -7, .5, 0), portal = [toro(g, .8, .07, luz(0xd99cff)), toro(g, .8, .07, luz(0xd99cff))]; portal.forEach(p => p.rotation.y = Math.PI/2); portal[0].position.set(-4.5, .5, 0); portal[1].position.set(4.5, .5, 0); let u = 0, m = 0; X.mira(18, .25, [0,0,0], 0, 10);
     X.mandos(fila(boton('¡Plegar y saltar!', () => m = m ? 0 : 1)));
     X.paso = (dt, t) => { u = Math.min(1, Math.max(0, u + (m ? dt : -dt)*.25)); n.position.x = u < .4 ? -7 + u/.4*2.5 : u < .6 ? -4.5 : 4.5 + (u - .6)/.4*2.5; n.visible = !(u > .4 && u < .6); portal.forEach(p => p.scale.setScalar(u > .2 && u < .8 ? 1 + .1*Math.sin(t*12) : .01)); A.rotation.y += dt*.1; B.rotation.y += dt*.1; };
     X.msg = () => u >= 1 ? ['Llegaste', 'La luz de casa que ves aquí salió antes de que existieran los humanos modernos.'] : u > .4 && u < .6 ? ['Dentro del pliegue', ''] : ['A 100 000 c serían', '25 años de viaje']; } }

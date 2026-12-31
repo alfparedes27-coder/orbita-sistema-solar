@@ -48,7 +48,7 @@ lugar([
   h:`<p>Cada pueblo construye según su cuerpo. Compara sus naves con la Cóndor.</p>`,
   nota:'Diseños inventados.',
   arma(X){ const g = X.g, c = condor(grupo(g, -5, 0, 0)); c.scale.setScalar(.7); const lumi = grupo(g, -1.6, 0, 0); for (let i = 0; i < 3; i++) toro(lumi, 1.2 - i*.3, .05, luz(0x7ee2a8)); bola(lumi, .25, 0x7ee2a8); const nub = grupo(g, 1.7, 0, 0); bola(nub, 1, vidrio(0xff9ad0, .4)); for (let i = 0; i < 8; i++) bola(nub, .3, vidrio(0xff9ad0, .5), Math.cos(i*.8)*.8, Math.sin(i*.8)*.8, Math.sin(i)*.4); const ku = grupo(g, 5, 0, 0); pon(ku, new THREE.OctahedronGeometry(1.1), mat(0xffc36b, { flatShading:true, metalness:.8 })).scale.y = 1.4; resplandor(ku, 0xffc36b, 3, 0, 0, 0, .35);
-    [['Cóndor', -5], ['Lumi', -1.6], ['Nubari', 1.7], ['Kuarz', 5]].forEach(([n, x]) => X.etq(n, '', [x, 1.8, 0])); X.mira(innerWidth < innerHeight ? 22 : 19, .15, [1,0,0], 0);
+    [['Cóndor', -5], ['Lumi', -1.6], ['Nubari', 1.7], ['Kuarz', 5]].forEach(([n, x]) => X.etq(n, '', [x, 1.8, 0])); X.mira(14, .15, [-.3,0,0], 0, 6.8);
     X.paso = (dt, t) => { lumi.children.forEach((o, i) => o.rotation.set(t*(i + 1)*.5, t*.4*(i + 1), 0)); nub.scale.setScalar(1 + .07*Math.sin(t*2)); ku.rotation.y += dt*.3; }; } },
 { id:'ciudades', k:'Contacto 58', t:'Sus ciudades', sem:'l',
   h:`<p>Visita una ciudad de cada pueblo.</p>`, nota:'Ciudades inventadas.',
