@@ -1,7 +1,7 @@
 // Venus Express (ESA, 2006-2014): su órbita de polo a polo, lo que descubrió y su final, metiéndose en el aire de Venus a propósito. Cifras de Wikipedia.
 // La órbita se dibuja como una elipse de 250 × 66 000 km y 24 horas; el remolino del polo sur es un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, caja, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Venus Express', 'https://en.wikipedia.org/wiki/Venus_Express'], ['ESA · Venus Express', 'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express']];
+const PI = Math.PI, F = [['Wikipedia · Venus Express', 'https://en.wikipedia.org/wiki/Venus_Express'], ['ESA · Venus Express', 'https://sci.esa.int/web/venus-express']];
 const RV = 6.052;   // 1 unidad = 1000 km
 function nave(){ const g = new THREE.Group(); caja(1.4, 1.4, 1.4, mt(0xc8a24a, .4, .6), g, 0, 0, 0); for (const s of [-1, 1]) panel(1, 2.2, g, s*1.9, 0, 0); mesh(new THREE.CylinderGeometry(.7, .15, .2, 20), M.plata, g, 0, 1, 0); return g; }
 const orbita = (rp, ra) => { const a = (rp + ra)/2, e = (ra - rp)/(ra + rp); return { a, e, p:(th) => { const r = a*(1 - e*e)/(1 + e*Math.cos(th)); return V(r*Math.sin(th)*.15, r*Math.cos(th), r*Math.sin(th)); } }; };

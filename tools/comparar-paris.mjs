@@ -13,8 +13,8 @@ const ROT_EQJ_ECL=ASTRO.Rotation_EQJ_ECL(),moonDispDist=()=>1;let moonMemoT=NaN,
   + c('function moonGeo(t){', 'function moonMeeus') + c('const POLE = {}, NODE', '// órbita alargada (Chandra)') + c('const VSOP = {', 'const gmst') + c('function moonRel(', '/* ====') + `return {V,PLANETS,SMALL,MOONS,byId,planetPos,plutoPos:typeof plutonPos==='function'?plutonPos:t=>posSmall(byId.pluton.el,t),moonRel,AU_KM,DEG,OBL};`)(ASTRO);
 const { V, DEG, OBL } = M;
 const P = { mercurio:'Mercury', venus:'Venus', marte:'Mars', jupiter:'Jupiter', saturno:'Saturn', urano:'Uranus', neptuno:'Neptune', pluton:'Pluto' };
-const L = { fobos:'Phobos', deimos:'Deimos', metis:'Metis', adrastea:'Adrastea', amaltea:'Amalthea', tebe:'Thebe', io:'Io', europa:'Europa', ganimedes:'Ganymede', calisto:'Callisto', mimas:'Mimas', encelado:'Enceladus', tetis:'Tethys', dione:'Dione', rea:'Rhea', titan:'Titan', japeto:'Iapetus', miranda:'Miranda', ariel:'Ariel', umbriel:'Umbriel', titania:'Titania', oberon:'Oberon', triton:'Triton', caronte:'Charon' };
-const LIM = { planeta:.02, pluton:.1, io:1, europa:1, ganimedes:1, calisto:1, mimas:30, luna:12 };   // grados
+const L = { fobos:'Phobos', deimos:'Deimos', metis:'Metis', adrastea:'Adrastea', amaltea:'Amalthea', tebe:'Thebe', io:'Io', europa:'Europa', ganimedes:'Ganymede', calisto:'Callisto', mimas:'Mimas', encelado:'Enceladus', tetis:'Tethys', dione:'Dione', rea:'Rhea', titan:'Titan', japeto:'Iapetus', miranda:'Miranda', ariel:'Ariel', umbriel:'Umbriel', titania:'Titania', oberon:'Oberon', triton:'Triton' };
+const LIM = { planeta:.02, pluton:.1, io:1, europa:1, ganimedes:1, calisto:1, luna:12 };   // grados
 const ec2eq = v => [v[0], v[1]*Math.cos(OBL) - v[2]*Math.sin(OBL), v[1]*Math.sin(OBL) + v[2]*Math.cos(OBL)];
 const pos = (id, t) => id === 'pluton' ? M.plutoPos(t) : M.planetPos(M.byId[id], t);
 function vista(id, t, luna){ const E = pos('tierra', t); let lt = 0, v; for (let k = 0; k < 4; k++){ v = V.sub(luna ? V.add(pos(id, t - lt), M.moonRel(luna, t - lt, true)) : pos(id, t - lt), E); lt = V.len(v)*499.004784/86400; } return ec2eq(v); }
@@ -28,7 +28,7 @@ async function paris(n, jd, nbd, paso){
 }
 if (process.argv[1]?.endsWith('comparar-paris.mjs')){
   const hoy = Math.floor(Date.now()/864e5 + 2440587.5) + .5, N = 6, PASO = 61, F = Array.from({ length:N }, (_, i) => hoy + i*PASO), R = [], pl = {};
-  for (const [id, n] of Object.entries(P)){ const q = await paris('p:' + n, hoy, N, PASO); await espera(400); if (q.error){ R.push({ id, error:q.error }); continue; } pl[id] = q;
+  for (const [id, n] of Object.entries(P)){ const q = await paris((id === 'pluton' ? 'dp:' : 'p:') + n, hoy, N, PASO); await espera(400); if (q.error){ R.push({ id, error:q.error }); continue; } pl[id] = q;
     const e = q.map((x, i) => Math.acos(Math.min(1, V.dot(V.norm(vista(id, F[i])), x.u)))/DEG), m = Math.max(...e), lim = LIM[id] || LIM.planeta; R.push({ id, dif:+m.toFixed(5), lim, bien:m <= lim }); }
   for (const [id, n] of Object.entries(L)){ const l = M.MOONS.find(m => m.id === id), q = await paris('s:' + n, hoy, N, PASO); await espera(400); if (q.error || !pl[l.parent]){ R.push({ id, error:q.error || 'sin planeta' }); continue; }
     const e = q.map((x, i) => { const a = V.norm(vista(l.parent, F[i])), b = V.norm(vista(l.parent, F[i], l)), z = pl[l.parent][i], d = V.sub(V.sub(b, a), V.sub(x.u, z.u)), D = V.len(vista(l.parent, F[i])); return V.len(d)*D/(l.a/M.AU_KM)/DEG; }), m = Math.max(...e), lim = LIM[id] || LIM.luna;

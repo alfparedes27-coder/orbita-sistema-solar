@@ -4,7 +4,7 @@
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, mesh, cil, caja, barra, M, mt, chips, alElegir, chico } from '../../comun/sondas.js';
 import { forma, cuerpo } from '../../comun/rocas.js';
 const PI = Math.PI, det = chico() ? 64 : 96;
-const FS = [['Wikipedia · 2867 Šteins', 'https://en.wikipedia.org/wiki/2867_%C5%A0teins'], ['ESA · Rosetta', 'https://www.esa.int/Science_Exploration/Space_Science/Rosetta']], FL = [['Wikipedia · 21 Lutetia', 'https://en.wikipedia.org/wiki/21_Lutetia'], ['ESA · Rosetta', 'https://www.esa.int/Science_Exploration/Space_Science/Rosetta']];
+const FS = [['Wikipedia · 2867 Šteins', 'https://en.wikipedia.org/wiki/2867_%C5%A0teins'], ['ESA · Rosetta', 'https://sci.esa.int/web/rosetta']], FL = [['Wikipedia · 21 Lutetia', 'https://en.wikipedia.org/wiki/21_Lutetia'], ['ESA · Rosetta', 'https://sci.esa.int/web/rosetta']];
 function rosetta(){ const g = new THREE.Group(); caja(2.8, 2.1, 2, mt(0xc8a24a, .4, .6), g, 0, 0, 0); for (const s of [-1, 1]){ barra(V(s*1.4, 0, 0), V(s*2.6, 0, 0), .06, M.plata, g); caja(13, .06, 2.3, mt(0x1f2a52, .3, .6), g, s*9, 0, 0); } mesh(new THREE.CylinderGeometry(1.1, .25, .4, 24), M.plata, g, 0, 0, 1.3).rotation.x = PI/2; g.scale.setScalar(.12); return g; }
 // Šteins: un diamante (dos conos unidos por la base, redondeados)
 const diam = (p) => { const x = p[0]/3.415, y = p[1]/2.21, z = p[2]/2.85, e = Math.hypot(x, y*.9, z) - 1, o = (Math.abs(x)*.45 + Math.abs(y)*1 + Math.hypot(x, z)*.75)/1.25 - 1; return Math.max(e, o)*2.3; };

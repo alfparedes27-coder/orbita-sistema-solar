@@ -1,7 +1,7 @@
 // SMART-1 (ESA, 2003-2006): a la Luna con motor de iones y el choque final a propósito. Cifras de Wikipedia.
 // La espiral es un esquema (el número de vueltas está reducido) y el choque, un dibujo con la velocidad y el lugar publicados.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, barra, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · SMART-1', 'https://en.wikipedia.org/wiki/SMART-1'], ['ESA · SMART-1', 'https://www.esa.int/Science_Exploration/Space_Science/SMART-1']];
+const PI = Math.PI, F = [['Wikipedia · SMART-1', 'https://en.wikipedia.org/wiki/SMART-1'], ['ESA · SMART-1', 'https://sci.esa.int/web/smart-1']];
 function nave(){ const g = new THREE.Group(); caja(1, 1, 1, mt(0xc8a24a, .4, .6), g, 0, 0, 0); for (const s of [-1, 1]) panel(1, 3, g, s*2.1, 0, 0).rotation.z = PI/2; const az = mesh(new THREE.ConeGeometry(.35, 2.2, 16, 1, true), new THREE.MeshBasicMaterial({ color:0x7fb8ff, transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }), g, 0, -1.6, 0); az.rotation.x = PI; g.userData.az = az; return g; }
 
 /* ---------- 1 · la espiral: 14 meses de la Tierra a la Luna ---------- */

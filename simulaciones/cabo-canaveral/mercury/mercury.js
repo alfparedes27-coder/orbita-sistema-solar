@@ -3,7 +3,7 @@
 // El arco de Shepard está dibujado a escala de altura exagerada; la órbita de Glenn, inclinada unos 32,5°, es aproximada.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, mundo, linea, punto, suelo, chips, alElegir } from '../../comun/sondas.js';
 import { LISTA, construye } from '../../hangar/cohetes.js';
-const PI = Math.PI, F = [["Museo Smithsonian · La cápsula Friendship 7", "https://airandspace.si.edu/collection-objects/capsule-mercury-ma-6/nasm_A19670176000"], ['Wikipedia · Mercury-Redstone 3', 'https://en.wikipedia.org/wiki/Mercury-Redstone_3'], ['Wikipedia · Mercury-Atlas 6', 'https://en.wikipedia.org/wiki/Mercury-Atlas_6'], ['NASA · Proyecto Mercury', 'https://www.nasa.gov/mission/project-mercury/']];
+const PI = Math.PI, F = [["Museo Smithsonian · La cápsula Friendship 7", "https://airandspace.si.edu/collection-objects/capsule-mercury-ma-6/nasm_A19670176000"], ['Wikipedia · Mercury-Redstone 3', 'https://en.wikipedia.org/wiki/Mercury-Redstone_3'], ['Wikipedia · Mercury-Atlas 6', 'https://en.wikipedia.org/wiki/Mercury-Atlas_6'], ['NASA · Proyecto Mercury', 'https://www.nasa.gov/project-mercury/']];
 const RT = 6.371, S1 = escena({ sol:[1, .4, .6], luz:3, cielo:.15, astros:6000 }), ti = mundo('tierra-dia.webp', RT, { seg:96 }); S1.add(ti);
 const lat = 28.5*PI/180, lon = -80.6*PI/180, sitio = (la, lo, h = 0) => V(Math.cos(la)*Math.cos(lo), Math.sin(la), -Math.cos(la)*Math.sin(lo)).multiplyScalar(RT + h);
 const arco = Array.from({ length:41 }, (_, i) => { const u = i/40; return sitio(lat - u*.03, lon + u*.07, 4*.187*4*u*(1 - u)*1.5); }); const ls = linea(arco, 0xffb547, .9); ls.frustumCulled = false; S1.add(ls);

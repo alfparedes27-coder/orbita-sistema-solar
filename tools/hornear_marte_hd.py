@@ -20,7 +20,8 @@ def parecido(im):
     return best
 def guarda(im, n):
     c, d, f = parecido(im); di(n, 'tamaño', im.size, 'parecido', round(c, 3), 'corrimiento', d, 'volteado', f)
-    if c < .5: di(n, 'NO se parece al mapa de referencia: no se guarda'); return False
+    # el de China es a color casi natural, con pocas sombras: se parece poco (≈ 0,3), pero el corrimiento tiene que dar 0
+    if c < .15 or c < .5 and (f or 3 < d < 357): di(n, 'NO se parece al mapa de referencia: no se guarda'); return False
     if f: im = im.transpose(Image.FLIP_LEFT_RIGHT)
     if 2 < d < 358: a = np.asarray(im); im = Image.fromarray(np.roll(a, round(d / 360 * a.shape[1]), 1))
     im.resize((4096, 2048), Image.LANCZOS).save(T + n + '.webp', quality=78, method=6); return True
@@ -28,6 +29,27 @@ def tianwen():
     q = dict(hips='CDS/P/Mars/Tianwen1-MoRIC', width=6000, height=3000, fov=360, projection='CAR', coordsys='icrs', ra=180, dec=0, format='jpg')
     guarda(Image.open(io.BytesIO(baja('https://alasky.cds.unistra.fr/hips-image-services/hips2fits?' + urllib.parse.urlencode(q)))).convert('RGB'), 'marte-tianwen')
 def hrsc():
+    # 1) ¿lo tiene el CDS?
+    try:
+        ids = [x for x in baja('https://alasky.cds.unistra.fr/MocServer/query?client_category=Solar%20system*&get=id&fmt=ascii', 120).decode().split() if 'mars' in x.lower()]; di('CDS, mapas de Marte:', *ids)
+        for h in [x for x in ids if re.search('hrsc|mex', x, re.I)]:
+            q = dict(hips=h, width=6000, height=3000, fov=360, projection='CAR', coordsys='icrs', ra=180, dec=0, format='jpg')
+            if guarda(Image.open(io.BytesIO(baja('https://alasky.cds.unistra.fr/hips-image-services/hips2fits?' + urllib.parse.urlencode(q)))).convert('RGB'), 'marte-hrsc'): return
+    except Exception as e: di('CDS:', repr(e)[:200])
+    # 2) archivo de la ESA
+    try:
+        P = 'https://psaftp.esac.esa.int/Guest-Storage-Facility/Mars_HRSC_High-Altitude-Mosaic_V1.0/'; L = [P]; F = []
+        while L and len(F) < 80:
+            u = L.pop(0)
+            for x in re.findall(r'href="([^"?]+)"', baja(u, 60).decode('utf8', 'replace')):
+                v = urllib.parse.urljoin(u, x)
+                if v.startswith(u) and v != u: (L if v.endswith('/') else F).append(v)
+        di('ESA, archivos:', *F); C = [u for u in F if re.search('rgb', u, re.I) and re.search(r'\.(tif|tiff|png|jpg)$', u, re.I)]
+        for u in C[:4]:
+            im = Image.open(io.BytesIO(baja(u))).convert('RGB'); di(u, im.size)
+            if abs(im.size[0] / im.size[1] - 2) < .05 and guarda(im, 'marte-hrsc'): return
+    except Exception as e: di('ESA:', repr(e)[:200])
+    # 3) el equipo de la cámara, en Berlín
     P = 'https://hrscteam.dlr.de/public/data/globalcolor.php'; h = baja(P, 120).decode('utf8', 'replace'); L = [urllib.parse.urljoin(P, x) for x in re.findall(r'href=["\']([^"\']+)["\']', h)]
     C = [u for u in L if re.search(r'\.(tif|tiff|jpg|jpeg|png)$', u, re.I)]; di('HRSC, archivos:', *C)
     C = [u for u in C if re.search('rgb', u, re.I)] or C; C.sort(key=lambda u: (not re.search('equi|global|cyl', u, re.I), not u.lower().endswith(('jpg', 'png'))))

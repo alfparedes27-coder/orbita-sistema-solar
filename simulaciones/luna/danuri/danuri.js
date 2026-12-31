@@ -3,7 +3,7 @@
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, caja, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { caminoLargo } from '../camino-largo.js';
 import { fbm } from '../../cometas/nucleo.js';
-const PI = Math.PI, F = [["KARI · El instituto coreano que la hizo", "https://www.kari.re.kr/eng"], ['Wikipedia · Danuri', 'https://en.wikipedia.org/wiki/Danuri'], ['NASA · ShadowCam', 'https://www.nasa.gov/missions/shadowcam/']];
+const PI = Math.PI, F = [["KARI · El instituto coreano que la hizo", "https://www.kari.re.kr/eng"], ['Wikipedia · Danuri', 'https://en.wikipedia.org/wiki/Danuri'], ];
 
 /* ---------- 1 · el viaje ---------- */
 const S1 = escena({ sol:[1, .3, 0], luz:3, cielo:.2, astros:6000 }), C1 = caminoLargo(S1);

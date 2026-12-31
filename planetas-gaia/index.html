@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../simulaciones/comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Los planetas que encontró Gaia · Más allá</title>
+<meta name="description" content="Miles de posibles planetas de la cuarta entrega de Gaia, cada uno en su lugar real alrededor del Sol, y el truco para hallarlos: la estrella que se bambolea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../simulaciones/cometas/comun.css">
+<style>:root{--acc:#8fe3c0;--acc-ink:#04231a}</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Los planetas que encontró Gaia"></canvas><canvas id="ov"></canvas>
+<div class="top">
+  <a class="back panel" href="../mas-alla/">← Más allá</a>
+  <div class="title panel"><div class="kick">Gaia · 2 de diciembre de 2026</div><h1>Los planetas que encontró Gaia</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="mapa">1 · Dónde están</button>
+    <button class="chip" data-v="bamboleo">2 · El bamboleo</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script src="../viaje/volver.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="planetas.js"></script>
+</body>
+</html>

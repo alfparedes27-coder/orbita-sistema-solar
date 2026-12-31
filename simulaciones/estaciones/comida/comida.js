@@ -2,7 +2,7 @@
 // en Gemini había cubitos recubiertos para que no soltaran migas, y en el Gemini 3 (1965) John Young metió a escondidas un sándwich de carne cuyas migas flotaron por la cabina;
 // desde los años 80 se usan tortillas en vez de pan (no sueltan migas); en la Estación Espacial se cultivó lechuga en el experimento Veggie y en 2015 los astronautas se comieron una. Objetos dibujados.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, cil, caja, mesh, mt, chips, alElegir, nube } from '../../comun/sondas.js';
-const PI = Math.PI, F = [["Cooper 2011 · La comida para viajes largos (J. Food Science)", "https://doi.org/10.1111/j.1750-3841.2010.01982.x"], ['Wikipedia · Space food', 'https://en.wikipedia.org/wiki/Space_food'], ['NASA · Veggie', 'https://www.nasa.gov/missions/station/veggie/']];
+const PI = Math.PI, F = [["Cooper 2011 · La comida para viajes largos (J. Food Science)", "https://doi.org/10.1111/j.1750-3841.2010.01982.x"], ['Wikipedia · Space food', 'https://en.wikipedia.org/wiki/Space_food'], ['NASA · Veggie', 'https://www.nasa.gov/exploration-research-and-technology/growing-plants-in-space/']];
 const S1 = escena({ sol:[.5, .7, .6], luz:2.6, cielo:.6, astros:0, fondo:0x1b1e26 });
 const tubo = () => { const g = new THREE.Group(); cil(.35, .35, 1.6, mt(0xc8ccd2, .3, .8), g, 0, 0, 0, 20); cil(.15, .15, .3, mt(0x333333, .6), g, 0, .95, 0, 12); return g; };
 const cubos = () => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) caja(.45, .45, .45, mt([0xc89a5a, 0x8a5a3a, 0xe0c080][i % 3], .7), g, (i % 3)*.55 - .55, Math.floor(i/3)*.55 - .27, 0); return g; };

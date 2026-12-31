@@ -42,7 +42,7 @@ const t2 = { S:S2, k:'La sorpresa', v:{ p:[0, 0, 9], t:[0, 0, 0], near:.05, far:
     a.msg(n < 256 ? 'Llegando desde la Galileo…' : visto ? '¡Dáctilo!' : 'Ya llegó la foto', n < 256 ? 'Con la antena chica, cada foto tardaba muchísimo.' : visto ? 'La primera luna encontrada alrededor de un asteroide.' : '¿Ves algo raro? Toca «¿Qué es ese punto?».'); } };
 
 /* ---------- 3 · Gaspra, el primero (29 oct 1991) ---------- */
-const FG = [['Wikipedia · 951 Gaspra', 'https://en.wikipedia.org/wiki/951_Gaspra'], ['NASA · 951 Gaspra', 'https://science.nasa.gov/solar-system/asteroids/951-gaspra/']];
+const FG = [['Wikipedia · 951 Gaspra', 'https://en.wikipedia.org/wiki/951_Gaspra'], ];
 const GA = forma({ lob:[{ c:[-4, .4, 0], r:[6, 5, 4.3] }, { c:[3.5, -.3, .2], r:[6.2, 5.2, 4.5] }], k:2.5, cra:40, r0:.3, r1:1.6, hondo:.18, semilla:23 });
 const S3 = escena({ sol:[1, .4, .3], luz:3.2, cielo:.05, astros:7000 }), gas = cuerpo(GA, { detalle:det, amp:[.1, .6], color:[0xa69a86, 0x6b6357], rep:.5, alto:.5 }); S3.add(gas);
 const ida3 = cuerpo(ID, { detalle:det, amp:[.6, 3], color:[0xa89c88, 0x6f665a], rep:.55, alto:.6 }); ida3.position.set(0, -32, 0); ida3.visible = false; S3.add(ida3);

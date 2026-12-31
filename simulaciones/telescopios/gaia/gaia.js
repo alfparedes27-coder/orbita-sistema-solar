@@ -1,7 +1,7 @@
 // Gaia (ESA). Wikipedia: lanzada el 19 dic 2013; en el punto L2 (1,5 millones de km detrás de la Tierra) desde el 8 ene 2014; hizo su última observación el 10 ene 2025 y fue apagada el 27 mar 2025.
 // Su segunda entrega de datos (abril de 2018) tenía posiciones de unos 1300 millones de estrellas. Medía distancias con el paralaje. Giraba despacio para barrer el cielo. Modelo esquemático; el paralaje está muy exagerado.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, cil, caja, mesh, panel, mt, M } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Gaia (spacecraft)', 'https://en.wikipedia.org/wiki/Gaia_(spacecraft)'], ['ESA · Gaia', 'https://www.esa.int/Science_Exploration/Space_Science/Gaia']];
+const PI = Math.PI, F = [['Wikipedia · Gaia (spacecraft)', 'https://en.wikipedia.org/wiki/Gaia_(spacecraft)'], ['ESA · Gaia', 'https://www.cosmos.esa.int/web/gaia']];
 function gaia(){ const g = new THREE.Group(); mesh(new THREE.CylinderGeometry(5, 5, .08, 36), mt(0x1f2a52, .35, .5), g, 0, -1.2, 0); mesh(new THREE.CylinderGeometry(1.8, 2.2, 2.2, 6), mt(0xc8a24a, .4, .6), g, 0, 0, 0); cil(1.6, 1.6, .5, mt(0x2b2f36, .6, .3), g, 0, 1.4, 0, 24); g.scale.setScalar(.6); return g; }
 const S1 = escena({ sol:[.5, -.5, .7], luz:3.4, cielo:.3, astros:9000 }), ga = gaia(); S1.add(ga); const haz = [0, 1].map(k => { const l = linea([V(), V()], 0x9fd8ff, .5); l.frustumCulled = false; S1.add(l); return l; });
 const t1 = { S:S1, brillo:.04, k:'El mapa del cielo', v:{ p:[9, 4, 11], t:[0, 0, 0], near:.05, far:3000, min:3, max:60, k:1.5 },

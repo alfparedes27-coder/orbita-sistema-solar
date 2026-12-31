@@ -684,7 +684,7 @@ const SMALL = [
 // L = [longitud en J2000, grados por día] contada desde el nodo del ecuador del planeta. En las 4 de Galileo es solo el respaldo (Lieske, pasada de su
 // época JD 2443000,5 a J2000): con Astronomy Engine se usa la teoría L1.2 del IMCCE. En las demás sale del giro que publica la Unión Astronómica
 // Internacional (WGCCRE 2015): como siempre dan la misma cara, longitud = W + 180°. Comprobado con las teorías del Bureau des Longitudes (PyEphem),
-// 2000–2026: diferencia de 1 a 6° (Mimas, hasta 20°). Metis, Adrastea, Amaltea, Tebe, Tritón y Caronte no se pudieron cotejar con una segunda fuente.
+// 2000–2026: diferencia de 1 a 6°. tools/comparar-paris.mjs las compara cada semana con el IMCCE: el 31 dic 2026, todas a menos de 6°, y las de Galileo a 0,02°. Falta Caronte, que ese servicio no tiene.
 const MOONS = [
  {id:'luna', name:'Luna', parent:'tierra', a:384400, P:27.321661, R:1737.4, shade:{type:1,c1:'#5b5954',c2:'#a9a59d',c3:'#d4d0c8',freq:2.5,feat:4},
   fact:'La Luna siempre nos muestra la misma cara. Su posición aquí es la real, con precisión de segundos de arco: por eso puedes ver los eclipses tal como ocurren.', data:{Diámetro:'3 474 km','Una vuelta':'27,3 días','Distancia':'384 400 km'}},
@@ -1025,10 +1025,10 @@ function smallPos(b, t){ if (b === ELEGIDO) return b.enj ? AST.pos(b.enj, t) : n
 // orientación del ecuador de cada cuerpo (polo y meridiano)
 const POLE = {}, NODE = {};
 for (const b of bodies){ const pr = b.pole || [270, 66.56]; POLE[b.id] = V.norm(radec(pr[0], pr[1])); NODE[b.id] = V.norm(radec(pr[0]+90, 0)); }
-// Mimas se adelanta y se atrasa hasta 45° en unos 70 años (Tetis la jala); el polo de la órbita de Tritón da la vuelta en unos 690 años. Términos de la UAI.
+// Mimas se adelanta y se atrasa hasta 45° en unos 72 años (Tetis la jala); el polo de la órbita de Tritón da la vuelta en unos 690 años. Términos de la UAI.
 function moonFrameAngle(m, t){
   const d = t - J2000, T = d/36525; let L = m.L[0] + m.L[1]*d;
-  if (m.id === 'mimas') L += -13.48*Math.sin((177.40 - 36505.5*T)*DEG) - 44.85*Math.sin((316.45 + 506.2*T)*DEG);
+  if (m.id === 'mimas'){ const f = (-40 + 501.4*T)*DEG; L += 4.65 + 7.58*T - 43.6*Math.sin(f) - .7*Math.sin(3*f); }   // ajustado a la teoría del Bureau des Longitudes, 1981–2034
   if (m.id === 'triton'){ const N = (177.85 + 52.316*T)*DEG; L += 22.25*Math.sin(N) + 6.73*Math.sin(2*N) + 2.05*Math.sin(3*N) + .74*Math.sin(4*N) + .28*Math.sin(5*N); }
   return L*DEG;
 }
@@ -2588,7 +2588,7 @@ function select(b){
     : b.kind==='craft' ? 'Trayectoria: vectores de estado de JPL Horizons. Tramo tenue: proyección con mecánica de dos cuerpos más allá de los datos.'
     : b.kind==='planet' ? 'Posición: teoría VSOP87 del Observatorio de París, con Astronomy Engine. Durante los sobrevuelos de naves, posiciones de JPL Horizons.'
     : b.id==='luna' ? (ASTRO ? 'Posición: Astronomy Engine (precisión de segundos de arco). Sirve para ver eclipses reales.' : 'Posición: teoría lunar simplificada (Meeus).')
-    : b.kind==='moon' ? (b.id==='luna' ? 'Posición real (Astronomy Engine), con error de segundos de arco.' : GALI[b.id] ? 'Posición real: teoría L1.2 del IMCCE (Observatorio de París), con Astronomy Engine.' : 'Posición del día según el giro que publica la Unión Astronómica Internacional. ' + (['marte','saturno','urano'].includes(b.parentBody.id) ? 'Cotejada con las teorías del Observatorio de París: unos grados de error' + (b.id==='mimas' ? ' (hasta 20 en Mimas).' : '.') : 'Aquí no hubo una segunda fuente para cotejarla.'))
+    : b.kind==='moon' ? (b.id==='luna' ? 'Posición real (Astronomy Engine), con error de segundos de arco.' : GALI[b.id] ? 'Posición real: teoría L1.2 del IMCCE (Observatorio de París), con Astronomy Engine.' : 'Posición del día según el giro que publica la Unión Astronómica Internacional. ' + (b.id==='caronte' ? 'Aquí no hubo una segunda fuente para cotejarla.' : 'Cotejada con el Observatorio de París: unos grados de error.'))
     : b.kind==='star' ? 'Datos: NASA / IAU.'
     : b.kind==='sat' ? 'Altura, inclinación y período reales; la posición dentro de la órbita es ilustrativa, salvo el geoestacionario, que está sobre su longitud real.'
     : b.kind==='nstar' ? 'Posición en 3D a partir de su ascensión recta, declinación y distancia (catálogos Hipparcos y Gaia).'
