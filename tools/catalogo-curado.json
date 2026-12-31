@@ -6716,14 +6716,178 @@
         ]
       ]
     },
-    "simulaciones/saturno/rayos": {"palabras": ["rayos de los anillos", "spokes", "manchas en los anillos", "equinoccio de saturno"], "anclas": [["Míralos girar", "mira", "anillo b"], ["Las temporadas", "temporadas", "equinoccio solsticio"]]},
-    "simulaciones/saturno/helices": {"palabras": ["helices", "propeller", "lunitas del anillo", "bleriot", "radio de hill"], "anclas": [["Siembra una lunita", "siembra", "brazos vacios"], ["¿Qué tan grande?", "escala", "anillo a"]]},
-    "simulaciones/saturno/pan": {"palabras": ["pan", "luna empanada", "ravioli", "atlas", "dafnis", "falda"], "anclas": [["Las tres lunas", "mira", "pan atlas dafnis"], ["La falda", "falda", "ecuador"], ["¿Flota?", "flota", "densidad"]]},
-    "simulaciones/saturno/tetis": {"palabras": ["tetis", "odiseo", "ithaca chasma", "crater gigante", "cañon"], "anclas": [["Recórrela", "tetis", "odiseo cañon"], ["El golpe", "golpe", "impacto"]]},
-    "simulaciones/jupiter/eclipses-mutuos": {"palabras": ["eclipses mutuos", "lunas que se tapan", "ocultaciones", "equinoccio de jupiter", "fenomenos mutuos"], "anclas": [["Los próximos", "lista", "guayaquil hora"], ["¿Por qué ahora?", "como", "equinoccio"]]},
-    "simulaciones/asteroides/ida": {"palabras": ["ida", "dactilo", "luna de un asteroide", "galileo 1993"], "anclas": [["El paso de la Galileo", "paso", "ida dactilo"], ["La sorpresa", "sorpresa", "foto"]]},
-    "simulaciones/cometas/tsuchinshan": {"palabras": ["tsuchinshan", "atlas", "cometa 2024", "anticola", "c/2023 a3"], "anclas": [["El viaje", "viaje", "orbita"], ["Desde Guayaquil", "cielo", "atardecer madrugada"]]},
-    "simulaciones/tierra/guayaquil-escala": {"palabras": ["sistema solar a escala", "guayaquil", "malecon", "distancias de los planetas", "modelo a escala"], "anclas": [["El mapa", "mapa", "orbitas"], ["Los tamaños", "tamanos", "pelota"]]},
+    "simulaciones/saturno/rayos": {
+      "palabras": [
+        "rayos de los anillos",
+        "spokes",
+        "manchas en los anillos",
+        "equinoccio de saturno"
+      ],
+      "anclas": [
+        [
+          "Míralos girar",
+          "mira",
+          "anillo b"
+        ],
+        [
+          "Las temporadas",
+          "temporadas",
+          "equinoccio solsticio"
+        ]
+      ]
+    },
+    "simulaciones/saturno/helices": {
+      "palabras": [
+        "helices",
+        "propeller",
+        "lunitas del anillo",
+        "bleriot",
+        "radio de hill"
+      ],
+      "anclas": [
+        [
+          "Siembra una lunita",
+          "siembra",
+          "brazos vacios"
+        ],
+        [
+          "¿Qué tan grande?",
+          "escala",
+          "anillo a"
+        ]
+      ]
+    },
+    "simulaciones/saturno/pan": {
+      "palabras": [
+        "pan",
+        "luna empanada",
+        "ravioli",
+        "atlas",
+        "dafnis",
+        "falda"
+      ],
+      "anclas": [
+        [
+          "Las tres lunas",
+          "mira",
+          "pan atlas dafnis"
+        ],
+        [
+          "La falda",
+          "falda",
+          "ecuador"
+        ],
+        [
+          "¿Flota?",
+          "flota",
+          "densidad"
+        ]
+      ]
+    },
+    "simulaciones/saturno/tetis": {
+      "palabras": [
+        "tetis",
+        "odiseo",
+        "ithaca chasma",
+        "crater gigante",
+        "cañon"
+      ],
+      "anclas": [
+        [
+          "Recórrela",
+          "tetis",
+          "odiseo cañon"
+        ],
+        [
+          "El golpe",
+          "golpe",
+          "impacto"
+        ]
+      ]
+    },
+    "simulaciones/jupiter/eclipses-mutuos": {
+      "palabras": [
+        "eclipses mutuos",
+        "lunas que se tapan",
+        "ocultaciones",
+        "equinoccio de jupiter",
+        "fenomenos mutuos"
+      ],
+      "anclas": [
+        [
+          "Los próximos",
+          "lista",
+          "guayaquil hora"
+        ],
+        [
+          "¿Por qué ahora?",
+          "como",
+          "equinoccio"
+        ]
+      ]
+    },
+    "simulaciones/asteroides/ida": {
+      "palabras": [
+        "ida",
+        "dactilo",
+        "luna de un asteroide",
+        "galileo 1993"
+      ],
+      "anclas": [
+        [
+          "El paso de la Galileo",
+          "paso",
+          "ida dactilo"
+        ],
+        [
+          "La sorpresa",
+          "sorpresa",
+          "foto"
+        ]
+      ]
+    },
+    "simulaciones/cometas/tsuchinshan": {
+      "palabras": [
+        "tsuchinshan",
+        "atlas",
+        "cometa 2024",
+        "anticola",
+        "c/2023 a3"
+      ],
+      "anclas": [
+        [
+          "El viaje",
+          "viaje",
+          "orbita"
+        ],
+        [
+          "Desde Guayaquil",
+          "cielo",
+          "atardecer madrugada"
+        ]
+      ]
+    },
+    "simulaciones/tierra/guayaquil-escala": {
+      "palabras": [
+        "sistema solar a escala",
+        "guayaquil",
+        "malecon",
+        "distancias de los planetas",
+        "modelo a escala"
+      ],
+      "anclas": [
+        [
+          "El mapa",
+          "mapa",
+          "orbitas"
+        ],
+        [
+          "Los tamaños",
+          "tamanos",
+          "pelota"
+        ]
+      ]
+    },
     "simulaciones/taller/moxie": {
       "palabras": [
         "moxie",
@@ -7401,6 +7565,221 @@
           "Juegos de SpaceX",
           "juegos",
           "minijuegos"
+        ]
+      ]
+    },
+    "simulaciones/tesla/giga-texas": {
+      "palabras": [
+        "giga texas",
+        "gigafactory",
+        "cybercab",
+        "robotaxi",
+        "giga press",
+        "unboxed",
+        "model y",
+        "cybertruck",
+        "austin",
+        "tesla"
+      ],
+      "anclas": [
+        [
+          "Un auto armado por módulos",
+          "modulos",
+          "cybercab unboxed linea"
+        ],
+        [
+          "Setenta piezas en una",
+          "prensa",
+          "giga press aluminio"
+        ],
+        [
+          "Una fábrica de 130 canchas",
+          "tamano",
+          "tamaño superficie"
+        ]
+      ]
+    },
+    "simulaciones/tesla/giga-nevada": {
+      "palabras": [
+        "giga nevada",
+        "gigafactory",
+        "semi",
+        "camion electrico",
+        "megacargador",
+        "frenado regenerativo",
+        "reno",
+        "tesla"
+      ],
+      "anclas": [
+        [
+          "El Semi sube la cuesta",
+          "cuesta",
+          "energia recupera diesel"
+        ],
+        [
+          "Cargar un camión con un megavatio",
+          "carga",
+          "megacargador enchufe"
+        ],
+        [
+          "La fábrica del Semi",
+          "fabrica",
+          "pintura en polvo"
+        ]
+      ]
+    },
+    "simulaciones/tesla/giga-shanghai": {
+      "palabras": [
+        "giga shanghai",
+        "gigafactory",
+        "shanghai",
+        "china",
+        "construccion",
+        "barco garaje",
+        "model 3",
+        "tesla"
+      ],
+      "anclas": [
+        [
+          "Una fábrica en diez meses",
+          "barro",
+          "construccion 2019"
+        ],
+        [
+          "Un auto cada 33 segundos",
+          "ritmo",
+          "cuantos autos puerto barco"
+        ]
+      ]
+    },
+    "simulaciones/tesla/giga-berlin": {
+      "palabras": [
+        "giga berlin",
+        "gigafactory",
+        "grunheide",
+        "pintura",
+        "electroforesis",
+        "bosque",
+        "agua",
+        "pinos",
+        "alemania",
+        "tesla"
+      ],
+      "anclas": [
+        [
+          "Pintar con electricidad",
+          "pintura",
+          "baño horno robots"
+        ],
+        [
+          "El bosque y el agua de Giga Berlín",
+          "bosque",
+          "pinos piscinas protesta"
+        ]
+      ]
+    },
+    "simulaciones/tesla/megapack": {
+      "palabras": [
+        "megapack",
+        "megablock",
+        "lathrop",
+        "megafabrica",
+        "bateria de red",
+        "energia solar",
+        "apagon",
+        "tesla"
+      ],
+      "anclas": [
+        [
+          "El Megapack por dentro",
+          "dentro",
+          "piezas celdas inversor"
+        ],
+        [
+          "Que el pueblo no se apague",
+          "noche",
+          "sol bateria apagon juego"
+        ],
+        [
+          "La Megafábrica de Lathrop",
+          "fabrica",
+          "linea"
+        ]
+      ]
+    },
+    "simulaciones/taller/auto-electrico": {
+      "palabras": [
+        "auto electrico",
+        "carro electrico",
+        "4680",
+        "2170",
+        "pila",
+        "bateria",
+        "litio",
+        "motor electrico",
+        "model y",
+        "tesla"
+      ],
+      "anclas": [
+        [
+          "Desarma un auto eléctrico",
+          "arma",
+          "piezas"
+        ],
+        [
+          "La pila 4680 desenrollada",
+          "celda",
+          "lengüeta cobre"
+        ],
+        [
+          "El piso de pilas",
+          "paquete",
+          "828 4416 agua calor"
+        ]
+      ]
+    },
+    "simulaciones/taller/optimus": {
+      "palabras": [
+        "optimus",
+        "robot humanoide",
+        "robot",
+        "mano robotica",
+        "tendones",
+        "equilibrio",
+        "tesla bot",
+        "tesla"
+      ],
+      "anclas": [
+        [
+          "Arma el robot Optimus",
+          "arma",
+          "piezas"
+        ],
+        [
+          "La mano movida por hilos",
+          "mano",
+          "huevo lata tendones"
+        ],
+        [
+          "Empuja al robot",
+          "empuja",
+          "equilibrio pasos centro de masa"
+        ]
+      ]
+    },
+    "simulaciones/tesla": {
+      "palabras": [
+        "tesla",
+        "elon musk",
+        "gigafabricas",
+        "gigafactory",
+        "autos electricos"
+      ],
+      "anclas": [
+        [
+          "Las fábricas de Tesla",
+          "fabricas",
+          "giga"
         ]
       ]
     }
