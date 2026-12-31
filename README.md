@@ -10,6 +10,10 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - Naves con trayectorias reales de JPL Horizons: Voyager 1 y 2, New Horizons, Pioneer 10 y 11, Cassini, Juno, Parker Solar Probe, Europa Clipper y el telescopio James Webb.
 - El cielo visto desde Ecuador (Quito, Guayaquil, Cuenca, Galápagos…) con 5 000 estrellas reales y las 88 constelaciones.
 - Eclipses de Sol y de Luna de 1990 a 2060, con su visibilidad desde cada ciudad.
+- Sombras entre cuerpos en el mapa, en las dos escalas (31 dic 2026): la sombra de cada luna grande sobre su planeta (Ío sobre Júpiter, la Luna sobre la Tierra…),
+  cada luna en la sombra de su planeta y la sombra de los anillos sobre Saturno. Tamaño y hora reales: se agranda junta la geometría real al tamaño del dibujo.
+  Halo de atmósfera con crepúsculo (Tierra, Venus, Marte, Titán y los gigantes; grosor exagerado para que se vea), relieve de la Luna con el mapa LOLA
+  (exagerado unas 8 veces) y escarcha de CO2 de cada estación en los polos de Marte (borde aproximado a partir de CRISM, Brown y colegas, 2014).
 - Satélites alrededor de la Tierra, estrellas vecinas, la nube de Oort y un modelo de la Vía Láctea.
 - Un video corto y narración en voz alta para cada objeto.
 

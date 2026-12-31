@@ -1036,6 +1036,59 @@ function satBasis(sa){   // plano de la órbita en eclíptica: [nodo, normal, pe
   if (sa.elip){ const w = sa.elip.w*DEG, c = Math.cos(w), d = Math.sin(w), P = V.add(V.mul(n, c), V.mul(q, d)), Q = V.add(V.mul(n, -d), V.mul(q, c)); return [P, V.cross(Q, P), Q]; }
   return [n, V.cross(q, n), q];
 }
+/* Sombras entre cuerpos (eclipses y tránsitos), en las dos escalas.
+   Para cada mundo que recibe sombra se toma la geometría real (posiciones de las efemérides y radios reales) y se agranda toda junta
+   al tamaño con que se dibuja ese mundo: así el tamaño y la forma de cada sombra son los reales, y cae a la hora real, aunque fuera de la
+   escala real las lunas se dibujen más lejos y más grandes. Hasta 4 sombras por mundo: las de las lunas que están entre él y el Sol,
+   y para cada luna, la de su planeta (por ejemplo, Ío entrando en la sombra de Júpiter). */
+const SH_TMP = [];
+function setOcc(b, list){
+  const u = b.obj.children[0].material.uniforms.uOcc.value;
+  for (let i=0;i<4;i++){ const o = list[i]; if (o) u[i].set(o[0], o[1], o[2], o[3]); else u[i].w = 0; }
+}
+function updateShadows(t, O){
+  const sunAt = p => V.norm(V.mul(p, -1));   // dirección al Sol desde una posición heliocéntrica
+  for (const P of bodies){
+    if (!P.obj || !P.obj.visible || P.kind === 'moon' || !P.moons || !P.moons.length) continue;
+    const k = dispR(P)/(P.R/AU_KM), relP = V.sub(P.pos, O), s = sunAt(P.pos), Rp = P.R/AU_KM;
+    // lunas que pueden dar sombra sobre el planeta: delante de él y cerca de la línea al Sol
+    SH_TMP.length = 0;
+    for (const m of P.moons){
+      if (!m.R || !m.obj || m.R < P.R*.002) continue;   // sombras de menos de unos píxeles: no vale la pena
+      const mr = moonRel(m, t, true), along = V.dot(mr, s); if (along <= 0) continue;
+      const off = V.len(V.sub(mr, V.mul(s, along))) - Rp - m.R/AU_KM; if (off > Rp*.2) continue;
+      SH_TMP.push([off, relP[0] + mr[0]*k, relP[1] + mr[1]*k, relP[2] + mr[2]*k, m.R/AU_KM*k]);
+    }
+    SH_TMP.sort((a, b) => a[0] - b[0]);
+    P.sombraMin = SH_TMP.length ? SH_TMP[0][0]/Rp : null;   // < 0: hay una sombra de luna sobre el disco (lo usan las pruebas)
+    setOcc(P, SH_TMP.map(x => x.slice(1)));
+    // cada luna, en la sombra de su planeta
+    for (const m of P.moons){
+      if (!m.obj || !m.obj.visible || !m.R) continue;
+      const km = dispR(m)/(m.R/AU_KM), relM = V.sub(m.pos, O), back = V.mul(moonRel(m, t, true), -1);
+      setOcc(m, [[relM[0] + back[0]*km, relM[1] + back[1]*km, relM[2] + back[2]*km, Rp*km]]);
+    }
+    // anillos de Saturno: su plano es el ecuador del planeta
+    if (P.rings === 'saturn'){ const u = P.obj.children[0].material.uniforms, p = POLE[P.id];
+      u.uRingC.value.set(relP[0], relP[1], relP[2]); u.uRingN.value.set(p[0], p[1], p[2]); u.uRingR.value = dispR(P); }
+  }
+  // Marte: borde de la escarcha de CO2 de cada estación
+  if (byId.marte && byId.marte.obj){ const e = marsCapEdges(t), u = byId.marte.obj.children[0].material.uniforms.uCap.value; u.y = e[0]*DEG; u.z = e[1]*DEG; }
+}
+
+/* Estaciones de Marte. Ls (longitud solar: 0° = comienzo de la primavera del norte) con la fórmula corta de Allison y McEwen (2000),
+   la misma de simulaciones/marte/phoenix. Borde de la escarcha de CO2 de cada estación, en grados de latitud. APROXIMADO.
+   Puntos medidos, CRISM/MRO (Brown y colegas, 2014, arXiv 1403.3273 y 1402.0541): norte, más allá de 50° N en Ls 304, ≈ 58° N en Ls 340,
+   de ≈ 62° a ≈ 70° N entre Ls 0 y 25, y sin CO2 en Ls ≈ 62. Sur: pasa de 80° S en Ls 4–10 y llega más allá de 60° S en Ls 160–200;
+   la escarcha delgada se va hacia Ls 305 (Kieffer y colegas, 2000). Entre esos puntos, interpolación propia; 90 = no hay escarcha
+   de estación (el casquete permanente ya está en el mapa). */
+const marsLs = jd => { const d = jd - 2451545, M = (19.3871 + .52402073*d)*DEG;
+  return (((270.3871 + .524038496*d + (10.691 + 3e-7*d)*Math.sin(M) + .623*Math.sin(2*M) + .05*Math.sin(3*M)) % 360) + 360) % 360; };
+const CAP_N = [[0,62],[25,70],[62,84],[70,90],[175,90],[200,80],[240,62],[270,52],[304,50],[340,58],[360,62]];
+const CAP_S = [[0,88],[7,80],[60,66],[120,59],[180,57],[220,62],[260,72],[290,82],[305,90],[355,90],[360,88]];
+function capAt(tab, L){ for (let i=1;i<tab.length;i++) if (L <= tab[i][0]){ const [a, x] = tab[i-1], [b, y] = tab[i]; return x + (y - x)*(L - a)/(b - a); } return tab[tab.length-1][1]; }
+function marsCapEdges(jd){ const L = marsLs(jd); return [capAt(CAP_N, L), capAt(CAP_S, L)]; }
+
 function moonRel(m, t, real){
   if (m.id === 'luna'){ const g = moonGeo(t); if (real) return g; const r = V.len(g); return V.mul(g, moonDispDist(m)/r); }
   const p = POLE[m.parentBody.id], n = NODE[m.parentBody.id], q = V.cross(p, n), th = moonFrameAngle(m, t);
@@ -1136,11 +1189,13 @@ float fbm(vec3 p){float f=0.,a=.5;for(int i=0;i<5;i++){f+=a*snoise(p);p*=2.03;a*
 const BODY_VS = `
 #include <common>
 #include <logdepthbuf_pars_vertex>
-varying vec3 vLocal; varying vec3 vN; varying vec3 vW;
+varying vec3 vLocal; varying vec3 vN; varying vec3 vW; varying vec3 vE; varying vec3 vNo;
 void main(){
   vLocal = normalize(position);
   vec4 wp = modelMatrix*vec4(position,1.);
   vW = wp.xyz; vN = normalize(mat3(modelMatrix)*normal);
+  float la = asin(clamp(vLocal.y,-1.,1.)), lo = atan(-vLocal.z, vLocal.x);   // direcciones este y norte en el suelo (para el relieve)
+  vE = mat3(modelMatrix)*vec3(-sin(lo), 0., -cos(lo)); vNo = mat3(modelMatrix)*vec3(-sin(la)*cos(lo), cos(la), sin(la)*sin(lo));
   gl_Position = projectionMatrix*viewMatrix*wp;
   #include <logdepthbuf_vertex>
 }`;
@@ -1148,10 +1203,34 @@ const BODY_FS = `
 #include <logdepthbuf_pars_fragment>
 uniform vec3 uSun; uniform int uType; uniform int uFeat; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3;
 uniform float uFreq; uniform float uTime; uniform sampler2D uMap; uniform sampler2D uLand; uniform vec3 uAtm; uniform float uAtmK; uniform float uSeed;
-uniform vec4 uOcc; uniform float uSunR; uniform float uRed;
+uniform vec4 uOcc[4]; uniform float uSunR; uniform float uRed;
 uniform sampler2D uSurf; uniform float uHasSurf; uniform sampler2D uNightMap; uniform float uHasNight;
+uniform float uRingSh; uniform vec3 uRingC; uniform vec3 uRingN; uniform float uRingR; uniform sampler2D uRingTex; uniform float uHasRingTex;
+uniform sampler2D uBump; uniform float uHasBump; uniform float uTwi; uniform vec3 uCap;
+varying vec3 vE; varying vec3 vNo;
 varying vec3 vLocal; varying vec3 vN; varying vec3 vW;
 ${NOISE}
+// fracción del disco del Sol que se ve desde vW cuando una esfera (centro o.xyz, radio o.w) se pone delante
+float occVis(vec4 o){
+  if (o.w <= 0.) return 1.;
+  vec3 toO = o.xyz - vW, toS = uSun - vW; float dO = length(toO), dS = length(toS);
+  if (dot(toO, toS) <= 0.) return 1.;
+  float ao = asin(clamp(o.w/dO, 0., 1.)), as_ = asin(clamp(uSunR/dS, 0., 1.));
+  float sep = acos(clamp(dot(toO/dO, toS/dS), -1., 1.)), full = ao + as_, inner = abs(ao - as_);
+  if (sep >= full) return 1.;
+  float covered = ao >= as_ ? 1. : (ao*ao)/(as_*as_);
+  return sep <= inner ? 1. - covered : 1. - covered*(1. - smoothstep(0., 1., (sep - inner)/max(full - inner, 1e-9)));
+}
+// sombra de los anillos de Saturno sobre el planeta: se sigue el rayo hacia el Sol hasta el plano de los anillos y se mira cuánto tapan ahí
+float ringVis(vec3 Ld){
+  float dn = dot(Ld, uRingN); if (abs(dn) < 1e-4) return 1.;
+  float t = dot(uRingC - vW, uRingN)/dn; if (t <= 0.) return 1.;
+  float r = length(vW + Ld*t - uRingC)/uRingR;
+  if (r < 1.236 || r > 2.327) return 1.;
+  float a = uHasRingTex > .5 ? texture2D(uRingTex, vec2((r - 1.236)/(2.327 - 1.236), .5)).a
+          : (r < 1.527 ? .15 : r < 1.951 ? .9 : r < 2.027 ? .08 : .6);
+  return 1. - .92*clamp(a, 0., 1.);
+}
 void main(){
   #include <logdepthbuf_fragment>
   vec3 P = vLocal; vec3 N = normalize(vN);
@@ -1210,18 +1289,23 @@ void main(){
     if (uFeat == 11){ vec2 d = vec2((lon-.9)*cos(lat), lat-.35); col = mix(col, vec3(1.), (1.-smoothstep(.015,.04,length(d)))*.9); }
     }
   }
-  float dl = dot(N, Ld);
-  // sombra de otro cuerpo (eclipses): fracción visible del disco solar
-  float vis = 1.;
-  if (uOcc.w > 0.){
-    vec3 toO = uOcc.xyz - vW, toS = uSun - vW; float dO = length(toO), dS = length(toS);
-    if (dot(toO, toS) > 0.){
-      float ao = asin(clamp(uOcc.w/dO, 0., 1.)), as_ = asin(clamp(uSunR/dS, 0., 1.));
-      float sep = acos(clamp(dot(toO/dO, toS/dS), -1., 1.)), full = ao + as_, inner = abs(ao - as_);
-      float covered = ao >= as_ ? 1. : (ao*ao)/(as_*as_);
-      if (sep < full) vis = sep <= inner ? 1. - covered : 1. - covered*(1. - smoothstep(0., 1., (sep - inner)/max(full - inner, 1e-9)));
-    }
+  // Marte: escarcha de CO2 de cada estación; uCap.y y uCap.z son las latitudes del borde norte y sur según la fecha
+  if (uCap.x > .5){
+    float wob = snoise(P*9.)*.035 + snoise(P*31.)*.012;
+    float fn = smoothstep(uCap.y - .02, uCap.y + .05, lat + wob), fs = smoothstep(uCap.z - .02, uCap.z + .05, -lat + wob);
+    col = mix(col, vec3(.9,.9,.92), max(fn, fs)*.82);
   }
+  vec3 Nl = N;   // normal para la luz: con relieve, si hay mapa de alturas
+  if (uHasBump > .5){
+    vec2 uv = vec2(lon/6.2831853 + .5, lat/3.1415927 + .5), du = vec2(1./1024., 0.), dv = vec2(0., 1./512.);
+    float se = (texture2D(uBump, uv + du).r - texture2D(uBump, uv - du).r)/(2.*du.x*6.2831853*max(cos(lat), .15));
+    float sn = (texture2D(uBump, uv + dv).r - texture2D(uBump, uv - dv).r)/(2.*dv.y*3.1415927);
+    Nl = normalize(N - .022*(se*normalize(vE) + sn*normalize(vNo)));
+  }
+  float dl = dot(Nl, Ld);
+  // sombra de otro cuerpo (eclipses): fracción visible del disco solar
+  float vis = occVis(uOcc[0])*occVis(uOcc[1])*occVis(uOcc[2])*occVis(uOcc[3]);
+  if (uRingSh > .5 && dl > 0.) vis *= ringVis(Ld);
   float diff = clamp(dl*1.1 + .04, 0., 1.)*vis;
   vec3 lit = col*(diff*1.05 + .025);
   lit += (col*.6 + .15)*vec3(.75,.24,.09)*.55*(1. - vis)*uRed*smoothstep(-.1,.4,dl);   // luz roja refractada por la atmósfera terrestre
@@ -1229,6 +1313,10 @@ void main(){
   lit += vec3(1.,.78,.42)*night*(1.-smoothstep(-.12,.06,dl))*1.2;
   float rim = pow(1. - max(dot(N,Vd),0.), 3.);
   lit += uAtm*rim*uAtmK*smoothstep(-.25,.35,dl);
+  if (uTwi > 0.){ // crepúsculo: con aire, la luz entra un poco en la noche y se pone rojiza en la línea del amanecer
+    float d0 = dot(N, Ld), tw = smoothstep(-.1, 0., d0)*(1. - smoothstep(0., .1, d0));
+    lit += (col*.35 + .03)*mix(vec3(1.,.42,.18), uAtm, smoothstep(-.03,.1,d0))*tw*uTwi*.4*vis;
+  }
   gl_FragColor = vec4(lit, 1.);
 }`;
 
@@ -1352,6 +1440,12 @@ const surfReady = { marte:{value:0}, luna:{value:0} };
 const moonTex = texFile('luna.webp', 'luna', () => { surfReady.luna.value = 1; }), marsTex = texFile('marte.webp', 'marte', () => { surfReady.marte.value = 1; });
 const hasNight = { value: 0 }, nightTex = texFile('tierra-noche.webp', 'noche', () => { hasNight.value = 1; });
 const SURF = { marte: marsTex, luna: moonTex };
+// Relieve de la Luna (altímetro LOLA de la LRO, el mismo mapa que usa simulaciones/luna): solo cambia cómo cae la luz, la esfera sigue lisa.
+// Exagerado unas 8 veces para que se vea desde lejos. Marte y Mercurio no tienen todavía mapa de alturas en el sitio.
+const bumpReady = { luna:{value:0} };
+const BUMP = { luna: texFile('luna-relieve.jpg', 'relieve', () => { bumpReady.luna.value = 1; }) };
+// cuánto crepúsculo da el aire de cada mundo (0 = sin aire): ilustrativo, ordenado por lo denso del aire que ilumina el borde
+const TWI = { tierra:1, venus:.8, marte:.35, titan:.6 };
 // Mapas reales de los demás mundos: se piden en segundo plano, después del primer cuadro, y mientras tanto se ve la superficie procedural.
 // Planetas: Solar System Scope (CC BY 4.0). Lunas galileanas: Björn Jónsson (datos NASA/PDS). Titán, Encélado, Tritón, Plutón, Caronte: NASA (dominio público).
 const REAL_MAPS = { mercurio:'mercurio.webp', venus:'venus.webp', jupiter:'jupiter.webp', saturno:'saturno.webp', urano:'urano.webp', neptuno:'neptuno.webp', pluton:'pluton.webp',
@@ -1375,6 +1469,53 @@ const smallGeo = new THREE.SphereGeometry(1, 40, 24);
 const lin = hex => new THREE.Color(hex);
 const ATM = {tierra:['#6fa8ff',.9], venus:['#ffe2a8',.6], marte:['#ffb28a',.35], jupiter:['#ffe7c8',.25], saturno:['#fff0c8',.25], urano:['#bff7ff',.5], neptuno:['#7fa6ff',.55], titan:['#ffb85a',.7], pluton:['#9fc4ff',.2]};
 
+/* Halo de la atmósfera (idea 534): una cáscara un poco más grande que el planeta. Cada píxel sigue el rayo de la cámara dentro de la cáscara,
+   suma el aire que cruza (densidad que cae como e^(−altura/H)) y cuánto lo ilumina el Sol en cada punto. El aire se ve azul en la Tierra,
+   y rojizo o anaranjado donde el Sol está por ponerse; mirando hacia el Sol (a contraluz) el borde brilla más.
+   H está agrandado para que el borde se vea a la distancia del mapa (en la Tierra, el aire visible tiene unos 100 km sobre 6371). */
+const ATMO_VS = `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vW;
+void main(){ vec4 wp = modelMatrix*vec4(position,1.); vW = wp.xyz; gl_Position = projectionMatrix*viewMatrix*wp;
+  #include <logdepthbuf_vertex>
+}`;
+const ATMO_FS = `
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uSun; uniform vec3 uCenter; uniform float uR; uniform float uH; uniform float uTop; uniform vec3 uCol; uniform vec3 uSet; uniform float uK; uniform float uG;
+varying vec3 vW;
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 ro = (cameraPosition - uCenter)/uR, rd = normalize(vW - cameraPosition);
+  float b = dot(ro, rd), c = dot(ro, ro) - uTop*uTop, h = b*b - c; if (h <= 0.) discard;
+  float t0 = max(0., -b - sqrt(h)), t1 = -b + sqrt(h);
+  float cs = dot(ro, ro) - 1., hs = b*b - cs; if (hs > 0. && -b - sqrt(hs) > 0.) t1 = -b - sqrt(hs);   // el planeta tapa lo de atrás
+  if (t1 <= t0) discard;
+  vec3 L = normalize(uSun - uCenter); float dt = (t1 - t0)/10.; vec3 acc = vec3(0.); float tau = 0.;
+  for (int i = 0; i < 10; i++){
+    vec3 p = ro + rd*(t0 + (float(i) + .5)*dt); float r = length(p);
+    float d = exp(-(r - 1.)/uH)*dt/uH; tau += d;
+    float mu = dot(p/r, L);
+    float lit = smoothstep(-.18, .25, mu);                                 // la luz pasa un poco al lado de noche (crepúsculo)
+    acc += d*lit*mix(uSet, uCol, smoothstep(-.05, .35, mu));               // rojizo donde el Sol está bajo
+  }
+  float cth = dot(rd, L), ph = .75*(1. + cth*cth) + uG*pow(max(cth, 0.), 8.)*3.;   // Rayleigh y, en mundos con polvo o bruma, brillo a contraluz
+  vec3 col = acc*ph*uK; float a = clamp(max(col.r, max(col.g, col.b)), 0., 1.);
+  gl_FragColor = vec4(col, a);
+}`;
+// grosor (H, en radios del mundo), tope de la cáscara, color, color del atardecer, fuerza y brillo a contraluz
+const ATMO = {
+  tierra:{ H:.012, top:1.07, col:'#4f8fff', set:'#ff8a4a', k:.32, g:0 },
+  venus: { H:.014, top:1.08, col:'#ffe0a0', set:'#ffa060', k:.3,  g:.3 },
+  marte: { H:.010, top:1.06, col:'#ffb38a', set:'#7fa6ff', k:.12, g:.6 },   // en Marte el atardecer es azul (polvo fino)
+  titan: { H:.06,  top:1.30, col:'#e08a2a', set:'#a0501a', k:.22, g:.5 },   // bruma muy alta: unos 600 km sobre 2575
+  jupiter:{ H:.006, top:1.035, col:'#ffe9cc', set:'#ffb38a', k:.25, g:0 },
+  saturno:{ H:.006, top:1.035, col:'#fff0cc', set:'#ffc08a', k:.22, g:0 },
+  urano: { H:.008, top:1.045, col:'#b8f4ff', set:'#9fd8ff', k:.4,  g:0 },
+  neptuno:{ H:.008, top:1.045, col:'#7aa6ff', set:'#6a8cff', k:.42, g:0 },
+};
+const atmoGeo = new THREE.SphereGeometry(1, 64, 32);
+
 function makeBodyMesh(b){
   const sh = b.shade; if (!sh) return null;
   const atm = ATM[b.id] || ['#000000', 0];
@@ -1383,11 +1524,17 @@ function makeBodyMesh(b){
     uniforms: { uSun:sunUniform, uTime:timeUniform, uType:{value:sh.type}, uFeat:{value:sh.feat||0},
       uC1:{value:lin(sh.c1||'#888')}, uC2:{value:lin(sh.c2||'#aaa')}, uC3:{value:lin(sh.c3||'#ccc')}, uFreq:{value:sh.freq||2},
       uMap:{value:earthTex}, uLand:{value:landTex}, uAtm:{value:lin(atm[0])}, uAtmK:{value:atm[1]}, uSeed:{value:(b.id.length*7.31)%10},
-      uOcc:{value:new THREE.Vector4(0,0,0,0)}, uSunR:{value:695700/AU_KM}, uRed:{value:b.id==='luna' ? 1 : 0},
+      uOcc:{value:[0,1,2,3].map(() => new THREE.Vector4(0,0,0,0))}, uRingSh:{value:b.rings==='saturn' ? 1 : 0}, uRingC:{value:new THREE.Vector3()}, uRingN:{value:new THREE.Vector3(0,1,0)}, uRingR:{value:1},
+      uRingTex:ringTex, uHasRingTex:hasRingTex, uBump:{value:BUMP[b.id] || earthTex}, uHasBump:bumpReady[b.id] || {value:0}, uTwi:{value:TWI[b.id] || 0}, uCap:{value:new THREE.Vector3(b.id==='marte' ? 1 : 0, 1.6, 1.6)}, uSunR:{value:695700/AU_KM}, uRed:{value:b.id==='luna' ? 1 : 0},
       uSurf:{value:SURF[b.id] || earthTex}, uHasSurf:surfReady[b.id] || {value:0}, uNightMap:{value:nightTex}, uHasNight:b.id==='tierra' ? hasNight : {value:0} }
   });
   const g = new THREE.Group(); g.matrixAutoUpdate = false;
   const mesh = new THREE.Mesh(b.kind==='moon' ? smallGeo : sphereGeo, mat); g.add(mesh);
+  if (ATMO[b.id]){ const a = ATMO[b.id];
+    const am = new THREE.ShaderMaterial({ vertexShader:ATMO_VS, fragmentShader:ATMO_FS, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.BackSide,
+      uniforms:{ uSun:sunUniform, uCenter:{value:new THREE.Vector3()}, uR:{value:1}, uH:{value:a.H}, uTop:{value:a.top}, uCol:{value:lin(a.col)}, uSet:{value:lin(a.set)}, uK:{value:a.k}, uG:{value:a.g} } });
+    const sh = new THREE.Mesh(atmoGeo, am); sh.scale.setScalar(a.top); sh.renderOrder = 1; g.add(sh); b.atmo = sh;
+  }
   if (b.rings){
     const kind = b.rings === 'saturn' ? 0 : 1, rIn = kind===0 ? 1.23 : 1.6, rOut = kind===0 ? 2.34 : 2.02;
     const rg = new THREE.RingGeometry(rIn, rOut, 256, 1); rg.rotateX(-Math.PI/2);
@@ -3418,14 +3565,12 @@ function frame(now){
     if (b.axes){ const k = r/b.R; placeObj(b.obj, rel, basis, b.axes[0]*k, b.axes[1]*k, b.axes[2]*k); }
     else placeObj(b.obj, rel, basis, r, r*(1 - (b.f||0)), r);
     if (b.ring){ b.ring.material.uniforms.uCenter.value.set(rel[0], rel[1], rel[2]); b.ring.material.uniforms.uR.value = r; }
+    if (b.atmo){ const u = b.atmo.material.uniforms; u.uCenter.value.set(rel[0], rel[1], rel[2]); u.uR.value = r; }
     if (b.jring){ const u = b.jring.material.uniforms; u.uCenter.value.set(rel[0], rel[1], rel[2]); u.uInv.value.copy(b.obj.matrix).invert(); u.uComp.value = S.real ? 0 : 1;
       const c = camera.position.clone().applyMatrix4(u.uInv.value); b.jring.material.side = (Math.abs(c.x) < 3.9 && Math.abs(c.y) < .42 && Math.abs(c.z) < 3.9) ? THREE.BackSide : THREE.FrontSide; }
   }
   updateIrregulars(t, O);
-  // sombras de eclipse: la Luna sobre la Tierra y la Tierra sobre la Luna (solo en escala real)
-  { const E = byId.tierra, M = byId.luna, eu = E.obj.children[0].material.uniforms, mu = M.obj.children[0].material.uniforms;
-    if (S.real){ const er = V.sub(E.pos, O), mr = V.sub(M.pos, O); eu.uOcc.value.set(mr[0], mr[1], mr[2], M.R/AU_KM); mu.uOcc.value.set(er[0], er[1], er[2], E.R/AU_KM); }
-    else { eu.uOcc.value.w = 0; mu.uOcc.value.w = 0; } }
+  updateShadows(t, O);
   // órbitas de las lunas y de los satélites
   for (const m of bodies){ if (m.kind!=='moon' && m.kind!=='sat') continue;
     const P = m.parentBody, isSat = m.kind==='sat';

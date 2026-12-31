@@ -12,7 +12,7 @@ def uri(f, ancho, q=80):
     if im.width > ancho: im = im.resize((ancho, round(im.height*ancho/im.width)), Image.LANCZOS)
     b = io.BytesIO(); im.save(b, 'PNG') if png else im.save(b, 'WEBP', quality=q, method=6)
     return f"data:image/{'png' if png else 'webp'};base64," + base64.b64encode(b.getvalue()).decode()
-tex = {'tierra': uri('tierra-dia.webp', 2048), 'mascara': uri('tierra-mascara.png', 1024), 'luna': uri('luna.webp', 1024), 'marte': uri('marte.webp', 1024), 'noche': uri('tierra-noche.webp', 1024), 'anillos': uri('anillos-saturno.png', 4096)}
+tex = {'tierra': uri('tierra-dia.webp', 2048), 'mascara': uri('tierra-mascara.png', 1024), 'luna': uri('luna.webp', 1024), 'marte': uri('marte.webp', 1024), 'noche': uri('tierra-noche.webp', 1024), 'anillos': uri('anillos-saturno.png', 4096), 'relieve': uri('luna-relieve.jpg', 1024)}
 for k in ('vialactea', 'lunacara'): tex[k] = viejo['tex'][k]
 mapas = re.search(r"REAL_MAPS = \{(.*?)\}", (R/'index.html').read_text(encoding='utf-8'), re.S).group(1)
 for k, f in re.findall(r"(\w+):'([^']+)'", mapas): tex[k] = uri(f, 1024, 76)
