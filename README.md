@@ -264,6 +264,14 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 631-634, Venus y los gigantes (31 dic 2026):
+  - `simulaciones/venus/fases-galileo/` (`#fases`): posiciones, fase y tamaño con Astronomy Engine; modelo de Ptolomeo, esquema.
+  - `simulaciones/jupiter/calisto/` (`#golpeada`, `#valhalla`): 4821 km, 1,883 millones de km, 16,7 días; Valhalla 600 km y anillos a 1800 km (Wikipedia, NASA). Relieve de Valhalla, dibujo.
+  - `simulaciones/jupiter/lunas/` (`#enjambre`, `#anos`): 115 lunas al 15 dic 2026, tabla de Wikipedia en `jupiter/lunas/datos.js`. Orientación de las órbitas, ilustrativa.
+  - `simulaciones/saturno/anillo-febe/` (`#anillo`): 4 a 13+ millones de km, 27°, retrógrado (Wikipedia, NASA/JPL). Grosor y nube, dibujo.
+  - `simulaciones/telescopios/spitzer/` (`#telescopio`, `#orbita`): 25 ago 2003, 85 cm, helio hasta 15 may 2009, 30 ene 2020 (Wikipedia). Modelo y órbita, esquema.
+  - `simulaciones/telescopios/gaia/` (`#mapa`, `#paralaje`): 19 dic 2013, L2, 1300 millones (DR2), fin 2025 (Wikipedia, ESA). Paralaje exagerado.
+  - `simulaciones/telescopios/euclid/` (`#telescopio`, `#lente`): 1 jul 2023, Falcon 9, 1,2 m, 7 nov 2023, Q1 19 mar 2025 (Wikipedia, ESA). Lente débil exagerada.
 - Ideas 625-630, Marte (31 dic 2026):
   - `simulaciones/marte/spirit-troy/` (`#troy`): fechas y 7,73 km (Wikipedia, NASA). Terreno y hundimiento, dibujo.
   - `simulaciones/marte/maraton/` (`#meta`): 24 mar 2015, 45,16 km, 5 cm/s (NASA). Cuentas de la página.
