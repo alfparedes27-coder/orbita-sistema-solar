@@ -1,7 +1,7 @@
 // Makemake y su luna oscura. Makemake: unos 1430 km, descubierto el 31 mar 2005 (Brown y su equipo), nombre de un dios rapanui.
 // La luna (S/2015 (136472) 1): vista por el Hubble el 27 abr 2015, anunciada el 26 abr 2016; unos 175 km, muy oscura, unas 1300 veces más débil, a unos 22 250 km y 18 días por vuelta (datos de Wikipedia que conviene volver a revisar).
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Makemake', 'https://en.wikipedia.org/wiki/Makemake'], ['NASA · El Hubble encuentra una luna de Makemake (2016)', 'https://science.nasa.gov/missions/hubble/hubble-discovers-moon-orbiting-the-dwarf-planet-makemake/']];
+const PI = Math.PI, F = [["Ortiz 2012 · Makemake tapando una estrella (Nature)", "https://doi.org/10.1038/nature11597"], ['Wikipedia · Makemake', 'https://en.wikipedia.org/wiki/Makemake'], ['NASA · El Hubble encuentra una luna de Makemake (2016)', 'https://science.nasa.gov/missions/hubble/hubble-discovers-moon-orbiting-the-dwarf-planet-makemake/']];
 const RM = .715, RL = .0875, DL = 22.25;   // 1 unidad = 1000 km
 
 /* ---------- 1 · lo que vio el Hubble ---------- */

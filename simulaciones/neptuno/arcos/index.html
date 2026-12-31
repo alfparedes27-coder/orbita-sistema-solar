@@ -287,7 +287,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.6); scene.add(sun); scene.add
   for (let i=0;i<N;i++){ const u = rnd()*2-1, t = rnd()*Math.PI*2, r = 2e7; p.set([r*Math.sqrt(1-u*u)*Math.cos(t), r*Math.sqrt(1-u*u)*Math.sin(t), r*u], i*3); }
   g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x8090b0, size:1.2, sizeAttenuation:false }))); }
 // Neptuno (achatado 0,01708) con su rotación de la IAU
-const nMat = new THREE.MeshStandardMaterial({ color:0x4f7dff, roughness:1 });
+const nMat = new THREE.MeshStandardMaterial({ color:0x8fbcd4, roughness:1 });
 new THREE.TextureLoader().load('../../tex/neptuno.webp', t => { t.colorSpace = THREE.SRGBColorSpace; nMat.map = t; nMat.color.set(0xffffff); nMat.needsUpdate = true; });
 const nep = new THREE.Mesh(new THREE.SphereGeometry(RN, 96, 48), nMat); nep.scale.y = 1 - .01708; eq.add(nep);
 // textura de puntitos para las partículas

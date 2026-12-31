@@ -1,7 +1,7 @@
 // Galileo y las montañas de la Luna. Wikipedia (Sidereus Nuncius, 13 mar 1610): con un anteojo de unos 20 aumentos vio puntos de luz en el lado oscuro, cerca de la raya entre la luz y la sombra,
 // que eran cimas de montañas iluminadas; calculó que medían «por lo menos cuatro millas» (italianas). El cálculo de la segunda pestaña es el teorema de Pitágoras con R = 1737 km.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, mundo, punto, barraD, LIENZO } from '../../comun/sondas.js';
-const PI = Math.PI, R = 1737, F = [['Wikipedia · Sidereus Nuncius', 'https://en.wikipedia.org/wiki/Sidereus_Nuncius'], ['Wikipedia · Galileo Galilei', 'https://en.wikipedia.org/wiki/Galileo_Galilei']];
+const PI = Math.PI, R = 1737, F = [["Galileo 1610 · El mensajero de las estrellas, el libro (Gutenberg)", "https://www.gutenberg.org/ebooks/46036"], ['Wikipedia · Sidereus Nuncius', 'https://en.wikipedia.org/wiki/Sidereus_Nuncius'], ['Wikipedia · Galileo Galilei', 'https://en.wikipedia.org/wiki/Galileo_Galilei']];
 const S1 = escena({ sol:[1, 0, -.05], luz:3.4, cielo:0, astros:2500 }), lu = mundo('luna.webp', 5, { seg:128 }); lu.rotation.y = -PI/2; S1.add(lu);
 const cimas = []; for (let i = 0; i < 14; i++){ const la = (Math.random() - .5)*2.2, lo = -(.04 + Math.random()*.09), p = V(Math.sin(lo)*Math.cos(la), Math.sin(la), Math.cos(lo)*Math.cos(la)).multiplyScalar(5.02), q = punto(0xfff2d6, .14 + Math.random()*.12, true); q.position.copy(p); S1.add(q); cimas.push(q); }
 let ojo = 1;

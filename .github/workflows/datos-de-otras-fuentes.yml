@@ -1,0 +1,45 @@
+name: Datos cotejados con otras fuentes
+# 1) compara el mapa con el Observatorio de París y revisa que las fuentes citadas existan (cada lunes);
+# 2) trae los mapas de Marte de China y Europa y los posibles planetas de Gaia (solo cuando cambia su herramienta o a mano).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 7 * * 1'   # lunes, 02:37 en Ecuador
+  push:
+    branches: [main]
+    paths: ['tools/comparar-paris.mjs', 'tools/revisar-fuentes.mjs', 'tools/hornear_marte_hd.py', 'tools/hornear_gaia_planetas.py', '.github/workflows/datos-de-otras-fuentes.yml']
+permissions:
+  contents: write
+  issues: write
+concurrency: datos-de-otras-fuentes
+jobs:
+  cotejar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Mapas de Marte y planetas de Gaia
+        if: github.event_name != 'schedule'
+        run: |
+          pip install numpy pillow
+          python3 tools/hornear_marte_hd.py || true
+          python3 tools/hornear_gaia_planetas.py || true
+      - name: Comparar y revisar
+        run: |
+          mal=0
+          { echo '## Posiciones, contra el Observatorio de París'; echo '```'; node tools/comparar-paris.mjs datos/revision-paris.json; r=$?; echo '```'; } > informe.md 2>&1 || true
+          node -e "const r=require('./datos/revision-paris.json').resultados;process.exit(r.some(x=>x.bien===false)||r.filter(x=>x.error).length>12?1:0)" || mal=1
+          { echo '## Fuentes citadas'; echo '```'; node tools/revisar-fuentes.mjs datos/revision-fuentes.json; echo '```'; } >> informe.md 2>&1 || true
+          node -e "const r=require('./datos/revision-fuentes.json');process.exit(r.articulosQueNoExisten.length||!r.mapaMarte.permiso?1:0)" || mal=1
+          cat informe.md >> "$GITHUB_STEP_SUMMARY"
+          for n in $(gh issue list --state open --author 'github-actions[bot]' --search 'in:title "Datos por revisar"' --json number --jq '.[].number'); do gh issue close "$n" --comment "Hay una revisión más nueva."; done
+          if [ "$mal" = 1 ]; then gh issue create --title "Datos por revisar: $(date +%F)" --body-file informe.md; fi
+          rm informe.md
+      - name: Guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add datos/revision-paris.json datos/revision-fuentes.json simulaciones/tex planetas-gaia
+          git diff --cached --quiet || (git commit -m "Datos cotejados con el Observatorio de París y fuentes revisadas" && (git push || (git pull --rebase && git push)))

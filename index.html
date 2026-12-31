@@ -305,7 +305,7 @@ button{cursor:pointer}
   <header id="hud">
     <div id="clock" class="panel">
       <div id="date-big">—</div>
-      <div id="date-sub"><span id="time-utc">00:00 UTC</span><span id="scale-chip" class="chip" hidden></span><span id="prec" class="chip"><i></i><em style="font-style:normal">Efemérides JPL</em></span></div>
+      <div id="date-sub"><span id="time-utc">00:00 UTC</span><span id="scale-chip" class="chip" hidden></span><span id="prec" class="chip"><i></i><em style="font-style:normal">Posiciones reales</em></span></div>
     </div>
     <div class="brand"><b>Órbita</b><span>Sistema Solar 3D</span></div>
     <div id="puertas">
@@ -609,10 +609,10 @@ const PLANETS = [
   shade:{type:2,c1:'#86cdd3',c2:'#bfeef0',c3:'#7bb8c4',freq:6,feat:0}, rings:'uranus',
   fact:'Gira tumbado de lado (98°), así que cada polo pasa 42 años de día y 42 de noche. Solo una nave lo ha visitado: Voyager 2, en 1986.',
   data:{Diámetro:'51 118 km', 'Un año dura':'84 años', 'Un día dura':'17 h 14 min 52 s', Lunas:'29', Inclinación:'97,8°'}},
- {id:'neptuno', name:'Neptuno', color:'#5f8dff', R:24764, f:0.01708, pole:[299.36,43.46], W:[249.978,541.1397757],
+ {id:'neptuno', name:'Neptuno', color:'#8fc0e6', R:24764, f:0.01708, pole:[299.36,43.46], W:[249.978,541.1397757],
   el:[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574], rate:[0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664],
-  shade:{type:2,c1:'#2f5fd8',c2:'#6f9cff',c3:'#1d3a9a',freq:9,feat:10},
-  fact:'Fue descubierto con matemáticas antes que con telescopio: su gravedad desviaba a Urano. Tiene los vientos más rápidos del sistema solar, hasta 2 000 km/h.',
+  shade:{type:2,c1:'#7fb0ca',c2:'#9cc8dc',c3:'#6a9dbb',freq:9,feat:10},
+  fact:'Fue descubierto con matemáticas antes que con telescopio: su gravedad desviaba a Urano. Tiene los vientos más rápidos del sistema solar, hasta 2 000 km/h. En muchas fotos sale azul fuerte porque les subieron el color: en 2024, un equipo de Oxford mostró que es celeste verdoso, muy parecido a Urano.',
   data:{Diámetro:'49 528 km', 'Un año dura':'165 años', 'Un día dura':'16 h 6 min', Lunas:'16', Descubierto:'1846'}}
 ];
 
@@ -799,7 +799,7 @@ const NSTARS = [
   foto:{src:'https://cdn.esahubble.org/archives/images/screen/opo0602a.jpg', page:'https://esahubble.org/images/opo0602a', cap:'En 2006 el Hubble logró separar por primera vez a la Estrella Polar de su compañera más cercana, Polaris Ab: dos estrellas tan juntas en el cielo que antes parecían una sola.', cred:'NASA, ESA, N. Evans (Harvard-Smithsonian CfA) y H. Bond (STScI)'}},
  {id:'betelgeuse', name:'Betelgeuse', ra:88.7929, dec:7.4071, ly:548, color:'#ff8a4a', fact:'Una supergigante roja en Orión. Si estuviera en lugar del Sol, llegaría más allá de la órbita de Marte. Algún día explotará como supernova.', data:{Distancia:'≈ 550 años luz',Tipo:'Supergigante roja M1'},
   foto:{src:'https://cdn.eso.org/images/screen/eso2109a.jpg', page:'https://eso.org/public/images/eso2109a', cap:'La superficie de Betelgeuse vista con el telescopio VLT (instrumento SPHERE) en enero de 2019 y luego en diciembre de 2019, enero y marzo de 2020, durante su «gran oscurecimiento». Es una de las pocas estrellas tan grandes y cercanas que se ve como un disco.', cred:'ESO/M. Montargès et al.'}},
- {id:'sgra', name:'Centro de la Vía Láctea', short:'Centro galáctico', ra:266.4168, dec:-29.0078, ly:26670, color:'#ffe0a0', fact:'Allí está Sagitario A*, un agujero negro de unos 4 millones de veces la masa del Sol. La luz que nos llega hoy de esa zona salió hace unos 26 000 años.', data:{Distancia:'≈ 26 700 años luz','Agujero negro':'Sagitario A*'},
+ {id:'sgra', name:'Centro de la Vía Láctea', short:'Centro galáctico', ra:266.4168, dec:-29.0078, ly:26670, color:'#ffe0a0', fact:'Allí está Sagitario A*, un agujero negro de unos 4 millones de veces la masa del Sol. La luz que nos llega hoy de esa zona salió hace unos 27 000 años.', data:{Distancia:'≈ 27 000 años luz','Agujero negro':'Sagitario A*'},
   foto:{src:'https://cdn.eso.org/images/screen/eso2208-eht-mwa.jpg', page:'https://eso.org/public/images/eso2208-eht-mwa', cap:'La primera imagen de Sagitario A*, publicada el 12 de mayo de 2022: el anillo de gas caliente alrededor de la sombra del agujero negro, tomada con radiotelescopios de todo el mundo unidos como uno solo.', cred:'EHT Collaboration'}},
  // ---- púlsares: estrellas de neutrones que giran y barren el espacio con dos haces, como un faro ----
  {id:'j0437', name:'PSR J0437−4715', short:'J0437', tipo:'pulsar', far:true, ra:69.3159, dec:-47.2524, ly:509.8, color:'#9fd8ff', P:0.0057575,
@@ -970,12 +970,21 @@ function moonMeeus(t){
   const r = (385001 - 20905*Math.cos(M) - 3699*Math.cos(2*D-M) - 2956*Math.cos(2*D) - 570*Math.cos(2*M))/AU_KM;
   return [r*Math.cos(lat)*Math.cos(lon), r*Math.cos(lat)*Math.sin(lon), r*Math.sin(lat)];
 }
-function earthPos(t){ const emb = posPlanetKepler(PLANETS[2], t); return V.sub(emb, V.mul(moonGeo(t), 1/82.30057)); }
+/* Planetas con la teoría VSOP87 del Bureau des Longitudes de París (Astronomy Engine); Plutón, con su integración propia. La fórmula corta de JPL
+   (elementos medios) queda de respaldo: con ella Saturno se corría hasta 0,16° y Júpiter 0,09°. tools/comparar-paris.mjs lo revisa cada semana. */
+const VSOP = {mercurio:'Mercury', venus:'Venus', tierra:'Earth', marte:'Mars', jupiter:'Jupiter', saturno:'Saturn', urano:'Uranus', neptuno:'Neptune', pluton:'Pluto'}, vsopMemo = {};
+function vsopPos(id, t){
+  if (!ASTRO || t < 2341972 || t > 2561118) return null;   // 1700 a 2300
+  const m = vsopMemo[id] || (vsopMemo[id] = {t:NaN, v:null}); if (m.t === t) return m.v;
+  const v = ASTRO.RotateVector(ROT_EQJ_ECL, ASTRO.HelioVector(VSOP[id], dateOf(t))); m.t = t; return m.v = [v.x, v.y, v.z];
+}
+const plutonPos = t => vsopPos('pluton', t) || posSmall(byId.pluton.el, t);
+function earthPos(t){ const e = vsopPos('tierra', t); if (e) return e; const emb = posPlanetKepler(PLANETS[2], t); return V.sub(emb, V.mul(moonGeo(t), 1/82.30057)); }
 
 function planetPos(b, t){
   const o = flybyOverride(b.index, t); if (o) return o;
   if (b.id === 'tierra') return earthPos(t);
-  return posPlanetKepler(b, t);
+  return vsopPos(b.id, t) || posPlanetKepler(b, t);
 }
 const gmst = t => 280.46061837 + 360.98564736629*(t - J2000);
 function orbitPhasePos(b, t){
@@ -1011,7 +1020,7 @@ function craftState(b, t){
   const [p, v, mode] = sampleState(d, t);
   return {p, v, mode};
 }
-function smallPos(b, t){ if (b === ELEGIDO) return b.enj ? AST.pos(b.enj, t) : null; if (b.data_) return craftState(b, t).p; if (b.index===8){ const o=flybyOverride(8,t); if (o) return o; } return posSmall(b.el, t); }
+function smallPos(b, t){ if (b === ELEGIDO) return b.enj ? AST.pos(b.enj, t) : null; if (b.data_) return craftState(b, t).p; if (b.index===8){ const o=flybyOverride(8,t); if (o) return o; } if (b.id==='pluton') return plutonPos(t); return posSmall(b.el, t); }
 
 // orientación del ecuador de cada cuerpo (polo y meridiano)
 const POLE = {}, NODE = {};
@@ -1489,7 +1498,7 @@ const timeUniform = { value: 0 };
 const sphereGeo = new THREE.SphereGeometry(1, 96, 64);
 const smallGeo = new THREE.SphereGeometry(1, 40, 24);
 const lin = hex => new THREE.Color(hex);
-const ATM = {tierra:['#6fa8ff',.9], venus:['#ffe2a8',.6], marte:['#ffb28a',.35], jupiter:['#ffe7c8',.25], saturno:['#fff0c8',.25], urano:['#bff7ff',.5], neptuno:['#7fa6ff',.55], titan:['#ffb85a',.7], pluton:['#9fc4ff',.2]};
+const ATM = {tierra:['#6fa8ff',.9], venus:['#ffe2a8',.6], marte:['#ffb28a',.35], jupiter:['#ffe7c8',.25], saturno:['#fff0c8',.25], urano:['#bff7ff',.5], neptuno:['#a6d2ee',.5], titan:['#ffb85a',.7], pluton:['#9fc4ff',.2]};
 
 /* Halo de la atmósfera (idea 534): una cáscara un poco más grande que el planeta. Cada píxel sigue el rayo de la cámara dentro de la cáscara,
    suma el aire que cruza (densidad que cae como e^(−altura/H)) y cuánto lo ilumina el Sol en cada punto. El aire se ve azul en la Tierra,
@@ -1534,7 +1543,7 @@ const ATMO = {
   jupiter:{ H:.006, top:1.035, col:'#ffe9cc', set:'#ffb38a', k:.25, g:0 },
   saturno:{ H:.006, top:1.035, col:'#fff0cc', set:'#ffc08a', k:.22, g:0 },
   urano: { H:.008, top:1.045, col:'#b8f4ff', set:'#9fd8ff', k:.4,  g:0 },
-  neptuno:{ H:.008, top:1.045, col:'#7aa6ff', set:'#6a8cff', k:.42, g:0 },
+  neptuno:{ H:.008, top:1.045, col:'#a4d4f2', set:'#8fc4ea', k:.4, g:0 },
 };
 const atmoGeo = new THREE.SphereGeometry(1, 64, 32);
 
@@ -1943,7 +1952,7 @@ const galaxy = (function(){
   // ejes galácticos en coordenadas eclípticas: dirección al centro (l = 0, b = 0), sentido de giro (l = 90°) y polo norte galáctico
   const G = [[-0.0548755604,-0.8734370902,-0.4838350155],[0.4941094279,-0.4448296300,0.7469822445],[-0.8676661490,-0.1980763734,0.4559837762]];
   const g2e = (x,y,z) => eq2ecl([G[0][0]*x+G[1][0]*y+G[2][0]*z, G[0][1]*x+G[1][1]*y+G[2][1]*z, G[0][2]*x+G[1][2]*y+G[2][2]*z]);
-  const toGC = g2e(1,0,0), rot = g2e(0,1,0), up = g2e(0,0,1), R0 = 8.18;          // kpc del Sol al centro
+  const toGC = g2e(1,0,0), rot = g2e(0,1,0), up = g2e(0,0,1), R0 = 8.277;          // kpc del Sol al centro
   const ex = V.mul(toGC, -1);                                                       // del centro hacia el Sol
   const place = (X, Y, Z) => V.add(V.mul(toGC, R0*KPC), V.add(V.mul(ex, X*KPC), V.add(V.mul(rot, Y*KPC), V.mul(up, Z*KPC))));
   const p = pointCloud(EMPTY3(), EMPTY3(), 1.5, galFade); p.userData.up = up;
@@ -2577,12 +2586,13 @@ function select(b){
   $('c-src').textContent = b.src ? b.src : b.orbitPhase ? 'Trayectoria: vectores de estado de JPL Horizons hasta la llegada. La órbita alrededor del planeta es ilustrativa.'
     : b.model==='l2' ? 'Posición aproximada: el punto L2 está a 1,5 millones de km de la Tierra, en dirección opuesta al Sol; la órbita de halo es ilustrativa.'
     : b.kind==='craft' ? 'Trayectoria: vectores de estado de JPL Horizons. Tramo tenue: proyección con mecánica de dos cuerpos más allá de los datos.'
-    : b.kind==='planet' ? 'Órbita: elementos keplerianos aproximados de JPL (válidos 1800–2050). Durante los sobrevuelos se usan posiciones exactas de JPL Horizons.'
+    : b.kind==='planet' ? 'Posición: teoría VSOP87 del Observatorio de París, con Astronomy Engine. Durante los sobrevuelos de naves, posiciones de JPL Horizons.'
     : b.id==='luna' ? (ASTRO ? 'Posición: Astronomy Engine (precisión de segundos de arco). Sirve para ver eclipses reales.' : 'Posición: teoría lunar simplificada (Meeus).')
     : b.kind==='moon' ? (b.id==='luna' ? 'Posición real (Astronomy Engine), con error de segundos de arco.' : GALI[b.id] ? 'Posición real: teoría L1.2 del IMCCE (Observatorio de París), con Astronomy Engine.' : 'Posición del día según el giro que publica la Unión Astronómica Internacional. ' + (['marte','saturno','urano'].includes(b.parentBody.id) ? 'Cotejada con las teorías del Observatorio de París: unos grados de error' + (b.id==='mimas' ? ' (hasta 20 en Mimas).' : '.') : 'Aquí no hubo una segunda fuente para cotejarla.'))
     : b.kind==='star' ? 'Datos: NASA / IAU.'
     : b.kind==='sat' ? 'Altura, inclinación y período reales; la posición dentro de la órbita es ilustrativa, salvo el geoestacionario, que está sobre su longitud real.'
     : b.kind==='nstar' ? 'Posición en 3D a partir de su ascensión recta, declinación y distancia (catálogos Hipparcos y Gaia).'
+    : b.id==='pluton' ? 'Posición: integración de Astronomy Engine, que sigue los tirones de los planetas gigantes.'
     : b.data_ ? 'Trayectoria: JPL Horizons.' : 'Órbita: elementos osculantes de JPL Small-Body Database.';
   updateCard(true);
 }
@@ -3237,7 +3247,7 @@ const EVENTS = [
   {when:jdISO('2024-12-21T00:00:00Z'), yr:'2024', t:'Parker roza el Sol', d:'A 6,1 millones de km de su superficie y a unos 190 km/s. Escala real activada.', focus:'sol', dist:0.16, speed:4, real:true},
   {deep:'oort', yr:'Viaje', t:'La nube de Oort', d:'Un enorme cascarón de cometas helados rodea al sistema solar. Voyager 1 tardará unos 300 años en llegar a su borde interior.', focus:'sol', dist:2.6e5, speed:5},
   {deep:'stars', yr:'Viaje', t:'Nuestras estrellas vecinas', d:'Próxima Centauri, Sirio, la Estrella de Barnard… cada una en su distancia real.', focus:'sol', dist:1.4e6, speed:5},
-  {deep:'galaxy', yr:'Viaje', t:'La Vía Láctea y nosotros', d:'El Sol es una de entre 100 000 y 400 000 millones de estrellas, a unos 26 000 años luz del centro.', focus:'sol', dist:1.25e10, speed:5}
+  {deep:'galaxy', yr:'Viaje', t:'La Vía Láctea y nosotros', d:'El Sol es una de entre 100 000 y 400 000 millones de estrellas, a unos 27 000 años luz del centro.', focus:'sol', dist:1.25e10, speed:5}
 ];
 { // fecha del paso de Europa Clipper por la Tierra, calculada con los datos de JPL
   const c = byId.clipper; let best = 0, bd = 1e9;
@@ -3663,6 +3673,8 @@ function frame(now){
   if (AST){ AST.G.visible = !sm; AST.clases([+S.belt, +S.neas, +S.trojans, +S.kuiper, +S.belt, +S.kuiper]); }
   swarms.belt.visible = S.belt && !sm; swarms.trojans.visible = S.trojans && !sm; swarms.kuiper.visible = S.kuiper && !sm;
   orbitGroup.position.set(-O[0], -O[1], -O[2]); orbitGroup.visible = S.orbits && !sm;
+  // la elipse dibujada es la media; se corre apenas para que pase justo por el planeta
+  for (const b of bodies) if (b.orbit && (b.kind === 'planet' || b.id === 'pluton')){ const d = V.sub(b.pos, b.kind === 'planet' ? posPlanetKepler(b, t) : posSmall(b.el, t)); b.orbit.position.set(d[0], d[1], d[2]); }
   helio.position.set(-O[0], -O[1], -O[2]); helio.visible = S.helio && !sm;
   refRings.position.set(-O[0], -O[1], -O[2]); refRings.visible = S.rings && !sm;
   skyGroup.position.copy(camera.position); skyDome.position.copy(camera.position); ground.position.copy(camera.position);
@@ -3837,8 +3849,8 @@ function updateClock(){
   $('time-utc').textContent = d.toISOString().slice(11,16) + ' UTC';
   const hi = st.jd >= PREC_LO && st.jd <= PREC_HI;
   $('prec').classList.toggle('proj', !hi);
-  $('prec').querySelector('em').textContent = hi ? 'Efemérides JPL' : 'Proyección kepleriana';
-  $('prec').title = hi ? 'Planetas con elementos de JPL válidos entre 1800 y 2050' : 'Fuera de 1800–2050 las órbitas se extrapolan con las leyes de Kepler';
+  $('prec').querySelector('em').textContent = hi ? 'Posiciones reales' : 'Proyección kepleriana';
+  $('prec').title = hi ? 'Planetas con la teoría VSOP87 del Observatorio de París; naves con datos de JPL' : 'Fuera de 1800–2050 las órbitas de cometas, asteroides y naves se extrapolan';
   if (document.activeElement !== $('scrub')) $('scrub').value = Math.round((st.jd - MINJD)/(MAXJD - MINJD)*100000);
   if (document.activeElement !== $('datein')) $('datein').value = d.toISOString().slice(0,10);
   if (st.mode === 'sky') $('sky-dir').textContent = `Mirando al ${CARDN[Math.round(sky.az/45) % 8]} · ${Math.round(sky.alt)}° sobre el horizonte`;

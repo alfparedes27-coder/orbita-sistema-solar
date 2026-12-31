@@ -2,7 +2,7 @@
 import { THREE, $, V, D2R, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, latlon, lim, lerp, tramo, elipse, kepler, nube, az, chips, alElegir, barraD, chico, RUIDO, RUIDO3 } from '../../comun/sondas.js';
 import { matRoca } from '../../cometas/comun.js';
 import { fbm } from '../../cometas/nucleo.js';
-const PI = Math.PI, F = [['NASA · El corazón de la rabia de Ío', 'https://www.nasa.gov/missions/juno/nasas-juno-mission-uncovers-heart-of-jovian-moons-volcanic-rage/'], ['NASA · La erupción más fuerte', 'https://www.nasa.gov/solar-system/nasa-juno-mission-spots-most-powerful-volcanic-activity-on-io-to-date/'], ['NASA · Un lago de lava desde el aire', 'https://www.nasa.gov/missions/juno/nasas-juno-gives-aerial-views-of-mountain-lava-lake-on-io/'], ['NASA · Ío', 'https://science.nasa.gov/jupiter/jupiter-moons/io/']];
+const PI = Math.PI, F = [["Peale 1979 · Predijeron los volcanes de Ío (Science)", "https://doi.org/10.1126/science.203.4383.892"], ['NASA · El corazón de la rabia de Ío', 'https://www.nasa.gov/missions/juno/nasas-juno-mission-uncovers-heart-of-jovian-moons-volcanic-rage/'], ['NASA · La erupción más fuerte', 'https://www.nasa.gov/solar-system/nasa-juno-mission-spots-most-powerful-volcanic-activity-on-io-to-date/'], ['NASA · Un lago de lava desde el aire', 'https://www.nasa.gov/missions/juno/nasas-juno-gives-aerial-views-of-mountain-lava-lake-on-io/'], ['NASA · Ío', 'https://science.nasa.gov/jupiter/jupiter-moons/io/']];
 const FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 /* ---------- 1 · los volcanes. 1 unidad = 100 km. Ío mide 18,2 de radio ---------- */
 const R1 = 18.216, ll = (la, oe, R = R1) => latlon(la, 180 - oe, R);   // latitud y longitud oeste, como en los mapas de Ío

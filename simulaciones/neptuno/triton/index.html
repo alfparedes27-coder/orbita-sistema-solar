@@ -216,7 +216,7 @@ scene.add(new THREE.AmbientLight(0x5070a0, .16));
   g.setAttribute('position', new THREE.BufferAttribute(p,3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0x9aa3c0, size:1.1, sizeAttenuation:false }))); }
 const loadTex = (url, mat) => new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; });
 // Neptuno, achatado por los polos
-const nepMat = new THREE.MeshStandardMaterial({ color:0x4f7fe0, roughness:1 }); loadTex('../../tex/neptuno.webp', nepMat);
+const nepMat = new THREE.MeshStandardMaterial({ color:0x8fbcd4, roughness:1 }); loadTex('../../tex/neptuno.webp', nepMat);
 const nep = new THREE.Mesh(new THREE.SphereGeometry(REQ, 128, 64), nepMat); nep.scale.y = RPO/REQ; scene.add(nep);
 // anillos (PDS Rings Node): Galle 42 000 (2 000 de ancho), Le Verrier 53 200, Lassell 55 200 (4 000), Arago 57 200, Adams 62 933 con arcos
 const rings = new THREE.Group(); scene.add(rings);

@@ -2,7 +2,7 @@
 // Cómo funciona, según Wikipedia. El modelo es de un rastreador típico, no de uno en particular; el cielo de la pestaña 2 es inventado.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, mesh, cil, caja, M, mt, chips, alElegir, linea, punto, chico } from '../../comun/sondas.js';
 import { pieza, taller, mesa } from '../taller.js';
-const PI = Math.PI, F = [['Wikipedia · Rastreador de estrellas', 'https://en.wikipedia.org/wiki/Star_tracker'], ['JPL · El rescate de Deep Space 1 (2000)', 'https://www.jpl.nasa.gov/news/space-rescue-makes-close-encounter-possible/']];
+const PI = Math.PI, F = [["Liebe 1995 · Rastreadores de estrellas (IEEE)", "https://doi.org/10.1109/62.387971"], ['Wikipedia · Rastreador de estrellas', 'https://en.wikipedia.org/wiki/Star_tracker'], ['JPL · El rescate de Deep Space 1 (2000)', 'https://www.jpl.nasa.gov/news/space-rescue-makes-close-encounter-possible/']];
 const al = mt(0xb9bec6, .35, .8), os = mt(0x1d2026, .6, .3), neg = mt(0x0a0a0c, .9, 0, { side:THREE.DoubleSide }), vid = mt(0x9fc8ff, .05, .2, { transparent:true, opacity:.5 }), verde = mt(0x23623f, .6, .1);
 const PZ = () => [
   pieza('caja', 'Caja', 'Guarda la electrónica, protegida del frío y de la radiación del espacio.', [0, -1.2, 0], g => { caja(1.6, .9, 1.6, al, g, 0, .45, 0); }, 'La caja de metal de abajo.'),

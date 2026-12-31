@@ -3,7 +3,7 @@
 // La estación es un esquema de la Mir.
 import { buildStation } from '../mir/modelo.js';
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, mundo, cil, caja, panel, mt, M, grafico, LIENZO } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Valeri Polyakov', 'https://en.wikipedia.org/wiki/Valeri_Polyakov'], ['Wikipedia · Mir', 'https://en.wikipedia.org/wiki/Mir']];
+const PI = Math.PI, F = [["Manzey 1998 · Cómo pensaba en sus 438 días (Ergonomics)", "https://doi.org/10.1080/001401398186991"], ['Wikipedia · Valeri Polyakov', 'https://en.wikipedia.org/wiki/Valeri_Polyakov'], ['Wikipedia · Mir', 'https://en.wikipedia.org/wiki/Mir']];
 const S1 = escena({ sol:[1, .4, .6], luz:3, cielo:.15, astros:6000 }), ti = mundo('tierra-dia.webp', 600, { seg:96 }); ti.position.y = -660; ti.rotation.x = 1.2; S1.add(ti); const ST = buildStation(), mi = ST.root; ST.setDate(Date.parse('1994-06-01T12:00:00Z')); S1.add(mi);
 const INI = Date.parse('1994-01-08T00:00:00Z'), FIN = Date.parse('1995-03-22T00:00:00Z'), DIAS = 437.75; let d = 0;
 const hechos = [[0, '8 ene 1994', 'Llega a la Mir en la Soyuz TM-18.'], [30, 'Rutina', 'Dos horas de ejercicio al día, en bicicleta y en una cinta con ligas, para que no se le debiliten los huesos y los músculos.'], [120, 'Médico de sí mismo', 'Se toma muestras de sangre y se hace pruebas: era médico y él mismo era el experimento.'], [220, 'Llegan y se van', 'Pasan por la Mir varias tripulaciones, mientras él se queda.'], [400, 'Cerca del final', 'La Mir pasa junto al transbordador Discovery, que se le acerca a pocos metros en febrero de 1995.'], [437, '22 mar 1995', 'Vuelve a la Tierra. Al salir de la cápsula, camina: quería demostrar que se puede llegar a Marte y poder trabajar.']];

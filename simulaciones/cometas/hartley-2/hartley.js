@@ -4,7 +4,7 @@
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, mesh, cil, caja, barra, M, mt, chips, alElegir, chico } from '../../comun/sondas.js';
 import { forma, cuerpo } from '../../comun/rocas.js';
 const PI = Math.PI, det = chico() ? 64 : 96;
-const F = [['Wikipedia · 103P/Hartley', 'https://en.wikipedia.org/wiki/103P/Hartley'], ['NASA · Deep Impact y EPOXI', 'https://science.nasa.gov/mission/deep-impact-epoxi/']];
+const F = [["A'Hearn 2011 · EPOXI en Hartley 2 (Science)", "https://doi.org/10.1126/science.1204054"], ['Wikipedia · 103P/Hartley', 'https://en.wikipedia.org/wiki/103P/Hartley'], ['NASA · Deep Impact y EPOXI', 'https://science.nasa.gov/mission/deep-impact-epoxi/']];
 const HA = forma({ lob:[{ c:[-.62, 0, 0], r:[.55, .42, .42] }, { c:[0, 0, 0], r:[.5, .27, .27] }, { c:[.62, .02, 0], r:[.52, .38, .38] }], k:.28, cra:10, r0:.03, r1:.09, hondo:.12, semilla:8 });
 const col = { detalle:det, amp:[.012, .08], color:[0x6d675f, 0x3c3833], rep:3, alto:.05 };
 const chis = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.4, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();

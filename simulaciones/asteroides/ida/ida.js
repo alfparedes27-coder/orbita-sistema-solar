@@ -2,7 +2,7 @@
 // Medidas de Ida (59,8 × 25,4 × 18,6 km) y de Dáctilo (unos 1,4 km); la forma fina de los dos es un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, lerp, tramo, mesh, cil, caja, barra, M, mt, chips, alElegir, chico } from '../../comun/sondas.js';
 import { forma, cuerpo } from '../../comun/rocas.js';
-const PI = Math.PI, F = [['NASA · 243 Ida', 'https://science.nasa.gov/solar-system/asteroids/243-ida'], ['Wikipedia · 243 Ida', 'https://en.wikipedia.org/wiki/243_Ida'], ['Wikipedia · Dáctilo', 'https://en.wikipedia.org/wiki/Dactyl_(moon)']];
+const PI = Math.PI, F = [["Belton 1995 · Cuánto pesa Ida, por su lunita (Nature)", "https://doi.org/10.1038/374785a0"], ['NASA · 243 Ida', 'https://science.nasa.gov/solar-system/asteroids/243-ida'], ['Wikipedia · 243 Ida', 'https://en.wikipedia.org/wiki/243_Ida'], ['Wikipedia · Dáctilo', 'https://en.wikipedia.org/wiki/Dactyl_(moon)']];
 // Ida: tres bultos que suman unos 59,8 × 25,4 × 18,6 km
 const ID = forma({ lob:[{ c:[-17, 1, 0], r:[13.5, 10.5, 8.8] }, { c:[0, -1, 0], r:[12, 12.2, 9.3] }, { c:[17, 1.5, .5], r:[12.9, 10, 8.5] }], k:4, cra:26, r0:1.2, r1:5, hondo:.2, semilla:11 });
 const DA = forma({ lob:[{ c:[0, 0, 0], r:[.8, .7, .6] }], cra:6, r0:.1, r1:.3, hondo:.2, semilla:3 });

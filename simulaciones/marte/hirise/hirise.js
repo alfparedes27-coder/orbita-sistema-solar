@@ -2,7 +2,7 @@
 // El 25 may 2008 fotografió al Phoenix bajando colgado de su paracaídas, con un cráter detrás (mucho más lejos, no debajo). Después fotografió también al Curiosity (2012) bajando.
 // La escena y los tamaños del rover dibujado en la segunda pestaña son dibujo; el muestreo por puntos es exacto.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, suelo, paracaidas, cil, caja, mt, M, chips, alElegir, LIENZO } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · HiRISE', 'https://en.wikipedia.org/wiki/HiRISE'], ['NASA/JPL · El Phoenix bajo su paracaídas', 'https://www.jpl.nasa.gov/images/pia10705-phoenix-descent-with-crater-in-background/']];
+const PI = Math.PI, F = [["McEwen 2007 · La cámara HiRISE (JGR)", "https://doi.org/10.1029/2005JE002605"], ['Wikipedia · HiRISE', 'https://en.wikipedia.org/wiki/HiRISE'], ['NASA/JPL · El Phoenix bajo su paracaídas', 'https://www.jpl.nasa.gov/images/pia10705-phoenix-descent-with-crater-in-background/']];
 const SOL = [-.5, .6, .3], S1 = escena({ sol:SOL, luz:3, cielo:.2, astros:0, fondo:0x2a1a12 });
 const al = (x, z) => { const d = Math.hypot(x + 300, z + 900)/260; return (d < 1 ? -60*(1 - d*d) + 20 : 20*Math.exp(-(d - 1)*4)) + 4*Math.sin(x*.02)*Math.cos(z*.015); };
 S1.add(suelo({ tam:4000, c1:0xb07a55, c2:0x8a5a3c, rep:.05, seg:260, alto:al }));

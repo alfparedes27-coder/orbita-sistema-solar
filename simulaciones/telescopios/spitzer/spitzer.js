@@ -2,7 +2,7 @@
 // órbita que sigue a la Tierra por detrás y se aleja unos 0,1 UA por año; apagado el 30 ene 2020. Descubrió, entre otras cosas, el anillo de Febe de Saturno (2009).
 // El modelo de la nave es esquemático; la órbita es un dibujo con ese alejamiento.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, cil, caja, mesh, panel, mt, M } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Spitzer Space Telescope', 'https://en.wikipedia.org/wiki/Spitzer_Space_Telescope'], ['NASA · Spitzer', 'https://science.nasa.gov/mission/spitzer/']];
+const PI = Math.PI, F = [["Werner 2004 · La misión Spitzer (ApJ Supplement)", "https://doi.org/10.1086/422992"], ['Wikipedia · Spitzer Space Telescope', 'https://en.wikipedia.org/wiki/Spitzer_Space_Telescope'], ['NASA · Spitzer', 'https://science.nasa.gov/mission/spitzer/']];
 function spitzer(){ const g = new THREE.Group(); cil(.55, .55, 2, mt(0x2b2f36, .5, .4), g, 0, 1.4, 0, 32); mesh(new THREE.CylinderGeometry(.5, .5, .04, 32), mt(0xd6c28a, .2, .9), g, 0, .45, 0);
   cil(.65, .65, 1.1, mt(0xc9ccd2, .4, .6), g, 0, -.2, 0, 32); caja(1.5, .7, 1.5, mt(0xc8a24a, .4, .6), g, 0, -1.1, 0); const pa = panel(2.2, 3.4, g, 0, .6, -1.05); pa.rotation.y = 0; caja(2.4, 3.6, .05, mt(0xd8dde6, .4, .5), g, 0, .6, -.95); g.rotation.x = .1; return g; }
 const S1 = escena({ sol:[.6, .5, .7], luz:3.2, cielo:.15, astros:6000 }), sp = spitzer(); S1.add(sp);

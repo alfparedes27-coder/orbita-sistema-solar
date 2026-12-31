@@ -2,7 +2,7 @@
 // La orientación de cada órbita (nodo, perijove) y dónde está cada luna en su órbita son ilustrativos. Las internas y las galileanas van en el ecuador de Júpiter; las lejanas, inclinadas respecto a él (aprox.).
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, mundo, chips, alElegir, grafico, LIENZO } from '../../comun/sondas.js';
 import { LUNAS } from './datos.js';
-const PI = Math.PI, RJ = 71492, F = [['Wikipedia · Moons of Jupiter', 'https://en.wikipedia.org/wiki/Moons_of_Jupiter'], ['JPL · Descubrimiento de satélites', 'https://ssd.jpl.nasa.gov/sats/discovery.html']];
+const PI = Math.PI, RJ = 71492, F = [["Scott Sheppard (Carnegie) · Las lunas de Júpiter, de quien las descubre", "https://sites.google.com/carnegiescience.edu/sheppard/moons/jupitermoons"], ['Wikipedia · Moons of Jupiter', 'https://en.wikipedia.org/wiki/Moons_of_Jupiter'], ['JPL · Descubrimiento de satélites', 'https://ssd.jpl.nasa.gov/sats/discovery.html']];
 const GR = [['Internas', 0xd9c9a8], ['Galileanas', 0xffe08a], ['Prógradas lejanas', 0x8fc8ff], ['Valetudo', 0x7fffd0], ['Familia Ananké', 0xff9a7a], ['Familia Carmé', 0xff6a8a], ['Familia Pasífae', 0xc08aff]];
 let sd = 7; const rnd = () => (sd = (sd*16807) % 2147483647)/2147483647;
 const L = LUNAS.map(([n, a, i, P, re, e, d, y, g]) => ({ n, a:a/RJ, i:i*PI/180, P, re, e, d, y, g, O:rnd()*2*PI, w:rnd()*2*PI, M0:rnd()*2*PI }));

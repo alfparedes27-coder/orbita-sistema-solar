@@ -2,7 +2,7 @@
 // Despegue 08:40 UTC, aterrizaje 08:59 UTC (19 min 41 s), cima a 93 km, 6 a 7 g en la bajada. La causa: una rótula de un lateral deformada al armarlo.
 // Las alturas y tiempos intermedios de la animación son aproximados. No se muestra nada peligroso para la tripulación: el escape funcionó.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, lim, mesh, cil, caja, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Soyuz MS-10', 'https://en.wikipedia.org/wiki/Soyuz_MS-10'], ['NASA · Hague y Ovchinin, a salvo (oct 2018)', 'https://www.nasa.gov/news-release/nasa-astronaut-nick-hague-roscosmos-cosmonaut-alexey-ovchinin-safe-after-soyuz-launch-abort/']];
+const PI = Math.PI, F = [["RussianSpaceWeb · Soyuz MS‑10", "https://www.russianspaceweb.com/soyuz-ms-10.html"], ['Wikipedia · Soyuz MS-10', 'https://en.wikipedia.org/wiki/Soyuz_MS-10'], ['NASA · Hague y Ovchinin, a salvo (oct 2018)', 'https://www.nasa.gov/news-release/nasa-astronaut-nick-hague-roscosmos-cosmonaut-alexey-ovchinin-safe-after-soyuz-launch-abort/']];
 function cohete(){ const g = new THREE.Group(), bl = mt(0xdfe3e6, .5, .1), gr = mt(0x5a6a50, .6, .2);
   const centro = new THREE.Group(); cil(.55, .55, 9, bl, centro, 0, 4.5, 0, 24); cil(.55, .55, 3, bl, centro, 0, 10.5, 0, 24); mesh(new THREE.ConeGeometry(.6, 2.5, 24), gr, centro, 0, 13.2, 0); g.add(centro);
   const lat = []; for (let i = 0; i < 4; i++){ const a = i/4*2*PI, l = new THREE.Group(); mesh(new THREE.CylinderGeometry(.18, .5, 6.5, 20), bl, l, 0, 3.6, 0); mesh(new THREE.ConeGeometry(.18, 1, 20), bl, l, 0, 7.3, 0); l.position.set(Math.cos(a)*.95, 0, Math.sin(a)*.95); l.userData.a = a; g.add(l); lat.push(l); }

@@ -156,8 +156,8 @@ function drawMapa(){
   ox.fillStyle = g; ox.beginPath(); ox.arc(Cx, Cy, R, 0, 7); ox.fill();
   ox.strokeStyle = 'rgba(170,185,255,.18)'; ox.lineWidth = 10;
   for (let a = 0; a < 4; a++){ ox.beginPath(); for (let t = 0; t < 4.2; t += .05){ const r = R * .15 * Math.exp(.33 * t), ang = t + a * Math.PI / 2; const X = Cx + r * Math.cos(ang), Y = Cy + r * Math.sin(ang); t ? ox.lineTo(X, Y) : ox.moveTo(X, Y); } ox.stroke(); }
-  // el Sol a 26 000 años luz del centro, abajo
-  const Sx = Cx, Sy = Cy + 26000 * k;
+  // el Sol a 27 000 años luz del centro, abajo
+  const Sx = Cx, Sy = Cy + 27000 * k;
   const P = (l, ly) => [Sx + Math.sin(l * D2R) * ly * k, Sy - Math.cos(l * D2R) * ly * k];
   ox.font = '600 12px Jost, sans-serif'; ox.textAlign = 'left'; ox.lineJoin = 'round';
   const lab = (t, x, y, c) => { ox.lineWidth = 3; ox.strokeStyle = 'rgba(4,6,12,.9)'; ox.strokeText(t, x, y); ox.fillStyle = c; ox.fillText(t, x, y); };

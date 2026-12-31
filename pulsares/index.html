@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 THREE.ColorManagement.enabled = false;
-const $ = id => document.getElementById(id), DEG = Math.PI / 180, TAU = Math.PI * 2, R0 = 8.15, LY = 3261.56, YR = 3.15576e7, RNS = 12, CL = 299792.458;     // RNS: radio de la estrella en km (≈ 11–13)
+const $ = id => document.getElementById(id), DEG = Math.PI / 180, TAU = Math.PI * 2, R0 = 8.277, LY = 3261.56, YR = 3.15576e7, RNS = 12, CL = 299792.458;     // RNS: radio de la estrella en km (≈ 11–13)
 const fmt = (x, d = 0) => { const s = Math.abs(x).toFixed(d).split('.'); return (x < 0 ? '−' : '') + s[0].replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (s[1] ? ',' + s[1] : ''); };
 const S = (x, y, z) => new THREE.Vector3(-x, z, -y), v3 = (a, b, c) => new THREE.Vector3(a, b, c), nb = s => s.replace(/-/g, '‑');
 const clean = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‑−–\s_]/g, '-').replace(/[^a-z0-9+.-]/g, '');

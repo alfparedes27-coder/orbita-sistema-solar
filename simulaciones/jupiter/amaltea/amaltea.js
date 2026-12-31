@@ -2,7 +2,7 @@
 // La Galileo pasó a unos 160 km el 5 nov 2002 (con las cámaras apagadas). La forma fina es un dibujo con sus medidas.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, barra, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { forma, cuerpo } from '../../comun/rocas.js';
-const PI = Math.PI, det = chico() ? 64 : 96, F = [['Wikipedia · Amaltea', 'https://en.wikipedia.org/wiki/Amalthea_(moon)'], ['Wikipedia · Anillos de Júpiter', 'https://en.wikipedia.org/wiki/Rings_of_Jupiter']];
+const PI = Math.PI, det = chico() ? 64 : 96, F = [["Anderson 2005 · Más liviana que el agua (Science)", "https://doi.org/10.1126/science.1110422"], ['Wikipedia · Amaltea', 'https://en.wikipedia.org/wiki/Amalthea_(moon)'], ['Wikipedia · Anillos de Júpiter', 'https://en.wikipedia.org/wiki/Rings_of_Jupiter']];
 const AM = forma({ lob:[{ c:[-30, 4, 0], r:[100, 70, 62] }, { c:[45, -3, 2], r:[80, 66, 58] }], k:30, cra:30, r0:4, r1:30, hondo:.25, semilla:17 });
 const col = { detalle:det, amp:[2.5, 15], color:[0xb5513a, 0x6e2a1e], rep:.2, alto:0 };
 

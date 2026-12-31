@@ -96,7 +96,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
 <div class="top">
   <a class="back panel" href="../../#ver=sgra">← Sagitario A*</a>
-  <div class="title panel"><div class="kick">Vía Láctea · a 26 900 años luz</div><h1>Viaje al centro de la galaxia: Sagitario A*</h1></div>
+  <div class="title panel"><div class="kick">Vía Láctea · a 27 000 años luz</div><h1>Viaje al centro de la galaxia: Sagitario A*</h1></div>
   <div class="views panel" role="group" aria-label="Escala">
     <button class="chip" data-view="enjambre" aria-pressed="true">El enjambre · 3 años luz</button>
     <button class="chip" data-view="estrellas" aria-pressed="false">Las estrellas S · 2 semanas luz</button>
@@ -146,11 +146,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* =====================================================================
    DATOS REALES (unidades: UA y años)
-   Distancia y masa: colaboración GRAVITY (2020): R0 = 8 246,7 pc, M = 4,261 millones de soles.
-   1 segundo de arco a la distancia R0 = 8 246,7 UA.
+   Distancia y masa: colaboración GRAVITY (2022): R0 = 8 277 pc, M = 4,297 millones de soles.
+   1 segundo de arco a la distancia R0 = 8 277 UA.
    Órbitas: S2 de GRAVITY (2020); las otras 21 de Gillessen et al. (2017), tabla 3 (comprobadas con la 3.ª ley de Kepler).
    ===================================================================== */
-const R0_PC = 8246.7, M_BH = 4.261e6, LY = 63241.077, C_KMS = 299792.458;
+const R0_PC = 8277, M_BH = 4.297e6, LY = 63241.077, C_KMS = 299792.458;
 const GM = 4*Math.PI*Math.PI*M_BH;                 // UA³/año²
 const AUYR_KMS = 4.740470;                          // 1 UA/año en km/s
 const RS = 0.0841;                                  // radio de Schwarzschild (UA) = 2GM/c²
@@ -304,7 +304,7 @@ function setView(v, quick){
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
 function setSpeed(s){ speed = s; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.speed === s)); }
 document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => setSpeed(+b.dataset.speed));
-$('now').onclick = () => { year = nowYear(); toast('Hoy: así está el centro de la galaxia… pero esa luz salió hace <b>unos 26 900 años</b>.'); };
+$('now').onclick = () => { year = nowYear(); toast('Hoy: así está el centro de la galaxia… pero esa luz salió hace <b>unos 27 000 años</b>.'); };
 $('tsl').oninput = e => { year = +e.target.value; };
 document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
   year = +b.dataset.jump - 0.6; setSpeed(0.25); if (view !== 'estrellas') setView('estrellas');
@@ -318,18 +318,18 @@ const PHOTO = (src, alt, cap, page) => `<figure class="photo"><img src="${src}" 
 const CARDS = {
   enjambre:{
     que:() => `<h3>Un enjambre de agujeros negros</h3>
-      <p>Estás a unos <b>26 900 años luz</b> del Sol, en el centro exacto de la Vía Láctea. En el medio hay un agujero negro gigante, <b>Sagitario A*</b>, y a su alrededor un cúmulo de millones de estrellas viejas (los puntos naranjas).</p>
+      <p>Estás a unos <b>27 000 años luz</b> del Sol, en el centro exacto de la Vía Láctea. En el medio hay un agujero negro gigante, <b>Sagitario A*</b>, y a su alrededor un cúmulo de millones de estrellas viejas (los puntos naranjas).</p>
       <p>En 2018 el telescopio de rayos X <b>Chandra</b> encontró aquí <b>12 agujeros negros pequeños</b> que se están comiendo a una estrella compañera (los puntos celestes que titilan), todos a menos de 3 años luz del centro. Como la mayoría de los agujeros negros no tienen compañera y no brillan, los astrónomos calcularon que debe haber <b>unos 10 000</b> en esta zona (los puntos morados).</p>
       <h4>Prueba esto</h4>
       <ul><li>Acércate con la rueda del ratón o pellizcando: el anillo grande mide 1 pársec (3,26 años luz).</li>
       <li>Sigue acercándote hasta las estrellas S: todo lo que se ve en esa vista cabría dentro de este anillo más de 100 veces.</li></ul>
       <div class="note">Las posiciones de los 12 agujeros negros de Chandra y de los 10 000 estimados son ilustrativas: lo real es cuántos son y a qué distancia del centro están.</div>`,
     datos:() => `<h3>Datos</h3><div class="kv">
-      <span>Distancia al Sol</span><b>8 247 pársecs · ≈ 26 900 años luz</b>
+      <span>Distancia al Sol</span><b>8 277 pársecs · ≈ 27 000 años luz</b>
       <span>Agujeros negros detectados por Chandra</span><b>12, a menos de 1 pársec</b>
       <span>Agujeros negros estimados</span><b>≈ 10 000 en esa región</b>
-      <span>Masa de Sagitario A*</span><b>≈ 4,26 millones de soles</b>
-      <span>La luz que vemos salió hace</span><b>≈ 26 900 años</b></div>
+      <span>Masa de Sagitario A*</span><b>≈ 4,3 millones de soles</b>
+      <span>La luz que vemos salió hace</span><b>≈ 27 000 años</b></div>
       <p>Por qué se juntan aquí: los agujeros negros pesan más que una estrella típica y, al cruzarse con estrellas más livianas, pierden velocidad poco a poco y van «cayendo» hacia el centro de la galaxia, como piedras que se hunden en arena.</p>`,
   },
   estrellas:{
@@ -346,8 +346,8 @@ const CARDS = {
       const rows = [...STARS].sort((p, q) => p.P - q.P).map(s => { const rp = s.A*(1 - s.e); return `<span>${s.id}${s.sp === 'l' ? ' (vieja)' : ''}</span><b>${fmt(s.P, s.P < 100 ? 1 : 0)} años · pasa a ${fmt(rp)} UA · ${fmt(speedAt(s, rp))} km/s</b>`; }).join('');
       return `<h3>Las 22 órbitas medidas</h3><p>Ordenadas por lo que tardan en dar una vuelta. «Pasa a» es su punto más cercano al agujero negro y la velocidad que lleva ahí. Las más rápidas, S175 y S14, rozan los 12 000 km/s.</p><div class="kv">${rows}</div>
       <ul><li>Órbita de S2: colaboración GRAVITY (2020). Las otras 21: Gillessen et al. (2017), que midió 40 estrellas; aquí están las 21 con órbitas más cerradas y mejor medidas. Cada una se comprobó con la 3.ª ley de Kepler.</li>
-      <li>Distancias en UA con R0 = 8 246,7 pársecs (GRAVITY 2020): 1 segundo de arco equivale a 8 247 UA.</li>
-      <li>Velocidades calculadas con la ley de Kepler y la masa de 4,26 millones de soles.</li></ul>
+      <li>Distancias en UA con R0 = 8 277 pársecs (<a href="https://doi.org/10.1051/0004-6361/202142465" target="_blank" rel="noopener">colaboración GRAVITY 2022</a>, con el telescopio VLT, en Chile): 1 segundo de arco equivale a 8 277 UA.</li>
+      <li>Velocidades calculadas con la ley de Kepler y la masa de 4,3 millones de soles.</li></ul>
       <div class="note">La simulación usa órbitas de Kepler. La de S2 en realidad gira un poquito cada vuelta (precesión de Schwarzschild, 12 minutos de arco por órbita), otra predicción de Einstein que GRAVITY midió en 2020.</div>`; },
   },
   sombra:{
@@ -421,7 +421,7 @@ function frame(now){
   // interfaz
   if (now - lastUI > 120){ lastUI = now;
     const v = speedAt(S2, S2.r), yy = Math.floor(year), mm = Math.min(11, Math.floor((year - yy)*12));
-    $('clock').innerHTML = `${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][mm]} ${yy} <small>· la luz que verías salió hace ≈ 26 900 años</small>`;
+    $('clock').innerHTML = `${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][mm]} ${yy} <small>· la luz que verías salió hace ≈ 27 000 años</small>`;
     if (document.activeElement !== $('tsl')) $('tsl').value = year;
     $('s2tele').innerHTML = `<span>Distancia a Sgr A*</span><b>${fmt(S2.r)} UA · ${fmt(S2.r*149.6e6/1e9, 1)} mil millones de km</b>
       <span>Velocidad</span><b>${fmt(v)} km/s</b><span>Fracción de la luz</span><b>${fmt(100*v/C_KMS, 2)} %</b>`;
@@ -430,7 +430,7 @@ function frame(now){
     $('scale').innerHTML = lyd > 0.05 ? `Estás a <b>${fmt(lyd, lyd < 1 ? 2 : 1)} años luz</b> de Sagitario A*`
       : d > 300 ? `Estás a <b>${fmt(d)} UA</b> de Sagitario A* (${fmt(d*8.317/60/24, 1)} días luz)` : `Estás a <b>${fmt(d, d < 10 ? 1 : 0)} UA</b> de Sagitario A*: su luz tarda <b>${d*8.317 < 90 ? fmt(d*8.317, 0) + ' minutos' : fmt(d*8.317/60, 1) + ' horas'}</b> en llegarte`;
   }
-  place('bh', 'Sagitario A*<small>4,26 millones de soles</small>', tmp.set(0, 0, 0), d < 3e5 || view === 'enjambre');
+  place('bh', 'Sagitario A*<small>4,3 millones de soles</small>', tmp.set(0, 0, 0), d < 3e5 || view === 'enjambre');
   STARS.forEach(s => place(s.id, s.id, s.pos, s.lab && d < 6e4 && d > 30, s.id === 'S2' ? 's2' : ''));
   RINGS.forEach((o, k) => place('ring' + k, o.txt, tmp.set(o.r*0.71, o.r*0.71, 0), d > o.r*0.8 && d < o.r*40));
   renderer.render(scene, camera);

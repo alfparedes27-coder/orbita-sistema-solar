@@ -2,7 +2,7 @@
 // Su rapidez máxima en terreno plano era de unos 5 cm por segundo. Las cuentas de la página salen de esos números. El terreno y la cinta de meta son dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, cieloMarte, suelo, caja, cil, mt, chips, alElegir } from '../../comun/sondas.js';
 import { constructores } from '../rovers.js';
-const PI = Math.PI, F = [['NASA · El Opportunity termina su primer maratón', 'https://www.jpl.nasa.gov/news/nasas-opportunity-mars-rover-finishes-marathon-clocks-in-at-just-over-11-years/'], ['Wikipedia · Opportunity', 'https://en.wikipedia.org/wiki/Opportunity_(rover)']];
+const PI = Math.PI, F = [["Arvidson 2014 · El borde del cráter Endeavour (Science)", "https://doi.org/10.1126/science.1248097"], ['NASA · El Opportunity termina su primer maratón', 'https://www.jpl.nasa.gov/news/nasas-opportunity-mars-rover-finishes-marathon-clocks-in-at-just-over-11-years/'], ['Wikipedia · Opportunity', 'https://en.wikipedia.org/wiki/Opportunity_(rover)']];
 const SOL = [-.6, .5, .4], S1 = escena({ sol:SOL, luz:3.2, cielo:.6, astros:0, sombra:14 }); S1.add(cieloMarte({ sol:SOL, tau:.5 }));
 const alto = (x, z) => .3*Math.sin(x*.07 + 1)*Math.cos(z*.09) + .06*Math.sin(x*.8 + z*.6); S1.add(suelo({ tam:400, c1:0xa4633f, c2:0x7a4931, rep:.3, seg:220, alto }));
 const op = constructores.opportunity().group; for (const c of [...op.children]) if (!c.userData.part && c.position.length() > 1.6) op.remove(c); S1.add(op);

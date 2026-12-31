@@ -2,7 +2,7 @@
 // y después cada pedacito gira a la velocidad de Kepler de su distancia: así se tuercen. Viven dos o tres vueltas (NASA, Hubble 2023).
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, lerp, tramo, mesh, mundo, chips, alElegir, barraD, grafico, LIENZO } from '../../comun/sondas.js';
 const AE = window.Astronomy, PI = Math.PI, GM = 3.7931e7, RS = 60268;   // km³/s², radio ecuatorial
-const F = [['NASA · Hubble ve la temporada de rayos en Saturno (dic 2023)', 'https://science.nasa.gov/missions/hubble/nasas-hubble-watches-spoke-season-on-saturn'], ['NASA · Empieza una nueva temporada de rayos (feb 2023)', 'https://science.nasa.gov/missions/hubble-space-telescope/hubble-captures-the-start-of-a-new-spoke-season-at-saturn'], ['Wikipedia · Los anillos de Saturno (rayos)', 'https://en.wikipedia.org/wiki/Rings_of_Saturn']];
+const F = [["Dyudina 2010 · Rayos vistos en Saturno (GRL)", "https://doi.org/10.1029/2010GL043188"], ['NASA · Hubble ve la temporada de rayos en Saturno (dic 2023)', 'https://science.nasa.gov/missions/hubble/nasas-hubble-watches-spoke-season-on-saturn'], ['NASA · Empieza una nueva temporada de rayos (feb 2023)', 'https://science.nasa.gov/missions/hubble-space-telescope/hubble-captures-the-start-of-a-new-spoke-season-at-saturn'], ['Wikipedia · Los anillos de Saturno (rayos)', 'https://en.wikipedia.org/wiki/Rings_of_Saturn']];
 const OM = (rkm) => Math.sqrt(GM/rkm**3);   // rad/s
 const NS = 18, R1 = 92000, R2 = 117580;     // anillo B (km), donde se ven los rayos
 // anillos: el mismo mapa de color y transparencia que usa el mapa (Solar System Scope), de 74 500 a 140 220 km

@@ -2,7 +2,7 @@
 // Fechas y cifras de Wikipedia. El viaje es el esquema de luna/camino-largo.js. La órbita alrededor de la Luna se dibuja como una elipse con las distancias publicadas (1500 y 70 000 km).
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, caja, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { caminoLargo } from '../camino-largo.js';
-const PI = Math.PI, F = [['Wikipedia · CAPSTONE', 'https://en.wikipedia.org/wiki/CAPSTONE_(spacecraft)'], ['NASA · CAPSTONE', 'https://www.nasa.gov/smallspacecraft/capstone/']];
+const PI = Math.PI, F = [["Advanced Space · CAPSTONE, su dueña", "https://advancedspace.com/missions/capstone/"], ['Wikipedia · CAPSTONE', 'https://en.wikipedia.org/wiki/CAPSTONE_(spacecraft)'], ['NASA · CAPSTONE', 'https://www.nasa.gov/smallspacecraft/capstone/']];
 
 /* ---------- 1 · el viaje de cuatro meses ---------- */
 const S1 = escena({ sol:[1, .3, 0], luz:3, cielo:.2, astros:6000 }), C1 = caminoLargo(S1);

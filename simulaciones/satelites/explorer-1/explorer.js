@@ -2,7 +2,7 @@
 // Así se descubrieron los cinturones de Van Allen (confirmado por el Explorer 3). Última señal 23 may 1958; cayó el 31 mar 1970. Wikipedia. La forma de los cinturones es un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { orbitaTierra } from '../orbita-tierra.js';
-const PI = Math.PI, F = [['Wikipedia · Explorer 1', 'https://en.wikipedia.org/wiki/Explorer_1'], ['NASA · Explorer 1', 'https://science.nasa.gov/mission/explorer-1/']];
+const PI = Math.PI, F = [["Van Allen 1958 · Lo que contó el Geiger (Jet Propulsion)", "https://doi.org/10.2514/8.7396"], ['Wikipedia · Explorer 1', 'https://en.wikipedia.org/wiki/Explorer_1'], ['NASA · Explorer 1', 'https://science.nasa.gov/mission/explorer-1/']];
 const RT = 6.371;
 function cinturon(r0, r1, col, op){ const pts = []; for (let i = 0; i <= 64; i++){ const la = (i/64 - .5)*PI*.75, r = r0*Math.cos(la)**2; pts.push(new THREE.Vector2(r*Math.cos(la), r*Math.sin(la))); } for (let i = 64; i >= 0; i--){ const la = (i/64 - .5)*PI*.8, r = r1*Math.cos(la)**2; pts.push(new THREE.Vector2(r*Math.cos(la), r*Math.sin(la))); }
   return new THREE.Mesh(new THREE.LatheGeometry(pts, 96), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending })); }

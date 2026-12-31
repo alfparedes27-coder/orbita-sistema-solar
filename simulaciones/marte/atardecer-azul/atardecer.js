@@ -1,7 +1,7 @@
 // Atardeceres azules en Marte. NASA/JPL: el Curiosity fotografió un atardecer azul en el cráter Gale el 15 abr 2015 (sol 956). El polvo fino de Marte deja pasar mejor la luz azul
 // en la dirección del Sol; por eso, cerca del Sol, el cielo se ve azulado al atardecer. De día el cielo marciano es color caramelo. En la Tierra pasa al revés. Los colores del cielo son dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, suelo, barraD, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['NASA/JPL · El atardecer azul del Curiosity', 'https://www.jpl.nasa.gov/images/pia19400-sunset-in-mars-gale-crater/'], ['Wikipedia · Clima de Marte', 'https://en.wikipedia.org/wiki/Climate_of_Mars']];
+const PI = Math.PI, F = [["Ehlers 2014 · Lunas azules y atardeceres de Marte (Applied Optics)", "https://doi.org/10.1364/AO.53.001808"], ["Lemmon 2015 · El polvo del aire de Marte (Icarus)", "https://doi.org/10.1016/j.icarus.2014.03.029"], ['NASA/JPL · El atardecer azul del Curiosity', 'https://www.jpl.nasa.gov/images/pia19400-sunset-in-mars-gale-crater/'], ['Wikipedia · Clima de Marte', 'https://en.wikipedia.org/wiki/Climate_of_Mars']];
 const U = { sol:{ value:V(0, .5, -1).normalize() }, marte:{ value:1 } };
 const cielo = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, uniforms:U,
   vertexShader:'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',

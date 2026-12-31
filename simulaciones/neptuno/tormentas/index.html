@@ -52,11 +52,11 @@ const mat = new THREE.ShaderMaterial({ uniforms:U, vertexShader:`varying vec3 n,
  float ns(vec2 p, float per){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); float x0 = mod(i.x, per), x1 = mod(i.x + 1., per); return mix(mix(h(vec2(x0, i.y)), h(vec2(x1, i.y)), f.x), mix(h(vec2(x0, i.y + 1.)), h(vec2(x1, i.y + 1.)), f.x), f.y); }
  void main(){ vec3 q = normalize(n); float la = asin(clamp(q.y, -1., 1.)), lo = atan(-q.z, q.x), d = degrees(la), a = abs(d);
   float v = (-398. + .188*d*d - 1.2e-5*d*d*d*d)*(a > 75. ? max(0., (90. - a)/15.) : 1.); float adv = v*tw/max(.12, cos(la));
-  float x = (lo - adv)/6.28318; vec3 c = mix(vec3(.20,.40,.80), vec3(.33,.56,.93), .5 + .5*sin(la*9. + 1.)); c = mix(c, vec3(.16,.32,.68), smoothstep(50., 80., -d)*.55);
+  float x = (lo - adv)/6.28318; vec3 c = mix(vec3(.42,.63,.76), vec3(.55,.76,.86), .5 + .5*sin(la*9. + 1.)); c = mix(c, vec3(.34,.54,.68), smoothstep(50., 80., -d)*.55);
   c += .05*(ns(vec2(fract(x)*24., la*26.), 24.) - .5) + .035*(ns(vec2(fract(x)*70., la*60.), 70.) - .5);
   float cl = 0.;
   for (int i = 0; i < 3; i++){ float dl = mod(lo - sp[i].y + 3.14159, 6.28318) - 3.14159; vec2 e = vec2(dl/sp[i].w, (la - sp[i].x)/sp[i].z); float r = length(e), sw = .06*sin(atan(e.y, e.x)*3. + r*7. - now*.6);
-    c = mix(c, vec3(.07,.13,.34), ss[i]*(1. - smoothstep(.55, 1.08, r + sw))*.86); c = mix(c, vec3(.40,.62,.96), ss[i]*smoothstep(1., 1.12, r)*(1. - smoothstep(1.12, 1.4, r))*.35);
+    c = mix(c, vec3(.17,.30,.42), ss[i]*(1. - smoothstep(.55, 1.08, r + sw))*.86); c = mix(c, vec3(.62,.82,.92), ss[i]*smoothstep(1., 1.12, r)*(1. - smoothstep(1.12, 1.4, r))*.35);
     float s = la > 0. ? 1. : -1.; vec2 k = vec2(e.x*.85, (e.y - (sp[i].x > 0. ? -1.25 : -1.25))*3.2); float st = ns(vec2(e.x*5. + 20., e.y*16.), 400.); cl += ss[i]*(1. - smoothstep(.4, 1., length(k)))*smoothstep(.35, .75, st); }
   c = mix(c, vec3(1.), clamp(cl, 0., 1.)*.85);
   float m = max(0., dot(w, sun)); vec3 o = c*(.05 + 1.1*pow(m, .8));

@@ -3,7 +3,7 @@
 // Recorrió 7,73 km. Debajo de la arena encontró suelo con sulfatos: señal de agua. El terreno y cuánto se hunde son dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, cieloMarte, suelo, lim, tramo, mt } from '../../comun/sondas.js';
 import { constructores } from '../rovers.js';
-const PI = Math.PI, F = [['Wikipedia · Spirit (rover)', 'https://en.wikipedia.org/wiki/Spirit_(rover)'], ['NASA · Fin de la misión del Spirit', 'https://www.jpl.nasa.gov/news/nasa-concludes-attempts-to-contact-mars-rover-spirit/']];
+const PI = Math.PI, F = [["Arvidson 2010 · El Spirit atascado en Troy (JGR)", "https://doi.org/10.1029/2010JE003633"], ['Wikipedia · Spirit (rover)', 'https://en.wikipedia.org/wiki/Spirit_(rover)'], ['NASA · Fin de la misión del Spirit', 'https://www.jpl.nasa.gov/news/nasa-concludes-attempts-to-contact-mars-rover-spirit/']];
 const SOL = [-.5, .55, .5], S1 = escena({ sol:SOL, luz:3.2, cielo:.6, astros:0, sombra:12 }); S1.add(cieloMarte({ sol:SOL, tau:.6 }));
 const alto = (x, z) => .4*Math.sin(x*.15 + 1)*Math.cos(z*.12) + .1*Math.sin(x*.9 + z*.7) - .3*Math.exp(-(x*x + z*z)/14);
 S1.add(suelo({ tam:300, c1:0xa4633f, c2:0x7a4931, rep:.3, seg:220, alto }));

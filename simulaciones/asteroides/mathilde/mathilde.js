@@ -2,7 +2,7 @@
 // NEAR Shoemaker pasó el 27 jun 1997 a 1212 km y 9,93 km/s. Cráteres Karoo (33,4 km) e Ishikari (29,3 km). La forma fina y los huecos de adentro son dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, lerp, mesh, cil, caja, barra, M, mt, chips, alElegir, chico } from '../../comun/sondas.js';
 import { forma, cuerpo, radio } from '../../comun/rocas.js';
-const PI = Math.PI, F = [['Wikipedia · 253 Mathilde', 'https://en.wikipedia.org/wiki/253_Mathilde'], ['NASA · NEAR Shoemaker', 'https://science.nasa.gov/mission/near-shoemaker/']];
+const PI = Math.PI, F = [["Veverka 1997 · El sobrevuelo de Mathilde (Science)", "https://doi.org/10.1126/science.278.5346.2109"], ['Wikipedia · 253 Mathilde', 'https://en.wikipedia.org/wiki/253_Mathilde'], ['NASA · NEAR Shoemaker', 'https://science.nasa.gov/mission/near-shoemaker/']];
 const MA = forma({ lob:[{ c:[-6, 0, 0], r:[27, 23, 22] }, { c:[8, 1, 0], r:[25, 22, 21] }], k:6, cra:40, r0:1.5, r1:9, hondo:.22, semilla:31,
   fijos:[[[.2, .3, 1], 16.7, 6], [[-.8, .5, .4], 14.6, 5], [[.7, -.6, .3], 11, 3.5], [[-.3, -.9, -.2], 10, 3]] });
 const det = chico() ? 64 : 96, col = { detalle:det, amp:[.6, 3.5], color:[0x55524c, 0x2f2d2a], rep:.55, alto:.5 };   // muy oscura: refleja menos que el carbón

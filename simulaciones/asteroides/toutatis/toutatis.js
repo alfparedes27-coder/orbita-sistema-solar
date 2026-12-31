@@ -2,7 +2,7 @@
 // Chang'e 2 pasó el 13 dic 2012 a 3,2 km, a 10,73 km/s. El 29 sep 2004 pasó a 0,0104 UA de la Tierra (unos 4 veces la distancia a la Luna). 1 unidad = 100 m. El relieve fino es dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, caja, panel, mt, M, chips, alElegir, chico } from '../../comun/sondas.js';
 import { forma, cuerpo } from '../../comun/rocas.js';
-const PI = Math.PI, F = [['Wikipedia · 4179 Toutatis', 'https://en.wikipedia.org/wiki/4179_Toutatis'], ['Wikipedia · Chang\'e 2', 'https://en.wikipedia.org/wiki/Chang%27e_2']];
+const PI = Math.PI, F = [["Huang 2013 · Toutatis visto por la Chang'e 2 (Scientific Reports)", "https://doi.org/10.1038/srep03411"], ["Hudson 1995 · Su forma y su giro, con radar (Science)", "https://doi.org/10.1126/science.270.5233.84"], ['Wikipedia · 4179 Toutatis', 'https://en.wikipedia.org/wiki/4179_Toutatis'], ['Wikipedia · Chang\'e 2', 'https://en.wikipedia.org/wiki/Chang%27e_2']];
 const TO = forma({ lob:[{ c:[-11, 0, 0], r:[13, 9.5, 8.5] }, { c:[13, .5, 0], r:[11, 6.5, 6] }], k:3, cra:30, r0:.5, r1:3, hondo:.2, semilla:12 });
 const col = { detalle:chico() ? 64 : 96, amp:[.15, 1], color:[0x8d8273, 0x5d564c], rep:.5, alto:0 };
 function change(){ const g = new THREE.Group(); caja(2, 2, 2, mt(0xc8a24a, .4, .6), g, 0, 0, 0); for (const s of [-1, 1]) panel(1.4, 4, g, s*3.2, 0, 0).rotation.z = PI/2; g.scale.setScalar(.8); return g; }

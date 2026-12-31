@@ -2,7 +2,7 @@
 // Reloj de iones de mercurio que corrige un oscilador de cuarzo; 17,5 kg, 29 × 26 × 23 cm. Diseñado para desviarse no más de 1 nanosegundo en 10 días. El modelo es un esquema.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, mesh, cil, caja, M, mt, chips, alElegir, linea, punto, mundo, chico } from '../../comun/sondas.js';
 import { pieza, taller, mesa } from '../taller.js';
-const PI = Math.PI, F = [['Wikipedia · Reloj atómico del espacio profundo', 'https://en.wikipedia.org/wiki/Deep_Space_Atomic_Clock'], ['NASA · DSAC', 'https://www.nasa.gov/mission/deep-space-atomic-clock/']];
+const PI = Math.PI, F = [["Essen y Parry 1955 · El primer reloj de cesio (Nature)", "https://doi.org/10.1038/176280a0"], ['Wikipedia · Reloj atómico del espacio profundo', 'https://en.wikipedia.org/wiki/Deep_Space_Atomic_Clock'], ['NASA · DSAC', 'https://www.nasa.gov/mission/deep-space-atomic-clock/']];
 const al = mt(0xb9bec6, .35, .8), os = mt(0x2b2e35, .55, .4), mu = mt(0xd8dce2, .25, .9), verde = mt(0x23623f, .6, .1), cuarzo = mt(0xeaf4ff, .05, 0, { transparent:true, opacity:.6 });
 const PZ = () => [
   pieza('caja', 'Caja', 'Del tamaño de una tostadora: 29 × 26 × 23 cm y 17,5 kg.', [0, -1.2, 0], g => { caja(2.9, .2, 2.6, al, g, 0, .1, 0); for (const s of [-1, 1]) caja(2.9, 2.2, .06, al, g, 0, 1.2, s*1.27); }, 'El fondo y las paredes.'),

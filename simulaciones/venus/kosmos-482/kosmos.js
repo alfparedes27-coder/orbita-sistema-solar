@@ -1,7 +1,7 @@
 // Kosmos 482: la nave soviética para Venus que se quedó dando vueltas a la Tierra de 1972 a 2025. Fechas y cifras de Wikipedia.
 // Órbita inicial 210 × 9800 km a 51,95°; el módulo de bajada (unos 495 kg) cayó el 10 may 2025 en el océano Índico. La órbita se encogió poco a poco: su forma en cada año es un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, D = PI/180, F = [['Wikipedia · Kosmos 482', 'https://en.wikipedia.org/wiki/Kosmos_482']];
+const PI = Math.PI, D = PI/180, F = [["Marco Langbroek · El seguimiento de la caída", "https://sattrackcam.blogspot.com/"], ['Wikipedia · Kosmos 482', 'https://en.wikipedia.org/wiki/Kosmos_482']];
 const RT = 6.371;   // 1 unidad = 1000 km
 function capsula(){ const g = new THREE.Group(); mesh(new THREE.SphereGeometry(.5, 24, 16), mt(0x8a8a80, .6, .5), g, 0, 0, 0); mesh(new THREE.TorusGeometry(.5, .08, 8, 32), mt(0x5a5a52, .7, .4), g, 0, 0, 0).rotation.x = PI/2; return g; }
 const elipse = (rp, ra, inc) => { const a = (rp + ra)/2, e = (ra - rp)/(ra + rp); return { a, e, p:(th) => { const r = a*(1 - e*e)/(1 + e*Math.cos(th)); return V(r*Math.cos(th), r*Math.sin(th)*Math.sin(inc), r*Math.sin(th)*Math.cos(inc)); } }; };

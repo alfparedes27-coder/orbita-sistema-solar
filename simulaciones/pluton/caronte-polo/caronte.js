@@ -1,7 +1,7 @@
 // El polo rojo de Caronte: gas que se escapa de Plutón, se congela en el polo de invierno de Caronte y la luz del Sol lo vuelve rojizo. Explicación de Wikipedia (New Horizons, 2015).
 // Plutón 2377 km y Caronte 1212 km de diámetro, a unos 19 600 km. El chorro de gas y las estaciones son un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Caronte', 'https://en.wikipedia.org/wiki/Charon_(moon)'], ['NASA · New Horizons', 'https://science.nasa.gov/mission/new-horizons/']];
+const PI = Math.PI, F = [["Grundy 2016 · Los polos rojos de Caronte (Nature)", "https://doi.org/10.1038/nature19340"], ['Wikipedia · Caronte', 'https://en.wikipedia.org/wiki/Charon_(moon)'], ['NASA · New Horizons', 'https://science.nasa.gov/mission/new-horizons/']];
 const RP = 1.1885, RC = .606, DPC = 19.6;   // 1 unidad = 1000 km
 
 /* ---------- 1 · el gas que viaja ---------- */

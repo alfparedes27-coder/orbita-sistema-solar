@@ -2,7 +2,7 @@
 // Órbita 952 × 5933 km, 44,8°, 2 h 37 min. Las estaciones: Andover (EE. UU.), Goonhilly (Inglaterra) y Pleumeur-Bodou (Francia). Cuándo se ven las dos a la vez se calcula aquí con esa órbita (orientación aproximada).
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { orbitaTierra } from '../orbita-tierra.js';
-const PI = Math.PI, D = PI/180, F = [['Wikipedia · Telstar 1', 'https://en.wikipedia.org/wiki/Telstar_1']];
+const PI = Math.PI, D = PI/180, F = [["Jonathan McDowell · Catálogo general de objetos espaciales", "https://planet4589.org/space/gcat/"], ['Wikipedia · Telstar 1', 'https://en.wikipedia.org/wiki/Telstar_1']];
 const latlon = (la, lo, r) => V(r*Math.cos(la*D)*Math.cos(lo*D), r*Math.sin(la*D), -r*Math.cos(la*D)*Math.sin(lo*D));
 
 /* ---------- 1 · la transmisión ---------- */

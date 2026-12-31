@@ -1,7 +1,7 @@
 // Mariner 2 (1962): el primer viaje a otro planeta que salió bien. Fechas y cifras de Wikipedia; Tierra y Venus con Astronomy Engine.
 // El camino entre los dos es un esquema (radio y ángulo interpolados), no la trayectoria calculada.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, barra, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const AE = window.Astronomy, PI = Math.PI, DIA = 864e5, F = [['Wikipedia · Mariner 2', 'https://en.wikipedia.org/wiki/Mariner_2'], ['NASA · Mariner 2', 'https://science.nasa.gov/mission/mariner-2/']];
+const AE = window.Astronomy, PI = Math.PI, DIA = 864e5, F = [["Barath 1963 · El calor de Venus (Science)", "https://doi.org/10.1126/science.139.3558.908"], ['Wikipedia · Mariner 2', 'https://en.wikipedia.org/wiki/Mariner_2'], ['NASA · Mariner 2', 'https://science.nasa.gov/mission/mariner-2/']];
 const T0 = Date.parse('1962-08-27T06:53Z'), T1 = Date.parse('1962-12-14T20:00Z');
 const hv = (b, ms) => { const v = AE.HelioVector(b, AE.MakeTime(new Date(ms))), e = 23.4393*PI/180; return V(v.x, v.y*Math.cos(e) + v.z*Math.sin(e), -v.y*Math.sin(e) + v.z*Math.cos(e)); };   // ecuatorial → eclíptica
 const aS = (v, k) => V(v.x*k, v.z*k, -v.y*k);

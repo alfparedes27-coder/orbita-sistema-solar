@@ -2,7 +2,7 @@
 // Órbita 1524 × 1684 km, 47,2°, 118,3 min. La primera señal rebotada: de Goldstone (California) a Holmdel (Nueva Jersey). El brillo en el cielo es un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { orbitaTierra } from '../orbita-tierra.js';
-const PI = Math.PI, D = PI/180, F = [['Wikipedia · Proyecto Echo', 'https://en.wikipedia.org/wiki/Project_Echo'], ['NASA · Echo 1', 'https://science.nasa.gov/mission/echo-1/']];
+const PI = Math.PI, D = PI/180, F = [["Jonathan McDowell · Catálogo general de objetos espaciales", "https://planet4589.org/space/gcat/"], ['Wikipedia · Proyecto Echo', 'https://en.wikipedia.org/wiki/Project_Echo'], ['NASA · Echo 1', 'https://science.nasa.gov/mission/echo-1/']];
 const latlon = (la, lo, r) => V(r*Math.cos(la*D)*Math.cos(lo*D), r*Math.sin(la*D), -r*Math.cos(la*D)*Math.sin(lo*D));
 
 /* ---------- 1 · el espejo ---------- */

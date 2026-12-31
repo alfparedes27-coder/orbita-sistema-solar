@@ -1,7 +1,7 @@
 // El día que la Tierra sonrió (19 jul 2013, 21:27 UTC): Cassini fotografía a Saturno a contraluz, con la Tierra a unos 1440 millones de km. Wikipedia.
 // La escena a contraluz y el anillo E son un dibujo; el puntito de la Tierra es más grande que en la foto real.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · El día que la Tierra sonrió', 'https://en.wikipedia.org/wiki/The_Day_the_Earth_Smiled'], ['NASA · Saturno, Tierra y Luna desde Cassini', 'https://science.nasa.gov/resource/the-day-the-earth-smiled/']];
+const PI = Math.PI, F = [["CICLOPS · El equipo de cámaras de Cassini", "https://ciclops.org/"], ['Wikipedia · El día que la Tierra sonrió', 'https://en.wikipedia.org/wiki/The_Day_the_Earth_Smiled'], ['NASA · Saturno, Tierra y Luna desde Cassini', 'https://science.nasa.gov/resource/the-day-the-earth-smiled/']];
 
 /* ---------- 1 · el retrato a contraluz ---------- */
 const S1 = escena({ sol:[0, .05, -1], luz:2.5, cielo:.03, astros:5000 }), RS = 6;

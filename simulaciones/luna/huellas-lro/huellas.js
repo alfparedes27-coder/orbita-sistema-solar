@@ -4,7 +4,7 @@
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, mundo, mesh, cil, caja, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { terreno } from '../../cometas/comun.js';
 import { fbm } from '../../cometas/nucleo.js';
-const PI = Math.PI, F = [['Wikipedia · Lunar Reconnaissance Orbiter', 'https://en.wikipedia.org/wiki/Lunar_Reconnaissance_Orbiter'], ['NASA · LRO ve los lugares Apolo', 'https://www.nasa.gov/image-article/lro-sees-apollo-landing-sites/']];
+const PI = Math.PI, F = [["Wagner 2017 · Dónde está cada cosa que dejamos en la Luna (Icarus)", "https://doi.org/10.1016/j.icarus.2016.05.011"], ['Wikipedia · Lunar Reconnaissance Orbiter', 'https://en.wikipedia.org/wiki/Lunar_Reconnaissance_Orbiter'], ['NASA · LRO ve los lugares Apolo', 'https://www.nasa.gov/image-article/lro-sees-apollo-landing-sites/']];
 const SOL = [-.9, .35, .2], S1 = escena({ sol:SOL, luz:3.4, cielo:.03, astros:2000, sombra:60 });
 const al = (x, z) => .5*fbm(x/20, z/20, 2, 4) + .06*fbm(x/2, z/2, 5, 3) - 3*Math.exp(-((x - 55)**2 + (z + 30)**2)/300);
 S1.add(terreno(al, { lado:260, seg:chico() ? 200 : 300, color:0x8f8c86, rep:.09, luna:SOL }));

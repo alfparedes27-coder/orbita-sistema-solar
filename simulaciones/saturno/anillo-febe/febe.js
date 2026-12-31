@@ -2,7 +2,7 @@
 // inclinado unos 27° respecto a los anillos de siempre, y su polvo gira al revés (como Febe). Parte de ese polvo cae sobre Jápeto y le oscurece una cara.
 // 1 unidad = 1 radio de Saturno (60 268 km). El grosor del anillo y la nube de puntos son un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, mundo, linea, punto, chips, alElegir, nube } from '../../comun/sondas.js';
-const PI = Math.PI, RS = 60268, F = [['Wikipedia · Rings of Saturn (Phoebe ring)', 'https://en.wikipedia.org/wiki/Rings_of_Saturn#Phoebe_ring'], ['NASA/JPL · El anillo más grande de Saturno', 'https://www.jpl.nasa.gov/news/nasa-space-telescope-discovers-largest-ring-around-saturn/']];
+const PI = Math.PI, RS = 60268, F = [["Verbiscer 2009 · El anillo más grande (Nature)", "https://doi.org/10.1038/nature08515"], ['Wikipedia · Rings of Saturn (Phoebe ring)', 'https://en.wikipedia.org/wiki/Rings_of_Saturn#Phoebe_ring'], ['NASA/JPL · El anillo más grande de Saturno', 'https://www.jpl.nasa.gov/news/nasa-space-telescope-discovers-largest-ring-around-saturn/']];
 const S1 = escena({ sol:[1, .2, .4], luz:3, cielo:.1, astros:6000 }), sa = mundo('saturno.webp', 1, { seg:48 }); S1.add(sa);
 const IN = 27*PI/180, R0 = 4e6/RS, R1 = 13e6/RS, N = 9000, g = new THREE.BufferGeometry(), P = new Float32Array(N*3); let sd = 3; const r = () => (sd = (sd*16807) % 2147483647)/2147483647;
 for (let i = 0; i < N; i++){ const a = r()*2*PI, rr = R0 + (R1 - R0)*Math.pow(r(), .8), y = (r() + r() + r() - 1.5)*12, v = V(Math.cos(a)*rr, y, Math.sin(a)*rr).applyAxisAngle(V(1, 0, 0), IN); P.set([v.x, v.y, v.z], i*3); }

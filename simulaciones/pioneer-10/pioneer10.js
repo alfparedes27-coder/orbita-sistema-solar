@@ -1,7 +1,7 @@
 // Pioneer 10: la primera nave en cruzar el cinturón de asteroides y llegar a Júpiter (3 dic 1973), y su última señal (23 ene 2003, a unos 80 UA). Cifras de Wikipedia.
 // Planetas con Astronomy Engine. El camino de la nave es un esquema: hasta Júpiter interpolado, después una recta hacia Aldebarán (Tauro).
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, barra, panel, M, mt, chico, chips, alElegir } from '../comun/sondas.js';
-const AE = window.Astronomy, PI = Math.PI, D = PI/180, AN = 365.25*864e5, F = [['Wikipedia · Pioneer 10', 'https://en.wikipedia.org/wiki/Pioneer_10'], ['NASA · Pioneer 10', 'https://science.nasa.gov/mission/pioneer-10/']];
+const AE = window.Astronomy, PI = Math.PI, D = PI/180, AN = 365.25*864e5, F = [["Turyshev 2012 · Por qué se frenaba (Physical Review Letters)", "https://doi.org/10.1103/PhysRevLett.108.241101"], ['Wikipedia · Pioneer 10', 'https://en.wikipedia.org/wiki/Pioneer_10'], ['NASA · Pioneer 10', 'https://science.nasa.gov/mission/pioneer-10/']];
 const EPS = 23.4393*D, hv = (b, ms) => { const v = AE.HelioVector(b, AE.MakeTime(new Date(ms))); return V(v.x, v.y*Math.cos(EPS) + v.z*Math.sin(EPS), -v.y*Math.sin(EPS) + v.z*Math.cos(EPS)); };
 const aS = (v, k) => V(v.x*k, v.z*k, -v.y*k);
 const T0 = Date.parse('1972-03-03T01:49Z'), TJ = Date.parse('1973-12-03T00:00Z'), TF = Date.parse('2003-01-23T00:00Z');

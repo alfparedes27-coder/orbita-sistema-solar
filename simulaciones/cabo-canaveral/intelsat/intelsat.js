@@ -3,7 +3,7 @@
 // El transbordador, el satélite y las personas son dibujos sencillos; los tiempos de la animación son aproximados.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, barra, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { persona, pose } from '../../comun/historia.js';
-const PI = Math.PI, F = [['Wikipedia · STS-49', 'https://en.wikipedia.org/wiki/STS-49'], ['NASA · STS-49', 'https://www.nasa.gov/mission/sts-49/']];
+const PI = Math.PI, F = [["Jonathan McDowell · Catálogo general de objetos espaciales", "https://planet4589.org/space/gcat/"], ['Wikipedia · STS-49', 'https://en.wikipedia.org/wiki/STS-49'], ['NASA · STS-49', 'https://www.nasa.gov/mission/sts-49/']];
 function orbitador(){ const g = new THREE.Group(), bl = mt(0xeceae4, .6, .1), ne = mt(0x1c1c1f, .8, .1);
   cil(2.6, 2.6, 30, bl, g, 0, 0, 0, 32).rotation.x = PI/2; mesh(new THREE.SphereGeometry(2.6, 32, 16, 0, 2*PI, 0, PI/2), bl, g, 0, 0, 15).rotation.x = PI/2;
   caja(4.6, .4, 18, ne, g, 0, 2.3, -1); for (const s of [-1, 1]){ const p = caja(.15, 4, 18, bl, g, s*3.9, 3.4, -1); p.rotation.z = s*1.25; }   // bodega abierta

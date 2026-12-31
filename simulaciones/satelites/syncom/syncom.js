@@ -1,7 +1,7 @@
 // Syncom 2 (26 jul 1963, la primera en órbita geosincrónica) y Syncom 3 (19 ago 1964, la primera geoestacionaria: llevó a EE. UU. los Juegos Olímpicos de Tokio). Wikipedia.
 // La altura de 35 786 km sobre el ecuador es la de toda órbita geoestacionaria. La inclinación de Syncom 2 aquí (unos 33°) es aproximada.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, D = PI/180, RT = 6.371, RG = 42.164, F = [['Wikipedia · Syncom', 'https://en.wikipedia.org/wiki/Syncom'], ['Wikipedia · Órbita geoestacionaria', 'https://en.wikipedia.org/wiki/Geostationary_orbit']];
+const PI = Math.PI, D = PI/180, RT = 6.371, RG = 42.164, F = [["Jonathan McDowell · Catálogo general de objetos espaciales", "https://planet4589.org/space/gcat/"], ['Wikipedia · Syncom', 'https://en.wikipedia.org/wiki/Syncom'], ['Wikipedia · Órbita geoestacionaria', 'https://en.wikipedia.org/wiki/Geostationary_orbit']];
 function syncom(){ const g = new THREE.Group(); cil(.7, .7, .8, mt(0x2a3352, .4, .5), g, 0, 0, 0, 24); cil(.1, .1, .8, M.plata, g, 0, .8, 0, 12); g.scale.setScalar(1.3); return g; }
 
 /* ---------- 1 · quieto sobre el ecuador ---------- */

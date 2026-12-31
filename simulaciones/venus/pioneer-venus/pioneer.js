@@ -1,7 +1,7 @@
 // Pioneer Venus Multiprobe (9 dic 1978): cuatro sondas que entraron a la vez en cuatro lugares de Venus, y la que siguió hablando desde el suelo.
 // Horas, lugares y cifras de Wikipedia. Los lugares en el globo son aproximados (el mapa usado puede no tener la misma longitud cero). Las caídas son un esquema.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, D = PI/180, F = [['Wikipedia · Pioneer Venus Multiprobe', 'https://en.wikipedia.org/wiki/Pioneer_Venus_Multiprobe'], ['NASA · Pioneer Venus', 'https://science.nasa.gov/mission/pioneer-venus-1/']];
+const PI = Math.PI, D = PI/180, F = [["Colin 1980 · El programa Pioneer Venus (JGR)", "https://doi.org/10.1029/JA085iA13p07575"], ['Wikipedia · Pioneer Venus Multiprobe', 'https://en.wikipedia.org/wiki/Pioneer_Venus_Multiprobe'], ['NASA · Pioneer Venus', 'https://science.nasa.gov/mission/pioneer-venus-1/']];
 const RV = 6.052, latlon = (la, lo, r) => V(r*Math.cos(la*D)*Math.cos(lo*D), r*Math.sin(la*D), -r*Math.cos(la*D)*Math.sin(lo*D));
 const SON = [['Grande', 4.4, 304, 0xffb547, '18:45:32'], ['Norte', 59.3, 4.8, 0x7fd8ff, '18:49:40'], ['Día', -31.3, 317, 0x9fffb0, '18:52:18'], ['Noche', -28.7, 56.7, 0xb89cff, '18:56:13']];
 

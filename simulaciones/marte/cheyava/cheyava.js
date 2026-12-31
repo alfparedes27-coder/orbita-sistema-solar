@@ -3,7 +3,7 @@
 // La piedra y las manchas son un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, mesh, M, mt, chico, chips, alElegir, cieloMarte } from '../../comun/sondas.js';
 import { forma, cuerpo } from '../../comun/rocas.js';
-const PI = Math.PI, F = [['Wikipedia · Cheyava Falls', 'https://en.wikipedia.org/wiki/Cheyava_Falls'], ['NASA · Posible biofirma en Marte (sep 2025)', 'https://www.nasa.gov/news-release/nasa-says-mars-rover-discovered-potential-biosignature-last-year/']];
+const PI = Math.PI, F = [["Hurowitz 2025 · La roca de las manchas (Nature)", "https://doi.org/10.1038/s41586-025-09413-0"], ['Wikipedia · Cheyava Falls', 'https://en.wikipedia.org/wiki/Cheyava_Falls'], ['NASA · Posible biofirma en Marte (sep 2025)', 'https://www.nasa.gov/news-release/nasa-says-mars-rover-discovered-potential-biosignature-last-year/']];
 const cv = document.createElement('canvas'); cv.width = cv.height = 512; { const x = cv.getContext('2d'); x.fillStyle = '#9a4a32'; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 4000; i++){ x.fillStyle = `rgba(${120 + Math.random()*60},${60 + Math.random()*30},${40},.25)`; x.fillRect(Math.random()*512, Math.random()*512, 3, 3); }
   x.strokeStyle = 'rgba(240,230,210,.8)'; x.lineWidth = 6; for (let i = 0; i < 4; i++){ x.beginPath(); x.moveTo(0, 120 + i*90); x.bezierCurveTo(150, 100 + i*95, 350, 150 + i*80, 512, 120 + i*90); x.stroke(); }
   for (let i = 0; i < 60; i++){ const px = 80 + Math.random()*350, py = 80 + Math.random()*350, r = 1.5 + Math.random()*3; x.fillStyle = '#111'; x.beginPath(); x.arc(px, py, r + 2.5, 0, 2*PI); x.fill(); x.fillStyle = '#e8dcc0'; x.beginPath(); x.arc(px, py, r, 0, 2*PI); x.fill(); } }

@@ -2,7 +2,7 @@
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, mapa, lim, mesh, cil, mt, az, chico, chips, alElegir, barraD } from '../../comun/sondas.js';
 import { matSol } from '../sol3d.js';
 import { MASA, SEMI, AU } from '../baricentro/calculo.js';
-const PI = Math.PI, G = 6.6743e-11, MS = 1.98847e30, MT = 5.9722e24, F = [['NASA · La masa del Sol', 'https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/gravity/sun_mass.html'], ['Masa solar (Wikipedia)', 'https://en.wikipedia.org/wiki/Solar_mass'], ['JPL · Elementos de los planetas', 'https://ssd.jpl.nasa.gov/planets/approx_pos.html']];
+const PI = Math.PI, G = 6.6743e-11, MS = 1.98847e30, MT = 5.9722e24, F = [["Prša 2016 · Los valores del Sol que fijó la Unión Astronómica (AJ)", "https://doi.org/10.3847/0004-6256/152/2/41"], ['NASA · La masa del Sol', 'https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/gravity/sun_mass.html'], ['Masa solar (Wikipedia)', 'https://en.wikipedia.org/wiki/Solar_mass'], ['JPL · Elementos de los planetas', 'https://ssd.jpl.nasa.gov/planets/approx_pos.html']];
 const cien = (x, d = 2) => { const e = Math.floor(Math.log10(x)); return `${num(x/10**e, d)} × 10<sup>${e}</sup>`; }, soles = [];
 const sol = (S, r, h = 5) => { const m = matSol(), g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 40), m), a = punto(0xff9a40, r*h, true); a.material.opacity = .55; g.add(a, b); S.add(g); soles.push(m); g.userData = { b, a }; return g; };
 const aro = (r, c, op, n = 200) => linea(Array.from({ length:n + 1 }, (_, i) => V(Math.cos(i/n*2*PI)*r, 0, -Math.sin(i/n*2*PI)*r)), c, op);

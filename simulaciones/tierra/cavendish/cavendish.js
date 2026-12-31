@@ -1,7 +1,7 @@
 // Cavendish pesa la Tierra (1797-1798): balanza de torsión de Michell. Varilla de 1,8 m, bolitas de plomo de 5 cm (0,73 kg) y bolas de 30 cm (158 kg). Resultado: 5,448 veces el agua (hoy 5,514). Wikipedia.
 // El giro está exagerado muchísimo para que se vea; el período de unos 7,5 min está acelerado.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, mesh, cil, caja, barra, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Experimento de Cavendish', 'https://en.wikipedia.org/wiki/Cavendish_experiment']];
+const PI = Math.PI, F = [["Cavendish 1798 · El experimento, contado por él (Royal Society)", "https://doi.org/10.1098/rstl.1798.0022"], ['Wikipedia · Experimento de Cavendish', 'https://en.wikipedia.org/wiki/Cavendish_experiment']];
 const plomo = mt(0x6d7078, .45, .7), mad = mt(0x8a5a30, .7, .05), hilo = mt(0xd8d0c0, .5, .2);
 
 /* ---------- 1 · la balanza ---------- */

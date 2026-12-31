@@ -105,8 +105,8 @@ const $ = id => document.getElementById(id), DEG = Math.PI / 180, TAU = Math.PI 
 
 /* ===== órbita del Sol: integración numérica en un modelo de la gravedad de la galaxia =====
    bulbo (Hernquist, 5e9 Soles, 0,5 kpc) + disco (Miyamoto‑Nagai, 6e10 Soles, 3 y 0,28 kpc) + halo NFW (escala 16 kpc)
-   ajustado para dar 236 km/s a 8,15 kpc (Reid et al. 2019). Velocidad del Sol: 10,6 km/s hacia el centro, 247 en el giro, 7,7 hacia el norte. */
-const G = 4.30091e-6, K = 977.792, R0 = 8.15, Mb = 5e9, ab = .5, Md = 6e10, ad = 3, bd = .28, rs = 16, Mh = 7.168e11;
+   ajustado para dar 236 km/s a 8,277 kpc (distancia: GRAVITY 2022; giro: Reid et al. 2019). Velocidad del Sol: 10,6 km/s hacia el centro, 247 en el giro, 7,7 hacia el norte. */
+const G = 4.30091e-6, K = 977.792, R0 = 8.277, Mb = 5e9, ab = .5, Md = 6e10, ad = 3, bd = .28, rs = 16, Mh = 7.175e11;
 const acc = p => { const [x, y, z] = p, r = Math.hypot(x, y, z), u = r / rs, zb = Math.sqrt(z * z + bd * bd), D = Math.pow(x * x + y * y + (ad + zb) ** 2, 1.5);
   const f = -G * Mb / (r * (r + ab) ** 2) - G * Mh * (Math.log(1 + u) - u / (1 + u)) / r ** 3, d = -G * Md / D; return [x * (f + d), y * (f + d), z * (f + d * (ad + zb) / zb)]; };
 const TMIN = -700, TMAX = 225, STEP = .5, N = Math.round((TMAX - TMIN) / STEP) + 1, I0 = Math.round(-TMIN / STEP);
@@ -175,7 +175,7 @@ const CARD = {
   vuelta: ['La vuelta', () => `<h3>El Sol también tiene su año</h3><p>La Tierra da una vuelta al Sol en un año. El Sol, con todos sus planetas, da una vuelta a la Vía Láctea en unos <b>${fmt(YEAR)} millones de años</b>. Eso es un <b>año galáctico</b>.</p>
     <div class="live" id="live"></div>
     <p>Va a <b>247 km por segundo</b>. Desde que abriste esta página ya viajaste con él <b id="km">0 km</b>.</p>
-    <div class="kv"><span>Distancia al centro</span><b>8,15 kpc · 26 600 años luz</b><span>Una vuelta</span><b>≈ ${fmt(YEAR)} millones de años</b><span>El Sol se mueve entre</span><b>8,1 y 9,1 kpc del centro</b><span>Cuando murieron los dinosaurios</span><b>${fmt(dinoLap, 2)} de vuelta atrás</b></div>
+    <div class="kv"><span>Distancia al centro</span><b>8,28 kpc · 27 000 años luz</b><span>Una vuelta</span><b>≈ ${fmt(YEAR)} millones de años</b><span>El Sol se mueve entre</span><b>8,1 y 9,1 kpc del centro</b><span>Cuando murieron los dinosaurios</span><b>${fmt(dinoLap, 2)} de vuelta atrás</b></div>
     <p>Los brazos espirales también giran, casi al mismo ritmo que el Sol: por eso seguimos cerca del mismo brazo. No todos los astrónomos están de acuerdo en esto.</p>
     <div class="note">La línea amarilla es la órbita calculada con un modelo de la gravedad de la galaxia. La última vuelta es bastante confiable; antes de eso (línea tenue) el error crece, porque los brazos y la barra desvían al Sol de maneras que no se pueden reconstruir.</div>`],
   ondas: ['Sube y baja', () => `<h3>Un caballito de carrusel</h3><p>Mientras gira, el Sol también <b>sube y baja</b>: la gravedad del disco lo jala hacia el plano, lo cruza, se pasa de largo y vuelve. En este modelo cruza el plano cada <b>≈ 48 millones de años</b> y se aleja hasta unos <b>120 pársecs</b> (390 años luz).</p>

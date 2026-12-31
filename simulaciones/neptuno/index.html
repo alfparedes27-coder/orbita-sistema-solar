@@ -397,7 +397,7 @@ const PL = [
   { name:'Júpiter', r:0.9, tex:'../tex/jupiter.webp', col:'#e8b98a' },
   { name:'Saturno', r:0.8, tex:'../tex/saturno.webp', col:'#e9d6a8' },
   { name:'Urano',   r:0.9, tex:'../tex/urano.webp',   col:'#9fe3e6' },
-  { name:'Neptuno', r:0.9, tex:'../tex/neptuno.webp', col:'#6f9bff' },
+  { name:'Neptuno', r:0.9, tex:'../tex/neptuno.webp', col:'#8fb4ee' },
 ];
 PL.forEach((p,i) => { p.mesh=planet(p.r, p.tex, p.col); p.orbit=orbitLine(K.ST[i], p.col, .3); p.lbl=label(p.name, p.col); });
 const NEPP = PL[3];

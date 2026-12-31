@@ -1,7 +1,7 @@
 // Sedna: el mundo rojo que tarda unos 11 400 años en dar una vuelta. Cifras de Wikipedia: perihelio 76,19 UA, afelio 937 UA, e = 0,8496, unos 1000 km, giro de unas 10 h. Próximo perihelio hacia 2076.
 // La órbita se dibuja con su forma real pero en el plano de los planetas y con una orientación aproximada.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Sedna', 'https://en.wikipedia.org/wiki/Sedna_(dwarf_planet)']];
+const PI = Math.PI, F = [["Brown 2004 · El descubrimiento de Sedna (ApJ)", "https://doi.org/10.1086/422095"], ['Wikipedia · Sedna', 'https://en.wikipedia.org/wiki/Sedna_(dwarf_planet)']];
 const q = 76.19, Q = 937, a = (q + Q)/2, e = (Q - q)/(Q + q), P = 11400, TP = 2076.5;
 const pos = (anio) => { let M = 2*PI*(anio - TP)/P; M = ((M + PI) % (2*PI) + 2*PI) % (2*PI) - PI; let E = M; for (let i = 0; i < 60; i++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); return V(a*(Math.cos(E) - e), 0, -a*Math.sqrt(1 - e*e)*Math.sin(E)); };
 

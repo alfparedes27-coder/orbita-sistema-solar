@@ -1,7 +1,7 @@
 // Clementine (1994): el primer mapa de colores de toda la Luna, el láser que midió alturas y el radar que creyó ver hielo.
 // Fechas, filtros y cifras de Wikipedia. Los colores del mapa son un dibujo hecho con el brillo del mapa de la Luna, no los datos de Clementine. El perfil del láser es un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, mapa, lim, mesh, cil, caja, barra, panel, M, mt, chico, chips, alElegir, grafico, LIENZO } from '../../comun/sondas.js';
-const PI = Math.PI, D = PI/180, F = [['Wikipedia · Clementine', 'https://en.wikipedia.org/wiki/Clementine_(spacecraft)'], ['NASA · Clementine', 'https://science.nasa.gov/mission/clementine/']];
+const PI = Math.PI, D = PI/180, F = [["Nozette 1994 · La misión Clementine (Science)", "https://doi.org/10.1126/science.266.5192.1835"], ['Wikipedia · Clementine', 'https://en.wikipedia.org/wiki/Clementine_(spacecraft)'], ['NASA · Clementine', 'https://science.nasa.gov/mission/clementine/']];
 function nave(){ const g = new THREE.Group(); cil(.5, .5, 1.1, mt(0x2a2c31, .5, .3), g, 0, 0, 0, 8); for (const s of [-1, 1]) panel(.9, 1.6, g, s*1.1, 0, 0); cil(.12, .12, .3, M.plata, g, 0, -.7, 0, 12); return g; }
 
 /* ---------- 1 · el mapa de colores ---------- */

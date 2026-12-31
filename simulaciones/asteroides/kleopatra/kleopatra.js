@@ -3,7 +3,7 @@
 // Densidad de unos 3,4 g/cm³ y probablemente un montón de escombros con metal. Las distancias de las lunas no se leyeron: son dibujo. 1 unidad = 2 km.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, mundo, chips, alElegir, chico } from '../../comun/sondas.js';
 import { forma, cuerpo } from '../../comun/rocas.js';
-const PI = Math.PI, F = [['Wikipedia · 216 Kleopatra', 'https://en.wikipedia.org/wiki/216_Kleopatra']];
+const PI = Math.PI, F = [["Marchis 2021 · Kleopatra con el VLT (A&A)", "https://doi.org/10.1051/0004-6361/202140874"], ['Wikipedia · 216 Kleopatra', 'https://en.wikipedia.org/wiki/216_Kleopatra']];
 const KL = forma({ lob:[{ c:[-18.4, 0, 0], r:[9.6, 15, 12.5] }, { c:[0, 0, 0], r:[13.6, 12.5, 10.5] }, { c:[18.4, 0, 0], r:[9.6, 14, 12] }], k:9, cra:30, r0:1, r1:6, hondo:.2, semilla:7 });
 const col = { detalle:chico() ? 80 : 112, amp:[.4, 2.2], color:[0x8a847a, 0x5b5852], rep:.45, alto:0 };
 const S1 = escena({ sol:[1, .4, .6], luz:3.4, cielo:.08, astros:7000 }), k1 = new THREE.Group(); k1.add(cuerpo(KL, col)); k1.children[0].scale.x = 2.5; S1.add(k1);

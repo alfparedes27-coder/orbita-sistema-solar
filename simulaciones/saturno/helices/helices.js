@@ -3,7 +3,7 @@
 // unidades: el radio de Hill de la lunita (≈ su propio radio en el anillo A) y 1/Ω. Sin lunita, cada grano solo se queda atrás o se adelanta (ẏ = −1,5 x).
 // Los choques entre granos se imitan con un freno suave que les devuelve su órbita: por eso los huecos se cierran lejos de la lunita.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, lim, lerp, tramo, mesh, chips, alElegir, barraD, chico, mundo } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['JPL · Las hélices de Saturno y el origen de los planetas (2010)', 'https://www.jpl.nasa.gov/news/saturn-propellers-reflect-solar-system-origins'], ['JPL · Blériot de cerca (PIA21447, 2017)', 'https://www.jpl.nasa.gov/images/pia21447-bleriot-propeller-close-up/'], ['Wikipedia · Blériot (lunita)', 'https://en.wikipedia.org/wiki/Bleriot_(moonlet)']];
+const PI = Math.PI, F = [["Tiscareno 2006 · Lunitas de 100 metros (Nature)", "https://doi.org/10.1038/nature04581"], ['JPL · Las hélices de Saturno y el origen de los planetas (2010)', 'https://www.jpl.nasa.gov/news/saturn-propellers-reflect-solar-system-origins'], ['JPL · Blériot de cerca (PIA21447, 2017)', 'https://www.jpl.nasa.gov/images/pia21447-bleriot-propeller-close-up/'], ['Wikipedia · Blériot (lunita)', 'https://en.wikipedia.org/wiki/Bleriot_(moonlet)']];
 const N = chico() ? 7000 : 14000, XM = 7, YM = 160, YS = .06;   // ancho y largo del pedazo de anillo (en radios de Hill); YS achica el largo al dibujar
 const P = new Float32Array(N*4);   // x, y, vx, vy
 const nuevo = (i, arriba) => { const x = (Math.random()*2 - 1)*XM; P[i*4] = x; P[i*4 + 1] = arriba ? (x > 0 ? YM : -YM) : (Math.random()*2 - 1)*YM; P[i*4 + 2] = 0; P[i*4 + 3] = -1.5*x; };

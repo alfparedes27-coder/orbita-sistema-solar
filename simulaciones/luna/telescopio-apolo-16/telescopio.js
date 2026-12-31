@@ -5,7 +5,7 @@ import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, mundo,
 import { terreno } from '../../cometas/comun.js';
 import { fbm } from '../../cometas/nucleo.js';
 import { moduloLunar } from '../eagle/lm.js';
-const PI = Math.PI, F = [['Wikipedia · Far Ultraviolet Camera/Spectrograph', 'https://en.wikipedia.org/wiki/Far_Ultraviolet_Camera/Spectrograph'], ['Wikipedia · George Carruthers', 'https://en.wikipedia.org/wiki/George_Robert_Carruthers']];
+const PI = Math.PI, F = [["Carruthers 1972 · Lo que vio la cámara (Science)", "https://doi.org/10.1126/science.177.4051.788"], ['Wikipedia · Far Ultraviolet Camera/Spectrograph', 'https://en.wikipedia.org/wiki/Far_Ultraviolet_Camera/Spectrograph'], ['Wikipedia · George Carruthers', 'https://en.wikipedia.org/wiki/George_Robert_Carruthers']];
 const SOL = [.75, .4, -.5], S1 = escena({ sol:SOL, luz:3.4, cielo:.05, astros:7000, sombra:30 }), al = (x, z) => .4*fbm(x/14, z/14, 2, 4) + .07*fbm(x/2, z/2, 5, 3); S1.add(terreno(al, { lado:200, seg:chico() ? 160 : 240, color:0x8f8c86, rep:.09, luna:SOL }));
 const lm = moduloLunar().g; lm.position.set(0, al(0, 0) + 3.05, 0); S1.add(lm);
 const cam = new THREE.Group(), oro = mt(0xd4a23a, .3, .9); for (let i = 0; i < 3; i++){ const a = i/3*2*PI; cil(.02, .02, 1.1, M.plata, cam, Math.cos(a)*.3, .5, Math.sin(a)*.3, 6).rotation.set(Math.sin(a)*.27, 0, -Math.cos(a)*.27); }

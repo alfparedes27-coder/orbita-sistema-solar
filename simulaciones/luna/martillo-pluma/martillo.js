@@ -4,7 +4,7 @@ import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, mesh, cil, ca
 import { terreno } from '../../cometas/comun.js';
 import { fbm } from '../../cometas/nucleo.js';
 import { moduloLunar } from '../eagle/lm.js';
-const PI = Math.PI, F = [['NASA · El martillo y la pluma', 'https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html'], ['Wikipedia · Apolo 15', 'https://en.wikipedia.org/wiki/Apollo_15']];
+const PI = Math.PI, F = [["Apollo Journals · Apolo 15, minuto a minuto", "https://apollojournals.org/alsj/a15/a15.clsout3.html"], ['NASA · El martillo y la pluma', 'https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html'], ['Wikipedia · Apolo 15', 'https://en.wikipedia.org/wiki/Apollo_15']];
 const S1 = escena({ sol:[-.7, .45, .4], luz:3.4, cielo:.05, astros:6000, sombra:30 }), al = (x, z) => .5*fbm(x/14, z/14, 2, 4) + .08*fbm(x/2, z/2, 5, 3); S1.add(terreno(al, { lado:200, seg:chico() ? 160 : 240, color:0x8f8c86, rep:.09, luna:[-.7, .45, .4] }));
 const lm = moduloLunar().g; lm.position.set(-14, al(-14, -12) + 3.05, -12); lm.rotation.y = .6; S1.add(lm);
 const as = persona({ alto:1.85, traje:1, casco:0xf2f2ee, ropa:0xf0f0ea, pant:0xe9e9e2 }); caja(.5, .72, .3, mt(0xe2e2da, .7), as, 0, 1.28, -.3); as.position.set(0, al(0, 0), 0); pose(as, { bi:[-1.35, 0, .25], bd:[-1.35, 0, -.25] }); S1.add(as);

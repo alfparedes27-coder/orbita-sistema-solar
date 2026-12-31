@@ -1,7 +1,7 @@
 // Lunar Orbiter 1 (1966): la primera foto de la Tierra vista desde cerca de la Luna (23 ago 1966) y el laboratorio de fotos que llevaba adentro.
 // Fechas y cifras de Wikipedia. Escena: la Luna y la Tierra con sus mapas; el ángulo y la iluminación de la foto son aproximados. El laboratorio es un esquema.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, barra, panel, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Lunar Orbiter 1', 'https://en.wikipedia.org/wiki/Lunar_Orbiter_1'], ['NASA · Programa Lunar Orbiter', 'https://science.nasa.gov/mission/lunar-orbiter-1/']];
+const PI = Math.PI, F = [["Lunar and Planetary Institute · Todas las fotos del Lunar Orbiter", "https://www.lpi.usra.edu/resources/lunarorbiter/"], ['Wikipedia · Lunar Orbiter 1', 'https://en.wikipedia.org/wiki/Lunar_Orbiter_1'], ['NASA · Programa Lunar Orbiter', 'https://science.nasa.gov/mission/lunar-orbiter-1/']];
 
 /* ---------- 1 · la foto: la Tierra sobre el borde de la Luna ---------- */
 const S1 = escena({ sol:[.7, .35, .6], luz:3.4, cielo:0, astros:6000 });

@@ -2,7 +2,7 @@
 // Órbita 654 × 3969 km, 34,25°, 134,27 min. La esfera mide 15 cm. La «pera» de la Tierra está exagerada muchísimo para que se vea.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, lim, mesh, cil, caja, barra, M, mt, chico, chips, alElegir } from '../../comun/sondas.js';
 import { orbitaTierra, RTIERRA } from '../orbita-tierra.js';
-const PI = Math.PI, F = [['Wikipedia · Vanguard 1', 'https://en.wikipedia.org/wiki/Vanguard_1'], ['NASA · Vanguard 1', 'https://science.nasa.gov/mission/vanguard-1/']];
+const PI = Math.PI, F = [["O'Keefe 1959 · La Tierra con forma de pera (Science)", "https://doi.org/10.1126/science.129.3348.565"], ['Wikipedia · Vanguard 1', 'https://en.wikipedia.org/wiki/Vanguard_1'], ['NASA · Vanguard 1', 'https://science.nasa.gov/mission/vanguard-1/']];
 function vanguard(){ const g = new THREE.Group(); mesh(new THREE.SphereGeometry(.75, 32, 16), mt(0xd8dade, .25, .9), g, 0, 0, 0); for (let i = 0; i < 6; i++){ const a = i/6*2*PI, c = caja(.28, .28, .04, mt(0x1f2a52, .3, .6), g, Math.cos(a)*.72, (i % 2 ? .25 : -.25), Math.sin(a)*.72); c.lookAt(0, 0, 0); }
   for (let i = 0; i < 6; i++){ const a = i/6*2*PI, d = V(Math.cos(a), (i % 2 ? .4 : -.4), Math.sin(a)).normalize(); barra(d.clone().multiplyScalar(.7), d.clone().multiplyScalar(4.5), .02, M.plata, g); } return g; }
 

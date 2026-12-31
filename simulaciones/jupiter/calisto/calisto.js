@@ -3,7 +3,7 @@
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, mundo, chips, alElegir } from '../../comun/sondas.js';
 import { terreno } from '../../cometas/comun.js';
 import { fbm } from '../../cometas/nucleo.js';
-const PI = Math.PI, F = [['Wikipedia · Callisto', 'https://en.wikipedia.org/wiki/Callisto_(moon)'], ['Wikipedia · Valhalla (crater)', 'https://en.wikipedia.org/wiki/Valhalla_(crater)'], ['NASA · Calisto', 'https://science.nasa.gov/jupiter/jupiter-moons/callisto/']];
+const PI = Math.PI, F = [["Khurana 1998 · Un mar escondido en Calisto (Nature)", "https://doi.org/10.1038/27394"], ['Wikipedia · Callisto', 'https://en.wikipedia.org/wiki/Callisto_(moon)'], ['Wikipedia · Valhalla (crater)', 'https://en.wikipedia.org/wiki/Valhalla_(crater)'], ['NASA · Calisto', 'https://science.nasa.gov/jupiter/jupiter-moons/callisto/']];
 const S1 = escena({ sol:[1, .3, .6], luz:3.2, cielo:.1, astros:6000 }), ca = mundo('calisto.webp', 4.821, { seg:128 }); S1.add(ca);
 const otros = [['io.webp', 3.643, 'Ío'], ['europa.webp', 3.122, 'Europa'], ['ganimedes.webp', 5.268, 'Ganímedes']].map(([t, r, n], i) => { const m = mundo(t, r, { seg:64 }); m.position.set(-14 - i*11.5, 0, 0); m.visible = false; S1.add(m); return [m, n]; });
 const luna = mundo('luna.webp', 3.475, { seg:64 }); luna.position.set(9.5, 0, 0); luna.visible = false; S1.add(luna); let cmp = 'sola';

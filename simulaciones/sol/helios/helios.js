@@ -2,7 +2,7 @@
 // y llegó a 252 792 km/h (unos 70 km/s), récords hasta la Parker Solar Probe (2018). Giraban a 60 vueltas por minuto. Helios 2 dejó de funcionar en 1980; Helios 1 mandó datos hasta 1986.
 // Órbita: perihelio 0,29 UA y afelio de casi 1 UA (dibujo: 0,98). Velocidad con la ecuación de vis-viva.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mesh, cil, caja, M, mt, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Helios (spacecraft)', 'https://en.wikipedia.org/wiki/Helios_(spacecraft)']];
+const PI = Math.PI, F = [["Venzmer 2018 · El viento del Sol medido por las Helios (A&A)", "https://doi.org/10.1051/0004-6361/201731831"], ['Wikipedia · Helios (spacecraft)', 'https://en.wikipedia.org/wiki/Helios_(spacecraft)']];
 const elip = (a, e) => { const n = 2*PI/(365.256*a**1.5); return { a, e, n, pos(t){ let m = (n*t) % (2*PI), E = m; for (let i = 0; i < 30; i++) E -= (E - e*Math.sin(E) - m)/(1 - e*Math.cos(E)); return V(a*(Math.cos(E) - e), 0, -a*Math.sqrt(1 - e*e)*Math.sin(E)); } }; };
 const HE = elip((.29 + .98)/2, (.98 - .29)/(.98 + .29)), ME = elip(.387, .2056), TI = elip(1, .0167), E = 30;
 const anillo = (o, c, op) => linea(Array.from({ length:201 }, (_, k) => o.pos(k/200*2*PI/o.n).multiplyScalar(E)), c, op);

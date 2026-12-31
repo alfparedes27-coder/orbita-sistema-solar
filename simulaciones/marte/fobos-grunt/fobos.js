@@ -1,7 +1,7 @@
 // Fobos-Grunt (2011). Wikipedia: lanzada el 8 nov 2011 desde Baikonur en un cohete Zenit; iba a Fobos a traer muestras y llevaba la sonda china Yinghuo-1. Pesaba 13 505 kg.
 // Sus motores no encendieron para salir de la órbita baja de la Tierra por una falla de su computadora; cayó al océano Pacífico el 15 ene 2012. Alturas de la órbita y el camino a Marte: dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, caja, cil, panel, mt, M, lim } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Fobos-Grunt', 'https://en.wikipedia.org/wiki/Fobos-Grunt'], ['Wikipedia · Yinghuo-1', 'https://en.wikipedia.org/wiki/Yinghuo-1']];
+const PI = Math.PI, F = [["RussianSpaceWeb · Fobos‑Grunt", "https://www.russianspaceweb.com/phobos_grunt.html"], ['Wikipedia · Fobos-Grunt', 'https://en.wikipedia.org/wiki/Fobos-Grunt'], ['Wikipedia · Yinghuo-1', 'https://en.wikipedia.org/wiki/Yinghuo-1']];
 function nave(){ const g = new THREE.Group(); cil(1.2, 1.4, 1.2, mt(0x2a2f38, .6, .3), g, 0, 0, 0, 8); for (let i = 0; i < 4; i++){ const a = i*PI/2 + PI/4; cil(.45, .45, 1.6, mt(0xb9bcc0, .4, .7), g, Math.cos(a)*1.3, -.9, Math.sin(a)*1.3, 16); } caja(1, .8, 1, mt(0xc8a24a, .4, .6), g, 0, 1, 0); for (const s of [-1, 1]) panel(1, 2.6, g, s*2.6, .2, 0).rotation.z = PI/2; g.scale.setScalar(.06); return g; }
 /* 1 · el plan */
 const S1 = escena({ luz:0, cielo:.3, astros:6000 }), E = 10; S1.add(punto(0xffe9b0, 2, true));

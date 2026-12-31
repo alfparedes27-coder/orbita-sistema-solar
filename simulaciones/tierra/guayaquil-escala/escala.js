@@ -6,7 +6,7 @@ const AE = window.Astronomy, PI = Math.PI, D = PI/180, KM_SOL = 1392700;
 const F = [['NASA · Datos de los planetas (Planetary Fact Sheet)', 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/'], ['Astronomy Engine · dónde está cada planeta hoy', 'https://github.com/cosinekitty/astronomy'], ['Esri · World Imagery (fotos del mapa)', 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9']];
 // diámetro (km) y distancia media al Sol (millones de km), de la tabla de la NASA
 const PL = [['Mercurio', AE.Body.Mercury, 4879, 57.9, 0xb5aea4], ['Venus', AE.Body.Venus, 12104, 108.2, 0xe8cf9a], ['Tierra', AE.Body.Earth, 12756, 149.6, 0x6fa8ff], ['Marte', AE.Body.Mars, 6792, 228.0, 0xd2734a],
-  ['Júpiter', AE.Body.Jupiter, 142984, 778.5, 0xd9b48a], ['Saturno', AE.Body.Saturn, 120536, 1432.0, 0xe6d3a3], ['Urano', AE.Body.Uranus, 51118, 2867.0, 0x9fe3ea], ['Neptuno', AE.Body.Neptune, 49528, 4515.0, 0x5b7fe0]];
+  ['Júpiter', AE.Body.Jupiter, 142984, 778.5, 0xd9b48a], ['Saturno', AE.Body.Saturn, 120536, 1432.0, 0xe6d3a3], ['Urano', AE.Body.Uranus, 51118, 2867.0, 0x9fe3ea], ['Neptuno', AE.Body.Neptune, 49528, 4515.0, 0x8fbcd4]];
 const ESC = { futbol:['una pelota de fútbol', .22], playa:['una pelota de playa grande', 1.4], casa:['una casa de tres pisos', 10] };
 let esc = 'futbol', centro = [-2.1945, -79.8790];   // punto de partida aproximado: el Malecón 2000
 const k = () => ESC[esc][1]/(KM_SOL*1000);   // metros del modelo por metro real

@@ -1,7 +1,7 @@
 // ¿Rea tenía anillos? El anuncio de 2008 (Jones y otros, Science, con el instrumento MIMI de Cassini) y la búsqueda con fotos de 2010 que no los encontró (Tiscareno y otros).
 // Radio de Rea 764 km; bandas propuestas a unos 1615, 1800 y 2020 km. El gráfico de electrones es un dibujo de la idea, no los datos.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, lim, mesh, M, mt, chico, chips, alElegir, grafico, LIENZO } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · Los anillos de Rea', 'https://en.wikipedia.org/wiki/Rings_of_Rhea']];
+const PI = Math.PI, F = [["Jones 2008 · ¿Un halo de polvo en Rea? (Science)", "https://doi.org/10.1126/science.1151524"], ["Tiscareno 2010 · No hay anillos (GRL)", "https://doi.org/10.1029/2010GL043663"], ['Wikipedia · Los anillos de Rea', 'https://en.wikipedia.org/wiki/Rings_of_Rhea']];
 const RR = 7.64;   // 1 unidad = 100 km
 const rea = new THREE.Mesh(new THREE.SphereGeometry(RR, 96, 48), mt(0xbdb8ae, .9));
 const BANDAS = [16.15, 18, 20.2];

@@ -1,7 +1,7 @@
 // Mars Odyssey. Wikipedia/NASA: llegó a Marte el 24 oct 2001; desde el 15 dic 2010 es la nave que más tiempo ha trabajado en Marte; pasó cerca del 85 % de los datos del Spirit y del Opportunity a la Tierra;
 // en 2002 su espectrómetro de rayos gamma encontró hidrógeno, señal de hielo bajo el suelo, sobre todo cerca de los polos. Órbita casi polar a unos 400 km. El mapa de hielo de la escena es un dibujo.
 import { THREE, $, V, num, kv, fuentes, nota, mas, pagina, escena, linea, punto, mundo, caja, cil, panel, mt, M, chips, alElegir } from '../../comun/sondas.js';
-const PI = Math.PI, F = [['Wikipedia · 2001 Mars Odyssey', 'https://en.wikipedia.org/wiki/2001_Mars_Odyssey'], ['NASA · Mars Odyssey', 'https://science.nasa.gov/mission/mars-odyssey/']];
+const PI = Math.PI, F = [["Boynton 2002 · Hidrógeno en el suelo de Marte (Science)", "https://doi.org/10.1126/science.1073722"], ['Wikipedia · 2001 Mars Odyssey', 'https://en.wikipedia.org/wiki/2001_Mars_Odyssey'], ['NASA · Mars Odyssey', 'https://science.nasa.gov/mission/mars-odyssey/']];
 const RM = 3.39, S1 = escena({ sol:[1, .3, .6], luz:3.2, cielo:.15, astros:6000 }), ma = mundo('marte.webp', RM, { seg:96 }); S1.add(ma);
 function nave(){ const g = new THREE.Group(); caja(1.2, 1, 1, mt(0xc8a24a, .4, .6), g, 0, 0, 0); panel(1.2, 3, g, 0, 0, -2.2); cil(.03, .03, 3, M.plata, g, 0, 1.7, 0, 6); mesh2(g); g.scale.setScalar(.09); return g; }
 function mesh2(g){ const d = new THREE.Mesh(new THREE.CylinderGeometry(.6, .1, .2, 20), M.plata); d.position.set(.9, 0, 0); d.rotation.z = PI/2; g.add(d); }

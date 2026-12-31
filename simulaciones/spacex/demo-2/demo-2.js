@@ -5,7 +5,7 @@ import { altura, falcon, plataforma, reT } from '../altura.js';
 import { dragon as capsula } from '../../comun/falcon9.js';
 import { dragon as nave } from '../../estaciones/acoplamiento/naves.js';
 import { buildStation, PORTS } from '../../estaciones/iss/modelo.js';
-const PI = Math.PI, F = [['Wikipedia · Crew Dragon Demo‑2', 'https://en.wikipedia.org/wiki/Crew_Dragon_Demo-2'], ['NASA · El regreso', 'https://www.nasa.gov/news-release/nasa-broadcasts-first-splashdown-of-american-astronauts-in-45-years'], ['NASA · Blog de la misión', 'https://blogs.nasa.gov/commercialcrew/']];
+const PI = Math.PI, F = [["Jonathan McDowell · Catálogo general de objetos espaciales", "https://planet4589.org/space/gcat/"], ['Wikipedia · Crew Dragon Demo‑2', 'https://en.wikipedia.org/wiki/Crew_Dragon_Demo-2'], ['NASA · El regreso', 'https://www.nasa.gov/news-release/nasa-broadcasts-first-splashdown-of-american-astronauts-in-45-years'], ['NASA · Blog de la misión', 'https://blogs.nasa.gov/commercialcrew/']];
 const sol = [-.6, .55, .5], P1 = { p:[56, 20, 88], t:[0, 36, 0], near:1.5, far:60000, min:20, max:500, k:1.7 };
 const S1 = escena({ sol, luz:3.2, cielo:.65, astros:0, sombra:80 }), A1 = altura(S1, { sol, la:28.608, lo:-80.604, az:45, costa:420 }), R1 = falcon({ arriba:'dragon' }), pa1 = plataforma(A1.piso, { alto:78, x:-13, brazo:62 }); S1.add(R1.g); const hu1 = nube(chico() ? 170 : 320); S1.add(hu1); const va1 = vapor(hu1, { p:V(0, -2, 0), dir:V(1, .12, .2), d2:V(-1, .12, -.2), vel:28, vida:3.6, s0:4, s1:38, op:.55 });
 const K1 = curva([[0, -4, 0, 0, 0], [3, 0, 0, 0, 0], [8, 30, 1.8, 450, 5], [13, 62, 10, 1250, 24], [23, 153, 70, 6900, 58], [26, 163, 80, 6950, 60], [34, 300, 165, 11500, 76], [46, 527, 200, 27000, 89], [58, 720, 200, 27000, 90]]);

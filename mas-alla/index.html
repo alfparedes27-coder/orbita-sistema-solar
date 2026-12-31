@@ -185,7 +185,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
 const DEG = Math.PI/180, LY = 3261.56;                      // años luz por kiloparsec
-const R0 = 8.15, ZSUN = 0.0208;                             // Sol: distancia al centro (Reid 2019) y altura sobre el plano (kpc)
+const R0 = 8.15, ZSUN = 0.0208;                             // Sol: distancia al centro (Reid 2019, la escala con que se midieron los brazos; la mejor medida hoy es 8,277, GRAVITY 2022: 1,5 % más) y altura sobre el plano (kpc)
 const fmt = (n, d=0) => { const s = Math.abs(n) >= 1e4 ? Math.round(n).toString() : n.toFixed(d); const [a,b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ') + (b ? ','+b : ''); };
 const ly = kpc => kpc*LY >= 1e6 ? fmt(kpc*LY/1e6, 2) + ' millones de años luz' : fmt(Math.round(kpc*LY/100)*100) + ' años luz';
 const kpcs = kpc => fmt(kpc, kpc < 10 ? 1 : 0).replace(/,0$/,'') + ' kpc';
@@ -600,7 +600,7 @@ const CARDS = {
  globulares:() => `<p class="lead">Son bolas de cientos de miles de estrellas, entre las más viejas del universo: de 11 000 a 13 000 millones de años. Forman una nube redonda alrededor del centro de la galaxia, no un disco. Aquí están los <b>157 del catálogo de Harris</b>, cada uno en su posición medida.</p>
    ${kv({'En el catálogo':'157 (hoy se conocen unos 170)', 'Más cercano':'M 4 · '+ly(2.2), 'Más grande':'Omega Centauri, ≈ 10 millones de estrellas', 'Más lejano':'AM 1 · '+ly(123.3)})}
    <h4>Así descubrimos que no estamos en el centro</h4>
-   <p>En 1918, Harlow Shapley midió las distancias de los cúmulos globulares y notó que su nube no estaba centrada en el Sol, sino muy lejos, en dirección a la constelación de Sagitario. Ahí debía estar el centro de la galaxia. Su número salió más grande de lo real, unos 15 kpc, porque el polvo hace ver las estrellas más tenues y parecen más lejanas; hoy sabemos que son 8,15 kpc.</p>
+   <p>En 1918, Harlow Shapley midió las distancias de los cúmulos globulares y notó que su nube no estaba centrada en el Sol, sino muy lejos, en dirección a la constelación de Sagitario. Ahí debía estar el centro de la galaxia. Su número salió más grande de lo real, unos 15 kpc, porque el polvo hace ver las estrellas más tenues y parecen más lejanas; hoy sabemos que son unos 8,3 kpc.</p>
    <p>Gira la vista y fíjate: los cúmulos se amontonan alrededor del centro, no alrededor del Sol. Toca cualquier punto amarillo para ver su ficha.</p>
    <div class="note">Posiciones: catálogo de Harris (2010). Las distancias tienen errores de unos 5 a 10 %. El tamaño de los puntos está exagerado para que se vean.</div>
    ${vbtn('globulares','Cúmulos globulares')}
@@ -609,14 +609,14 @@ const CARDS = {
    <div class="legend">${ARMS.filter(a => a.id !== 'norma').map(a => `<span><i class="sw" style="--c:${a.col}"></i>${a.id === 'exterior' ? 'Brazo de Norma y Brazo Exterior (es el mismo)' : a.name}</span>`).join('')}
      <span><i class="sw dash" style="--c:#cfd3e6"></i>Punteado: continuación supuesta, sin medir</span>
      <span><i class="dot" style="--c:#e05a8a"></i>Puntos rosados: nebulosas donde nacen estrellas</span></div>
-   ${kv({'Tipo':'espiral barrada (SBbc)', 'Sol al centro':'8,15 kpc · '+ly(8.15), 'Sol sobre el plano':'≈ 21 pc (68 años luz)', 'Velocidad del Sol':'236 km/s', 'Una vuelta':'≈ 212 millones de años', 'Grosor del disco':'≈ 0,3 kpc ('+ly(0.3)+')'})}
+   ${kv({'Tipo':'espiral barrada (SBbc)', 'Sol al centro':'8,28 kpc · 27 000 años luz', 'Sol sobre el plano':'≈ 21 pc (68 años luz)', 'Velocidad del Sol':'236 km/s', 'Una vuelta':'≈ 215 millones de años', 'Grosor del disco':'≈ 0,3 kpc ('+ly(0.3)+')'})}
    <p>La última vez que el Sol estuvo en este mismo punto de su órbita, en la Tierra empezaban a extenderse los primeros dinosaurios.</p>
    <h4>¿Cómo se dibujan los brazos desde adentro?</h4>
    <p>Desde dentro no se ve la forma de la galaxia, igual que no se ve la forma de un bosque estando en medio de él. Los radiotelescopios VLBA (Estados Unidos) y VERA (Japón) midieron el <b>paralaje</b> —el pequeño vaivén aparente que causa la órbita de la Tierra— de unas 200 nubes donde nacen estrellas, algunas del otro lado del centro, a 66 000 años luz. Con esas distancias, Reid y colaboradores (2019) calcularon la forma de cada brazo. Lo que está detrás del centro casi no se ha podido medir: por eso es punteado.</p>
    <div class="note">Brazos: modelo de Reid et al. (2019). Las estrellas siguen un disco exponencial de 2,6 kpc; son una distribución modelo, no posiciones reales. La barra y el bulbo del centro son la capa 5.</div>
    ${vbtn('disco','La Vía Láctea')}
    <div class="navrow"><button class="chip" type="button" data-go="sun">Ir al Sol</button></div>
-   ${src([['Reid et al. 2019','https://arxiv.org/abs/1910.03357'],['Sanna et al. 2017 (del otro lado)','https://arxiv.org/abs/1710.06489'],['Bland‑Hawthorn y Gerhard 2016','https://arxiv.org/abs/1602.07702']])}`,
+   ${src([['GRAVITY 2022 (distancia al centro)','https://doi.org/10.1051/0004-6361/202142465'],['Reid et al. 2019','https://arxiv.org/abs/1910.03357'],['Sanna et al. 2017 (del otro lado)','https://arxiv.org/abs/1710.06489'],['Bland‑Hawthorn y Gerhard 2016','https://arxiv.org/abs/1602.07702']])}`,
  barra:() => `<p class="lead">En el centro de la galaxia, las estrellas no forman un disco sino una <b>barra</b>: un óvalo alargado. Su parte gruesa, el bulbo, mide unos 13 000 años luz de punta a punta, y sigue como una barra delgada hasta unos 33 000. Gira entera, como una sola pieza, y con su gravedad empuja el gas que forma los brazos.</p>
    <p>Vista de canto, la parte gruesa tiene forma de <b>X</b> o de cacahuate: sus estrellas suben y bajan del plano en órbitas que se fueron inflando con el tiempo. Pulsa «De canto» para verlo.</p>
    ${kv({'Largo de la barra':'≈ 10 kpc de punta a punta · '+ly(10), 'Ángulo con la línea Sol‑centro':'≈ 27°', 'Una vuelta de la barra':'≈ 160 millones de años', 'Edad de sus estrellas':'casi todas de más de 8 000 millones de años', 'Masa en estrellas':'≈ 20 000 millones de soles'})}
@@ -627,7 +627,7 @@ const CARDS = {
    ${vbtn('barra','La forma de la galaxia')}
    ${src([['Wegg y Gerhard 2013','https://arxiv.org/abs/1308.0593'],['Wegg, Gerhard y Portail 2015','https://arxiv.org/abs/1504.01401'],['Dame y Thaddeus 2008 (brazos de 3 kpc)','https://arxiv.org/abs/0807.1752']])}`,
  centro:() => `<p class="lead">En el centro exacto de la Vía Láctea hay un <b>agujero negro supermasivo</b>, Sagitario A*, de unos 4 millones de veces la masa del Sol. A su alrededor se aprietan unos 25 millones de soles en estrellas en una bola de apenas unos 30 años luz: el <b>cúmulo estelar nuclear</b>.</p>
-   ${kv({'Masa de Sagitario A*':'≈ 4,3 millones de soles', 'Distancia al Sol':'8,2 kpc · ≈ 26 700 años luz', 'Tamaño de su sombra':'≈ 0,4 UA de diámetro (cabría dentro de la órbita de Mercurio)', 'Primera imagen':'Telescopio Horizonte de Sucesos, 2022', 'Premio Nobel':'Física 2020: Genzel y Ghez'})}
+   ${kv({'Masa de Sagitario A*':'≈ 4,3 millones de soles', 'Distancia al Sol':'8,28 kpc · 27 000 años luz', 'Tamaño de su sombra':'≈ 0,4 UA de diámetro (cabría dentro de la órbita de Mercurio)', 'Primera imagen':'Telescopio Horizonte de Sucesos, 2022', 'Premio Nobel':'Física 2020: Genzel y Ghez'})}
    <h4>La estrella S2: el reloj del agujero negro</h4>
    <p>No podemos ver el agujero negro, pero sí las estrellas que giran a su alrededor. La más famosa, S2, da una vuelta cada 16 años. Al pasar más cerca llega a unos 7 700 km/s, el 2,6 % de la velocidad de la luz. Así se pesó el agujero negro, y en 2018 se comprobó con ella la relatividad de Einstein.</p>
    <svg id="s2" viewBox="-130 -150 260 215" style="width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:#05060d" role="img" aria-label="Órbita de la estrella S2 alrededor de Sagitario A*, vista en el cielo"></svg>
@@ -731,7 +731,7 @@ function showObjCard(o){
   else if (o.kind === 'spot'){ const s = o.ref; k = 'Vecindario · ' + s.arm;
     h = `<p class="lead">${s.fact}</p>${kv({'Distancia al Sol':kpcs(s.d)+' · '+ly(s.d), 'Brazo':s.arm, 'Posición (l, b)':`${fmt(s.l,1)}°, ${fmt(s.b,1)}°`})}`; }
   else if (o.kind === 'sun'){ k = 'Nuestra estrella';
-    h = `<p class="lead">Una estrella común, en un brazo pequeño, a medio camino entre el centro y el borde del disco. Desde aquí, todo lo demás de esta página se mide desde adentro.</p>${kv({'Distancia al centro':'8,15 kpc · '+ly(8.15), 'Altura sobre el plano':'≈ 21 pc · 68 años luz', 'Velocidad alrededor del centro':'236 km/s', 'Una vuelta':'≈ 212 millones de años', 'Vueltas desde que nació':'≈ 20'})}
+    h = `<p class="lead">Una estrella común, en un brazo pequeño, a medio camino entre el centro y el borde del disco. Desde aquí, todo lo demás de esta página se mide desde adentro.</p>${kv({'Distancia al centro':'8,28 kpc · 27 000 años luz', 'Altura sobre el plano':'≈ 21 pc · 68 años luz', 'Velocidad alrededor del centro':'236 km/s', 'Una vuelta':'≈ 215 millones de años', 'Vueltas desde que nació':'≈ 20'})}
       <a class="chip pri golink" href="../">Volver al sistema solar →</a>`; }
   $('c-kick').textContent = k; $('c-title').textContent = o.name; $('c-body').innerHTML = h + back; $('c-body').scrollTop = 0; if (o.ref === 'sgra') drawS2();
 }
