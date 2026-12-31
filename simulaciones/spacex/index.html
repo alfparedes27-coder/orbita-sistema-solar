@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>SpaceX</title>
+<meta name="description" content="Todo lo de SpaceX en 3D: vuelos históricos, motores para armar, las fábricas y los minijuegos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --void:#04060c; --panel:#0b101b; --line:#1e2940; --line-strong:#2d3c5a;
+  --ink:#e8ecf4; --dim:#8d99b0; --faint:#5c6884; --sol:#ffb547; --ok:#7ee2a8;
+  --f-display:"Jost","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+}
+html{background:var(--void)}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 70% -10%,#16233b,transparent 70%),var(--void);color:var(--ink);font:15px/1.5 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(env(safe-area-inset-top,0px) + 28px) calc(env(safe-area-inset-bottom,0px) + 40px)}
+main{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.back{align-self:flex-start;display:inline-flex;padding:9px 14px;border-radius:99px;border:1px solid var(--line-strong);color:var(--ink);text-decoration:none;font:600 12px/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.back:hover{border-color:var(--sol)}
+.kind{font:600 11px/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+h1{margin:6px 0 6px;font:600 40px/1.05 var(--f-display);text-wrap:balance}
+p{margin:0;color:var(--dim);max-width:62ch}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;padding:16px;border-radius:14px;border:1px solid var(--line-strong);background:linear-gradient(135deg,rgba(255,181,71,.12),rgba(255,181,71,.02));color:var(--ink);text-decoration:none}
+a.item:hover{border-color:var(--sol)}
+.num{grid-row:span 3;font:600 26px/1 var(--f-display);color:var(--sol);font-variant-numeric:tabular-nums;padding-top:2px}
+.st{font:600 10px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ok)}
+.item b{font:600 18px/1.25 var(--f-display)}
+.item span.d{font-size:13.5px;color:var(--dim)}
+.item.empty{background:none;border-style:dashed}
+.item.empty .num,.item.empty .st{color:var(--faint)}
+@media (max-width:480px){h1{font-size:32px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.obj{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);text-decoration:none}.obj:hover{border-color:var(--sol)}
+.obj img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover}.obj div{padding:12px 14px 14px}.obj i{font:600 10px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ok)}
+.obj b{display:block;font:600 19px/1.2 var(--f-display);margin:5px 0 4px}.obj span{font-size:13.5px;color:var(--dim)}:focus-visible{outline:2px solid var(--sol);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Simulaciones</a>
+  <header>
+    <span class="kind">De una isla de coral a la órbita</span>
+    <h1>SpaceX</h1>
+    <p>Los vuelos, las máquinas, las fábricas y los juegos, todo junto. Lo que todavía es un plan está marcado como proyecto.</p>
+  </header>
+  <h2 id="vuelos" style="margin:0;font:600 22px/1.2 var(--f-display)">Los vuelos que cambiaron algo</h2>
+  <div class="grid">
+    <a class="obj" href="../omelek/"><img src="../../datos/fotos/simulaciones-omelek.webp" alt="" width="360" height="225" loading="lazy"><div><i>2006 a 2008</i><b>El Falcon 1</b><span>Tres fallas en una isla de coral y, por fin, la órbita.</span></div></a>
+    <a class="obj" href="../spacex/saltos/"><img src="../../datos/fotos/simulaciones-spacex-saltos.webp" alt="" width="360" height="225" loading="lazy"><div><i>2012 a 2021</i><b>Aprender a saltar</b><span>Seis cohetes que solo subían y bajaban. Hazlos saltar.</span></div></a>
+    <a class="obj" href="../spacex/primer-aterrizaje/"><img src="../../datos/fotos/simulaciones-spacex-primer-aterrizaje.webp" alt="" width="360" height="225" loading="lazy"><div><i>21 dic. 2015</i><b>El primero que volvió</b><span>Sube, da la vuelta en el espacio y se para en Florida. Prueba tú a frenar a tiempo.</span></div></a>
+    <a class="obj" href="../spacex/falcon-heavy/"><img src="../../datos/fotos/simulaciones-spacex-falcon-heavy.webp" alt="" width="360" height="225" loading="lazy"><div><i>6 feb. 2018</i><b>El Falcon Heavy</b><span>Veintisiete motores, dos que aterrizan juntos y un auto rojo alrededor del Sol.</span></div></a>
+    <a class="obj" href="../cabo-canaveral/escape/"><img src="../../datos/fotos/simulaciones-cabo-canaveral-escape.webp" alt="" width="360" height="225" loading="lazy"><div><i>19 ene. 2020</i><b>La Dragon se salva sola</b><span>Apagaron un cohete a propósito para probar el escape.</span></div></a>
+    <a class="obj" href="../spacex/demo-2/"><img src="../../datos/fotos/simulaciones-spacex-demo-2.webp" alt="" width="360" height="225" loading="lazy"><div><i>30 may. 2020</i><b>Demo‑2: Bob y Doug</b><span>Suben a la Estación y vuelven con seis paracaídas.</span></div></a>
+    <a class="obj" href="../polaris-dawn/"><img src="../../datos/fotos/simulaciones-polaris-dawn.webp" alt="" width="360" height="225" loading="lazy"><div><i>sept. 2024</i><b>Polaris Dawn</b><span>La primera caminata espacial comercial.</span></div></a>
+    <a class="obj" href="../spacex/vuelo-14/"><img src="../../datos/fotos/simulaciones-spacex-vuelo-14.webp" alt="" width="360" height="225" loading="lazy"><div><i>28 sept. 2026</i><b>Starship llega a la órbita</b><span>Con un motor menos, suelta 26 satélites y da dos vueltas.</span></div></a>
+    <a class="obj" href="../starbase/ciudad/#vuelo16"><img src="../../datos/fotos/simulaciones-starbase-ciudad-vuelo16.webp" alt="" width="360" height="225" loading="lazy"><div><i>dic. 2026</i><b>El vuelo 16</b><span>La torre atrapa el propulsor y también la nave.</span></div></a>
+    <a class="obj" href="../starbase/fallas/"><img src="../../datos/fotos/simulaciones-starbase-fallas.webp" alt="" width="360" height="225" loading="lazy"><div><i>2015 a 2025</i><b>Cuatro fallas por dentro</b><span>Una varilla, una botella, una válvula y un tanque.</span></div></a>
+  </div>
+  <h2 id="maquinas" style="margin:0;font:600 22px/1.2 var(--f-display)">Máquinas para armar</h2>
+  <div class="grid">
+    <a class="obj" href="../taller/raptor-3/"><img src="../../datos/fotos/simulaciones-taller-raptor-3.webp" alt="" width="360" height="225" loading="lazy"><div><i>Starship · 2026</i><b>El Raptor 3</b><span>Diez piezas, dos turbinas y casi ningún tubo a la vista.</span></div></a>
+    <a class="obj" href="../taller/merlin/"><img src="../../datos/fotos/simulaciones-taller-merlin.webp" alt="" width="360" height="225" loading="lazy"><div><i>Falcon 9 · 2013</i><b>El Merlin</b><span>La aguja que regula el fuego, y qué pasa si se apaga uno de nueve.</span></div></a>
+    <a class="obj" href="../taller/antena-starlink/"><img src="../../datos/fotos/simulaciones-taller-antena-starlink.webp" alt="" width="360" height="225" loading="lazy"><div><i>Desde 2020</i><b>La antena de Starlink</b><span>Apunta a un satélite sin moverse. Tuerce tú el rayo.</span></div></a>
+    <a class="obj" href="../starlink/"><img src="../../datos/fotos/simulaciones-starlink.webp" alt="" width="360" height="225" loading="lazy"><div><i>Hoy</i><b>La red Starlink</b><span>Los satélites de verdad, dando vueltas a la Tierra.</span></div></a>
+  </div>
+  <h2 id="lugares" style="margin:0;font:600 22px/1.2 var(--f-display)">Los lugares</h2>
+  <div class="grid">
+    <a class="obj" href="../starbase/"><img src="../../datos/fotos/simulaciones-starbase.webp" alt="" width="360" height="225" loading="lazy"><div><i>Texas</i><b>Starbase</b><span>La fábrica y las torres de Starship.</span></div></a>
+    <a class="obj" href="../starbase/ciudad/"><img src="../../datos/fotos/simulaciones-starbase-ciudad.webp" alt="" width="360" height="225" loading="lazy"><div><i>Texas</i><b>La ciudad de Starbase</b><span>Sobre el mapa real, con su gente.</span></div></a>
+    <a class="obj" href="../starbase/megabay/"><img src="../../datos/fotos/simulaciones-starbase-megabay.webp" alt="" width="360" height="225" loading="lazy"><div><i>Texas</i><b>La Megabay</b><span>Donde apilan el propulsor.</span></div></a>
+    <a class="obj" href="../starbase/megabay-2/"><img src="../../datos/fotos/simulaciones-starbase-megabay-2.webp" alt="" width="360" height="225" loading="lazy"><div><i>Texas</i><b>La Megabay 2</b><span>Donde le ponen a la nave sus losetas.</span></div></a>
+    <a class="obj" href="../starbase/gigabay/"><img src="../../datos/fotos/simulaciones-starbase-gigabay.webp" alt="" width="360" height="225" loading="lazy"><div><i>Texas</i><b>La Gigabay</b><span>Un edificio con 24 puestos.</span></div></a>
+    <a class="obj" href="../spacex/mcgregor/"><img src="../../datos/fotos/simulaciones-spacex-mcgregor.webp" alt="" width="360" height="225" loading="lazy"><div><i>Texas</i><b>McGregor</b><span>Ningún motor vuela sin pasar por aquí. Cuenta el trueno.</span></div></a>
+    <a class="obj" href="../spacex/bastrop/"><img src="../../datos/fotos/simulaciones-spacex-bastrop.webp" alt="" width="360" height="225" loading="lazy"><div><i>Texas</i><b>Bastrop</b><span>Entran bolitas de plástico y salen antenas: una cada seis segundos.</span></div></a>
+    <a class="obj" href="../spacex/hawthorne/"><img src="../../datos/fotos/simulaciones-spacex-hawthorne.webp" alt="" width="360" height="225" loading="lazy"><div><i>California</i><b>Hawthorne</b><span>De una plancha de aluminio a un Falcon 9.</span></div></a>
+    <a class="obj" href="../spacex/redmond/"><img src="../../datos/fotos/simulaciones-spacex-redmond.webp" alt="" width="360" height="225" loading="lazy"><div><i>Washington</i><b>Redmond</b><span>Hacen satélites en fila y los apilan como cartas.</span></div></a>
+    <a class="obj" href="../spacex/roberts-road/"><img src="../../datos/fotos/simulaciones-spacex-roberts-road.webp" alt="" width="360" height="225" loading="lazy"><div><i>Florida</i><b>La Gigabay de Florida</b><span>116 metros. Los Starship le llegan por mar.</span></div></a>
+    <a class="obj" href="../spacex/colossus/"><img src="../../datos/fotos/simulaciones-spacex-colossus.webp" alt="" width="360" height="225" loading="lazy"><div><i>Tennessee</i><b>Colossus</b><span>De un chip a cien mil: el agua, la luz y las baterías.</span></div></a>
+    <a class="obj" href="../cabo-canaveral/"><img src="../../datos/fotos/simulaciones-cabo-canaveral.webp" alt="" width="360" height="225" loading="lazy"><div><i>Florida</i><b>Cabo Cañaveral</b><span>Las plataformas 39A y 40.</span></div></a>
+    <a class="obj" href="../vandenberg/"><img src="../../datos/fotos/simulaciones-vandenberg.webp" alt="" width="360" height="225" loading="lazy"><div><i>California</i><b>Vandenberg</b><span>El Falcon 9 que mira al Pacífico.</span></div></a>
+  </div>
+  <h2 id="juegos" style="margin:0;font:600 22px/1.2 var(--f-display)">Para jugar</h2>
+  <div class="grid">
+    <a class="obj" href="../starbase/dragon/"><img src="../../datos/fotos/simulaciones-starbase-dragon.webp" alt="" width="360" height="225" loading="lazy"><div><i>Simulador</i><b>Dentro de la Dragon</b><span>Siéntate en la cabina y usa las pantallas.</span></div></a>
+    <a class="obj" href="../estaciones/acoplamiento/"><img src="../../datos/fotos/simulaciones-estaciones-acoplamiento.webp" alt="" width="360" height="225" loading="lazy"><div><i>Minijuego</i><b>Acopla la nave</b><span>Llega a la Estación sin golpearla.</span></div></a>
+    <a class="obj" href="../cabo-canaveral/barcaza/"><img src="../../datos/fotos/simulaciones-cabo-canaveral-barcaza.webp" alt="" width="360" height="225" loading="lazy"><div><i>Minijuego</i><b>Posa un Falcon 9 en el mar</b><span>Con olas y viento.</span></div></a>
+    <a class="obj" href="../starbase/captura/"><img src="../../datos/fotos/simulaciones-starbase-captura.webp" alt="" width="360" height="225" loading="lazy"><div><i>Minijuego</i><b>Atrapa el propulsor</b><span>Con los brazos de la torre.</span></div></a>
+    <a class="obj" href="../starbase/captura-nave/"><img src="../../datos/fotos/simulaciones-starbase-captura-nave.webp" alt="" width="360" height="225" loading="lazy"><div><i>Minijuego</i><b>Atrapa la nave</b><span>Viene cayendo de panza.</span></div></a>
+    <a class="obj" href="../starbase/reabastecer/"><img src="../../datos/fotos/simulaciones-starbase-reabastecer.webp" alt="" width="360" height="225" loading="lazy"><div><i>Proyecto</i><b>Pasar combustible en órbita</b><span>El siguiente gran reto de Starship.</span></div></a>
+    <a class="obj" href="../estaciones/final/"><img src="../../datos/fotos/simulaciones-estaciones-final.webp" alt="" width="360" height="225" loading="lazy"><div><i>Hacia 2031</i><b>El final de la Estación</b><span>Elige dónde hacerla caer.</span></div></a>
+  </div>
+</main>
+</body>
+</html>

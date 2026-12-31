@@ -5849,66 +5849,1055 @@
       ]
     },
     "linea-de-tiempo": {
-      "palabras": ["linea de tiempo", "cronologia", "cronologico", "historia", "fechas", "orden", "rutas", "recorrido", "siguiente"],
+      "palabras": [
+        "linea de tiempo",
+        "cronologia",
+        "cronologico",
+        "historia",
+        "fechas",
+        "orden",
+        "rutas",
+        "recorrido",
+        "siguiente"
+      ],
       "anclas": [
-        ["Rutas: páginas en orden con «Siguiente»", "rutas", "recorridos caminos paso a paso"]
+        [
+          "Rutas: páginas en orden con «Siguiente»",
+          "rutas",
+          "recorridos caminos paso a paso"
+        ]
       ]
     },
     "medidor": {
-      "palabras": ["medidor", "fluidez", "lento", "rendimiento", "fps", "telefono", "celular", "velocidad"]
+      "palabras": [
+        "medidor",
+        "fluidez",
+        "lento",
+        "rendimiento",
+        "fps",
+        "telefono",
+        "celular",
+        "velocidad"
+      ]
     },
-    "simulaciones/luna/eclipse-2026": {"palabras": ["eclipse", "eclipse total", "12 de agosto de 2026", "espana", "islandia", "corona", "anillo de diamante", "sombra de la luna", "burgos", "madrid"], "anclas": [["La sombra de la Luna sobre el globo", "sombra", "camino totalidad groenlandia"], ["El eclipse desde doce ciudades", "cielo", "corona anillo de diamante madrid reikiavik oviedo"]]},
-    "simulaciones/venus/akatsuki": {"palabras": ["akatsuki", "venus", "japon", "jaxa", "planet-c", "motor", "ola", "nubes de venus", "aphrodite"], "anclas": [["El motor de Akatsuki falla en 2010", "falla", "valvula sal tobera"], ["Cinco años alrededor del Sol", "perdida", "carrera venus vueltas"], ["Veinte minutos para entrar en Venus", "vuelta", "propulsores orbita 2015"], ["La ola quieta de 10 000 km", "ola", "infrarrojo montana nubes"]]},
-    "simulaciones/sol/ulysses": {"palabras": ["ulysses", "polos del sol", "viento solar", "jupiter", "discovery", "hyakutake", "generador nuclear"], "anclas": [["El camino de Ulysses por Júpiter", "camino", "orbita polar gravedad"], ["El viento del Sol a cada altura", "viento", "rapido lento 750 km/s"], ["Ulysses por dentro", "nave", "antena plutonio brazo"]]},
-    "simulaciones/sol/maunder": {"palabras": ["maunder", "minimo", "manchas", "manchas solares", "pequena edad de hielo", "carbono 14", "annie maunder", "ciclo solar", "dalton"], "anclas": [["Las manchas año por año desde 1610", "anios", "grafico silso eddy"], ["Un año de Soles", "dias", "365 dias con manchas"], ["Las pistas en los árboles", "pistas", "rayos cosmicos carbono 14 frio"]]},
-    "simulaciones/sol/peso-sol": {"palabras": ["masa del sol", "pesar el sol", "kepler", "newton", "gravedad", "cavendish", "balanza", "333 000 tierras"], "anclas": [["Calcula la masa del Sol", "medir", "formula distancia ano"], ["Cambia la masa del Sol", "cambia", "orbita escapa mitad doble"], ["La balanza: 333 000 Tierras", "balanza", "jupiter planetas juntos"]]},
-    "simulaciones/mercurio/mariner-10": {"palabras": ["mariner 10", "mercurio", "venus", "ayuda de gravedad", "colombo", "presion de la luz"], "anclas": [["El camino por Venus hasta Mercurio", "camino", "asistencia gravitatoria 176 dias"], ["El timón de luz", "vela", "paneles presion solar gas"], ["Siempre la misma cara de Mercurio", "cara", "resonancia giro 58 dias"]]},
-    "simulaciones/luna/apolo-12": {"palabras": ["apolo 12", "rayo", "conrad", "bean", "gordon", "surveyor 3", "sce a auxiliar", "saturno v", "sismografo"], "anclas": [["Los dos rayos del despegue", "rayos", "sce auxiliar john aaron houston"], ["La visita a la Surveyor 3", "visita", "crater camara intrepid"], ["La Luna que tembló una hora", "campana", "sismografo temblor"]]},
-    "simulaciones/luna/grail": {"palabras": ["grail", "ebb", "flow", "gravedad de la luna", "mascon", "corteza", "sally ride"], "anclas": [["El baile de las dos naves", "baile", "distancia gravedad mascon"], ["El mapa de la gravedad lunar", "mapa", "mares crateres corteza"], ["El final contra una montaña", "final", "sally ride impacto 2012"]]},
-    "simulaciones/luna/destellos": {"palabras": ["destellos", "impactos en la luna", "neliota", "meteoroide", "crater nuevo", "17 de marzo de 2013"], "anclas": [["Caza destellos en la Luna", "vigila", "telescopio noche juego"], ["El choque del 17 de marzo de 2013", "choque", "crater 18 metros 40 kilos"]]},
-    "simulaciones/sol/genesis": {"palabras": ["genesis", "viento solar", "capsula", "utah", "paracaidas", "helicoptero", "sensor al reves"], "anclas": [["La trampa de viento del Sol", "atrapa", "bandejas placas oro zafiro"], ["La caída sin paracaídas", "caida", "utah helicoptero 2004"], ["El sensor montado al revés", "sensor", "interruptor frenazo g"]]},
-    "simulaciones/sol/ikaros": {"palabras": ["ikaros", "vela solar", "jaxa", "presion de la luz", "cristal liquido", "japon"], "anclas": [["La vela se abre girando", "abre", "pesas cruz cuadrado"], ["Navega con la luz", "empuja", "inclinar orbita marte venus"], ["El timón de cristal líquido", "timon", "ventanitas lcd"]]},
-    "simulaciones/sol/stereo": {"palabras": ["stereo", "sol entero", "otro lado del sol", "tormenta solar", "eyeccion", "dos naves"], "anclas": [["Las gemelas que rodearon el Sol", "gemelas", "2011 cara oculta del sol"], ["¿Hacia dónde va la tormenta?", "tormenta", "eyeccion de masa juego"]]},
-    "simulaciones/asteroides/tianwen-2": {"palabras": ["tianwen-2", "tianwen 2", "kamooalewa", "casi luna", "cuasi satelite", "china", "muestras", "asteroide"], "anclas": [["La casi luna de la Tierra", "luna", "orbita cuasi satelite"], ["Tianwen-2 toca la roca", "toca", "muestra 5 de diciembre de 2026"]]},
-    "simulaciones/asteroides/torifune": {"palabras": ["torifune", "hayabusa2", "2001 cc21", "japon", "jaxa", "sobrevuelo", "2015 bm510"], "anclas": [["El cruce a 5 km por segundo", "cruce", "400 metros camara laser"], ["Dos rocas pegadas", "forma", "binario de contacto motores"]]},
-    "simulaciones/cometas/biela": {"palabras": ["biela", "andromedidas", "cometa partido", "lluvia de estrellas", "1872", "estrellas fugaces"], "anclas": [["El susto de 1832", "susto", "cruce orbita tierra panico"], ["El cometa se parte en dos", "parte", "1846 dos colas"], ["La lluvia de 1872 y 1885", "lluvia", "andromeda meteoros por hora"]]},
-    "simulaciones/mercurio/caos": {"palabras": ["caos", "estabilidad", "laskar", "futuro", "choque de planetas", "mercurio", "einstein", "jupiter mas pesado"], "anclas": [["Quince metros de error", "error", "caos 100 millones de anos"], ["2500 futuros", "futuros", "uno por ciento relatividad"], ["Rompe el sistema solar", "rompe", "jupiter masa gravedad juego"]]},
-    "simulaciones/jupiter/ganimedes": {"palabras": ["ganimedes", "iman", "aurora", "oceano", "hubble", "hielo", "campo magnetico"], "anclas": [["El imán y las auroras", "iman", "campo magnetico jupiter"], ["El océano escondido", "vaiven", "hubble 2 grados 6 grados"], ["Ganimedes por dentro", "capas", "hielo oceano roca hierro"]]},
-    "simulaciones/sol/baricentro": {
-      "palabras": ["baricentro", "centro de masa", "el sol se mueve", "bamboleo", "jupiter", "saturno", "balanza", "equilibrio"],
+    "simulaciones/luna/eclipse-2026": {
+      "palabras": [
+        "eclipse",
+        "eclipse total",
+        "12 de agosto de 2026",
+        "espana",
+        "islandia",
+        "corona",
+        "anillo de diamante",
+        "sombra de la luna",
+        "burgos",
+        "madrid"
+      ],
       "anclas": [
-        ["El camino del Sol, de 1900 a 2050", "baile", "rulo baricentro velocidad"],
-        ["Los empujones de los cuatro gigantes", "suma", "flechas 1983 1990 jupiter saturno"],
-        ["La balanza del Sol y un planeta", "balanza", "sube y baja peso distancia"]
+        [
+          "La sombra de la Luna sobre el globo",
+          "sombra",
+          "camino totalidad groenlandia"
+        ],
+        [
+          "El eclipse desde doce ciudades",
+          "cielo",
+          "corona anillo de diamante madrid reikiavik oviedo"
+        ]
+      ]
+    },
+    "simulaciones/venus/akatsuki": {
+      "palabras": [
+        "akatsuki",
+        "venus",
+        "japon",
+        "jaxa",
+        "planet-c",
+        "motor",
+        "ola",
+        "nubes de venus",
+        "aphrodite"
+      ],
+      "anclas": [
+        [
+          "El motor de Akatsuki falla en 2010",
+          "falla",
+          "valvula sal tobera"
+        ],
+        [
+          "Cinco años alrededor del Sol",
+          "perdida",
+          "carrera venus vueltas"
+        ],
+        [
+          "Veinte minutos para entrar en Venus",
+          "vuelta",
+          "propulsores orbita 2015"
+        ],
+        [
+          "La ola quieta de 10 000 km",
+          "ola",
+          "infrarrojo montana nubes"
+        ]
+      ]
+    },
+    "simulaciones/sol/ulysses": {
+      "palabras": [
+        "ulysses",
+        "polos del sol",
+        "viento solar",
+        "jupiter",
+        "discovery",
+        "hyakutake",
+        "generador nuclear"
+      ],
+      "anclas": [
+        [
+          "El camino de Ulysses por Júpiter",
+          "camino",
+          "orbita polar gravedad"
+        ],
+        [
+          "El viento del Sol a cada altura",
+          "viento",
+          "rapido lento 750 km/s"
+        ],
+        [
+          "Ulysses por dentro",
+          "nave",
+          "antena plutonio brazo"
+        ]
+      ]
+    },
+    "simulaciones/sol/maunder": {
+      "palabras": [
+        "maunder",
+        "minimo",
+        "manchas",
+        "manchas solares",
+        "pequena edad de hielo",
+        "carbono 14",
+        "annie maunder",
+        "ciclo solar",
+        "dalton"
+      ],
+      "anclas": [
+        [
+          "Las manchas año por año desde 1610",
+          "anios",
+          "grafico silso eddy"
+        ],
+        [
+          "Un año de Soles",
+          "dias",
+          "365 dias con manchas"
+        ],
+        [
+          "Las pistas en los árboles",
+          "pistas",
+          "rayos cosmicos carbono 14 frio"
+        ]
+      ]
+    },
+    "simulaciones/sol/peso-sol": {
+      "palabras": [
+        "masa del sol",
+        "pesar el sol",
+        "kepler",
+        "newton",
+        "gravedad",
+        "cavendish",
+        "balanza",
+        "333 000 tierras"
+      ],
+      "anclas": [
+        [
+          "Calcula la masa del Sol",
+          "medir",
+          "formula distancia ano"
+        ],
+        [
+          "Cambia la masa del Sol",
+          "cambia",
+          "orbita escapa mitad doble"
+        ],
+        [
+          "La balanza: 333 000 Tierras",
+          "balanza",
+          "jupiter planetas juntos"
+        ]
+      ]
+    },
+    "simulaciones/mercurio/mariner-10": {
+      "palabras": [
+        "mariner 10",
+        "mercurio",
+        "venus",
+        "ayuda de gravedad",
+        "colombo",
+        "presion de la luz"
+      ],
+      "anclas": [
+        [
+          "El camino por Venus hasta Mercurio",
+          "camino",
+          "asistencia gravitatoria 176 dias"
+        ],
+        [
+          "El timón de luz",
+          "vela",
+          "paneles presion solar gas"
+        ],
+        [
+          "Siempre la misma cara de Mercurio",
+          "cara",
+          "resonancia giro 58 dias"
+        ]
+      ]
+    },
+    "simulaciones/luna/apolo-12": {
+      "palabras": [
+        "apolo 12",
+        "rayo",
+        "conrad",
+        "bean",
+        "gordon",
+        "surveyor 3",
+        "sce a auxiliar",
+        "saturno v",
+        "sismografo"
+      ],
+      "anclas": [
+        [
+          "Los dos rayos del despegue",
+          "rayos",
+          "sce auxiliar john aaron houston"
+        ],
+        [
+          "La visita a la Surveyor 3",
+          "visita",
+          "crater camara intrepid"
+        ],
+        [
+          "La Luna que tembló una hora",
+          "campana",
+          "sismografo temblor"
+        ]
+      ]
+    },
+    "simulaciones/luna/grail": {
+      "palabras": [
+        "grail",
+        "ebb",
+        "flow",
+        "gravedad de la luna",
+        "mascon",
+        "corteza",
+        "sally ride"
+      ],
+      "anclas": [
+        [
+          "El baile de las dos naves",
+          "baile",
+          "distancia gravedad mascon"
+        ],
+        [
+          "El mapa de la gravedad lunar",
+          "mapa",
+          "mares crateres corteza"
+        ],
+        [
+          "El final contra una montaña",
+          "final",
+          "sally ride impacto 2012"
+        ]
+      ]
+    },
+    "simulaciones/luna/destellos": {
+      "palabras": [
+        "destellos",
+        "impactos en la luna",
+        "neliota",
+        "meteoroide",
+        "crater nuevo",
+        "17 de marzo de 2013"
+      ],
+      "anclas": [
+        [
+          "Caza destellos en la Luna",
+          "vigila",
+          "telescopio noche juego"
+        ],
+        [
+          "El choque del 17 de marzo de 2013",
+          "choque",
+          "crater 18 metros 40 kilos"
+        ]
+      ]
+    },
+    "simulaciones/sol/genesis": {
+      "palabras": [
+        "genesis",
+        "viento solar",
+        "capsula",
+        "utah",
+        "paracaidas",
+        "helicoptero",
+        "sensor al reves"
+      ],
+      "anclas": [
+        [
+          "La trampa de viento del Sol",
+          "atrapa",
+          "bandejas placas oro zafiro"
+        ],
+        [
+          "La caída sin paracaídas",
+          "caida",
+          "utah helicoptero 2004"
+        ],
+        [
+          "El sensor montado al revés",
+          "sensor",
+          "interruptor frenazo g"
+        ]
+      ]
+    },
+    "simulaciones/sol/ikaros": {
+      "palabras": [
+        "ikaros",
+        "vela solar",
+        "jaxa",
+        "presion de la luz",
+        "cristal liquido",
+        "japon"
+      ],
+      "anclas": [
+        [
+          "La vela se abre girando",
+          "abre",
+          "pesas cruz cuadrado"
+        ],
+        [
+          "Navega con la luz",
+          "empuja",
+          "inclinar orbita marte venus"
+        ],
+        [
+          "El timón de cristal líquido",
+          "timon",
+          "ventanitas lcd"
+        ]
+      ]
+    },
+    "simulaciones/sol/stereo": {
+      "palabras": [
+        "stereo",
+        "sol entero",
+        "otro lado del sol",
+        "tormenta solar",
+        "eyeccion",
+        "dos naves"
+      ],
+      "anclas": [
+        [
+          "Las gemelas que rodearon el Sol",
+          "gemelas",
+          "2011 cara oculta del sol"
+        ],
+        [
+          "¿Hacia dónde va la tormenta?",
+          "tormenta",
+          "eyeccion de masa juego"
+        ]
+      ]
+    },
+    "simulaciones/asteroides/tianwen-2": {
+      "palabras": [
+        "tianwen-2",
+        "tianwen 2",
+        "kamooalewa",
+        "casi luna",
+        "cuasi satelite",
+        "china",
+        "muestras",
+        "asteroide"
+      ],
+      "anclas": [
+        [
+          "La casi luna de la Tierra",
+          "luna",
+          "orbita cuasi satelite"
+        ],
+        [
+          "Tianwen-2 toca la roca",
+          "toca",
+          "muestra 5 de diciembre de 2026"
+        ]
+      ]
+    },
+    "simulaciones/asteroides/torifune": {
+      "palabras": [
+        "torifune",
+        "hayabusa2",
+        "2001 cc21",
+        "japon",
+        "jaxa",
+        "sobrevuelo",
+        "2015 bm510"
+      ],
+      "anclas": [
+        [
+          "El cruce a 5 km por segundo",
+          "cruce",
+          "400 metros camara laser"
+        ],
+        [
+          "Dos rocas pegadas",
+          "forma",
+          "binario de contacto motores"
+        ]
+      ]
+    },
+    "simulaciones/cometas/biela": {
+      "palabras": [
+        "biela",
+        "andromedidas",
+        "cometa partido",
+        "lluvia de estrellas",
+        "1872",
+        "estrellas fugaces"
+      ],
+      "anclas": [
+        [
+          "El susto de 1832",
+          "susto",
+          "cruce orbita tierra panico"
+        ],
+        [
+          "El cometa se parte en dos",
+          "parte",
+          "1846 dos colas"
+        ],
+        [
+          "La lluvia de 1872 y 1885",
+          "lluvia",
+          "andromeda meteoros por hora"
+        ]
+      ]
+    },
+    "simulaciones/mercurio/caos": {
+      "palabras": [
+        "caos",
+        "estabilidad",
+        "laskar",
+        "futuro",
+        "choque de planetas",
+        "mercurio",
+        "einstein",
+        "jupiter mas pesado"
+      ],
+      "anclas": [
+        [
+          "Quince metros de error",
+          "error",
+          "caos 100 millones de anos"
+        ],
+        [
+          "2500 futuros",
+          "futuros",
+          "uno por ciento relatividad"
+        ],
+        [
+          "Rompe el sistema solar",
+          "rompe",
+          "jupiter masa gravedad juego"
+        ]
+      ]
+    },
+    "simulaciones/jupiter/ganimedes": {
+      "palabras": [
+        "ganimedes",
+        "iman",
+        "aurora",
+        "oceano",
+        "hubble",
+        "hielo",
+        "campo magnetico"
+      ],
+      "anclas": [
+        [
+          "El imán y las auroras",
+          "iman",
+          "campo magnetico jupiter"
+        ],
+        [
+          "El océano escondido",
+          "vaiven",
+          "hubble 2 grados 6 grados"
+        ],
+        [
+          "Ganimedes por dentro",
+          "capas",
+          "hielo oceano roca hierro"
+        ]
+      ]
+    },
+    "simulaciones/sol/baricentro": {
+      "palabras": [
+        "baricentro",
+        "centro de masa",
+        "el sol se mueve",
+        "bamboleo",
+        "jupiter",
+        "saturno",
+        "balanza",
+        "equilibrio"
+      ],
+      "anclas": [
+        [
+          "El camino del Sol, de 1900 a 2050",
+          "baile",
+          "rulo baricentro velocidad"
+        ],
+        [
+          "Los empujones de los cuatro gigantes",
+          "suma",
+          "flechas 1983 1990 jupiter saturno"
+        ],
+        [
+          "La balanza del Sol y un planeta",
+          "balanza",
+          "sube y baja peso distancia"
+        ]
       ]
     },
     "simulaciones/sol/sdo": {
-      "palabras": ["sdo", "solar dynamics observatory", "sol de hoy", "colores del sol", "ultravioleta", "corona", "171", "193", "304", "manchas"],
+      "palabras": [
+        "sdo",
+        "solar dynamics observatory",
+        "sol de hoy",
+        "colores del sol",
+        "ultravioleta",
+        "corona",
+        "171",
+        "193",
+        "304",
+        "manchas"
+      ],
       "anclas": [
-        ["El Sol de hoy en once vistas", "colores", "fotos nasa aia hmi iman"],
-        ["Por qué la corona es más caliente que la superficie", "termometro", "temperatura cromosfera millones"],
-        ["La nave SDO por fuera", "nave", "aia hmi eve paneles antenas"],
-        ["La órbita en forma de ocho", "orbita", "geosincrona white sands sombra eclipse"]
+        [
+          "El Sol de hoy en once vistas",
+          "colores",
+          "fotos nasa aia hmi iman"
+        ],
+        [
+          "Por qué la corona es más caliente que la superficie",
+          "termometro",
+          "temperatura cromosfera millones"
+        ],
+        [
+          "La nave SDO por fuera",
+          "nave",
+          "aia hmi eve paneles antenas"
+        ],
+        [
+          "La órbita en forma de ocho",
+          "orbita",
+          "geosincrona white sands sombra eclipse"
+        ]
       ]
     },
-    "simulaciones/marte/kepler": {"palabras": ["kepler", "tycho", "brahe", "elipse", "ocho minutos", "leyes de kepler", "astronomia nova", "ecuante", "orbita de marte", "1609"], "anclas": [["Atrapa a Marte con un círculo", "minutos", "ecuante circulo error tycho"], ["El truco de los 687 días", "truco", "triangular distancia tierra marte"], ["La regla de las áreas iguales", "areas", "segunda ley velocidad halley"]]},
-    "simulaciones/marte/phoenix": {"palabras": ["phoenix", "fenix", "hielo en marte", "polo norte de marte", "zanja", "nieve en marte", "lidar", "peter smith", "sublimacion", "2008"], "anclas": [["La zanja donde desapareció el hielo", "zanja", "brazo pala dodo goldilocks trocitos dado"], ["Por qué el hielo no hace charco en Marte", "vapor", "presion temperatura agua vapor"], ["Nieve, invierno y el panel roto", "invierno", "laser odyssey congela dioxido de carbono"]]},
-    "simulaciones/taller/motor-f1": {"palabras": ["f-1", "motor f1", "saturno v", "turbobomba", "rocketdyne", "inestabilidad"], "anclas": [["Arma el motor F-1", "arma", "piezas inyector campana"], ["Enciéndelo mirando por dentro", "enciende", "oxigeno queroseno turbina"], ["La bomba dentro del motor", "ondas", "paredes de cobre bafles"]]},
-    "simulaciones/taller/motor-ionico": {"palabras": ["iones", "xenon", "propulsion ionica", "dawn", "deep space 1", "nstar"], "anclas": [["Arma el motor de iones", "arma", "rejilla catodo imanes"], ["Por dentro, con partículas", "enciende", "voltios neutralizador"], ["La carrera contra un cohete", "carrera", "tortuga liebre"]]},
-    "simulaciones/taller/x-15": {"palabras": ["x-15", "x15", "avion cohete", "armstrong", "b-52", "mach"], "anclas": [["Arma el X-15", "arma", "xlr-99 inconel esquis"], ["Planea tu vuelo", "vuela", "angulo altura record"], ["Timones y chorritos", "timones", "peroxido sin aire"]]},
-    "simulaciones/taller/lk": {"palabras": ["lk", "modulo lunar sovietico", "leonov", "n1", "bloque e", "sovietico"], "anclas": [["Arma el LK", "arma", "panal tren cabina"], ["Así iba a bajar en la Luna", "baja", "bloque d alunizaje"], ["El LK junto al Apolo", "compara", "modulo lunar escala"]]},
-    "simulaciones/taller/canadarm2": {"palabras": ["canadarm2", "canadarm", "brazo robotico", "canada", "estacion espacial"], "anclas": [["Arma el brazo", "arma", "codo hombro muneca"], ["Muévelo tú", "mueve", "operador caja"], ["Mira cómo camina", "camina", "enganche paso"], ["La mano de tres cables", "mano", "atrapar varilla"]]},
-    "simulaciones/taller/taladro": {"palabras": ["taladro", "perseverance", "muestras de marte", "tubos", "carrusel", "jezero"], "anclas": [["Arma los tres robots", "arma", "carrusel broca estante"], ["El viaje de un tubo", "muestra", "sello foto medida"], ["Taladra tres rocas", "perfora", "golpes fuerza polvo"]]},
-    "simulaciones/taller/ruedas-de-reaccion": {"palabras": ["rueda de reaccion", "ruedas de reaccion", "girar una nave", "momento angular", "kepler", "k2", "presion de la luz"], "anclas": [["Arma la rueda", "arma", "volante motor rodamientos"], ["Gira la nave sin cohetes", "gira", "media vuelta"], ["Kepler y la luz del Sol", "kepler", "k2 dos ruedas rotas"]]},
-    "simulaciones/taller/antena-galileo": {"palabras": ["antena galileo", "galileo 1991", "antena que no se abrio", "paraguas", "antena de alta ganancia"], "anclas": [["Arma la Galileo", "arma", "varillas malla dorada"], ["Trata de abrirla", "abre", "varillas pegadas"], ["El plan B", "planb", "antena chica fotos"]]},
-    "simulaciones/taller/paracaidas-perseverance": {"palabras": ["paracaidas perseverance", "dare mighty things", "mensaje secreto", "binario", "codigo del paracaidas"], "anclas": [["Arma el paracaídas", "arma", "mortero cuerdas anillos"], ["El mensaje", "mensaje", "dare mighty things"], ["Tu nombre en binario", "tuyo", "nombre franjas"]]},
-    "simulaciones/taller/moxie": {"palabras": ["moxie", "oxigeno en marte", "electrolisis", "dioxido de carbono", "respirar"], "anclas": [["Arma la caja", "arma", "compresor pila celdas"], ["Pela una molécula", "enciende", "800 grados corriente"], ["¿Cuántas cajas hacen falta?", "cuanto", "astronauta cohete"]]},
-    "simulaciones/taller/pila-de-plutonio": {"palabras": ["mmrtg", "rtg", "plutonio", "pila nuclear", "termopar", "electricidad"], "anclas": [["Arma la pila", "arma", "bloques aletas"], ["Del calor a la luz", "calor", "termopares foco"], ["Adelanta los años", "anios", "voyager vatios"]]},
-    "simulaciones/taller/computadora-apolo": {"palabras": ["agc", "dsky", "computadora del apolo", "1202", "margaret hamilton", "memoria de cuerda", "verbo", "programa"], "anclas": [["Arma la computadora", "arma", "cuerdas bandeja"], ["Usa el teclado DSKY", "teclado", "verbo nombre alarma 1202"], ["Teje la palabra LUNA", "teje", "hilo anillo bits"]]},
-    "simulaciones/taller/espejo-lunar": {"palabras": ["reflector laser", "retrorreflector", "apolo 11", "laser", "distancia a la luna", "esquina de cubo"], "anclas": [["Arma el reflector", "arma", "prismas panel"], ["Por qué la luz siempre vuelve", "rebota", "esquina espejo plano"], ["Dispara y mide la Luna", "mide", "2,56 segundos fotones"]]},
-    "simulaciones/taller/bano-espacial": {"palabras": ["bano espacial", "inodoro", "uwms", "orina", "reciclar agua", "astronautas"], "anclas": [["Arma el baño", "arma", "embudo ventilador"], ["Prende y apaga el aire", "usa", "gotas flotan"], ["El agua da la vuelta", "agua", "98 por ciento"]]},
-    "simulaciones/cabo-canaveral/transportes": {"palabras": ["oruga", "crawler", "transportador", "astrovan", "pegasus", "747", "tren de la nasa", "camion", "kennedy"], "anclas": [["La flota a escala", "flota", "barcaza tren astrovan"], ["Arma la oruga", "arma", "zapatas gatos"], ["Maneja la oruga hasta la plataforma", "maneja", "rampa nivel"], ["¿Quién lo lleva?", "quien", "adivina carga"]]},
-    "simulaciones/taller": {"palabras": ["taller", "objetos", "armar", "piezas", "construir", "maquinas"], "anclas": []},
+    "simulaciones/marte/kepler": {
+      "palabras": [
+        "kepler",
+        "tycho",
+        "brahe",
+        "elipse",
+        "ocho minutos",
+        "leyes de kepler",
+        "astronomia nova",
+        "ecuante",
+        "orbita de marte",
+        "1609"
+      ],
+      "anclas": [
+        [
+          "Atrapa a Marte con un círculo",
+          "minutos",
+          "ecuante circulo error tycho"
+        ],
+        [
+          "El truco de los 687 días",
+          "truco",
+          "triangular distancia tierra marte"
+        ],
+        [
+          "La regla de las áreas iguales",
+          "areas",
+          "segunda ley velocidad halley"
+        ]
+      ]
+    },
+    "simulaciones/marte/phoenix": {
+      "palabras": [
+        "phoenix",
+        "fenix",
+        "hielo en marte",
+        "polo norte de marte",
+        "zanja",
+        "nieve en marte",
+        "lidar",
+        "peter smith",
+        "sublimacion",
+        "2008"
+      ],
+      "anclas": [
+        [
+          "La zanja donde desapareció el hielo",
+          "zanja",
+          "brazo pala dodo goldilocks trocitos dado"
+        ],
+        [
+          "Por qué el hielo no hace charco en Marte",
+          "vapor",
+          "presion temperatura agua vapor"
+        ],
+        [
+          "Nieve, invierno y el panel roto",
+          "invierno",
+          "laser odyssey congela dioxido de carbono"
+        ]
+      ]
+    },
+    "simulaciones/taller/motor-f1": {
+      "palabras": [
+        "f-1",
+        "motor f1",
+        "saturno v",
+        "turbobomba",
+        "rocketdyne",
+        "inestabilidad"
+      ],
+      "anclas": [
+        [
+          "Arma el motor F-1",
+          "arma",
+          "piezas inyector campana"
+        ],
+        [
+          "Enciéndelo mirando por dentro",
+          "enciende",
+          "oxigeno queroseno turbina"
+        ],
+        [
+          "La bomba dentro del motor",
+          "ondas",
+          "paredes de cobre bafles"
+        ]
+      ]
+    },
+    "simulaciones/taller/motor-ionico": {
+      "palabras": [
+        "iones",
+        "xenon",
+        "propulsion ionica",
+        "dawn",
+        "deep space 1",
+        "nstar"
+      ],
+      "anclas": [
+        [
+          "Arma el motor de iones",
+          "arma",
+          "rejilla catodo imanes"
+        ],
+        [
+          "Por dentro, con partículas",
+          "enciende",
+          "voltios neutralizador"
+        ],
+        [
+          "La carrera contra un cohete",
+          "carrera",
+          "tortuga liebre"
+        ]
+      ]
+    },
+    "simulaciones/taller/x-15": {
+      "palabras": [
+        "x-15",
+        "x15",
+        "avion cohete",
+        "armstrong",
+        "b-52",
+        "mach"
+      ],
+      "anclas": [
+        [
+          "Arma el X-15",
+          "arma",
+          "xlr-99 inconel esquis"
+        ],
+        [
+          "Planea tu vuelo",
+          "vuela",
+          "angulo altura record"
+        ],
+        [
+          "Timones y chorritos",
+          "timones",
+          "peroxido sin aire"
+        ]
+      ]
+    },
+    "simulaciones/taller/lk": {
+      "palabras": [
+        "lk",
+        "modulo lunar sovietico",
+        "leonov",
+        "n1",
+        "bloque e",
+        "sovietico"
+      ],
+      "anclas": [
+        [
+          "Arma el LK",
+          "arma",
+          "panal tren cabina"
+        ],
+        [
+          "Así iba a bajar en la Luna",
+          "baja",
+          "bloque d alunizaje"
+        ],
+        [
+          "El LK junto al Apolo",
+          "compara",
+          "modulo lunar escala"
+        ]
+      ]
+    },
+    "simulaciones/taller/canadarm2": {
+      "palabras": [
+        "canadarm2",
+        "canadarm",
+        "brazo robotico",
+        "canada",
+        "estacion espacial"
+      ],
+      "anclas": [
+        [
+          "Arma el brazo",
+          "arma",
+          "codo hombro muneca"
+        ],
+        [
+          "Muévelo tú",
+          "mueve",
+          "operador caja"
+        ],
+        [
+          "Mira cómo camina",
+          "camina",
+          "enganche paso"
+        ],
+        [
+          "La mano de tres cables",
+          "mano",
+          "atrapar varilla"
+        ]
+      ]
+    },
+    "simulaciones/taller/taladro": {
+      "palabras": [
+        "taladro",
+        "perseverance",
+        "muestras de marte",
+        "tubos",
+        "carrusel",
+        "jezero"
+      ],
+      "anclas": [
+        [
+          "Arma los tres robots",
+          "arma",
+          "carrusel broca estante"
+        ],
+        [
+          "El viaje de un tubo",
+          "muestra",
+          "sello foto medida"
+        ],
+        [
+          "Taladra tres rocas",
+          "perfora",
+          "golpes fuerza polvo"
+        ]
+      ]
+    },
+    "simulaciones/taller/ruedas-de-reaccion": {
+      "palabras": [
+        "rueda de reaccion",
+        "ruedas de reaccion",
+        "girar una nave",
+        "momento angular",
+        "kepler",
+        "k2",
+        "presion de la luz"
+      ],
+      "anclas": [
+        [
+          "Arma la rueda",
+          "arma",
+          "volante motor rodamientos"
+        ],
+        [
+          "Gira la nave sin cohetes",
+          "gira",
+          "media vuelta"
+        ],
+        [
+          "Kepler y la luz del Sol",
+          "kepler",
+          "k2 dos ruedas rotas"
+        ]
+      ]
+    },
+    "simulaciones/taller/antena-galileo": {
+      "palabras": [
+        "antena galileo",
+        "galileo 1991",
+        "antena que no se abrio",
+        "paraguas",
+        "antena de alta ganancia"
+      ],
+      "anclas": [
+        [
+          "Arma la Galileo",
+          "arma",
+          "varillas malla dorada"
+        ],
+        [
+          "Trata de abrirla",
+          "abre",
+          "varillas pegadas"
+        ],
+        [
+          "El plan B",
+          "planb",
+          "antena chica fotos"
+        ]
+      ]
+    },
+    "simulaciones/taller/paracaidas-perseverance": {
+      "palabras": [
+        "paracaidas perseverance",
+        "dare mighty things",
+        "mensaje secreto",
+        "binario",
+        "codigo del paracaidas"
+      ],
+      "anclas": [
+        [
+          "Arma el paracaídas",
+          "arma",
+          "mortero cuerdas anillos"
+        ],
+        [
+          "El mensaje",
+          "mensaje",
+          "dare mighty things"
+        ],
+        [
+          "Tu nombre en binario",
+          "tuyo",
+          "nombre franjas"
+        ]
+      ]
+    },
+    "simulaciones/taller/moxie": {
+      "palabras": [
+        "moxie",
+        "oxigeno en marte",
+        "electrolisis",
+        "dioxido de carbono",
+        "respirar"
+      ],
+      "anclas": [
+        [
+          "Arma la caja",
+          "arma",
+          "compresor pila celdas"
+        ],
+        [
+          "Pela una molécula",
+          "enciende",
+          "800 grados corriente"
+        ],
+        [
+          "¿Cuántas cajas hacen falta?",
+          "cuanto",
+          "astronauta cohete"
+        ]
+      ]
+    },
+    "simulaciones/taller/pila-de-plutonio": {
+      "palabras": [
+        "mmrtg",
+        "rtg",
+        "plutonio",
+        "pila nuclear",
+        "termopar",
+        "electricidad"
+      ],
+      "anclas": [
+        [
+          "Arma la pila",
+          "arma",
+          "bloques aletas"
+        ],
+        [
+          "Del calor a la luz",
+          "calor",
+          "termopares foco"
+        ],
+        [
+          "Adelanta los años",
+          "anios",
+          "voyager vatios"
+        ]
+      ]
+    },
+    "simulaciones/taller/computadora-apolo": {
+      "palabras": [
+        "agc",
+        "dsky",
+        "computadora del apolo",
+        "1202",
+        "margaret hamilton",
+        "memoria de cuerda",
+        "verbo",
+        "programa"
+      ],
+      "anclas": [
+        [
+          "Arma la computadora",
+          "arma",
+          "cuerdas bandeja"
+        ],
+        [
+          "Usa el teclado DSKY",
+          "teclado",
+          "verbo nombre alarma 1202"
+        ],
+        [
+          "Teje la palabra LUNA",
+          "teje",
+          "hilo anillo bits"
+        ]
+      ]
+    },
+    "simulaciones/taller/espejo-lunar": {
+      "palabras": [
+        "reflector laser",
+        "retrorreflector",
+        "apolo 11",
+        "laser",
+        "distancia a la luna",
+        "esquina de cubo"
+      ],
+      "anclas": [
+        [
+          "Arma el reflector",
+          "arma",
+          "prismas panel"
+        ],
+        [
+          "Por qué la luz siempre vuelve",
+          "rebota",
+          "esquina espejo plano"
+        ],
+        [
+          "Dispara y mide la Luna",
+          "mide",
+          "2,56 segundos fotones"
+        ]
+      ]
+    },
+    "simulaciones/taller/bano-espacial": {
+      "palabras": [
+        "bano espacial",
+        "inodoro",
+        "uwms",
+        "orina",
+        "reciclar agua",
+        "astronautas"
+      ],
+      "anclas": [
+        [
+          "Arma el baño",
+          "arma",
+          "embudo ventilador"
+        ],
+        [
+          "Prende y apaga el aire",
+          "usa",
+          "gotas flotan"
+        ],
+        [
+          "El agua da la vuelta",
+          "agua",
+          "98 por ciento"
+        ]
+      ]
+    },
+    "simulaciones/cabo-canaveral/transportes": {
+      "palabras": [
+        "oruga",
+        "crawler",
+        "transportador",
+        "astrovan",
+        "pegasus",
+        "747",
+        "tren de la nasa",
+        "camion",
+        "kennedy"
+      ],
+      "anclas": [
+        [
+          "La flota a escala",
+          "flota",
+          "barcaza tren astrovan"
+        ],
+        [
+          "Arma la oruga",
+          "arma",
+          "zapatas gatos"
+        ],
+        [
+          "Maneja la oruga hasta la plataforma",
+          "maneja",
+          "rampa nivel"
+        ],
+        [
+          "¿Quién lo lleva?",
+          "quien",
+          "adivina carga"
+        ]
+      ]
+    },
+    "simulaciones/taller": {
+      "palabras": [
+        "taller",
+        "objetos",
+        "armar",
+        "piezas",
+        "construir",
+        "maquinas"
+      ],
+      "anclas": []
+    },
     "simulaciones/sol/carrington": {
       "palabras": [
         "carrington",
@@ -5971,6 +6960,439 @@
           "Con cuánta electricidad vive la Voyager 1",
           "energia",
           "vatios instrumentos apagados"
+        ]
+      ]
+    },
+    "simulaciones/taller/raptor-3": {
+      "palabras": [
+        "raptor",
+        "raptor 3",
+        "motor de starship",
+        "metano",
+        "turbina",
+        "camara",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Arma el Raptor 3",
+          "arma",
+          "piezas motor"
+        ],
+        [
+          "El Raptor 3 por dentro",
+          "flujo",
+          "metano oxigeno turbinas precamaras"
+        ],
+        [
+          "Los tres Raptor",
+          "compara",
+          "empuje peso raptor 1 2 3"
+        ]
+      ]
+    },
+    "simulaciones/taller/merlin": {
+      "palabras": [
+        "merlin",
+        "merlin 1d",
+        "motor del falcon 9",
+        "queroseno",
+        "pintle",
+        "aguja",
+        "inyector",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Arma el Merlin",
+          "arma",
+          "piezas motor"
+        ],
+        [
+          "La aguja del Merlin",
+          "aguja",
+          "pintle inyector fuerza"
+        ],
+        [
+          "¿Y si falla un motor?",
+          "nueve",
+          "apagar falcon 9 nueve"
+        ]
+      ]
+    },
+    "simulaciones/taller/antena-starlink": {
+      "palabras": [
+        "antena starlink",
+        "plato",
+        "dishy",
+        "antena de fase",
+        "phased array",
+        "internet satelital",
+        "rayo",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Arma la antena de Starlink",
+          "arma",
+          "capas"
+        ],
+        [
+          "Tuerce el rayo",
+          "haz",
+          "interferencia antenitas fase"
+        ],
+        [
+          "La antena persigue satélites",
+          "sigue",
+          "quito guayaquil satelite"
+        ]
+      ]
+    },
+    "simulaciones/spacex/mcgregor": {
+      "palabras": [
+        "mcgregor",
+        "banco de pruebas",
+        "trueno",
+        "raptor",
+        "merlin",
+        "beal",
+        "sonido",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "El banco de McGregor",
+          "banco",
+          "prueba motor vapor"
+        ],
+        [
+          "La mezcla de metano y oxígeno",
+          "mezcla",
+          "proporcion temperatura"
+        ],
+        [
+          "Cuenta el trueno",
+          "trueno",
+          "sonido distancia segundos"
+        ]
+      ]
+    },
+    "simulaciones/spacex/hawthorne": {
+      "palabras": [
+        "hawthorne",
+        "fabrica del falcon 9",
+        "aluminio",
+        "soldadura por friccion",
+        "northrop",
+        "los angeles",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Del aluminio al Falcon 9",
+          "linea",
+          "fabrica etapas"
+        ],
+        [
+          "Soldar sin derretir",
+          "suelda",
+          "friccion agitacion"
+        ],
+        [
+          "Por qué el Falcon 9 es tan flaco",
+          "camino",
+          "puente carretera 3,66 metros"
+        ]
+      ]
+    },
+    "simulaciones/spacex/redmond": {
+      "palabras": [
+        "redmond",
+        "fabrica de satelites",
+        "starlink v2",
+        "starlink v3",
+        "satelites",
+        "apilar",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "La línea de satélites",
+          "linea",
+          "estaciones fabrica"
+        ],
+        [
+          "Apila los satélites",
+          "pila",
+          "v1 v2 mini v3 cofia"
+        ],
+        [
+          "Suelta los satélites",
+          "suelta",
+          "varilla tension"
+        ]
+      ]
+    },
+    "simulaciones/spacex/bastrop": {
+      "palabras": [
+        "bastrop",
+        "fabrica de antenas",
+        "antenas starlink",
+        "bolitas de plastico",
+        "router",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "De bolitas a antenas",
+          "linea",
+          "plastico aluminio placa"
+        ],
+        [
+          "Cuántas antenas van",
+          "cuenta",
+          "una cada seis segundos"
+        ]
+      ]
+    },
+    "simulaciones/spacex/roberts-road": {
+      "palabras": [
+        "roberts road",
+        "gigabay",
+        "florida",
+        "barcaza",
+        "super heavy 24",
+        "vab",
+        "basilica del voto nacional",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Qué tan alta es la Gigabay",
+          "edificio",
+          "basilica quito vab"
+        ],
+        [
+          "Los Starship llegan por mar",
+          "mar",
+          "barcaza golfo remolcador"
+        ],
+        [
+          "Sale el propulsor 24",
+          "salida",
+          "diciembre 2026 39a"
+        ]
+      ]
+    },
+    "simulaciones/spacex/colossus": {
+      "palabras": [
+        "colossus",
+        "xai",
+        "grok",
+        "inteligencia artificial",
+        "gpu",
+        "chips",
+        "centro de datos",
+        "megapack",
+        "memphis",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "De un chip a cien mil",
+          "escala",
+          "servidor gabinete salon"
+        ],
+        [
+          "Enfriar un chip con agua",
+          "agua",
+          "700 vatios temperatura"
+        ],
+        [
+          "Darle luz a Colossus",
+          "luz",
+          "megapack turbinas red"
+        ]
+      ]
+    },
+    "simulaciones/spacex/primer-aterrizaje": {
+      "palabras": [
+        "primer aterrizaje",
+        "falcon 9",
+        "orbcomm",
+        "orbcomm-2",
+        "lz-1",
+        "cohete reutilizable",
+        "frenazo suicida",
+        "2015",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "El vuelo del 21 de diciembre de 2015",
+          "vuelo",
+          "ida vuelta"
+        ],
+        [
+          "Frena a tiempo",
+          "baja",
+          "juego motor altura combustible"
+        ],
+        [
+          "Los intentos de 2015",
+          "antes",
+          "barcaza enero abril"
+        ]
+      ]
+    },
+    "simulaciones/spacex/saltos": {
+      "palabras": [
+        "grasshopper",
+        "f9r",
+        "starhopper",
+        "sn5",
+        "sn8",
+        "sn15",
+        "saltos",
+        "panza",
+        "belly flop",
+        "starship",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Haz saltar seis cohetes",
+          "salta",
+          "altura duracion"
+        ],
+        [
+          "Starship cae de panza",
+          "panza",
+          "velocidad giro paracaidista"
+        ]
+      ]
+    },
+    "simulaciones/spacex/demo-2": {
+      "palabras": [
+        "demo-2",
+        "crew dragon",
+        "bob behnken",
+        "doug hurley",
+        "endeavour",
+        "paracaidas",
+        "pensacola",
+        "estacion espacial",
+        "spacex",
+        "nasa"
+      ],
+      "anclas": [
+        [
+          "Suben Bob y Doug",
+          "sube",
+          "30 mayo 2020 39a"
+        ],
+        [
+          "La Dragon llega a la Estación",
+          "llega",
+          "harmony 19 horas"
+        ],
+        [
+          "La Dragon vuelve al mar",
+          "vuelve",
+          "plasma paracaidas pensacola lanchas"
+        ]
+      ]
+    },
+    "simulaciones/spacex/falcon-heavy": {
+      "palabras": [
+        "falcon heavy",
+        "starman",
+        "roadster",
+        "tesla",
+        "27 motores",
+        "lz-2",
+        "tea-teb",
+        "2018",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Sube el Falcon Heavy",
+          "sube",
+          "27 merlin"
+        ],
+        [
+          "Dos propulsores aterrizan juntos",
+          "dobles",
+          "lz-1 lz-2"
+        ],
+        [
+          "El propulsor del centro",
+          "centro",
+          "tea-teb barcaza"
+        ],
+        [
+          "Dónde está hoy el auto",
+          "auto",
+          "starman roadster orbita"
+        ]
+      ]
+    },
+    "simulaciones/spacex/vuelo-14": {
+      "palabras": [
+        "vuelo 14",
+        "flight 14",
+        "starship",
+        "orbita",
+        "starlink v3",
+        "raptor",
+        "2026",
+        "spacex"
+      ],
+      "anclas": [
+        [
+          "Starship sube con un motor menos",
+          "sube",
+          "33 motores vuelo 14"
+        ],
+        [
+          "Starship suelta 26 satélites",
+          "suelta",
+          "starlink v3 ranura"
+        ],
+        [
+          "Dos vueltas y al Pacífico",
+          "orbita",
+          "tres horas"
+        ]
+      ]
+    },
+    "simulaciones/spacex": {
+      "palabras": [
+        "spacex",
+        "elon musk",
+        "starship",
+        "falcon",
+        "dragon",
+        "starlink",
+        "todo spacex"
+      ],
+      "anclas": [
+        [
+          "Vuelos de SpaceX",
+          "vuelos",
+          "historia"
+        ],
+        [
+          "Lugares de SpaceX",
+          "lugares",
+          "fabricas"
+        ],
+        [
+          "Juegos de SpaceX",
+          "juegos",
+          "minijuegos"
         ]
       ]
     }
