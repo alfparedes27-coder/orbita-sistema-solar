@@ -264,6 +264,14 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 437-451 que quedaban (31 dic 2026; 443 y 448 no, porque Alfredo las había descartado):
+  - `simulaciones/tierra/estacion-cotopaxi/` (`#estacion`, `#mide`): NASA SP-4012 (Quito, STADAN, antena de 12 m), cable de la embajada de EE. UU. de 2007 (Apolo-Soyuz, Columbia 1981, entrega en 1982), GlobalSecurity. Las fechas de inicio no coinciden (1957 o 1958). El satélite que pasa es el Vanguard 1; la Tierra gira más lento.
+  - `simulaciones/venus/transito-1769/` (`#dos`, `#gota`): caminos desde Tahití y Vardø calculados con Astronomy Engine (separación real). Distancia de Hornsby (1771) de Wikipedia. La gota negra es un sombreador de imitación.
+  - `simulaciones/tierra/cavendish/` (`#balanza`, `#resultado`): medidas del aparato y resultado de Wikipedia (5,448; hoy 5,514). El giro está exagerado y acelerado; las bolitas, dibujadas al doble.
+  - `simulaciones/cabo-canaveral/intelsat/` (`#manos`, `#problema`): fechas y nombres de Wikipedia (STS-49). Transbordador, satélite y personas son dibujos sencillos (`persona` de `comun/historia.js`).
+  - `simulaciones/sol/soho-rescate/` (`#rescate`): fechas de Wikipedia (25 jun a 24 oct 1998; sin giróscopos desde el 1 feb 1999). Distancias y giro, dibujo.
+  - `simulaciones/satelites/explorer-1/` (`#contador`): órbita 358 × 2550 km, 33,24°, 114,8 min (Wikipedia) con `satelites/orbita-tierra.js`. Los cinturones y las cuentas son dibujo.
+  - `simulaciones/marte/cheyava/` (`#piedra`, `#vida`): fechas y hallazgos de Wikipedia y la NASA (sep 2025, Nature). Contado como pista, sin decir que es seguro. La piedra es un dibujo. El número de la muestra no coincide entre fuentes: se usa su nombre, «Sapphire Canyon».
 - Ideas 587-588, taller (31 dic 2026):
   - `simulaciones/taller/rastreador-estrellas/` (`#arma`, `#dibujo`): cómo funciona según Wikipedia; modelo de un rastreador típico. El cielo de `#dibujo` es inventado.
   - `simulaciones/taller/reloj-atomico/` (`#arma`, `#navega`): DSAC: 25 jun 2019 a 18 sep 2021, 17,5 kg, 29 × 26 × 23 cm, 1 ns en 10 días (Wikipedia). Modelo esquemático.
