@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generado": "2026-12-30",
+ "generado": "2026-12-31",
  "nota": "Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.",
  "mundos": [
   {
@@ -201,6 +201,501 @@
      "El truco del perno y la ranura",
      "luna",
      "luna se apura engranajes 50 dientes"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia",
+   "ruta": "simulaciones/ciencia/",
+   "titulo": "Ciencia de vanguardia",
+   "resumen": "Los grandes laboratorios en 3D: el CERN, la fusión nuclear, los neutrinos y la materia oscura.",
+   "mundo": "inicio",
+   "tipo": "indice",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "laboratorios",
+    "fisica",
+    "cern",
+    "fusion",
+    "neutrinos",
+    "materia oscura",
+    "vanguardia"
+   ],
+   "anclas": [
+    [
+     "El CERN y las partículas",
+     "particulas",
+     "lhc"
+    ],
+    [
+     "Fusión: encender una estrella",
+     "fusion",
+     "iter nif"
+    ],
+    [
+     "Atrapar fantasmas bajo tierra",
+     "fantasmas",
+     "neutrinos materia oscura"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/antimateria",
+   "ruta": "simulaciones/ciencia/antimateria/",
+   "titulo": "La fábrica de antimateria",
+   "resumen": "Cómo se hace, se frena y se guarda la antimateria en el CERN. Atrapa una partícula, llévala en camión y mira si cae hacia abajo.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "antimateria",
+    "antiproton",
+    "positron",
+    "antihidrogeno",
+    "cern",
+    "elena",
+    "base step",
+    "alpha",
+    "trampa de penning",
+    "camion",
+    "gravedad"
+   ],
+   "anclas": [
+    [
+     "Cómo se fabrica la antimateria",
+     "fabrica",
+     "ad elena iridio"
+    ],
+    [
+     "Atrapa antimateria sin tocarla",
+     "trampa",
+     "penning iman"
+    ],
+    [
+     "La antimateria viaja en camión",
+     "camion",
+     "base step 2026"
+    ],
+    [
+     "¿La antimateria cae hacia arriba?",
+     "cae",
+     "alpha g 2023"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/detectores",
+   "ruta": "simulaciones/ciencia/detectores/",
+   "titulo": "ATLAS y CMS: abre los detectores del CERN",
+   "resumen": "Las dos cámaras que encontraron el bosón de Higgs, pieza por pieza, y un juego para reconocer cada partícula por la huella que deja.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "detectores",
+    "atlas",
+    "cms",
+    "cern",
+    "detector",
+    "higgs",
+    "muon",
+    "boson",
+    "calorimetro",
+    "particulas",
+    "electron",
+    "foton",
+    "neutron"
+   ],
+   "anclas": [
+    [
+     "ATLAS pieza por pieza",
+     "atlas",
+     "toroide muones"
+    ],
+    [
+     "CMS pieza por pieza",
+     "cms",
+     "solenoide cristales"
+    ],
+    [
+     "¿Qué partícula pasó? Juego del CERN",
+     "huellas",
+     "electron muon foton higgs"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/iter",
+   "ruta": "simulaciones/ciencia/iter/",
+   "titulo": "ITER: una estrella en una botella",
+   "resumen": "Arma el reactor de fusión más grande del mundo, enciéndelo con tres mandos y mira cómo va la obra en Francia.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "iter",
+    "fusion",
+    "tokamak",
+    "cadarache",
+    "francia",
+    "plasma",
+    "deuterio",
+    "tritio",
+    "reactor",
+    "energia",
+    "estrella"
+   ],
+   "anclas": [
+    [
+     "Arma el reactor ITER",
+     "armar",
+     "bobinas vasija criostato"
+    ],
+    [
+     "Enciende un reactor de fusión",
+     "encender",
+     "plasma calefaccion juego"
+    ],
+    [
+     "Cómo va la obra de ITER",
+     "obra",
+     "sectores 2026"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/jet",
+   "ruta": "simulaciones/ciencia/jet/",
+   "titulo": "JET: el abuelo de la fusión",
+   "resumen": "Maneja el robot que lo reparaba por dentro y repite el disparo de 2023 que dio 69 megajulios.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "jet",
+    "joint european torus",
+    "fusion",
+    "tokamak",
+    "culham",
+    "robot",
+    "tritio",
+    "record",
+    "69 megajulios"
+   ],
+   "anclas": [
+    [
+     "Maneja el robot de JET",
+     "robot",
+     "mascot losetas"
+    ],
+    [
+     "69 megajulios: el récord de 2023",
+     "record",
+     "deuterio tritio"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/juno",
+   "ruta": "simulaciones/ciencia/juno/",
+   "titulo": "JUNO: la esfera que atrapa neutrinos",
+   "resumen": "Una bola de 35 metros llena de aceite que brilla, bajo una montaña de China. Haz que llegue un neutrino y mira cómo cambian en el camino.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "juno",
+    "neutrino",
+    "kaiping",
+    "reactor",
+    "centelleador",
+    "fotomultiplicador",
+    "oscilacion",
+    "china"
+   ],
+   "anclas": [
+    [
+     "La esfera de JUNO",
+     "esfera",
+     "destello aceite"
+    ],
+    [
+     "Los neutrinos cambian en el camino",
+     "camino",
+     "oscilacion reactor 53 km"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/katrin",
+   "ruta": "simulaciones/ciencia/katrin/",
+   "titulo": "KATRIN: pesar un neutrino",
+   "resumen": "Una balanza del tamaño de un edificio para la partícula más liviana. Síguela en su viaje de 8600 kilómetros y haz tú la medida.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "katrin",
+    "neutrino",
+    "masa",
+    "tritio",
+    "karlsruhe",
+    "danubio",
+    "espectrometro",
+    "balanza",
+    "tristan"
+   ],
+   "anclas": [
+    [
+     "El tanque que dio la vuelta a Europa",
+     "viaje",
+     "danubio leopoldshafen 2006"
+    ],
+    [
+     "Pesar un neutrino",
+     "balanza",
+     "electron tritio barrera"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/lhc",
+   "ruta": "simulaciones/ciencia/lhc/",
+   "titulo": "El LHC: 27 kilómetros bajo tierra",
+   "resumen": "Sigue a un protón por las cinco máquinas del CERN, camina por el túnel del LHC, abre un imán a 271 grados bajo cero y mantén los protones en la pista.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "lhc",
+    "cern",
+    "gran colisionador de hadrones",
+    "acelerador",
+    "proton",
+    "higgs",
+    "iman",
+    "superconductor",
+    "ginebra",
+    "sps",
+    "tunel",
+    "energia"
+   ],
+   "anclas": [
+    [
+     "El camino de un protón en el CERN",
+     "anillo",
+     "linac booster ps sps"
+    ],
+    [
+     "Camina por el túnel del LHC",
+     "tunel",
+     "iman dipolo helio"
+    ],
+    [
+     "Mantén los protones en la pista",
+     "carrera",
+     "iman energia juego"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/nif",
+   "ruta": "simulaciones/ciencia/nif/",
+   "titulo": "NIF: 192 láseres contra una bolita",
+   "resumen": "Sigue la luz del láser más grande del mundo, mira cómo aplasta una bolita más chica que un grano de pimienta y prueba tú a encenderla.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "nif",
+    "laser",
+    "ignicion",
+    "fusion",
+    "livermore",
+    "hohlraum",
+    "megajulios",
+    "encendido"
+   ],
+   "anclas": [
+    [
+     "El camino de 192 láseres",
+     "camino",
+     "amplificador camara"
+    ],
+    [
+     "Aplastar una bolita de diamante",
+     "bolita",
+     "capsula rayos x"
+    ],
+    [
+     "Dispara el láser del NIF",
+     "prueba",
+     "juego megajulios"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/super-kamiokande",
+   "ruta": "simulaciones/ciencia/super-kamiokande/",
+   "titulo": "Super‑Kamiokande: el tanque dorado",
+   "resumen": "Rema entre 11 000 ojos de vidrio, aprende a leer los anillos de luz y descubre qué pasó con los neutrinos que faltaban.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "super",
+    "kamiokande",
+    "super-kamiokande",
+    "neutrino",
+    "japon",
+    "cherenkov",
+    "kamioka",
+    "bote",
+    "hyper-kamiokande",
+    "supernova",
+    "muon"
+   ],
+   "anclas": [
+    [
+     "Un bote dentro de Super‑Kamiokande",
+     "bote",
+     "tanque dorado agua"
+    ],
+    [
+     "Lee los anillos de luz",
+     "anillo",
+     "cherenkov electron muon"
+    ],
+    [
+     "Los neutrinos que faltaban",
+     "faltan",
+     "oscilacion 1998 nobel"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/wendelstein-7x",
+   "ruta": "simulaciones/ciencia/wendelstein-7x/",
+   "titulo": "Wendelstein 7‑X: la rosca retorcida",
+   "resumen": "El reactor alemán con los imanes más torcidos que existen. Ármalo y viaja por dentro siguiendo una línea del imán.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "wendelstein",
+    "7x",
+    "w7-x",
+    "estelarator",
+    "stellarator",
+    "fusion",
+    "greifswald",
+    "plasma",
+    "iman"
+   ],
+   "anclas": [
+    [
+     "Arma Wendelstein 7‑X",
+     "armar",
+     "50 imanes torcidos"
+    ],
+    [
+     "Viaja por dentro de un estelarator",
+     "viaje",
+     "linea del iman plasma"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/west",
+   "ruta": "simulaciones/ciencia/west/",
+   "titulo": "WEST: 39 minutos de plasma",
+   "resumen": "Entra al tokamak francés que en diciembre de 2026 mantuvo un plasma encendido 38 minutos y 42 segundos.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "west",
+    "tore supra",
+    "tokamak",
+    "tungsteno",
+    "record",
+    "fusion",
+    "cadarache",
+    "plasma"
+   ],
+   "anclas": [
+    [
+     "Dentro del tokamak WEST",
+     "dentro",
+     "tungsteno plasma"
+    ],
+    [
+     "El récord de 38 minutos y 42 segundos",
+     "record",
+     "2322 segundos 2026"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/xenon",
+   "ruta": "simulaciones/ciencia/xenon/",
+   "titulo": "XENONnT y LZ: cazar materia oscura",
+   "resumen": "Abre el detector más silencioso del mundo, decide si un destello es basura o un descubrimiento y baja a 1480 metros bajo tierra.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "xenon",
+    "xenonnt",
+    "lz",
+    "lux-zeplin",
+    "materia oscura",
+    "wimp",
+    "gran sasso",
+    "homestake",
+    "muon"
+   ],
+   "anclas": [
+    [
+     "El cazador de materia oscura por capas",
+     "piezas",
+     "lz xenon titanio"
+    ],
+    [
+     "Dos destellos: ¿basura o descubrimiento?",
+     "destello",
+     "juego"
+    ],
+    [
+     "¿Por qué tan hondo?",
+     "hondo",
+     "muones roca profundidad"
     ]
    ]
   },
