@@ -264,6 +264,14 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 568-574, Marte y Venus (31 dic 2026):
+  - `simulaciones/marte/ruedas-curiosity/` (`#rueda`, `#traccion`): rueda hecha con las medidas de la JPL (50 × 40 cm, 19 tacos de 0,75 cm); dónde van los agujeros es dibujo. Control de tracción: 20 % y 11 % menos fuerza (JPL, jun 2017).
+  - `simulaciones/marte/lago-polo-sur/` (`#radar`, `#discusion`): corte esquemático (lo hondo exagerado 6 veces), con las medidas de la ESA (1,5 km y 20 km). `#discusion` muestra las tres ideas sin decidir cuál es la correcta.
+  - `simulaciones/marte/hope/` (`#orbita`, `#auroras`): órbita de 20 000 × 43 000 km y 55 h (Wikipedia; inclinación a ojo). Auroras según Space.com; su lugar y su color son dibujo.
+  - `simulaciones/venus/mariner-2/` (`#viaje`, `#descubre`): Tierra y Venus con Astronomy Engine en las fechas reales; el camino entre los dos es un esquema. Descubrimientos de Wikipedia.
+  - `simulaciones/venus/pioneer-venus/` (`#cuatro`, `#bajada`): horas y lugares de Wikipedia; en el globo son aproximados y la luz no es la del Sol de ese día. La sonda del Día: 67 min 37 s en el suelo.
+  - `simulaciones/venus/venus-express/` (`#final`, `#vio`): cifras de Wikipedia (250 × 66 000 km, 24 h; la página también da 460 × 63 000). Aerofrenado del 18 jun al 11 jul 2014 a 131-135 km.
+  - `simulaciones/venus/kosmos-482/` (`#error`, `#caida`): órbita de 210 × 9800 km (Wikipedia); cómo se encogió año a año es dibujo. Cayó el 10 may 2025, 06:24 UTC, en el océano Índico (Roscosmos).
 - Ideas 562-567, la Luna (31 dic 2026). `luna/camino-largo.js` dibuja en esquema el camino largo (transferencia de baja energía) y lo usan Hiten, CAPSTONE y Danuri:
   - `simulaciones/luna/lunar-orbiter-1/` (`#foto`, `#laboratorio`): fechas de Wikipedia. La foto es una escena con los mapas de la Luna y la Tierra, con teleobjetivo (`cam.fov` 14 en esa pestaña); al revelarla se pasa el lienzo a gris con un recorte que avanza.
   - `simulaciones/luna/clementine/` (`#colores`, `#laser`, `#hielo`): fechas, filtros y láser de Wikipedia. **Los colores del mapa son un dibujo hecho con el brillo de `luna.webp`, no los datos de Clementine**; el perfil del láser es inventado. `#hielo` cuenta el anuncio de 1998 y la duda de Arecibo.
