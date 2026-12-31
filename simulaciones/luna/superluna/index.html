@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Superluna y microluna · La Luna</title>
+<meta name="description" content="Por qué la Luna llena a veces se ve más grande: las lunas llenas de 2025 a 2027 y su distancia, calculadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="La Luna llena cerca y lejos"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← La Luna</a>
+  <div class="title panel"><div class="kick">La Luna · lunas llenas</div><h1>Superluna y microluna</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="tamano">1 · Grande y chica</button>
+    <button class="chip" data-v="ovalo">2 · El óvalo</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+<script src="../../../vendor/astronomy-engine/astronomy.browser.min.js"></script>
+<script type="module" src="superluna.js"></script>
+</body>
+</html>

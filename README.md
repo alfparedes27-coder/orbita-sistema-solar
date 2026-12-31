@@ -264,6 +264,12 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 620-624, la Luna (31 dic 2026):
+  - `simulaciones/luna/martillo-pluma/` (`#caida`): fecha y hecho (NASA); tiempos con g = 1,62 y 9,81; pluma con aire, modelo sencillo.
+  - `simulaciones/luna/telescopio-apolo-16/` (`#sombra`, `#vio`): 178 fotos de 11 blancos (Wikipedia). Cámara, halo y auroras, dibujo.
+  - `simulaciones/luna/huellas-lro/` (`#arriba`, `#vueltas`): LRO, 18 jun 2009, 0,5 m por punto (Wikipedia, NASA). El lugar de aterrizaje es dibujo.
+  - `simulaciones/luna/superluna/` (`#tamano`, `#ovalo`): lunas llenas y distancias con Astronomy Engine; 14 % y 30 % (NASA). Criterio súper/micro de la página.
+  - `simulaciones/luna/galileo-montanas/` (`#luna`, `#medir`): Sidereus Nuncius, 13 mar 1610, «por lo menos cuatro millas» (Wikipedia). Cálculo con Pitágoras.
 - Ideas 614-619, el Sol, cometas y asteroides (31 dic 2026):
   - `simulaciones/sol/helios/` (`#orbita`, `#nave`): fechas, 0,29 UA y 252 792 km/h (Wikipedia); la rapidez del recuadro sale de vis-viva. Afelio y nave, dibujo.
   - `simulaciones/cometas/hale-bopp/` (`#viaje`, `#colas`): elementos de Wikipedia, órbita parabólica con Barker (`cometas/brillantes.js`, compartido por las tres páginas). Comprobado: 1,316 UA el 22 mar 1997.
