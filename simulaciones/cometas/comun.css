@@ -85,3 +85,4 @@ button{font:inherit;color:inherit;cursor:pointer}
   body:not(.cmin) .ctl{display:none}
   .msg{left:auto;right:var(--gr);max-width:min(330px,42vw)}
 }
+:root[data-ia] .src::after{content:' · Grano del suelo: ilustración hecha con IA.'}

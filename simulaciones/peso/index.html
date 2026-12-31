@@ -90,6 +90,7 @@ button{cursor:pointer}
   <h4>Cómo se calcula</h4>
   <p>La gravedad en la superficie es <b>g = GM / R²</b>: la masa del mundo (multiplicada por la constante de gravitación, GM) dividida por su radio al cuadrado. El salto supone que te impulsas con la misma fuerza que en la Tierra, donde subes 40 cm, y usa la conservación de la energía (así funciona también cuando subes tan alto que la gravedad se debilita, como en Fobos).</p>
   <div class="note">En los planetas gigantes y en el Sol no hay suelo: el número es la gravedad en las nubes, donde la presión es como la de la Tierra al nivel del mar (1 bar), o en la superficie brillante del Sol. No se cuenta el giro de cada mundo; en Fobos y Bennu, que son pequeños e irregulares y giran, la gravedad real cambia de un lugar a otro (valores aproximados).</div>
+  <p class="src">El astronauta es una ilustración hecha con IA.</p>
   <p class="src">GM y radios: <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener">JPL · Parámetros físicos de los planetas</a>, <a href="https://ssd.jpl.nasa.gov/sats/phys_par/" target="_blank" rel="noopener">JPL · Parámetros físicos de las lunas</a>, <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">NASA · Fichas de los planetas</a>; Bennu: <a href="https://www.nature.com/articles/s41586-019-1033-6" target="_blank" rel="noopener">Lauretta et al. 2019 (Nature)</a>. Gravedad en el ecuador y en los polos: fórmula internacional de la gravedad (WGS 84).</p>
 </div></div>
 <script>
@@ -168,8 +169,12 @@ function yAt(w, t){
   // salto alto: forma simétrica aproximada a partir de la altura y el tiempo calculados
   const u = tt / T; return w.h * (1 - (2 * u - 1) ** 2);
 }
-function kid(x, yb, s, col){ // s = píxeles por metro; niño de 1,30 m
-  const hh = 1.3 * s; cx.strokeStyle = col; cx.fillStyle = col; cx.lineWidth = Math.max(1.5, hh * .06); cx.lineCap = 'round';
+const SALTA = new Image(); SALTA.src = 'arte/saltador.webp'; // 3 posturas: agachado, en el aire y de pie (ilustración hecha con IA)
+function postura(w, t, y){ if (y > 0) return 1; if (!isFinite(w.T)) return 2; const tt = t % (w.T + 1.2) - w.T; return tt < .22 || tt > .85 ? 0 : 2; }
+function kid(x, yb, s, col, pos = 2){ // s = píxeles por metro; niño de 1,30 m
+  const hh = 1.3 * s;
+  if (SALTA.complete && SALTA.naturalWidth && hh > 13){ const W = SALTA.naturalWidth / 3, H = SALTA.naturalHeight, k = hh * 1.02 / H; cx.imageSmoothingQuality = 'high'; cx.drawImage(SALTA, pos * W, 0, W, H, x - W * k / 2, yb - H * k, W * k, H * k); return; }
+  cx.strokeStyle = col; cx.fillStyle = col; cx.lineWidth = Math.max(1.5, hh * .06); cx.lineCap = 'round';
   cx.beginPath(); cx.arc(x, yb - hh * .9, hh * .1, 0, 7); cx.fill();
   cx.beginPath(); cx.moveTo(x, yb - hh * .8); cx.lineTo(x, yb - hh * .45); cx.moveTo(x, yb - hh * .45); cx.lineTo(x - hh * .12, yb); cx.moveTo(x, yb - hh * .45); cx.lineTo(x + hh * .12, yb);
   cx.moveTo(x - hh * .2, yb - hh * .82); cx.lineTo(x, yb - hh * .7); cx.lineTo(x + hh * .2, yb - hh * .82); cx.stroke();
@@ -188,12 +193,12 @@ function stage(x0, w, top, bot, world, t, maxH){
   if (span < 40){ const Y = ground - 3.05 * s, X = x0 + w * .82; cx.strokeStyle = '#ff8a5a'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(X + 14, ground); cx.lineTo(X + 14, Y - 12); cx.moveTo(X + 14, Y); cx.lineTo(X - 6, Y); cx.stroke(); cx.fillStyle = '#9a9fb3'; cx.fillText(SW > 600 ? 'canasta 3,05 m' : '3,05 m', X - (SW > 600 ? 40 : 14), Y - 16); }
   else { const Y = ground - 30 * s, X = x0 + w * .8; cx.fillStyle = 'rgba(160,170,190,.25)'; cx.fillRect(X, Y, 22, 30 * s); cx.fillStyle = '#9a9fb3'; cx.fillText('edificio de 10 pisos', X - 50, Y - 5); }
   const y = Math.max(0, yAt(world, t)), X = x0 + w * .45, ks = Math.max(s, 10 / 1.3);
-  kid(X, ground - Math.min(y, span * 1.4) * s, ks, '#ecebf2');
+  kid(X, ground - Math.min(y, span * 1.4) * s, ks, '#ecebf2', postura(world, t, y));
   // nombre y salto máximo
   cx.fillStyle = '#ecebf2'; cx.font = '600 15px Jost, sans-serif'; cx.textAlign = 'left'; cx.fillText(world.n, x0 + 8, top + 16);
   cx.font = '12px "IBM Plex Sans", sans-serif'; cx.fillStyle = '#9a9fb3'; cx.fillText(`${hTxt(world)} · ${kg(world)} en la balanza`, x0 + 8, top + 34);
   if (y > span * 1.05){ cx.fillStyle = '#ffc94a'; cx.fillText(`↑ ${y < 1000 ? fmt(y, 0) + ' m' : fmt(y / 1000, 1) + ' km'}`, X + 10, top + 56); }
-  if (ks > s && SW > 600){ cx.fillStyle = '#646b82'; cx.font = '10.5px "IBM Plex Sans", sans-serif'; cx.fillText('(niño agrandado para que se vea)', X + 14, ground - 6); }
+  if (ks > s && SW > 600){ cx.fillStyle = '#646b82'; cx.font = '10.5px "IBM Plex Sans", sans-serif'; cx.fillText('(agrandado para que se vea)', X + 14, ground - 6); }
   cx.restore();
 }
 function frame(now){
