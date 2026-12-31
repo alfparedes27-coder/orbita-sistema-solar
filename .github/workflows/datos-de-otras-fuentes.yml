@@ -20,6 +20,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 2 }
       - name: Mapas de Marte y planetas de Gaia
         if: github.event_name != 'schedule'
         run: |
@@ -31,7 +32,7 @@ jobs:
           mal=0
           { echo '## Posiciones, contra el Observatorio de París'; echo '```'; node tools/comparar-paris.mjs datos/revision-paris.json; r=$?; echo '```'; } > informe.md 2>&1 || true
           node -e "const r=require('./datos/revision-paris.json').resultados;process.exit(r.some(x=>x.bien===false)||r.filter(x=>x.error).length>12?1:0)" || mal=1
-          { echo '## Fuentes citadas'; echo '```'; node tools/revisar-fuentes.mjs datos/revision-fuentes.json; echo '```'; } >> informe.md 2>&1 || true
+          if [ "$GITHUB_EVENT_NAME" != push ] || git diff --name-only HEAD~1 HEAD | grep -q revisar-fuentes; then { echo '## Fuentes citadas'; echo '```'; node tools/revisar-fuentes.mjs datos/revision-fuentes.json; echo '```'; } >> informe.md 2>&1 || true; fi
           node -e "const r=require('./datos/revision-fuentes.json');process.exit(r.articulosQueNoExisten.length||!r.mapaMarte.permiso?1:0)" || mal=1
           cat informe.md >> "$GITHUB_STEP_SUMMARY"
           for n in $(gh issue list --state open --author 'github-actions[bot]' --search 'in:title "Datos por revisar"' --json number --jq '.[].number'); do gh issue close "$n" --comment "Hay una revisión más nueva."; done

@@ -31,13 +31,14 @@ def main():
     F = {}
     for a, b in (('nss_masses', 'nss_two_body_orbit'), ('nss_masses', 'nss_multiple_orbits'), ('nss_masses_supp', 'nss_two_body_orbit_supp'), ('nss_masses_supp', 'nss_multiple_orbits_supp')):
         try:
-            R = q(f"SELECT m.source_id, m.m2_lower, m.m2_upper, m.exoplanet_candidate_hrd_proba AS prob, o.period, g.ra, g.dec, g.parallax AS px, g.phot_g_mean_mag AS g FROM gaiadr4.{a} AS m JOIN gaiadr4.{b} AS o ON o.source_id = m.source_id JOIN gaiadr4.gaia_source AS g ON g.source_id = m.source_id WHERE m.exoplanet_candidate_hrd_proba > 0.1")
+            R = q(f"SELECT m.source_id, m.m2, m.m2_lower, m.exoplanet_candidate_hrd_proba AS prob, o.period, g.ra, g.dec, o.parallax AS px, g.phot_g_mean_mag AS g FROM gaiadr4.{a} AS m JOIN gaiadr4.{b} AS o ON o.source_id = m.source_id JOIN gaiadr4.gaia_source AS g ON g.source_id = m.source_id WHERE m.exoplanet_candidate_hrd_proba > 0.1")
             di(a, b, len(R), R[0] if R else '')
             for r in R:
-                x, y = r.get('m2_lower'), r.get('m2_upper'); r['m'] = str((float(x) + float(y)) / 2) if x and y else (x or y or ''); v = fila(r, 'm', 'period')
-                if v: F.setdefault((v[-1], v[4]), v)
+                r['m'] = r.get('m2') or r.get('m2_lower') or ''   # masa si el compañero no brilla: un planeta. El límite de arriba (m2_upper) supone una estrella gemela
+                v = fila(r, 'm', 'period')
+                if v and v[3] and v[3] < 30: F.setdefault((v[-1], v[4]), v)
         except Exception as e: di(a, b, 'falló:', e)
-    di('candidatos', len(F))
+    di('candidatos', len(F), 'estrellas', len({v[-1] for v in F.values()}))
     if len(F) > 1000: json.dump({'fuente': 'ESA/Gaia/DPAC · DR4 · Sozzetti et al. 2026', 'filas': sorted(F.values(), key=lambda v: v[2])}, open('planetas-gaia/datos.json', 'w'), separators=(',', ':'))
 import os; os.makedirs('planetas-gaia', exist_ok=True)
 try: main()

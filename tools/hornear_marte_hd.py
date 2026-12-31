@@ -19,7 +19,7 @@ def parecido(im):
             c = float((np.roll(b, d, 1) * r).mean()); best = max(best, (c, d, f))
     return best
 def guarda(im, n):
-    c, d, f = parecido(im); di(n, 'tamaño', im.size, 'parecido', round(c, 3), 'corrimiento', d, 'volteado', f)
+    im.resize((1024, 512)).save(T + n + '-prueba.jpg', quality=80); c, d, f = parecido(im); di(n, 'tamaño', im.size, 'parecido', round(c, 3), 'corrimiento', d, 'volteado', f)
     # el de China es a color casi natural, con pocas sombras: se parece poco (≈ 0,3), pero el corrimiento tiene que dar 0
     if c < .15 or c < .5 and (f or 3 < d < 357): di(n, 'NO se parece al mapa de referencia: no se guarda'); return False
     if f: im = im.transpose(Image.FLIP_LEFT_RIGHT)
@@ -32,7 +32,7 @@ def hrsc():
     # 1) ¿lo tiene el CDS?
     try:
         ids = [x for x in baja('https://alasky.cds.unistra.fr/MocServer/query?client_category=Solar%20system*&get=id&fmt=ascii', 120).decode().split() if 'mars' in x.lower()]; di('CDS, mapas de Marte:', *ids)
-        for h in [x for x in ids if re.search('hrsc|mex', x, re.I)]:
+        for h in [x for x in ids if re.search('hrsc|Mars/Express', x)]:
             q = dict(hips=h, width=6000, height=3000, fov=360, projection='CAR', coordsys='icrs', ra=180, dec=0, format='jpg')
             if guarda(Image.open(io.BytesIO(baja('https://alasky.cds.unistra.fr/hips-image-services/hips2fits?' + urllib.parse.urlencode(q)))).convert('RGB'), 'marte-hrsc'): return
     except Exception as e: di('CDS:', repr(e)[:200])
