@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Relojes de luz: el tic-tac más exacto</title>
+<meta name="description" content="Afina un láser sobre átomos atrapados en luz, mira cómo el tiempo corre más rápido arriba y compara cinco relojes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Relojes de luz: el tic-tac más exacto, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Ciencia</a>
+  <div class="title panel"><div class="kick">Singapur, Colorado y más · hoy</div><h1>Relojes de luz</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="red">1 · La huevera de luz</button><button class="chip" data-v="altura">2 · Más alto, más rápido</button><button class="chip" data-v="carrera">3 · La carrera</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="./reloj-optico.js"></script>
+</body>
+</html>

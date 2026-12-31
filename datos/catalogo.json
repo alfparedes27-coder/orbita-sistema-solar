@@ -208,7 +208,7 @@
    "id": "simulaciones/ciencia",
    "ruta": "simulaciones/ciencia/",
    "titulo": "Ciencia de vanguardia",
-   "resumen": "Los grandes laboratorios en 3D: el CERN, la fusión nuclear, los neutrinos y la materia oscura.",
+   "resumen": "Los grandes laboratorios en 3D: el CERN, la fusión nuclear, los neutrinos, los rayos X, la computación cuántica y los chips.",
    "mundo": "inicio",
    "tipo": "indice",
    "padre": "simulaciones",
@@ -288,6 +288,121 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/auger",
+   "ruta": "simulaciones/ciencia/auger/",
+   "titulo": "Pierre Auger: cazar rayos en la pampa",
+   "resumen": "Haz caer una lluvia de partículas sobre 1660 tanques de agua en Argentina y arma uno por dentro.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "auger",
+    "pierre auger",
+    "rayos cosmicos",
+    "mendoza",
+    "malargue",
+    "argentina",
+    "pampa",
+    "lluvia de particulas",
+    "cherenkov"
+   ],
+   "anclas": [
+    [
+     "Lluvia de partículas sobre la pampa",
+     "lluvia",
+     "rayos cosmicos"
+    ],
+    [
+     "Un tanque de Pierre Auger por piezas",
+     "tanque",
+     "agua fotomultiplicador"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/chips",
+   "ruta": "simulaciones/ciencia/chips/",
+   "titulo": "Cómo se hace un chip",
+   "resumen": "De la arena a la oblea, la máquina que dibuja con luz invisible y el viaje hasta un transistor.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "chips",
+    "chip",
+    "silicio",
+    "arena",
+    "oblea",
+    "transistor",
+    "euv",
+    "asml",
+    "tsmc",
+    "ai5",
+    "litografia",
+    "semiconductor"
+   ],
+   "anclas": [
+    [
+     "De la arena a la oblea",
+     "arena",
+     "cristal silicio"
+    ],
+    [
+     "Dibujar con luz invisible",
+     "luz",
+     "euv estano espejos"
+    ],
+    [
+     "De la oblea a los átomos",
+     "chico",
+     "transistor laminas"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/cuantica",
+   "ruta": "simulaciones/ciencia/cuantica/",
+   "titulo": "La computadora cuántica por dentro",
+   "resumen": "Arma la nevera más fría, gira un cúbit y mira cómo muchos cúbits se cuidan los errores.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "cuantica",
+    "computadora",
+    "cubit",
+    "qubit",
+    "willow",
+    "nevera",
+    "refrigerador",
+    "dilucion",
+    "errores"
+   ],
+   "anclas": [
+    [
+     "La nevera más fría por piezas",
+     "refri",
+     "dilucion oro"
+    ],
+    [
+     "Un cúbit: 0, 1 y el medio",
+     "qubit",
+     "bloch mezclar medir"
+    ],
+    [
+     "Cómo se arreglan los errores",
+     "arregla",
+     "codigo de superficie"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/detectores",
    "ruta": "simulaciones/ciencia/detectores/",
    "titulo": "ATLAS y CMS: abre los detectores del CERN",
@@ -327,6 +442,78 @@
      "¿Qué partícula pasó? Juego del CERN",
      "huellas",
      "electron muon foton higgs"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/ess",
+   "ruta": "simulaciones/ciencia/ess/",
+   "titulo": "ESS: la linterna de neutrones",
+   "resumen": "Un laboratorio sueco casi listo. Mira su rueda de tungsteno y descubre una flor dentro de una caja de plomo.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "ess",
+    "neutrones",
+    "lund",
+    "suecia",
+    "espalacion",
+    "tungsteno",
+    "protones",
+    "plomo"
+   ],
+   "anclas": [
+    [
+     "ESS: la obra vista desde arriba",
+     "camino",
+     "lund acelerador"
+    ],
+    [
+     "La rueda de tungsteno",
+     "rueda",
+     "neutrones helio"
+    ],
+    [
+     "Una flor dentro de plomo",
+     "ve",
+     "neutrones rayos x"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/gamma",
+   "ruta": "simulaciones/ciencia/gamma/",
+   "titulo": "LHAASO y H.E.S.S.: la luz más fuerte",
+   "resumen": "Distingue un rayo gamma de un protón a 4400 metros de altura y mira el relámpago azul con cinco telescopios en Namibia.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "gamma",
+    "lhaaso",
+    "hess",
+    "h.e.s.s.",
+    "rayos gamma",
+    "cherenkov",
+    "namibia",
+    "daocheng",
+    "china"
+   ],
+   "anclas": [
+    [
+     "¿Rayo gamma o protón?",
+     "lhaaso",
+     "juego lhaaso muones"
+    ],
+    [
+     "Los cinco ojos de H.E.S.S.",
+     "hess",
+     "namibia luz azul"
     ]
    ]
   },
@@ -515,6 +702,84 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/ligo",
+   "ruta": "simulaciones/ciencia/ligo/",
+   "titulo": "LIGO por dentro",
+   "resumen": "Vuela sobre los brazos de 4 kilómetros, camina el tubo sin aire, haz temblar el piso y mira cómo el espejo casi no se mueve.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "ligo",
+    "ondas gravitacionales",
+    "interferometro",
+    "laser",
+    "espejo",
+    "livingston",
+    "hanford",
+    "agujeros negros",
+    "vibracion"
+   ],
+   "anclas": [
+    [
+     "LIGO desde arriba",
+     "arriba",
+     "livingston brazos 4 km"
+    ],
+    [
+     "Cuatro péndulos contra el temblor",
+     "espejo",
+     "suspension vibracion"
+    ],
+    [
+     "El baile de la luz",
+     "baile",
+     "interferencia onda"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/neuralink",
+   "ruta": "simulaciones/ciencia/neuralink/",
+   "titulo": "Neuralink: escuchar al cerebro",
+   "resumen": "Arma el aparato, pon hilos finísimos con un robot y mueve un cursor con la votación de las neuronas.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "neuralink",
+    "cerebro",
+    "neuronas",
+    "implante",
+    "n1",
+    "robot",
+    "hilos",
+    "cursor",
+    "musk"
+   ],
+   "anclas": [
+    [
+     "El aparato de Neuralink por piezas",
+     "pieza",
+     "n1 hilos bobina"
+    ],
+    [
+     "El robot que cose hilos",
+     "robot",
+     "juego vasos"
+    ],
+    [
+     "Mueve un cursor pensando",
+     "mente",
+     "votacion neuronas"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/nif",
    "ruta": "simulaciones/ciencia/nif/",
    "titulo": "NIF: 192 láseres contra una bolita",
@@ -549,6 +814,85 @@
      "Dispara el láser del NIF",
      "prueba",
      "juego megajulios"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/reloj-optico",
+   "ruta": "simulaciones/ciencia/reloj-optico/",
+   "titulo": "Relojes de luz: el tic-tac más exacto",
+   "resumen": "Afina un láser sobre átomos atrapados en luz, mira cómo el tiempo corre más rápido arriba y compara cinco relojes.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "reloj",
+    "optico",
+    "atomico",
+    "estroncio",
+    "lutecio",
+    "laser",
+    "tiempo",
+    "einstein",
+    "relatividad",
+    "segundo"
+   ],
+   "anclas": [
+    [
+     "Átomos en una huevera de luz",
+     "red",
+     "estroncio laser"
+    ],
+    [
+     "Arriba el tiempo corre más rápido",
+     "altura",
+     "einstein quito chimborazo"
+    ],
+    [
+     "¿Qué reloj se equivoca menos?",
+     "carrera",
+     "cesio lutecio pendulo"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/sincrotron",
+   "ruta": "simulaciones/ciencia/sincrotron/",
+   "titulo": "El sincrotrón: un anillo que da luz",
+   "resumen": "Sobrevuela el anillo de Grenoble, mira por qué doblar da luz y busca un bebé de dinosaurio dentro de un huevo.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "sincrotron",
+    "esrf",
+    "alba",
+    "grenoble",
+    "rayos x",
+    "anillo",
+    "dinosaurio",
+    "huevo",
+    "fosil"
+   ],
+   "anclas": [
+    [
+     "El anillo de luz de Grenoble",
+     "anillo",
+     "esrf 844 metros"
+    ],
+    [
+     "¿Por qué doblar da luz?",
+     "curva",
+     "radiacion sincrotron"
+    ],
+    [
+     "Dentro de un huevo de dinosaurio",
+     "huevo",
+     "tomografia massospondylus"
     ]
    ]
   },
@@ -590,6 +934,78 @@
      "Los neutrinos que faltaban",
      "faltan",
      "oscilacion 1998 nobel"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/terafab",
+   "ruta": "simulaciones/ciencia/terafab/",
+   "titulo": "Terafab: la fábrica que recién empieza",
+   "resumen": "Mira el terreno que limpian en Texas y compara el tamaño del plan con cosas que sí existen.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "terafab",
+    "tesla",
+    "spacex",
+    "intel",
+    "chips",
+    "texas",
+    "gibbons creek",
+    "fabrica"
+   ],
+   "anclas": [
+    [
+     "El terreno de Terafab, hoy",
+     "obra",
+     "gibbons creek"
+    ],
+    [
+     "¿Qué tan grande sería Terafab?",
+     "tamano",
+     "canchas giga texas"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/tuneladora",
+   "ruta": "simulaciones/ciencia/tuneladora/",
+   "titulo": "La tuneladora Prufrock",
+   "resumen": "Desarma un topo de acero, manéjalo por debajo de una ciudad y pasea por los túneles de Las Vegas.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "tuneladora",
+    "boring company",
+    "prufrock",
+    "tunel",
+    "loop",
+    "las vegas",
+    "nashville",
+    "topo",
+    "musk"
+   ],
+   "anclas": [
+    [
+     "Prufrock pieza por pieza",
+     "maquina",
+     "escudo tornillo"
+    ],
+    [
+     "Maneja una tuneladora",
+     "topo",
+     "juego ciudad"
+    ],
+    [
+     "Paseo por el Loop de Las Vegas",
+     "loop",
+     "tesla tunel colores"
     ]
    ]
   },
@@ -696,6 +1112,45 @@
      "¿Por qué tan hondo?",
      "hondo",
      "muones roca profundidad"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/xfel",
+   "ruta": "simulaciones/ciencia/xfel/",
+   "titulo": "European XFEL: filmar átomos",
+   "resumen": "Viaja con un electrón por un túnel de 3,4 kilómetros, afina los rayos X y filma cómo se rompe una molécula.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "xfel",
+    "rayos x",
+    "laser",
+    "hamburgo",
+    "desy",
+    "ondulador",
+    "electron",
+    "molecula",
+    "atomos"
+   ],
+   "anclas": [
+    [
+     "El viaje de un electrón",
+     "viaje",
+     "acelerador superconductor"
+    ],
+    [
+     "Zigzag que hace rayos X",
+     "eslalon",
+     "ondulador imanes"
+    ],
+    [
+     "Filma cómo se rompe una molécula",
+     "pelicula",
+     "yodo difraccion"
     ]
    ]
   },
