@@ -1,0 +1,197 @@
+{
+ "fecha": "2026-12-31",
+ "fuente": "IMCCE, Observatorio de París · Miriade (INPOP)",
+ "desde": 2461406.5,
+ "fechas": 6,
+ "cadaDias": 61,
+ "resultados": [
+  {
+   "id": "mercurio",
+   "dif": 0.00092,
+   "lim": 0.02,
+   "bien": true
+  },
+  {
+   "id": "venus",
+   "dif": 0.00077,
+   "lim": 0.02,
+   "bien": true
+  },
+  {
+   "id": "marte",
+   "dif": 0.00079,
+   "lim": 0.02,
+   "bien": true
+  },
+  {
+   "id": "jupiter",
+   "dif": 0.00078,
+   "lim": 0.02,
+   "bien": true
+  },
+  {
+   "id": "saturno",
+   "dif": 0.00361,
+   "lim": 0.02,
+   "bien": true
+  },
+  {
+   "id": "urano",
+   "dif": 0.00203,
+   "lim": 0.02,
+   "bien": true
+  },
+  {
+   "id": "neptuno",
+   "dif": 0.00413,
+   "lim": 0.02,
+   "bien": true
+  },
+  {
+   "id": "pluton",
+   "error": "{\"flag\":-1,\"ticket\":188610620050599808,\"message\":\"Miriade.ephemcc -> computeEphemeris: error: ephemcc4: object Pluto not found in the database: Solar system database\\n\"}"
+  },
+  {
+   "id": "fobos",
+   "dif": 3.23,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "deimos",
+   "dif": 2.44,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "metis",
+   "dif": 0.16,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "adrastea",
+   "dif": 4.2,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "amaltea",
+   "dif": 5.07,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "tebe",
+   "dif": 2.21,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "io",
+   "dif": 0.02,
+   "lim": 1,
+   "bien": true
+  },
+  {
+   "id": "europa",
+   "dif": 0.01,
+   "lim": 1,
+   "bien": true
+  },
+  {
+   "id": "ganimedes",
+   "dif": 0.02,
+   "lim": 1,
+   "bien": true
+  },
+  {
+   "id": "calisto",
+   "dif": 0.01,
+   "lim": 1,
+   "bien": true
+  },
+  {
+   "id": "mimas",
+   "dif": 16.6,
+   "lim": 30,
+   "bien": true
+  },
+  {
+   "id": "encelado",
+   "dif": 3.32,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "tetis",
+   "dif": 1.77,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "dione",
+   "dif": 0.79,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "rea",
+   "dif": 2.74,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "titan",
+   "dif": 3.27,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "japeto",
+   "dif": 4.02,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "miranda",
+   "dif": 1.05,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "ariel",
+   "dif": 0.67,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "umbriel",
+   "dif": 1.18,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "titania",
+   "dif": 1.08,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "oberon",
+   "dif": 0.92,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "triton",
+   "dif": 2.85,
+   "lim": 12,
+   "bien": true
+  },
+  {
+   "id": "caronte",
+   "error": "{\"flag\":-1,\"ticket\":188610624181663410,\"message\":\"Miriade.ephemcc -> computeEphemeris: error: ephemcc4: object Charon not found in the database: Solar system database\\n\"}"
+  }
+ ]
+}
