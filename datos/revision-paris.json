@@ -49,7 +49,9 @@
   },
   {
    "id": "pluton",
-   "error": "{\"flag\":-1,\"ticket\":188610620050599808,\"message\":\"Miriade.ephemcc -> computeEphemeris: error: ephemcc4: object Pluto not found in the database: Solar system database\\n\"}"
+   "dif": 0.0005,
+   "lim": 0.1,
+   "bien": true
   },
   {
    "id": "fobos",
@@ -113,8 +115,8 @@
   },
   {
    "id": "mimas",
-   "dif": 16.6,
-   "lim": 30,
+   "dif": 2.33,
+   "lim": 12,
    "bien": true
   },
   {
@@ -188,10 +190,6 @@
    "dif": 2.85,
    "lim": 12,
    "bien": true
-  },
-  {
-   "id": "caronte",
-   "error": "{\"flag\":-1,\"ticket\":188610624181663410,\"message\":\"Miriade.ephemcc -> computeEphemeris: error: ephemcc4: object Charon not found in the database: Solar system database\\n\"}"
   }
  ]
 }
