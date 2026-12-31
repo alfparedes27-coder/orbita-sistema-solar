@@ -77,6 +77,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(
   <li>No hay aire: el polvo cae en parábolas perfectas y no hay sonido, solo tu respiración, la radio y tus pasos que llegan por el traje.</li>
   <li>El Sol está bajo, a 14°, y las sombras son largas y negras. La Tierra está quieta en lo alto del cielo, hacia el oeste.</li>
   <li>Toca la bandera, el sismómetro, el reflector láser, la cámara, la placa del Eagle y el cráter Little West para saber qué son.</li></ul>
+  <p style="font-size:12px;opacity:.75">El suelo que pisas sale de una foto real: la de la huella de Aldrin (NASA, AS11-40-5878).</p>
   <button id="go">Bajar a la superficie</button>
 </div></div>
 
@@ -85,6 +86,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--void);color:var(
 import * as THREE from 'three';
 import { sombraPerezosa } from '../../comun/gpu.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { regolito } from '../../comun/regolito.js';
 const $=id=>document.getElementById(id);
 const G=1.62, EYE=1.62;
 // Dos misiones con el mismo motor: ?m=a17 abre el Apolo 17 en el valle Taurus‑Littrow, con montañas y el rover lunar.
@@ -142,6 +144,7 @@ if(A17){ const FS=34000, fg=new THREE.PlaneGeometry(FS,FS,260,260); fg.rotateX(-
   const farM=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:ft,roughness:1,color:0xd2d0cc})); farM.receiveShadow=false; scene.add(farM); }
 // Sol: al este, 14° sobre el horizonte durante la caminata (la luz rasante que se ve en todas las fotos del Apolo 11)
 const SUN_EL=MIS.sunEl*Math.PI/180, sunDir=new THREE.Vector3(Math.cos(SUN_EL),Math.sin(SUN_EL),0);
+regMat.normalScale.set(.42,.42); regolito(regMat,{sol:sunDir});   // suelo real: foto de la huella del Apolo 11
 const sun=new THREE.DirectionalLight(0xfff6ea,4.2); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:300}); sun.shadow.bias=-.0004; sun.shadow.normalBias=.05; scene.add(sun,sun.target); sombraPerezosa(scene,sun);
 scene.add(new THREE.HemisphereLight(0x0d0f14,0x5a5752,.32));   // casi sin luz ambiente: solo el reflejo del propio suelo
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(SKY*.0047,24,16),new THREE.MeshBasicMaterial({color:0xffffff})); scene.add(sunDisc);
@@ -412,6 +415,7 @@ if(A17){ document.title='Paseo lunar · Apolo 17'; $('kick').textContent='Apolo 
   <li>Al manejar: <b>W/S</b> o la palanca para acelerar y frenar, <b>A/D</b> para girar, <b>Mayús</b> para ir más rápido, <b>Espacio</b> para frenar, <b>C</b> para ver el rover desde afuera.</li>
   <li>Con la sexta parte de gravedad, si pasas una loma rápido el rover salta, y el polvo de las ruedas vuela en arcos perfectos.</li>
   <li>Toca cada parte del rover, la bandera, la placa, las últimas huellas y la estación de experimentos.</li></ul>
+  <p style="font-size:12px;opacity:.75">El grano del suelo sale de una foto real: la de la huella del Apolo 11 (NASA, AS11-40-5878).</p>
   <button id="go">Bajar a la superficie</button>`; }
 const LINES=A17?['¡Es naranja! (Schmitt, al encontrar suelo naranja en el cráter Shorty)','«Estaba paseando por la Luna un día…» (Cernan y Schmitt cantando mientras manejaban el rover)','Houston, el guardabarros de mapas quedó como nuevo.','Dejamos la Luna como llegamos y, si Dios quiere, como volveremos: con paz y esperanza para toda la humanidad.','Bob, esto es lo más bonito que he visto: ¡mira esas montañas!']:['Houston, aquí Tranquility Base. El Eagle ha alunizado.','Es un pequeño paso para un hombre, un gran salto para la humanidad.','Magnífica desolación.','Buzz, aquí Houston: les queda media hora de caminata.','Neil, ¿puedes acercarte a la bandera para la foto?','Tranquility, aquí Houston: el presidente quiere hablar con ustedes.'];
 let line=0;

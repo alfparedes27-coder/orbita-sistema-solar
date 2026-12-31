@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { encuadrar, alCambiarPaneles } from '../comun/encuadre.js';
 import { fbm, ruido, radio, relieve } from './nucleo.js';
+import { regolito } from '../comun/regolito.js';
 export const $ = (id) => document.getElementById(id), D2R = Math.PI/180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const num = (v, d = 0) => v.toLocaleString('es-EC', { minimumFractionDigits:d, maximumFractionDigits:d, useGrouping:Math.abs(v) >= 1e4 });
 export const kv = (o) => `<div class="kv">${Object.entries(o).map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
@@ -56,7 +57,7 @@ export function mallaNucleo(C, { detalle = 70, amp = [.09, .55], color = [0x8d85
     for (let i = 0; i < n; i += 3){ A.fromBufferAttribute(p, i); B.fromBufferAttribute(p, i + 1).sub(A); D.fromBufferAttribute(p, i + 2).sub(A); B.cross(D); for (let j = 0; j < 3; j++){ const s = N.get(ks[i + j]) || N.set(ks[i + j], V(0,0,0)).get(ks[i + j]); s.add(B); } } N.forEach(v => v.normalize()); for (let i = 0; i < n; i++){ const v = N.get(ks[i]); nor.set([v.x, v.y, v.z], i*3); } g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); }
   g.deleteAttribute('uv'); const m = new THREE.Mesh(g, matRoca({ rep, alto, vertices:true })); m.material.color.setScalar(1.5); m.castShadow = m.receiveShadow = true; return m;
 }
-// terreno de cerca, en metros
-export function terreno(alto, { lado = 60, seg = 150, color = 0xb3a99b, rep = .13 } = {}){ const g = new THREE.PlaneGeometry(lado, lado, seg, seg); g.rotateX(-Math.PI/2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, alto(p.getX(i), p.getZ(i))); g.computeVertexNormals(); const m = new THREE.Mesh(g, matRoca({ color, rep, alto:.16 })); m.receiveShadow = m.castShadow = true; return m; }
+// terreno de cerca, en metros. luna:[x, y, z] (de dónde viene el Sol) le pega el suelo real de la foto del Apolo 11
+export function terreno(alto, { lado = 60, seg = 150, color = 0xb3a99b, rep = .13, luna = null } = {}){ const g = new THREE.PlaneGeometry(lado, lado, seg, seg); g.rotateX(-Math.PI/2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, alto(p.getX(i), p.getZ(i))); g.computeVertexNormals(); const m = new THREE.Mesh(g, luna ? regolito(matRoca({ color, rep, alto:.16 }), { sol:luna }) : matRoca({ color, rep, alto:.16 })); m.receiveShadow = m.castShadow = true; return m; }
 export function roca(r, s = 1){ let g = new THREE.IcosahedronGeometry(r, 9); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, r*1e-3); const p = g.attributes.position; for (let i = 0; i < p.count; i++){ const v = V(p.getX(i), p.getY(i), p.getZ(i)), u = v.clone().divideScalar(r); v.multiplyScalar(1 + .5*fbm(u.x*1.5 + s*7, u.y*1.5 - s*3, u.z*1.5 + s, 5) - .2*Math.abs(ruido(u.x*2.6 + s, u.y*2.6, u.z*2.6))); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); const m = new THREE.Mesh(g, matRoca({ color:0xb8ad9e, rep:.4, alto:.07 })); m.castShadow = m.receiveShadow = true; return m; }
 export function arranca(paso){ let a = performance.now(); (function f(b){ requestAnimationFrame(f); const dt = Math.max(0, Math.min(.05, (b - a)/1000)); a = b; paso(dt, b/1000); })(a); }

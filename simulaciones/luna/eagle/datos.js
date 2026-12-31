@@ -18,6 +18,7 @@ export const EXACTO = `<ul><li>Publicado: altura y avance al tomar el mando (125
 <li>Aproximado: cada roca y cada cráter pequeño, la forma exacta de West, el camino de ida y el detalle del módulo.</li>
 <li>Ayuda del juego: en Aprendiz la nave se endereza sola al soltar. La real se quedaba inclinada.</li></ul>`;
 export const FUENTES = [
+  ['NASA · foto de la huella, AS11-40-5878 (de ahí sale el grano del suelo)', 'https://science.nasa.gov/3d-resources/moon-apollo-astronaut-bootprint/'],
   ['NASA · el descenso y ascenso del Apolo 11, informe técnico TM X‑58040 (en inglés)', 'https://www.lpi.usra.edu/lunar/documents/Bennett_NASA-TM-X-58040.pdf'],
   ['Diario de la superficie lunar del Apolo · el primer alunizaje (en inglés)', 'https://history.nasa.gov/alsj/a11/a11.landing.html'],
   ['NASA · el tren de aterrizaje del módulo lunar, TN D‑6850 (en inglés)', 'https://ntrs.nasa.gov/api/citations/19720018253/downloads/19720018253.pdf'],

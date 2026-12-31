@@ -2,6 +2,7 @@
 // Real: el cráter West (unos 180 m de ancho, unos 400 m al este) y Little West (unos 30 m, 60 m al este). Aproximado: el resto de cráteres y cada roca.
 import * as THREE from 'three';
 import { V, lim, azar, suave } from '../../comun/pilotaje.js';
+import { uniformes, REG_GLSL } from '../../comun/regolito.js';
 export const SOL_ALT = 10.8*Math.PI/180, SOL = V(Math.cos(SOL_ALT), Math.sin(SOL_ALT), 0), WEST = { x:430, z:40, r:90, d:28 }, LITTLE = { x:60, z:0, r:16, d:4 }, AUTO = V(335, 0, -122), R_LUNA = 1737400;
 const r = azar(1969), RU = new Float32Array(65536).map(() => r());
 const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = (yi & 255)*256, b = (yi + 1 & 255)*256, c = xi & 255, d = xi + 1 & 255; return (RU[a + c]*(1 - u) + RU[a + d]*u)*(1 - v) + (RU[b + c]*(1 - u) + RU[b + d]*u)*v; };
@@ -31,9 +32,9 @@ export function terreno(){
   const rocas = []; for (let i = 0; i < 9000 && rocas.length < 3000; i++){ let x, z, s; if (i % 9 === 8){ x = (r() - .5)*230; z = (r() - .5)*230; s = .08 + Math.pow(r(), 5)*.55; if (Math.hypot(x, z) < 22) s = Math.min(s, .16); } else { const a = r()*6.2832, q = WEST.r*(.97 + Math.pow(r(), 1.9)*2.3), haz = .55 + .45*Math.pow(Math.max(0, Math.cos((a + 2.1)*2.5)), 2); if (r() > haz) continue; x = WEST.x + Math.cos(a)*q; z = WEST.z + Math.sin(a)*q; s = .3*Math.pow(1 - r()*.993, -.42); s = Math.min(s, 3.2*(1.25 - q/(WEST.r*3.4))); } if (Math.hypot(x, z) < 90 && s > .5) s *= .5; if (s < .07) continue; rocas.push([x, z, s, alto(x, z), r()]); }
   for (let i = 0; i < 90; i++){ const a = r()*6.2832, q = 2 + r()*46, x = AUTO.x + Math.cos(a)*q, z = AUTO.z + Math.sin(a)*q; rocas.push([x, z, Math.min(1.7, .32*Math.pow(1 - r()*.985, -.45)), alto(x, z), r()]); }   // el campo de piedras hacia donde iba el computador
   const tG = G.textura(rocas.filter(q => q[2] > .6)), tD = D.textura(rocas.filter(q => D.dentro(q[0], q[1]))), tL = L.textura([], true), g = new THREE.Group();
-  const U = { tG:{ value:tG }, tD:{ value:tD }, tL:{ value:tL }, sol:{ value:SOL }, I:{ value:2.7 }, sT:{ value:null }, sM:{ value:new THREE.Matrix4() }, lm:{ value:V(0, 100, 0) }, polvo:{ value:0 }, t:{ value:0 } };
+  const U = { tG:{ value:tG }, tD:{ value:tD }, tL:{ value:tL }, sol:{ value:SOL }, I:{ value:2.7 }, sT:{ value:null }, sM:{ value:new THREE.Matrix4() }, lm:{ value:V(0, 100, 0) }, polvo:{ value:0 }, t:{ value:0 }, ...uniformes(SOL, .9) };
   const VS = 'varying vec3 w; varying vec3 nn; void main(){ vec4 p = modelMatrix*vec4(position, 1.); w = p.xyz; nn = normal; gl_Position = projectionMatrix*viewMatrix*p; }';
-  const FS = `uniform sampler2D tG, tD, tL, sT; uniform vec3 sol, lm; uniform float I, polvo, t; uniform mat4 sM; varying vec3 w; varying vec3 nn;
+  const FS = `${REG_GLSL}uniform sampler2D tG, tD, tL, sT; uniform vec3 sol, lm; uniform float I, polvo, t; uniform mat4 sM; varying vec3 w; varying vec3 nn;
     float h2(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + 1.), f.x), f.y); }
     void main(){ vec2 u = (w.xz - vec2(350., -50.))/vec2(1536., 1024.) + .5, d = w.xz/256. + .5; vec4 L = texture2D(tL, w.xz/2048.), G = texture2D(tG, u), D = texture2D(tD, d); vec2 b = smoothstep(vec2(0.), vec2(.09), u)*smoothstep(vec2(0.), vec2(.09), 1. - u); float kg = step(0., min(min(u.x, u.y), min(1. - u.x, 1. - u.y)))*min(b.x, b.y);
       vec2 c = smoothstep(vec2(0.), vec2(.05), d)*smoothstep(vec2(0.), vec2(.05), 1. - d); float kd = step(0., min(min(d.x, d.y), min(1. - d.x, 1. - d.y)))*min(c.x, c.y); vec4 q = mix(mix(L, G, kg), D, kd); vec2 nh = (q.xy*2. - 1.); float dist = length(cameraPosition - w), cerca = 1. - smoothstep(12., 90., dist);
@@ -41,7 +42,7 @@ export function terreno(){
       vec3 n = normalize(vec3(nh.x, sqrt(max(.05, 1. - dot(nh, nh))), nh.y)), v = normalize(cameraPosition - w); float m0 = max(0., dot(n, sol)), m = max(.04, dot(n, v)), g = acos(clamp(dot(v, sol), -1., 1.));
       float som = q.z; vec4 sp = sM*vec4(w, 1.); if (sp.x > 0. && sp.x < 1. && sp.y > 0. && sp.y < 1. && dot(w - lm, sol) < 0.){ float bl = length(w - lm)*.0093/14.*256.; som *= 1. - textureLod(sT, sp.xy, log2(max(1., bl*1.3))).r; }
       // reflexión del polvo lunar: más brillante cuando el Sol queda a tu espalda
-      float fase = exp(-g*.55)*(1. + .75*exp(-g/.11)); float alb = (.155 + (q.w - .5)*.42)*(.86 + .28*vn(w.xz*.011) + .12*vn(w.xz*.09) + cerca*.18*(vn(w.xz*9.) - .5)); vec3 col = vec3(1., .975, .94)*alb*I*(2.*m0/(m0 + m))*fase*som + vec3(.5, .52, .56)*alb*.018;
+      float fase = exp(-g*.55)*(1. + .75*exp(-g/.11)); float alb = (.155 + (q.w - .5)*.42)*(.86 + .28*vn(w.xz*.011) + .12*vn(w.xz*.09) + cerca*.18*(vn(w.xz*9.) - .5))*regol(w.xz, dist); vec3 col = vec3(1., .975, .94)*alb*I*(2.*m0/(m0 + m))*fase*som + vec3(.5, .52, .56)*alb*.018;
       float rd = length(w.xz - lm.xz); col = mix(col, col*1.2 + .012, polvo*smoothstep(40., 4., rd)*.5); gl_FragColor = vec4(col, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
