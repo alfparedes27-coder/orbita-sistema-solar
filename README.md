@@ -264,6 +264,13 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 581-586, satélites y vuelos (31 dic 2026). `satelites/orbita-tierra.js` dibuja una órbita alrededor de la Tierra con perigeo, apogeo, inclinación y período reales (orientación aproximada); lo usan Vanguard 1, Echo 1, Telstar y Syncom:
+  - `simulaciones/satelites/vanguard-1/` (`#orbita`, `#pera`): órbita 654 × 3969 km, 34,25°, 134,27 min (Wikipedia). Última señal en Quito, mayo de 1964. La «pera» de la Tierra está exagerada miles de veces.
+  - `simulaciones/satelites/echo-1/` (`#espejo`, `#cielo`): órbita 1524 × 1684 km, 47,2°, 118,3 min (Wikipedia). La señal se dibuja solo cuando Goldstone y Holmdel ven el globo a la vez.
+  - `simulaciones/satelites/telstar/` (`#envivo`, `#apagon`): órbita 952 × 5933 km, 44,8°, 157 min (Wikipedia). La duración de cada ventana se calcula aquí con esa órbita y una orientación aproximada.
+  - `simulaciones/satelites/syncom/` (`#quieto`, `#ocho`): Syncom 2 (26 jul 1963, geosincrónico, inclinación de 33° supuesta) y Syncom 3 (19 ago 1964, geoestacionario). El ocho se calcula en el marco que gira con la Tierra.
+  - `simulaciones/baikonur/soyuz-ms-10/` (`#escape`, `#causa`): horas y cifras de Wikipedia; la causa según la comisión rusa (rótula deformada). Los tiempos intermedios de la animación son aproximados.
+  - `simulaciones/saturno/tierra-sonrio/` (`#retrato`): fecha, distancia y cifras de Wikipedia. La escena a contraluz es un dibujo del retrato, no la foto.
 - Ideas 575-580, gigantes y lejanos (31 dic 2026). Ojo con `comun/rocas.js`: en cuerpos de más de unos 100 km, `alto` (el relieve de la textura) los deja negros; usar `alto:0`:
   - `simulaciones/jupiter/amaltea/` (`#roja`, `#liviana`): 250 × 146 × 128 km, 0,86 g/cm³, 181 366 km, 11 h 57 min (Wikipedia). En `#roja` Amaltea está dibujada 60 veces más grande. La Galileo pasa repetida en `#liviana`.
   - `simulaciones/saturno/rea-anillos/` (`#pista`, `#busqueda`): bandas propuestas a 1615, 1800 y 2020 km (Wikipedia). El gráfico de electrones es un dibujo de la idea, no los datos.
