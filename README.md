@@ -264,6 +264,13 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 575-580, gigantes y lejanos (31 dic 2026). Ojo con `comun/rocas.js`: en cuerpos de más de unos 100 km, `alto` (el relieve de la textura) los deja negros; usar `alto:0`:
+  - `simulaciones/jupiter/amaltea/` (`#roja`, `#liviana`): 250 × 146 × 128 km, 0,86 g/cm³, 181 366 km, 11 h 57 min (Wikipedia). En `#roja` Amaltea está dibujada 60 veces más grande. La Galileo pasa repetida en `#liviana`.
+  - `simulaciones/saturno/rea-anillos/` (`#pista`, `#busqueda`): bandas propuestas a 1615, 1800 y 2020 km (Wikipedia). El gráfico de electrones es un dibujo de la idea, no los datos.
+  - `simulaciones/pluton/caronte-polo/` (`#gas`, `#pinta`): explicación y temperaturas de Wikipedia (−258 °C y −213 °C). El chorro de gas es un dibujo; el mapa de Caronte ya trae la mancha.
+  - `simulaciones/pluton/sedna/` (`#orbita`, `#roja`): perihelio 76,19 UA, afelio 937 UA, unos 11 400 años, próximo perihelio hacia 2076 (Wikipedia). La órbita está en el plano de los planetas con orientación aproximada.
+  - `simulaciones/pluton/makemake/` (`#hubble`, `#escala`): datos de la luna tomados de Wikipedia (unos 175 km, 22 250 km, 18 días): conviene revisarlos con la NASA. La «foto» es un dibujo del efecto.
+  - `simulaciones/pioneer-10/` (`#viaje`, `#senal`): planetas con Astronomy Engine; el camino es un esquema (recta hacia Aldebarán, longitud eclíptica ~70°). Últimos datos 27 abr 2002 a 80,22 UA; última señal 23 ene 2003.
 - Ideas 568-574, Marte y Venus (31 dic 2026):
   - `simulaciones/marte/ruedas-curiosity/` (`#rueda`, `#traccion`): rueda hecha con las medidas de la JPL (50 × 40 cm, 19 tacos de 0,75 cm); dónde van los agujeros es dibujo. Control de tracción: 20 % y 11 % menos fuerza (JPL, jun 2017).
   - `simulaciones/marte/lago-polo-sur/` (`#radar`, `#discusion`): corte esquemático (lo hondo exagerado 6 veces), con las medidas de la ESA (1,5 km y 20 km). `#discusion` muestra las tres ideas sin decidir cuál es la correcta.
