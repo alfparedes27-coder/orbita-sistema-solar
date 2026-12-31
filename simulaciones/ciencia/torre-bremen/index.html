@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La torre de Bremen: nueve segundos flotando</title>
+<meta name="description" content="Lanza una cápsula dentro de una torre y mira qué hace el fuego cuando nada pesa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="La torre de Bremen: nueve segundos flotando, en 3D"></canvas>
+<div class="top">
+  <a class="back panel" href="../">← Ciencia</a>
+  <div class="title panel"><div class="kick">Alemania · desde 1990</div><h1>La torre de Bremen</h1></div>
+  <div class="views panel" id="views"><button class="chip" data-v="torre">1 · La torre</button><button class="chip" data-v="dentro">2 · Fuego sin peso</button></div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="./torre-bremen.js"></script>
+</body>
+</html>

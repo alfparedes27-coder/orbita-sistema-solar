@@ -208,7 +208,7 @@
    "id": "simulaciones/ciencia",
    "ruta": "simulaciones/ciencia/",
    "titulo": "Ciencia de vanguardia",
-   "resumen": "Los grandes laboratorios en 3D: el CERN, la fusión nuclear, los neutrinos, los rayos X, la computación cuántica y los chips.",
+   "resumen": "Los grandes laboratorios en 3D: el CERN, la fusión nuclear, los neutrinos, los rayos X, los chips y diez experimentos famosos.",
    "mundo": "inicio",
    "tipo": "indice",
    "padre": "simulaciones",
@@ -238,6 +238,103 @@
      "Atrapar fantasmas bajo tierra",
      "fantasmas",
      "neutrinos materia oscura"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/alice-lhcb",
+   "ruta": "simulaciones/ciencia/alice-lhcb/",
+   "titulo": "ALICE y LHCb: abre los otros detectores del CERN",
+   "resumen": "Uno fabrica la sopa del comienzo; el otro busca por qué existe la materia.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "alice",
+    "lhcb",
+    "cern",
+    "lhc",
+    "antimateria",
+    "quarks",
+    "detector"
+   ],
+   "anclas": [
+    [
+     "ALICE y LHCb: aLICE",
+     "alice",
+     "alice y lhcb"
+    ],
+    [
+     "ALICE y LHCb: lHCb",
+     "lhcb",
+     "alice y lhcb"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/alphafold",
+   "ruta": "simulaciones/ciencia/alphafold/",
+   "titulo": "AlphaFold: doblar una proteína",
+   "resumen": "Un collar que se hace ovillo solo, y la máquina que adivinó 200 millones de formas.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "alphafold",
+    "proteina",
+    "doblar",
+    "inteligencia artificial",
+    "deepmind",
+    "hassabis",
+    "nobel"
+   ],
+   "anclas": [
+    [
+     "AlphaFold: se dobla sola",
+     "dobla",
+     "alphafold"
+    ],
+    [
+     "AlphaFold: de la lista a la forma",
+     "adivina",
+     "alphafold"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/ams-02",
+   "ruta": "simulaciones/ciencia/ams-02/",
+   "titulo": "AMS‑02: el cazador de antimateria de la Estación",
+   "resumen": "Desarma el detector que va atornillado a la Estación y adivina qué partícula cruzó.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "ams",
+    "02",
+    "ams-02",
+    "antimateria",
+    "rayos cosmicos",
+    "estacion espacial",
+    "iman",
+    "ting"
+   ],
+   "anclas": [
+    [
+     "AMS‑02: el detector",
+     "piezas",
+     "ams‑02"
+    ],
+    [
+     "AMS‑02: ¿Quién cruzó?",
+     "caza",
+     "ams‑02"
     ]
    ]
   },
@@ -288,6 +385,41 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/atomos-frios",
+   "ruta": "simulaciones/ciencia/atomos-frios/",
+   "titulo": "El gas más frío del universo",
+   "resumen": "Frena átomos con luz hasta que se vuelven uno solo, y mira por qué lo llevaron al espacio.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "atomos",
+    "frios",
+    "bose",
+    "einstein",
+    "condensado",
+    "frio",
+    "laser",
+    "cold atom lab",
+    "estacion espacial",
+    "cero absoluto"
+   ],
+   "anclas": [
+    [
+     "El gas más frío: enfríalos",
+     "enfria",
+     "el gas mas frio"
+    ],
+    [
+     "El gas más frío: en el espacio",
+     "espacio",
+     "el gas mas frio"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/auger",
    "ruta": "simulaciones/ciencia/auger/",
    "titulo": "Pierre Auger: cazar rayos en la pampa",
@@ -318,6 +450,109 @@
      "Un tanque de Pierre Auger por piezas",
      "tanque",
      "agua fotomultiplicador"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/cables-submarinos",
+   "ruta": "simulaciones/ciencia/cables-submarinos/",
+   "titulo": "El internet por el fondo del mar",
+   "resumen": "Sigue los cables que llegan a Manta y Salinas, y desarma uno capa por capa.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "cables",
+    "submarinos",
+    "cable submarino",
+    "internet",
+    "fibra optica",
+    "manta",
+    "salinas",
+    "punta carnero",
+    "ecuador",
+    "barco"
+   ],
+   "anclas": [
+    [
+     "El internet por el mar: el mapa",
+     "mapa",
+     "el internet por el mar"
+    ],
+    [
+     "El internet por el mar: la luz",
+     "luz",
+     "el internet por el mar"
+    ],
+    [
+     "El internet por el mar: el cable",
+     "cable",
+     "el internet por el mar"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/central-nuclear",
+   "ruta": "simulaciones/ciencia/central-nuclear/",
+   "titulo": "Una central nuclear por dentro",
+   "resumen": "Del uranio al enchufe: recorre el núcleo, el vapor, la turbina y la torre.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "central",
+    "nuclear",
+    "central nuclear",
+    "reactor",
+    "turbina",
+    "vapor",
+    "uranio",
+    "electricidad",
+    "torre"
+   ],
+   "anclas": [
+    [
+     "Una central nuclear: recórrela",
+     "recorre",
+     "una central nuclear"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/chicago-pile",
+   "ruta": "simulaciones/ciencia/chicago-pile/",
+   "titulo": "El primer reactor nuclear, 1942",
+   "resumen": "Bajo las gradas de un estadio, apila grafito y maneja la barra que frena la reacción.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "chicago",
+    "pile",
+    "chicago pile",
+    "fermi",
+    "reactor",
+    "grafito",
+    "cadena",
+    "neutrones",
+    "estadio"
+   ],
+   "anclas": [
+    [
+     "El primer reactor: bajo las gradas",
+     "pila",
+     "el primer reactor"
+    ],
+    [
+     "El primer reactor: la barra",
+     "barra",
+     "el primer reactor"
     ]
    ]
   },
@@ -364,6 +599,71 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/criomicroscopio",
+   "ruta": "simulaciones/ciencia/criomicroscopio/",
+   "titulo": "El criomicroscopio: congelar la vida de golpe",
+   "resumen": "Congela una gota sin hacer hielo y suma miles de fotos borrosas hasta ver una forma.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "criomicroscopio",
+    "cryo-em",
+    "microscopio",
+    "proteina",
+    "hielo",
+    "electron"
+   ],
+   "anclas": [
+    [
+     "El criomicroscopio: congelar",
+     "congela",
+     "el criomicroscopio"
+    ],
+    [
+     "El criomicroscopio: sumar fotos",
+     "suma",
+     "el criomicroscopio"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/crispr",
+   "ruta": "simulaciones/ciencia/crispr/",
+   "titulo": "CRISPR: las tijeras de los genes",
+   "resumen": "Busca una frase en el ADN y corta justo ahí. Así se trató la primera enfermedad.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "crispr",
+    "cas9",
+    "adn",
+    "gen",
+    "tijera",
+    "doudna",
+    "charpentier",
+    "anemia falciforme",
+    "casgevy"
+   ],
+   "anclas": [
+    [
+     "CRISPR: busca y corta",
+     "busca",
+     "crispr"
+    ],
+    [
+     "CRISPR: la primera enfermedad",
+     "cura",
+     "crispr"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/cuantica",
    "ruta": "simulaciones/ciencia/cuantica/",
    "titulo": "La computadora cuántica por dentro",
@@ -399,6 +699,40 @@
      "Cómo se arreglan los errores",
      "arregla",
      "codigo de superficie"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/curie",
+   "ruta": "simulaciones/ciencia/curie/",
+   "titulo": "Marie Curie y el radio",
+   "resumen": "Entra al cobertizo donde cocinó toneladas de piedra y mide los rayos con su aparato.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "curie",
+    "marie curie",
+    "pierre curie",
+    "radio",
+    "polonio",
+    "radiactividad",
+    "paris",
+    "cobertizo",
+    "nobel"
+   ],
+   "anclas": [
+    [
+     "Marie Curie y el radio: el cobertizo",
+     "cobertizo",
+     "marie curie y el radio"
+    ],
+    [
+     "Marie Curie y el radio: mide los rayos",
+     "mide",
+     "marie curie y el radio"
     ]
    ]
   },
@@ -446,6 +780,74 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/efecto-tunel",
+   "ruta": "simulaciones/ciencia/efecto-tunel/",
+   "titulo": "Escribir con átomos",
+   "resumen": "Una aguja que lee átomos sin tocarlos. Toma 35 y escribe lo que quieras.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "efecto",
+    "tunel",
+    "microscopio",
+    "efecto tunel",
+    "atomos",
+    "stm",
+    "ibm",
+    "eigler",
+    "xenon",
+    "zurich"
+   ],
+   "anclas": [
+    [
+     "Escribir con átomos: la aguja",
+     "punta",
+     "escribir con atomos"
+    ],
+    [
+     "Escribir con átomos: escribe tú",
+     "escribe",
+     "escribir con atomos"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/eli",
+   "ruta": "simulaciones/ciencia/eli/",
+   "titulo": "ELI: el láser más potente del mundo",
+   "resumen": "Estira un pulso de luz, engórdalo y apriétalo hasta diez petavatios.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "eli",
+    "laser",
+    "petavatio",
+    "rumania",
+    "chequia",
+    "magurele",
+    "pulso",
+    "surf"
+   ],
+   "anclas": [
+    [
+     "ELI, el láser más potente: el truco",
+     "estira",
+     "eli, el laser mas potente"
+    ],
+    [
+     "ELI, el láser más potente: electrones que surfean",
+     "surfea",
+     "eli, el laser mas potente"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/ess",
    "ruta": "simulaciones/ciencia/ess/",
    "titulo": "ESS: la linterna de neutrones",
@@ -484,6 +886,39 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/faraday",
+   "ruta": "simulaciones/ciencia/faraday/",
+   "titulo": "Faraday: el primer motor y el primer generador",
+   "resumen": "Un alambre que gira solo y un imán que prende un foco. De aquí salió toda la electricidad.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "faraday",
+    "motor",
+    "iman",
+    "bobina",
+    "electricidad",
+    "generador",
+    "induccion",
+    "londres"
+   ],
+   "anclas": [
+    [
+     "Faraday: el motor",
+     "motor",
+     "faraday"
+    ],
+    [
+     "Faraday: el imán",
+     "iman",
+     "faraday"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/gamma",
    "ruta": "simulaciones/ciencia/gamma/",
    "titulo": "LHAASO y H.E.S.S.: la luz más fuerte",
@@ -514,6 +949,38 @@
      "Los cinco ojos de H.E.S.S.",
      "hess",
      "namibia luz azul"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/grafeno",
+   "ruta": "simulaciones/ciencia/grafeno/",
+   "titulo": "Grafeno: un Nobel con cinta adhesiva",
+   "resumen": "Pega y despega hasta llegar a una hoja de un solo átomo de grosor.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "grafeno",
+    "carbono",
+    "grafito",
+    "cinta adhesiva",
+    "geim",
+    "novoselov",
+    "lapiz"
+   ],
+   "anclas": [
+    [
+     "Grafeno: la cinta",
+     "cinta",
+     "grafeno"
+    ],
+    [
+     "Grafeno: la hoja",
+     "hoja",
+     "grafeno"
     ]
    ]
   },
@@ -626,6 +1093,38 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/kagra",
+   "ruta": "simulaciones/ciencia/kagra/",
+   "titulo": "KAGRA: espejos helados bajo una montaña",
+   "resumen": "Corta la montaña, mira los túneles de 3 kilómetros y congela un espejo de zafiro.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "kagra",
+    "ondas gravitacionales",
+    "kamioka",
+    "japon",
+    "zafiro",
+    "criogenia",
+    "montana"
+   ],
+   "anclas": [
+    [
+     "KAGRA: la montaña",
+     "montana",
+     "kagra"
+    ],
+    [
+     "KAGRA: el espejo helado",
+     "frio",
+     "kagra"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/katrin",
    "ruta": "simulaciones/ciencia/katrin/",
    "titulo": "KATRIN: pesar un neutrino",
@@ -656,6 +1155,38 @@
      "Pesar un neutrino",
      "balanza",
      "electron tritio barrera"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/kilo",
+   "ruta": "simulaciones/ciencia/kilo/",
+   "titulo": "El kilo que ya no es una pesa",
+   "resumen": "Pesa un kilo con electricidad y conoce al cilindro de París que cambiaba de peso.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "kilo",
+    "kilogramo",
+    "balanza de kibble",
+    "planck",
+    "masa",
+    "paris",
+    "medida"
+   ],
+   "anclas": [
+    [
+     "El kilo: la balanza",
+     "balanza",
+     "el kilo"
+    ],
+    [
+     "El kilo: el kilo viejo",
+     "viejo",
+     "el kilo"
     ]
    ]
   },
@@ -741,6 +1272,228 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/maglev",
+   "ruta": "simulaciones/ciencia/maglev/",
+   "titulo": "El tren que flota",
+   "resumen": "Acelera hasta 603 kilómetros por hora sobre diez centímetros de aire.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "maglev",
+    "tren",
+    "levitacion",
+    "imanes",
+    "superconductor",
+    "japon",
+    "shanghai",
+    "record"
+   ],
+   "anclas": [
+    [
+     "El tren que flota: acelera",
+     "flota",
+     "el tren que flota"
+    ],
+    [
+     "El tren que flota: quién lo empuja",
+     "empuja",
+     "el tren que flota"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/michelson",
+   "ruta": "simulaciones/ciencia/michelson/",
+   "titulo": "Michelson y Morley: el experimento que no encontró nada",
+   "resumen": "Gira una piedra que flota en mercurio y busca el viento del éter. No está.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "michelson",
+    "morley",
+    "eter",
+    "viento",
+    "interferometro",
+    "luz",
+    "einstein",
+    "relatividad"
+   ],
+   "anclas": [
+    [
+     "Michelson y Morley: el experimento",
+     "tanque",
+     "michelson y morley"
+    ],
+    [
+     "Michelson y Morley: dos botes",
+     "viento",
+     "michelson y morley"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/micius",
+   "ruta": "simulaciones/ciencia/micius/",
+   "titulo": "Micius: el satélite de las llaves secretas",
+   "resumen": "Gemelos de luz a 1200 kilómetros y una clave que se rompe si alguien la mira.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "micius",
+    "quess",
+    "satelite",
+    "cuantica",
+    "entrelazamiento",
+    "clave",
+    "espia",
+    "china"
+   ],
+   "anclas": [
+    [
+     "Micius: desde el cielo",
+     "enlace",
+     "micius"
+    ],
+    [
+     "Micius: atrapa al espía",
+     "espia",
+     "micius"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/microscope",
+   "ruta": "simulaciones/ciencia/microscope/",
+   "titulo": "MICROSCOPE: ¿todo cae igual?",
+   "resumen": "Dos cilindros cayeron dos años uno dentro del otro para poner a prueba a Einstein.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "microscope",
+    "satelite",
+    "equivalencia",
+    "galileo",
+    "einstein",
+    "caida",
+    "cnes"
+   ],
+   "anclas": [
+    [
+     "MICROSCOPE: la caída",
+     "orbita",
+     "microscope"
+    ],
+    [
+     "MICROSCOPE: los cilindros",
+     "dentro",
+     "microscope"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/millikan",
+   "ruta": "simulaciones/ciencia/millikan/",
+   "titulo": "La gota de aceite: pesar la electricidad",
+   "resumen": "Haz flotar gotitas de aceite y descubre que la electricidad viene en pedacitos iguales.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "millikan",
+    "gota",
+    "aceite",
+    "carga",
+    "electron",
+    "chicago"
+   ],
+   "anclas": [
+    [
+     "La gota de aceite: hazla flotar",
+     "gota",
+     "la gota de aceite"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/muon-g2",
+   "ruta": "simulaciones/ciencia/muon-g2/",
+   "titulo": "Muon g‑2: el anillo que viajó en barco",
+   "resumen": "Quince metros de imán dan la vuelta por Florida para medir un trompo diminuto.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "muon",
+    "g2",
+    "g-2",
+    "fermilab",
+    "brookhaven",
+    "iman",
+    "trompo",
+    "barco"
+   ],
+   "anclas": [
+    [
+     "Muon g‑2: el viaje",
+     "viaje",
+     "muon g‑2"
+    ],
+    [
+     "Muon g‑2: el trompo",
+     "trompo",
+     "muon g‑2"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/nanoporo",
+   "ruta": "simulaciones/ciencia/nanoporo/",
+   "titulo": "Leer ADN por un agujerito",
+   "resumen": "El hilo de la vida pasa letra por letra. Aprende a leer la señal, como en la Estación.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "nanoporo",
+    "adn",
+    "secuenciar",
+    "genoma",
+    "bases",
+    "estacion espacial",
+    "minion"
+   ],
+   "anclas": [
+    [
+     "Leer ADN: el agujerito",
+     "lee",
+     "leer adn"
+    ],
+    [
+     "Leer ADN: lee tú",
+     "adivina",
+     "leer adn"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/neuralink",
    "ruta": "simulaciones/ciencia/neuralink/",
    "titulo": "Neuralink: escuchar al cerebro",
@@ -776,6 +1529,39 @@
      "Mueve un cursor pensando",
      "mente",
      "votacion neuronas"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/niebla",
+   "ruta": "simulaciones/ciencia/niebla/",
+   "titulo": "La cámara de niebla y la primera antimateria",
+   "resumen": "Mira nubecitas que dibujan partículas y resuelve la foto de 1932 que descubrió el positrón.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "niebla",
+    "camara de niebla",
+    "positron",
+    "antimateria",
+    "wilson",
+    "anderson",
+    "rayos cosmicos",
+    "muon"
+   ],
+   "anclas": [
+    [
+     "La cámara de niebla: la cámara",
+     "camara",
+     "la camara de niebla"
+    ],
+    [
+     "La cámara de niebla: el positrón",
+     "positron",
+     "la camara de niebla"
     ]
    ]
   },
@@ -818,6 +1604,141 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/panel-solar",
+   "ruta": "simulaciones/ciencia/panel-solar/",
+   "titulo": "Un panel solar por dentro",
+   "resumen": "Del rayo de luz a la corriente, y cuánto da en un techo de Guayaquil.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "panel",
+    "solar",
+    "panel solar",
+    "celda",
+    "silicio",
+    "electricidad",
+    "sol",
+    "energia",
+    "guayaquil",
+    "techo",
+    "fotovoltaico"
+   ],
+   "anclas": [
+    [
+     "Un panel solar por dentro: por dentro",
+     "dentro",
+     "un panel solar por dentro"
+    ],
+    [
+     "Un panel solar por dentro: en el techo",
+     "techo",
+     "un panel solar por dentro"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/primer-neutrino",
+   "ruta": "simulaciones/ciencia/primer-neutrino/",
+   "titulo": "El primer neutrino atrapado",
+   "resumen": "Dos destellos junto a un reactor nuclear: así atraparon a la partícula fantasma.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "primer",
+    "neutrino",
+    "reines",
+    "cowan",
+    "savannah river",
+    "fantasma",
+    "reactor"
+   ],
+   "anclas": [
+    [
+     "El primer neutrino: la trampa",
+     "trampa",
+     "el primer neutrino"
+    ],
+    [
+     "El primer neutrino: ¿Neutrino o basura?",
+     "caza",
+     "el primer neutrino"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/prisma",
+   "ruta": "simulaciones/ciencia/prisma/",
+   "titulo": "El prisma de Newton y el código de barras del Sol",
+   "resumen": "Parte la luz blanca, vuelve a juntarla y descubre de qué está hecho el Sol.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "prisma",
+    "newton",
+    "arcoiris",
+    "colores",
+    "luz",
+    "espectro",
+    "fraunhofer"
+   ],
+   "anclas": [
+    [
+     "El prisma y el Sol: el prisma",
+     "prisma",
+     "el prisma y el sol"
+    ],
+    [
+     "El prisma y el Sol: las rayas del Sol",
+     "rayas",
+     "el prisma y el sol"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/red-neuronal",
+   "ruta": "simulaciones/ciencia/red-neuronal/",
+   "titulo": "Enséñale a leer a una red neuronal",
+   "resumen": "Entrena una red de verdad en tu teléfono y dibuja números para ver si te entiende.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "red",
+    "neuronal",
+    "red neuronal",
+    "inteligencia artificial",
+    "aprender",
+    "neurona",
+    "hinton",
+    "numeros",
+    "dibujar",
+    "ia"
+   ],
+   "anclas": [
+    [
+     "Enséñale a leer: entrénala",
+     "aprende",
+     "ensenale a leer"
+    ],
+    [
+     "Enséñale a leer: dibuja tú",
+     "dibuja",
+     "ensenale a leer"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/reloj-optico",
    "ruta": "simulaciones/ciencia/reloj-optico/",
    "titulo": "Relojes de luz: el tic-tac más exacto",
@@ -854,6 +1775,139 @@
      "¿Qué reloj se equivoca menos?",
      "carrera",
      "cesio lutecio pendulo"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/relojes-avion",
+   "ruta": "simulaciones/ciencia/relojes-avion/",
+   "titulo": "Relojes atómicos en avión, 1971",
+   "resumen": "Cuatro relojes dan la vuelta al mundo para ver si Einstein tenía razón.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "relojes",
+    "avion",
+    "hafele",
+    "keating",
+    "reloj",
+    "relatividad",
+    "einstein",
+    "tiempo",
+    "cesio"
+   ],
+   "anclas": [
+    [
+     "Relojes en avión: la vuelta al mundo",
+     "vuelta",
+     "relojes en avion"
+    ],
+    [
+     "Relojes en avión: tu viaje",
+     "cuenta",
+     "relojes en avion"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/rendijas",
+   "ruta": "simulaciones/ciencia/rendijas/",
+   "titulo": "Las dos rendijas: el gran misterio",
+   "resumen": "Luz que se borra con luz, y electrones que viajan solos y aun así dibujan rayas.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "rendijas",
+    "young",
+    "onda",
+    "interferencia",
+    "electron",
+    "cuantica",
+    "dualidad",
+    "luz"
+   ],
+   "anclas": [
+    [
+     "Las dos rendijas: con luz",
+     "olas",
+     "las dos rendijas"
+    ],
+    [
+     "Las dos rendijas: electrón por electrón",
+     "uno",
+     "las dos rendijas"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/rhic",
+   "ruta": "simulaciones/ciencia/rhic/",
+   "titulo": "RHIC: la sopa del comienzo del universo",
+   "resumen": "Oro contra oro para hacer un líquido de cuatro billones de grados. Cerró en 2026.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "rhic",
+    "brookhaven",
+    "quarks",
+    "gluones",
+    "plasma",
+    "oro",
+    "colisionador",
+    "nueva york"
+   ],
+   "anclas": [
+    [
+     "RHIC: la sopa",
+     "sopa",
+     "rhic"
+    ],
+    [
+     "RHIC: el anillo",
+     "anillo",
+     "rhic"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/rutherford",
+   "ruta": "simulaciones/ciencia/rutherford/",
+   "titulo": "La hoja de oro: así se descubrió el núcleo",
+   "resumen": "Dispara partículas a una hoja de oro y mira cuál rebota. Luego apunta a un solo átomo.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "rutherford",
+    "nucleo",
+    "atomo",
+    "oro",
+    "particulas alfa",
+    "geiger",
+    "marsden",
+    "manchester"
+   ],
+   "anclas": [
+    [
+     "La hoja de oro: dispara",
+     "dispara",
+     "la hoja de oro"
+    ],
+    [
+     "La hoja de oro: un solo átomo",
+     "nucleo",
+     "la hoja de oro"
     ]
    ]
   },
@@ -938,6 +1992,39 @@
    ]
   },
   {
+   "id": "simulaciones/ciencia/superpesados",
+   "ruta": "simulaciones/ciencia/superpesados/",
+   "titulo": "Elementos superpesados: fabricar átomos nuevos",
+   "resumen": "Lanza calcio contra californio y trata de hacer el elemento 118.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "superpesados",
+    "elementos",
+    "oganeson",
+    "tabla periodica",
+    "dubna",
+    "berkeley",
+    "titanio",
+    "isla de estabilidad"
+   ],
+   "anclas": [
+    [
+     "Elementos superpesados: fabrica uno",
+     "fusiona",
+     "elementos superpesados"
+    ],
+    [
+     "Elementos superpesados: el borde de la tabla",
+     "borde",
+     "elementos superpesados"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/ciencia/terafab",
    "ruta": "simulaciones/ciencia/terafab/",
    "titulo": "Terafab: la fábrica que recién empieza",
@@ -967,6 +2054,71 @@
      "¿Qué tan grande sería Terafab?",
      "tamano",
      "canchas giga texas"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/tevatron",
+   "ruta": "simulaciones/ciencia/tevatron/",
+   "titulo": "El Tevatron y el quark top",
+   "resumen": "Un anillo con bisontes, antimateria y el quark que pesa como un átomo de oro.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "tevatron",
+    "fermilab",
+    "quark top",
+    "protones",
+    "antiprotones",
+    "chicago",
+    "bisontes"
+   ],
+   "anclas": [
+    [
+     "El Tevatron: el anillo",
+     "anillo",
+     "el tevatron"
+    ],
+    [
+     "El Tevatron: pesa el top",
+     "top",
+     "el tevatron"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/ciencia/torre-bremen",
+   "ruta": "simulaciones/ciencia/torre-bremen/",
+   "titulo": "La torre de Bremen: nueve segundos flotando",
+   "resumen": "Lanza una cápsula dentro de una torre y mira qué hace el fuego cuando nada pesa.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/ciencia",
+   "palabras": [
+    "simulaciones",
+    "ciencia",
+    "torre",
+    "bremen",
+    "torre de caida",
+    "zarm",
+    "microgravedad",
+    "capsula",
+    "caer",
+    "catapulta"
+   ],
+   "anclas": [
+    [
+     "La torre de Bremen: la torre",
+     "torre",
+     "la torre de bremen"
+    ],
+    [
+     "La torre de Bremen: fuego sin peso",
+     "dentro",
+     "la torre de bremen"
     ]
    ]
   },
@@ -1306,6 +2458,38 @@
    ]
   },
   {
+   "id": "simulaciones/spacex/b1067",
+   "ruta": "simulaciones/spacex/b1067/",
+   "titulo": "El propulsor de 37 vuelos",
+   "resumen": "Mira cómo se va poniendo negro el cohete que más ha volado, y cómo vuelve del mar al hangar.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/spacex",
+   "palabras": [
+    "simulaciones",
+    "spacex",
+    "b1067",
+    "falcon 9",
+    "propulsor",
+    "reutilizar",
+    "37 vuelos",
+    "hollin",
+    "barcaza"
+   ],
+   "anclas": [
+    [
+     "B1067, el que no se jubila: 37 vidas",
+     "vidas",
+     "b1067, el que no se jubila"
+    ],
+    [
+     "B1067, el que no se jubila: del mar al hangar",
+     "vuelta",
+     "b1067, el que no se jubila"
+    ]
+   ]
+  },
+  {
    "id": "simulaciones/spacex/bastrop",
    "ruta": "simulaciones/spacex/bastrop/",
    "titulo": "Bastrop: 15 000 antenas al día · SpaceX",
@@ -1332,6 +2516,38 @@
      "Cuántas antenas van",
      "cuenta",
      "una cada seis segundos"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/spacex/cofia",
+   "ruta": "simulaciones/spacex/cofia/",
+   "titulo": "Pescar la cofia: seis millones de dólares del cielo",
+   "resumen": "Maneja un barco con una red gigante y atrapa la punta del cohete antes de que toque el agua.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/spacex",
+   "palabras": [
+    "simulaciones",
+    "spacex",
+    "cofia",
+    "red",
+    "ms tree",
+    "barco",
+    "paracaidas",
+    "falcon 9",
+    "reutilizar"
+   ],
+   "anclas": [
+    [
+     "Pescar la cofia: ¡Atrápala!",
+     "red",
+     "pescar la cofia"
+    ],
+    [
+     "Pescar la cofia: el viaje",
+     "viaje",
+     "pescar la cofia"
     ]
    ]
   },
@@ -1457,6 +2673,39 @@
      "Dónde está hoy el auto",
      "auto",
      "starman roadster orbita"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/spacex/fram2",
+   "ruta": "simulaciones/spacex/fram2/",
+   "titulo": "Fram2: las primeras personas sobre los polos",
+   "resumen": "Compara su órbita con la de la Estación y mira los polos desde una ventana de burbuja.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/spacex",
+   "palabras": [
+    "simulaciones",
+    "spacex",
+    "fram2",
+    "polos",
+    "dragon",
+    "cupula",
+    "aurora",
+    "polar",
+    "mikkelsen",
+    "rogge"
+   ],
+   "anclas": [
+    [
+     "Fram2: la órbita",
+     "polar",
+     "fram2"
+    ],
+    [
+     "Fram2: la cúpula",
+     "cupula",
+     "fram2"
     ]
    ]
   },
@@ -1680,6 +2929,39 @@
      "Starship cae de panza",
      "panza",
      "velocidad giro paracaidista"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/spacex/telefono",
+   "ruta": "simulaciones/spacex/telefono/",
+   "titulo": "El teléfono que habla con un satélite",
+   "resumen": "Un mensaje desde el páramo, sin señal, y qué tan difícil es que llegue.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/spacex",
+   "palabras": [
+    "simulaciones",
+    "spacex",
+    "telefono",
+    "starlink",
+    "celular",
+    "directo al celular",
+    "direct to cell",
+    "mensaje",
+    "satelite",
+    "sin senal"
+   ],
+   "anclas": [
+    [
+     "Del teléfono al satélite: el mensaje",
+     "mensaje",
+     "del telefono al satelite"
+    ],
+    [
+     "Del teléfono al satélite: qué tan difícil",
+     "lejos",
+     "del telefono al satelite"
     ]
    ]
   },
@@ -1929,6 +3211,39 @@
      "La Megafábrica de Lathrop",
      "fabrica",
      "linea"
+    ]
+   ]
+  },
+  {
+   "id": "simulaciones/tesla/vision",
+   "ruta": "simulaciones/tesla/vision/",
+   "titulo": "Cómo ve un Tesla",
+   "resumen": "Mira por sus ocho cámaras y descubre un mundo hecho de cubitos.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/tesla",
+   "palabras": [
+    "simulaciones",
+    "tesla",
+    "vision",
+    "camaras",
+    "piloto automatico",
+    "fsd",
+    "ocupacion",
+    "cybercab",
+    "lidar",
+    "waymo"
+   ],
+   "anclas": [
+    [
+     "Cómo ve un Tesla: ocho cámaras",
+     "camaras",
+     "como ve un tesla"
+    ],
+    [
+     "Cómo ve un Tesla: los cubitos",
+     "cubos",
+     "como ve un tesla"
     ]
    ]
   },
