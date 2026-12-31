@@ -40,6 +40,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `betelgeuse/`: distancia y brillo estimados (Sky & Telescope, Joyce et al. 2020); cielo con Astronomy Engine. Actualizar si explota.
 - `galaxias-comidas/`: potencial de la Vía Láctea simplificado (220 km/s); entradas ilustrativas.
 - `cumulo-globular/`: perfil de densidad de Omega Centauri con muestra al azar; Häberle et al. 2024.
+- `planetas-gaia/`: posibles planetas de Gaia DR4 (#mapa, #bamboleo). `datos.json` lo hace `tools/hornear_gaia_planetas.py` con la acción «Datos cotejados con otras fuentes», que cada lunes compara el mapa con el IMCCE (`datos/revision-paris.json`) y revisa las fuentes (`datos/revision-fuentes.json`).
 - `pleyades/`: posiciones y magnitudes de catálogo; profundidad individual ilustrativa; Orlove et al. 2000.
 - `energia-oscura/`: resultados de DESI y DES hasta julio de 2026. **Revisar cuando salga el análisis de cinco años de DESI (previsto para 2027).**
 - `primeras-galaxias/`: récord al 23 dic 2026: MoM‑z14 (z = 14,44). **Revisar si aparece otra más lejana.**

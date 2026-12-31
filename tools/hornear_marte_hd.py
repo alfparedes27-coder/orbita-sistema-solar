@@ -1,6 +1,7 @@
 """Mapas de Marte de 4096 × 2048 que no son de la NASA (F2 y F3, 31 dic 2026):
  - Tianwen-1 (China, NAOC/GRAS), 76 m por punto, servido por el CDS de Estrasburgo (licencia ODbL).
- - Mars Express HRSC (ESA/DLR/FU Berlin, CC BY-SA 3.0 IGO), 2 km por punto.
+ - Mars Express (ESA/DLR/FU Berlin, CC BY-SA 3.0 IGO), franja por franja y con huecos: es lo que tiene el CDS. El mosaico completo de 2 km por punto
+   (doi.org/10.57780/esa-t4y39mj) está en servidores de Berlín y la ESA que no contestan a la acción: si algún día se baja a mano, va en marte-hrsc.webp.
 Quedan con 0° E en el borde izquierdo, como marte.webp. La alineación se comprueba comparándolos con ese mapa."""
 import io, re, sys, json, urllib.request, urllib.parse
 import numpy as np
@@ -19,7 +20,7 @@ def parecido(im):
             c = float((np.roll(b, d, 1) * r).mean()); best = max(best, (c, d, f))
     return best
 def guarda(im, n):
-    im.resize((1024, 512)).save(T + n + '-prueba.jpg', quality=80); c, d, f = parecido(im); di(n, 'tamaño', im.size, 'parecido', round(c, 3), 'corrimiento', d, 'volteado', f)
+    c, d, f = parecido(im); di(n, 'tamaño', im.size, 'parecido', round(c, 3), 'corrimiento', d, 'volteado', f)
     # el de China es a color casi natural, con pocas sombras: se parece poco (≈ 0,3), pero el corrimiento tiene que dar 0
     if c < .15 or c < .5 and (f or 3 < d < 357): di(n, 'NO se parece al mapa de referencia: no se guarda'); return False
     if f: im = im.transpose(Image.FLIP_LEFT_RIGHT)
