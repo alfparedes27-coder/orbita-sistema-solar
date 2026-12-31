@@ -264,6 +264,13 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 614-619, el Sol, cometas y asteroides (31 dic 2026):
+  - `simulaciones/sol/helios/` (`#orbita`, `#nave`): fechas, 0,29 UA y 252 792 km/h (Wikipedia); la rapidez del recuadro sale de vis-viva. Afelio y nave, dibujo.
+  - `simulaciones/cometas/hale-bopp/` (`#viaje`, `#colas`): elementos de Wikipedia, órbita parabólica con Barker (`cometas/brillantes.js`, compartido por las tres páginas). Comprobado: 1,316 UA el 22 mar 1997.
+  - `simulaciones/cometas/mcnaught/` (`#viaje`, `#abanico`): fechas y brillo (Wikipedia); elementos del MPC comprobados con su paso a 0,817 UA el 15 ene 2007.
+  - `simulaciones/cometas/ison/` (`#viaje`, `#deshizo`): q e i (Wikipedia); Ω y ω del MPC, comprobados con su paso a 0,429 UA el 26 dic 2013.
+  - `simulaciones/asteroides/toutatis/` (`#paso`, `#tumbos`): medidas, períodos 5,38 y 7,38 días, paso a 3,2 km y 10,73 km/s (Wikipedia). Relieve, dibujo.
+  - `simulaciones/asteroides/kleopatra/` (`#lunas`, `#grande`): medidas, giro y lunas (Wikipedia). Distancias de las lunas, dibujo.
 - Ideas 589-593, para salir a mirar (31 dic 2026):
   - `simulaciones/jupiter/sombras/` (`#proximas`, `#telescopio`): posiciones con Astronomy Engine (JupiterMoons); `tools/hornear_sombras_jupiter.mjs` hornea `eventos.json` para 2027 desde Guayaquil (Júpiter a más de 15°, Sol a menos de −12°).
   - `simulaciones/fichas/` (`#tierra`, `#jupiter`, `#pluton`): números de la hoja de datos de los planetas de la NASA; lunas de Júpiter y Saturno como en el resto del sitio. También: luz roja en `comun/liviano.js` (593) y en la línea de tiempo filtro por agencia (591) y «el día que naciste» (590).

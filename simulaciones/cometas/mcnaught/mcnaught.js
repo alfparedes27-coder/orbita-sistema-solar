@@ -1,0 +1,16 @@
+// Cometa McNaught (C/2006 P1). Wikipedia: descubierto el 7 ago 2006 por Robert McNaught; perihelio 12 ene 2007 a 0,17 UA; magnitud −5,5,
+// el más brillante en 40 años; cola con estrías vista desde el hemisferio sur; la nave Ulysses cruzó su cola el 3 feb 2007.
+// Elementos (MPC, de memoria y comprobados: lo más cerca de la Tierra sale el 15 ene 2007 a 0,817 UA): q = 0,1707, i = 77,84°, Ω = 267,41°, ω = 155,97°.
+import { V, kv, fuentes, nota, mas, pagina, escena } from '../../comun/sondas.js';
+import { orbita, viaje, cerca } from '../brillantes.js';
+const F = [['Wikipedia · C/2006 P1 (McNaught)', 'https://en.wikipedia.org/wiki/C/2006_P1_(McNaught)'], ['Astronomy Engine · la Tierra', 'https://github.com/cosinekitty/astronomy']];
+const orb = orbita({ q:.1707, i:77.84, O:267.41, w:155.97, T:Date.parse('2007-01-12T19:00:00Z') });
+const S1 = escena({ sol:[0, 1, 0], luz:0, cielo:.4, astros:6000 }), v1 = viaje(S1, { orb, ini:Date.parse('2006-11-15'), fin:Date.parse('2007-03-15'), hoy:Date.parse('2007-01-12T19:00:00Z') });
+const t1 = { S:S1, k:'El viaje', v:{ p:[0, 18, 14], t:[0, 0, 0], near:.05, far:3000, min:3, max:200, k:1.5 }, ...v1,
+  html:`<h3>El gran cometa de 2007</h3><p>Lo descubrió <b>Robert McNaught</b> en Australia el <b>7 de agosto de 2006</b>. Pasó muy cerca del Sol el <b>12 de enero de 2007</b>: a 0,17 UA, menos de la mitad de la distancia de Mercurio.</p><p>Ahí brilló como magnitud <b>−5,5</b>: más que Venus. Fue el cometa más brillante en 40 años y se veía de día, al lado del Sol.</p><p>Después del perihelio se fue hacia el sur del cielo. Por eso el gran espectáculo fue para el <b>hemisferio sur</b>. Mueve la fecha.</p>${kv({ 'Descubierto': '7 ago 2006', 'Más cerca del Sol': '12 ene 2007, a 0,17 UA', 'Brillo máximo': 'magnitud −5,5', 'Más cerca de la Tierra': '15 ene 2007, a 0,82 UA' })}${nota('fechas, distancia y brillo (Wikipedia). Los elementos de la órbita no se leyeron en la fuente: se comprobaron con la fecha y distancia de su paso más cerca de la Tierra.')}${mas(['../hale-bopp/', 'Hale-Bopp, 1997'], ['../ison/', 'ISON, 2013'])}${fuentes(F)}` };
+const S2 = escena({ luz:0, cielo:.2, astros:5000 }), c = cerca(S2, { estrias:14, curva:.9, iones:.35 }); c.pol.scale.set(42, 22, 1); c.g.rotation.z = -.4;
+const t2 = { S:S2, k:'La cola en abanico', v:{ p:[14, 5, 52], t:[14, 5, 0], near:.05, far:3000, min:5, max:200, k:1.5 },
+  html:`<h3>Rayas en la cola</h3><p>Desde Chile, Argentina, Sudáfrica o Australia, al atardecer, la cola de polvo se abría como un <b>abanico</b> enorme, con <b>rayas</b> (estrías).</p><p>Cada raya es polvo que el núcleo soltó en el mismo momento y que el Sol fue empujando. Se separan como los chorros de una manguera que gira.</p><p>La nave <b>Ulysses</b>, que estudiaba el Sol, cruzó por casualidad su cola de gas el <b>3 de febrero de 2007</b>, muy lejos del cometa, y la midió.</p>${nota('la forma de la cola es un dibujo; las estrías son reales (Wikipedia).')}${mas(['../../sol/ulysses/', 'La Ulysses'])}${fuentes(F)}`,
+  paso(dt, s, a){ c.halo.lookAt(a.cam.position); c.paso(s); a.msg('Enero de 2007', 'Una cola de polvo con estrías, vista desde el hemisferio sur.'); },
+  etq:[['Estrías', '', V(26, 18, 0), null, 0], ['Cabeza', '', V(0, 2.5, 0), null, 0]] };
+pagina({ viaje:t1, abanico:t2 }, 'viaje');
