@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../simulaciones/comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La Tierra en 2200 y más allá · Mundo ficción</title>
+<meta name="description" content="Ficción sobre la Tierra del futuro: Guayaquil en 2200, Galápagos vigilada, ciudades flotantes y submarinas, anillo solar, fusión, industria en la Luna y escudo contra asteroides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="sello">Ciencia ficción</div>
+<div class="top">
+  <a class="back panel" href="../">← Mundo ficción</a>
+  <div class="title panel"><div class="kick">C · La Tierra del futuro</div><h1>La Tierra en 2200 y más allá</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="linea">21 · Años 2100-2500</button>
+    <button class="chip" data-v="guayaquil">22 · Guayaquil</button>
+    <button class="chip" data-v="galapagos">23 · Galápagos</button>
+    <button class="chip" data-v="flotante">24 · Flotantes</button>
+    <button class="chip" data-v="submarina">25 · Bajo el mar</button>
+    <button class="chip" data-v="anillo">26 · Anillo solar</button>
+    <button class="chip" data-v="fusion">27 · Fusión</button>
+    <button class="chip" data-v="desde-espacio">28 · Luz del espacio</button>
+    <button class="chip" data-v="industria">29 · Industria</button>
+    <button class="chip" data-v="escudo">30 · Escudo</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl" hidden></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="paradas.js"></script>
+</body>
+</html>

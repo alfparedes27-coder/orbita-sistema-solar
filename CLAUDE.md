@@ -23,3 +23,7 @@ Alfredo les habla a 4 o 5 chats al mismo tiempo y todos construyen y publican. N
 5. Las notas del proyecto que usan todos (LEER-PRIMERO, Estado-del-proyecto) también se escriben con el turno: `publicar --seguir`, leer la nota, escribirla y `soltar`. Se reescriben enteras y, sin turno, un chat borra lo del otro.
 6. Los motores compartidos se pueden ampliar. Si cambias algo que ya hacían, prueba todas las páginas que los usan.
 7. `pedir` muestra lo que publicaron los demás. Si ya hicieron tu tema, no lo repitas.
+
+## Mundo natural y mundo ficción (31 dic 2026)
+
+Alfredo no quiere que la ciencia real se mezcle con la ficción. Todo lo de ciencia ficción va en `ficcion/` y solo se llega por la puerta «Mundo ficción» (`ficcion/comun.js` es su motor). No enlazarlo desde páginas del mundo natural, ni meterlo en la galería, el buscador (`tools/generar-catalogo.py` lo excluye) ni `datos/historia.json`. Cada cosa lleva su etiqueta: Real, Posible, Especulativo o Licencia.

@@ -66,7 +66,7 @@ def mundo_de(pid):
 def main():
     solo_revisar = '--revisar' in sys.argv
     archivos = sorted(f for f in glob.glob('**/index.html', recursive=True)
-                      if not f.startswith('.git'))
+                      if not f.startswith('.git') and not f.replace(os.sep, '/').startswith('ficcion/'))  # la ficción no sale en el buscador del mundo natural
     crudo = {}
     for f in archivos:
         s = open(f, encoding='utf-8').read()

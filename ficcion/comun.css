@@ -1,0 +1,9 @@
+/* Mundo ficción: se apoya en el estilo de las páginas de cometas, con otro color para que nunca se confunda con el mundo natural. */
+@import url("../simulaciones/cometas/comun.css");
+:root{--acc:#d99cff;--acc-ink:#1c0b2b;--void:#07040f;--panel:rgba(18,10,30,.9);--line:#362a52;--line2:#4d3b74}
+.sello{position:fixed;left:50%;transform:translateX(-50%);top:calc(2px + var(--top));z-index:6;font:600 9px/1 var(--f-display);letter-spacing:.3em;text-transform:uppercase;color:#d99cff;pointer-events:none;white-space:nowrap}
+.sem{display:inline-block;border-radius:99px;padding:2px 9px;font:600 11px var(--f-display);border:1px solid;margin:0 0 4px}
+.s-r{color:#7ee2a8}.s-p{color:#7fc4ff}.s-e{color:#ffd66b}.s-l{color:#ff8a8a}
+.lbl i{color:#e2c4ff}
+@media (min-width:901px){.card{top:calc(var(--topH,80px) + 20px + var(--top))}}
+.top{top:calc(15px + var(--top))}
