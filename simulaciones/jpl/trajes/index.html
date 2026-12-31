@@ -163,7 +163,7 @@ button{font-family:var(--f-body)}
 <nav class="line panel" id="line" aria-label="Trajes por año"></nav>
 <div class="hint panel" id="hint">Arrastra para girar · toca un número para ver qué es cada pieza</div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { sombraPerezosa } from '../../comun/gpu.js';
@@ -177,6 +177,7 @@ const fmt=(x,d=1)=>x.toFixed(d).replace('.',',');
 
 /* ================= RENDER: luz de estudio, tonos de cine, sombras suaves ================= */
 const canvas=$('gl');
+const TEL = matchMedia('(pointer: coarse)').matches || innerWidth < 900;   // teléfono: ver «idea M3» más abajo
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio)); addEventListener('liviano', () => renderer.setPixelRatio(Math.min(2,devicePixelRatio)));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -196,7 +197,7 @@ controls.target.set(0,1.2,0);
 
 scene.add(new THREE.HemisphereLight(0x9fb4d8,0x0b0d12,.35));
 const key=new THREE.SpotLight(0xfff3e2,70,12,.42,.65,1.6);
-key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-.0002; key.shadow.normalBias=.02; key.shadow.camera.near=1; key.shadow.camera.far=12;
+key.castShadow=true; key.shadow.mapSize.set(TEL ? 1024 : 2048, TEL ? 1024 : 2048); key.shadow.bias=-.0002; key.shadow.normalBias=.02; key.shadow.camera.near=1; key.shadow.camera.far=12;
 scene.add(key,key.target); sombraPerezosa(scene,key);
 const rim=new THREE.SpotLight(0x9cc6ff,40,10,.5,.8,1.6); scene.add(rim,rim.target);
 const fill=new THREE.PointLight(0xffe0c0,3,6,2); scene.add(fill);
@@ -322,6 +323,9 @@ const M={
   kre: fabric('#efebdf',{seed:161,rough:.62,sheen:1,nscale:.3,weave:TX.weaveFine,grimeAmt:.05}),
   ghost: new THREE.MeshPhysicalMaterial({color:0x7f93b5,roughness:.25,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}),
 };
+// En el teléfono (idea M3, 31 dic 2026): el vidrio que deja ver a través (transmission) obliga a dibujar toda la sala otra vez en cada cuadro.
+// Ahí se cambia por un vidrio transparente simple, que se ve casi igual y cuesta mucho menos. En computadora queda como estaba.
+if (TEL) for (const m of Object.values(M)) if (m && m.isMeshPhysicalMaterial && m.transmission > 0){ m.transmission = 0; m.opacity = .22; m.transparent = true; m.needsUpdate = true; }
 
 /* ================= GEOMETRÍA: piezas de tela «barridas» a lo largo de un eje =================
    Cada brazo, pierna o el torso es un tubo de sección elíptica que cambia de grosor, con arrugas de tela

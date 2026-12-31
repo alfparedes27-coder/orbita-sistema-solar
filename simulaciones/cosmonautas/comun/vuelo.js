@@ -8,7 +8,7 @@ export const fecha = (ms, h = 0) => new Date(ms + h*36e5).toLocaleString('es-EC'
 const reloj = t => { const a = Math.abs(t), m = Math.floor(a/60), s = Math.floor(a % 60); return `T${t < 0 ? '−' : '+'}${m}:${String(s).padStart(2, '0')}`; };
 
 export async function monta(C){
-  const cv = $('gl'), ren = new THREE.WebGLRenderer({ canvas:cv, antialias:true, logarithmicDepthBuffer:true, powerPreference:'high-performance' }); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.autoClear = true;
+  const cv = $('gl'), TEL = matchMedia('(pointer: coarse)').matches || innerWidth < 900, ren = new THREE.WebGLRenderer({ canvas:cv, antialias:!TEL, logarithmicDepthBuffer:true, powerPreference:'high-performance' }); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = TEL ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // en el teléfono (idea M3): sin suavizado de bordes y sombras más simples ren.autoClear = true;
   let pr = Math.min(devicePixelRatio, 2), W = 0, H = 0, lento = 0; const son = new Sonido(), A = { ren, C, son, corre:true, cv }, tabs = $('tabs'), ficha = $('ficha'), ctl = $('ctl'); A.voz = false; A.ficha = ficha; A.ctl = ctl; A.el = el;
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; A.quieto = quieto;
   $('bSon').onclick = () => { son.poner(!son.on); A.voz = son.on; $('bSon').textContent = son.on ? '🔊' : '🔇'; $('bSon').setAttribute('aria-label', son.on ? 'Quitar el sonido' : 'Poner el sonido'); if (!son.on){ try { speechSynthesis.cancel(); } catch {} } };

@@ -41,7 +41,7 @@ dialog{max-width:640px;width:calc(100vw - 32px);max-height:84vh;overflow:auto;ba
 <article class="ficha" id="ficha" aria-live="polite"></article>
 <nav class="linea" aria-label="Línea de su vida"><button id="play" aria-pressed="false">▶ Su vida</button><button id="ant" aria-label="Estación anterior">←</button><div class="puntos" id="puntos"></div><button id="sig" aria-label="Estación siguiente">→</button></nav>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { buildCraftModel, spaceEnv } from '../../../modelos/naves.js';

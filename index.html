@@ -12,11 +12,10 @@
 <title>Órbita Sistema Solar 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- three.js y los datos se piden a la vez que la página, no uno después de otro. El mapa de importación va ANTES de la precarga: sin él, «three» no se puede resolver -->
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js">
+<!-- three.js va copiado en vendor/three (idea M1, 31 dic 2026): el sitio ya no depende de jsdelivr. Solo al abrir con doble clic (file://),
+     donde el navegador no deja cargar módulos de la carpeta, se sigue pidiendo a jsdelivr. -->
+<script>{ const web = location.protocol !== 'file:', t = web ? './vendor/three/three.module.min.js' : 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js', a = web ? './vendor/three/examples/jsm/' : 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/';
+  document.write('<script type="importmap">' + JSON.stringify({ imports:{ three:t, 'three/addons/':a } }) + '<\/script><link rel="modulepreload" href="' + t + '"><link rel="modulepreload" href="' + a + 'controls/OrbitControls.js">'); }</script>
 <script>const pide = n => fetch('datos/' + n + '.json').then(r => { if (!r.ok) throw new Error('No se pudo cargar ' + n); return r.json(); });
 const PEDIDOS = location.protocol === 'file:' ? {} : { efemerides:pide('efemerides'), cielo:pide('cielo') };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -430,7 +429,7 @@ button{cursor:pointer}
 
 <script src="datos/catalogo.js"></script>
 <script src="nav.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="vendor/astronomy-engine/astronomy.browser.min.js"></script>
 <script>/* Abierto como archivo local (doble clic) no se pueden pedir archivos: se carga una copia incrustada de datos y texturas. */
 if (location.protocol === 'file:') document.write('<script src="datos/incrustado.js"><\/script>');</script>
 <script type="module">
