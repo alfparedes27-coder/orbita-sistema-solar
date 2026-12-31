@@ -264,6 +264,13 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 635-640, personas y naves (31 dic 2026):
+  - `simulaciones/cabo-canaveral/mercury/` (`#vuelos`, `#cohetes`): fechas, 187 km, 4 h 55 min (Wikipedia, NASA); cohetes del hangar. Arco y órbita, aproximados.
+  - `simulaciones/estaciones/poliakov/` (`#dias`): fechas y récord (Wikipedia); usa el modelo de `estaciones/mir/modelo.js` con la fecha de 1994.
+  - `simulaciones/estaciones/comida/` (`#comer`): tubos, cubitos y sándwich del Gemini 3, tortillas, Veggie 2015 (Wikipedia, NASA). Objetos dibujados.
+  - `simulaciones/spaceshipone/` (`#vuelo`): 21 jun 2004, 100,124 km; X Prize 29 sep y 4 oct 2004 (Wikipedia). Perfil aproximado; modelos esquema.
+  - `simulaciones/cosmonautas/america-latina/` (`#pioneros`): fechas y naves de cada uno (Wikipedia).
+  - `simulaciones/satelites/primeros-por-pais/` (`#carrera`): fechas y nombres (Wikipedia). Sitios de lanzamiento aproximados.
 - Ideas 631-634, Venus y los gigantes (31 dic 2026):
   - `simulaciones/venus/fases-galileo/` (`#fases`): posiciones, fase y tamaño con Astronomy Engine; modelo de Ptolomeo, esquema.
   - `simulaciones/jupiter/calisto/` (`#golpeada`, `#valhalla`): 4821 km, 1,883 millones de km, 16,7 días; Valhalla 600 km y anillos a 1800 km (Wikipedia, NASA). Relieve de Valhalla, dibujo.
