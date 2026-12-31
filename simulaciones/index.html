@@ -34,6 +34,12 @@ a.item:hover{border-color:var(--sol)}
 .item span.d{font-size:13.5px;color:var(--dim)}
 .item.empty{background:none;border-style:dashed}
 .item.empty .num,.item.empty .st{color:var(--faint)}
+.filtros{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;z-index:2;padding:10px 0;background:linear-gradient(var(--void) 80%,transparent)}
+.fila{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.fila::-webkit-scrollbar{display:none}
+.fch{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);font:500 13px/1 var(--f-body);cursor:pointer;white-space:nowrap}
+.fch small{color:var(--faint);margin-left:5px}.fch[aria-pressed=true]{border-color:var(--sol);background:rgba(255,181,71,.16)}
+.cuenta{font-size:12.5px;color:var(--faint)}
+.item[hidden]{display:none}
 @media (max-width:480px){h1{font-size:32px}}
 </style>
 </head>
@@ -51,6 +57,11 @@ a.item:hover{border-color:var(--sol)}
     <b>¿Y si…? Simulaciones hipotéticas</b>
     <span class="d">Lo que NO va a pasar, calculado con física real. La primera: ¿y si Apophis chocara contra la Tierra?</span>
   </a>
+  <div class="filtros" id="filtros" hidden>
+    <div class="fila" id="f-mundo" role="group" aria-label="Filtrar por mundo"></div>
+    <div class="fila" id="f-tipo" role="group" aria-label="Filtrar por tipo"></div>
+    <span class="cuenta" id="f-cuenta" aria-live="polite"></span>
+  </div>
   <div class="list">
     <a class="item" href="marte/rebote/">
       <span class="num">01</span>
@@ -1128,5 +1139,39 @@ a.item:hover{border-color:var(--sol)}
     </div>
   </div>
 </main>
+<script src="../datos/catalogo.js"></script>
+<script>
+// Filtros de la galería (idea 553): por mundo y por tipo, y las más nuevas primero. El mundo de cada página sale del catálogo (datos/catalogo.js).
+(function(){
+  const C = window.ORBITA_CATALOGO; if (!C) return;
+  const P = {}; for (const p of C.paginas) P[p.ruta] = p;
+  const lista = document.querySelector('.list'), vacio = lista.querySelector('.item.empty');
+  const items = [...lista.querySelectorAll('a.item')].map((a, i) => {
+    const r = 'simulaciones/' + a.getAttribute('href').split(/[?#]/)[0], p = P[r] || {}, t = (p.resumen || '') + ' ' + a.textContent, h = a.getAttribute('href');
+    const tit = (a.querySelector('b') || a).textContent.trim(), tipo = /^Minijuego/i.test(p.resumen || '') || /^(Aterriza|Aluniza|Pilota|Atrapa|Acóplate|Baja el|Mochilas)/.test(tit) ? 'juego' : /^taller\/|transportes\//.test(h) ? 'taller' : /Recorrido 3D|cosmódromo|Puerto Espacial|base espacial/i.test(t) ? 'lugar' : 'sim';
+    return { a, i, mundo: p.mundo || 'otros', tipo };
+  });
+  const TIPOS = [['todos', 'Todo'], ['juego', 'Minijuegos'], ['taller', 'Objetos para armar'], ['lugar', 'Lugares en 3D'], ['sim', 'Simulaciones'], ['nuevas', 'Las 20 más nuevas']];
+  const cuenta = {}; for (const x of items) cuenta[x.mundo] = (cuenta[x.mundo] || 0) + 1;
+  const MUNDOS = [['todos', 'Todos', items.length], ...C.mundos.filter(m => cuenta[m.id]).sort((a, b) => a.orden - b.orden).map(m => [m.id, m.id === 'inicio' ? 'Mapa' : m.nombre, cuenta[m.id]])];
+  let mundo = 'todos', tipo = 'todos';
+  try { const q = new URLSearchParams(location.hash.slice(1)); if (q.get('mundo')) mundo = q.get('mundo'); if (q.get('tipo')) tipo = q.get('tipo'); } catch {}
+  const boton = (id, txt, n, sel) => `<button class="fch" data-k="${id}" aria-pressed="${sel}">${txt}${n != null ? `<small>${n}</small>` : ''}</button>`;
+  const pinta = () => {
+    document.getElementById('f-mundo').innerHTML = MUNDOS.map(([k, t, n]) => boton(k, t, n, k === mundo)).join('');
+    document.getElementById('f-tipo').innerHTML = TIPOS.map(([k, t]) => boton(k, t, null, k === tipo)).join('');
+    const ult = items.length - 20; let n = 0;
+    for (const x of items){ const ok = (mundo === 'todos' || x.mundo === mundo) && (tipo === 'todos' || (tipo === 'nuevas' ? x.i >= ult : x.tipo === tipo)); x.a.hidden = !ok; if (ok) n++; }
+    // las más nuevas, de la última hacia atrás
+    const orden = tipo === 'nuevas' ? [...items].reverse() : items; for (const x of orden) lista.insertBefore(x.a, vacio);
+    if (vacio) vacio.hidden = mundo !== 'todos' || tipo !== 'todos';
+    document.getElementById('f-cuenta').textContent = n === items.length ? `${n} simulaciones` : n ? `${n} de ${items.length}` : 'Ninguna con esos filtros todavía.';
+    try { history.replaceState(null, '', (mundo === 'todos' && tipo === 'todos') ? location.pathname : `#mundo=${mundo}&tipo=${tipo}`); } catch {}
+  };
+  document.getElementById('f-mundo').addEventListener('click', e => { const b = e.target.closest('.fch'); if (b){ mundo = b.dataset.k; pinta(); } });
+  document.getElementById('f-tipo').addEventListener('click', e => { const b = e.target.closest('.fch'); if (b){ tipo = b.dataset.k; pinta(); } });
+  document.getElementById('filtros').hidden = false; pinta();
+})();
+</script>
 </body>
 </html>
