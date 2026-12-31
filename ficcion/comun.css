@@ -7,3 +7,6 @@
 .lbl i{color:#e2c4ff}
 @media (min-width:901px){.card{top:calc(var(--topH,80px) + 20px + var(--top))}}
 .top{top:calc(15px + var(--top))}
+.campo{display:flex;align-items:center;gap:8px;font-size:12px}
+.campo input{flex:1;min-width:0;background:rgba(0,0,0,.45);border:1px solid var(--line2);border-radius:8px;color:inherit;font:16px var(--f-display,system-ui);padding:5px 9px}
+.card .body a{color:var(--acc);text-decoration:underline}
