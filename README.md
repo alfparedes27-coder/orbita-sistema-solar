@@ -264,6 +264,13 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
   - `simulaciones/asteroides/ida/` (`#paso`, `#sorpresa`, `#gaspra`): Gaspra 18,2 × 10,5 × 8,9 km, 7,04 h, Galileo a 1600 km (29 oct 1991). Ida 59,8 × 25,4 × 18,6 km, Dáctilo ~1,4 km a ~90 km (órbita supuesta circular de unas 20 h).
   - `simulaciones/cometas/tsuchinshan/` (`#viaje`, `#cielo`): elementos de Wikipedia/JPL con la ecuación de Barker; hora del perihelio aproximada (27 sep 2024, ~18 UTC). Comprobado: 12 oct 2024 a 0,472 UA.
   - `simulaciones/tierra/guayaquil-escala/` (`#mapa`, `#tamanos`): distancias y diámetros de la tabla de la NASA; fotos Esri (sin comprobar desde aquí: el servidor de pruebas no llega a Esri; si no cargan, queda una cuadrícula).
+- Ideas 625-630, Marte (31 dic 2026):
+  - `simulaciones/marte/spirit-troy/` (`#troy`): fechas y 7,73 km (Wikipedia, NASA). Terreno y hundimiento, dibujo.
+  - `simulaciones/marte/maraton/` (`#meta`): 24 mar 2015, 45,16 km, 5 cm/s (NASA). Cuentas de la página.
+  - `simulaciones/marte/atardecer-azul/` (`#cielo`): foto del Curiosity, 15 abr 2015 (NASA/JPL). Colores del cielo, dibujo.
+  - `simulaciones/marte/fobos-grunt/` (`#plan`, `#atrapada`): 8 nov 2011, 13 505 kg, Yinghuo-1, 15 ene 2012 (Wikipedia). Órbita y camino a Marte, dibujo.
+  - `simulaciones/marte/odyssey/` (`#cartero`): 24 oct 2001, récord desde 15 dic 2010, 85 % de los datos de los MER, hielo en 2002 (Wikipedia, NASA). Mapa de hielo, dibujo.
+  - `simulaciones/marte/hirise/` (`#phoenix`, `#fino`): 0,5 m, 30 cm por punto, 25 may 2008 (Wikipedia, NASA/JPL). Escena y rover dibujados; el muestreo por puntos es real.
 - Ideas 620-624, la Luna (31 dic 2026):
   - `simulaciones/luna/martillo-pluma/` (`#caida`): fecha y hecho (NASA); tiempos con g = 1,62 y 9,81; pluma con aire, modelo sencillo.
   - `simulaciones/luna/telescopio-apolo-16/` (`#sombra`, `#vio`): 178 fotos de 11 blancos (Wikipedia). Cámara, halo y auroras, dibujo.
