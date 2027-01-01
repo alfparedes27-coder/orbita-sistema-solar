@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generado": "2026-12-31",
+ "generado": "2027-01-01",
  "nota": "Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.",
  "mundos": [
   {
@@ -104,6 +104,26 @@
    "tipo": "indice",
    "padre": null,
    "palabras": []
+  },
+  {
+   "id": "capitulos",
+   "ruta": "capitulos/",
+   "titulo": "Órbita por capítulos",
+   "resumen": "Todo Órbita como una serie, por temporadas y episodios, sin perderse: por sitios, del Sol hacia afuera, o en orden cronológico. Recuerda dónde quedaste y qué te falta por ver.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": ".",
+   "palabras": [
+    "capitulos",
+    "episodios",
+    "temporadas",
+    "serie",
+    "en orden",
+    "cronologico",
+    "recorrido completo",
+    "que hay hecho",
+    "que me falta"
+   ]
   },
   {
    "id": "linea-de-tiempo",

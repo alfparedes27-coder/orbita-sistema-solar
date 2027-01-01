@@ -310,7 +310,7 @@ button{cursor:pointer}
     <div class="brand"><b>Órbita</b><span>Sistema Solar 3D</span></div>
     <div id="puertas">
       <button id="ir-btn" type="button" title="Buscar o elegir a dónde ir (tecla /)"></button>
-      <a id="mundos-btn" class="nv-btn" href="#mundos" aria-label="Elegir mundo natural o mundo ficción" title="Mundo natural o mundo ficción">Mundos</a>
+      <a id="mundos-btn" class="nv-btn" href="#mundos" aria-label="Inicio: por capítulos, explorar libre o mundo ficción" title="Por capítulos, explorar libre o mundo ficción">Inicio</a>
       <a id="lt-btn" class="nv-btn" href="linea-de-tiempo/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2.2" fill="currentColor"/><circle cx="13" cy="12" r="2.2" fill="currentColor"/><path d="M6 9V5M13 15v4M19.500 9.500 22 12l-2.500 2.500"/></svg><span>Línea de tiempo</span></a>
     </div>
   </header>
@@ -3919,11 +3919,12 @@ window.sim = { get AST(){ return AST; }, astPon, astElige, openSims, closeSims, 
 <!-- Puerta de los dos mundos (31 dic 2026): la ciencia real y la ficción no se mezclan. Sale al entrar sin enlace directo y con #mundos -->
 <style>
 #mundos{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;overflow:auto;background:rgba(3,4,10,.96);padding:20px}
-#mundos .caja{width:min(680px,100%);margin:auto;text-align:center}
+#mundos .caja{width:min(900px,100%);margin:auto;text-align:center}
 #mundos-btn{text-decoration:none}
 #mundos h2{font:600 24px/1.2 var(--f-display);margin:0 0 16px}
 #mundos .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 #mundos .op{display:block;text-align:left;border:1px solid var(--line-strong);border-radius:16px;padding:20px;background:var(--panel-solid);color:var(--ink);text-decoration:none;cursor:pointer;font:400 14px/1.5 var(--f-body)}
+#mundos button.op{display:flex;flex-direction:column}
 #mundos .op b{display:block;font:600 21px var(--f-display);margin-bottom:6px;color:var(--sol)}
 #mundos .op.fic{border-color:#4d3b74;background:#120a1e}#mundos .op.fic b{color:#d99cff}
 </style>
@@ -3933,11 +3934,14 @@ window.sim = { get AST(){ return AST; }, astPon, astElige, openSims, closeSims, 
   const elegido = () => { try { return sessionStorage.getItem('mundo') === 'natural'; } catch (e) { return false; } };
   function cerrar(){ try { sessionStorage.setItem('mundo', 'natural'); } catch (e) {} if (d){ d.remove(); d = null; } if (location.hash === '#mundos') history.replaceState(null, '', location.pathname + location.search); }
   function abrir(){
-    if (d) return; d = document.createElement('div'); d.id = 'mundos'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Elegir mundo');
-    d.innerHTML = '<div class="caja"><h2>¿A qué mundo vamos?</h2><div class="dos">' +
-      '<button type="button" class="op"><b>Mundo natural</b>La ciencia real: órbitas, naves y misiones que existen.</button>' +
-      '<a class="op fic" href="ficcion/' + (location.protocol === 'file:' ? 'index.html' : '') + '"><b>Mundo ficción</b>Historias del futuro: nuestra nave, ciudades en otros mundos y viajes más rápidos que la luz.</a></div></div>';
-    d.querySelector('button').onclick = cerrar; document.body.append(d); d.querySelector('button').focus();
+    if (d) return; d = document.createElement('div'); d.id = 'mundos'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Elegir cómo entrar');
+    const pag = location.protocol === 'file:' ? 'index.html' : '', marco = window.top !== window ? ' target="_top"' : ''; let va = null;
+    try { const k = JSON.parse(localStorage.getItem('orbita-cap-modo')) || 'sitios'; va = localStorage.getItem('orbita-cap-' + k); } catch (e) {}
+    d.innerHTML = '<div class="caja"><h2>¿Cómo quieres entrar?</h2><div class="dos">' +
+      '<a class="op" href="capitulos/' + pag + '"' + marco + '><b>Ver por capítulos</b>' + (va ? 'Sigue donde quedaste.' : 'Todo en orden, como una serie: por sitios o cronológico.') + '</a>' +
+      '<button type="button" class="op"><b>Explorar libre</b>El mapa del sistema solar: ve a donde quieras.</button>' +
+      '<a class="op fic" href="ficcion/' + pag + '"' + marco + '><b>Mundo ficción</b>Historias del futuro: nuestra nave, ciudades en otros mundos y viajes más rápidos que la luz.</a></div></div>';
+    d.querySelector('button').onclick = cerrar; document.body.append(d); d.querySelector('.op').focus();
     d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') cerrar(); });
   }
   addEventListener('hashchange', () => { if (location.hash === '#mundos') abrir(); });
