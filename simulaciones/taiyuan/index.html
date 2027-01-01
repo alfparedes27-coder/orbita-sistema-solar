@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Taiyuan 3D</title>
+<meta name="description" content="El puerto chino de las órbitas polares, a 1 500 m de altura en las montañas de Shanxi, con el despegue del Long March 6A.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../sitio/sitio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Vista 3D de Centro de Lanzamiento de Taiyuan"></canvas>
+  <div id="labels"></div>
+
+  <header id="hud">
+    <div class="brand panel"><b>China · CASC</b><span>Centro de Lanzamiento de Taiyuan</span></div>
+    <a class="hudbtn" id="back" href="../../#sims=china" title="Volver a China">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Sistema solar</span></a>
+    <a class="hudbtn" href="../" title="Lista de simulaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg><span class="t">Simulaciones</span></a>
+    <span class="spacer"></span>
+    <button class="hudbtn" id="tour-btn" type="button" title="Recorridos guiados: cómo funciona cada parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span class="t">Cómo funciona</span></button>
+    <button class="hudbtn" id="walk-btn" type="button" aria-pressed="false" title="Caminar en primera persona (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg><span class="t">Caminar</span></button>
+    <select id="tod" class="hudsel" aria-label="Hora del día"><option value="dia">Mediodía</option><option value="tarde">Atardecer</option><option value="noche">Noche</option></select>
+    <button class="hudbtn mob" id="places-btn" type="button" aria-expanded="false" aria-controls="places"><span>Lugares</span></button>
+  </header>
+
+  <aside id="places" class="panel" aria-label="Lugares">
+    <div class="ph"><span class="kind">Lugares</span>
+      <div class="legend" id="legend"></div></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+
+  <section id="info" class="panel" aria-live="polite" hidden>
+    <button class="close" id="info-close" type="button" aria-label="Cerrar ficha">×</button>
+    <div class="chips" id="i-chips"></div>
+    <h2 id="i-name"></h2>
+    <p id="i-desc"></p>
+    <dl class="spec" id="i-spec"></dl>
+    <div class="irow"><button class="tbtn" type="button" id="i-walk"><svg style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 13.5l-3 7M12 13.5l3 7M7.5 10.5l4.5-2 4.5 2"/></svg>Caminar aquí</button><button class="tbtn" type="button" id="i-near">Acercarse</button><a class="tbtn" id="i-link" hidden></a><button class="tbtn" type="button" id="i-far">Vista general</button></div>
+  </section>
+
+  <section id="tour" class="panel" aria-live="polite" hidden>
+    <button class="close" id="tour-close" type="button" aria-label="Cerrar recorrido">×</button>
+    <div class="kind" id="tour-kind">Cómo funciona</div>
+    <h2 id="tour-title"></h2>
+    <div id="tour-body"></div>
+  </section>
+  <div id="walkui" hidden>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div class="wbar panel">
+      <div class="seg" role="group" aria-label="Velocidad"><button type="button" data-v="1.4" aria-pressed="true">A pie</button><button type="button" data-v="5" aria-pressed="false">Corriendo</button><button type="button" data-v="14" aria-pressed="false">En bus</button></div>
+      <button type="button" class="tbtn" id="walk-exit">Salir</button>
+    </div>
+    <div id="zone"></div>
+    <div id="whint">W A S D o flechas para moverte · arrastra para mirar · Mayús para correr</div>
+  </div>
+  <footer id="foot">
+    <span id="hint">Arrastra para girar · clic derecho o dos dedos para mover · rueda o pellizco para acercar</span>
+    <span class="spacer"></span>
+    <div id="attrib">Imágenes satelitales: Esri, Maxar, Earthstar Geographics · Relieve: SRTM (NASA) vía Terrain Tiles de AWS · Edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), vía Overpass API</div>
+  </footer>
+
+  <div id="chip" class="off"></div>
+  <div id="loading"><div><b>Simulaciones</b><span id="load-msg">Preparando Taiyuan…</span></div></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/examples/jsm/"}}
+</script>
+<script type="module" src="puerto.js"></script>
+</body>
+</html>

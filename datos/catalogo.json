@@ -175,6 +175,23 @@
    ]
   },
   {
+   "id": "pasaporte",
+   "ruta": "pasaporte/",
+   "titulo": "Mi pasaporte espacial",
+   "resumen": "Un sello por cada mundo que visitas. Mira a dónde ya fuiste, qué te falta y cuál es tu siguiente parada.",
+   "mundo": "inicio",
+   "tipo": "simulacion",
+   "padre": ".",
+   "palabras": [
+    "pasaporte",
+    "sellos",
+    "visitas",
+    "progreso",
+    "coleccion",
+    "logros"
+   ]
+  },
+  {
    "id": "simulaciones",
    "ruta": "simulaciones/",
    "titulo": "Simulaciones",
@@ -4337,6 +4354,29 @@
    ]
   },
   {
+   "id": "simulaciones/andoya",
+   "ruta": "simulaciones/andoya/",
+   "titulo": "Andøya 3D",
+   "resumen": "En una isla del Ártico salió el 5 de septiembre de 2026 el primer cohete que llegó a la órbita desde Europa continental: el Spectrum.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "andoya",
+    "noruega",
+    "isar",
+    "aerospace",
+    "spectrum",
+    "artico",
+    "aurora",
+    "europa",
+    "ferdinand",
+    "lanzamiento",
+    "despegue"
+   ]
+  },
+  {
    "id": "simulaciones/baikonur",
    "ruta": "simulaciones/baikonur/",
    "titulo": "Baikonur 3D",
@@ -4836,6 +4876,29 @@
    ]
   },
   {
+   "id": "simulaciones/esrange",
+   "ruta": "simulaciones/esrange/",
+   "titulo": "Esrange 3D",
+   "resumen": "El centro espacial del norte de Suecia: cohetes que suben, flotan seis minutos y caen en paracaídas, y globos gigantes.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "esrange",
+    "suecia",
+    "kiruna",
+    "texus",
+    "maxus",
+    "rexus",
+    "globo",
+    "estratosferico",
+    "themis",
+    "microgravedad",
+    "lanzamiento"
+   ]
+  },
+  {
    "id": "simulaciones/hangar",
    "ruta": "simulaciones/hangar/",
    "titulo": "Hangar de cohetes a escala",
@@ -4909,6 +4972,29 @@
    ]
   },
   {
+   "id": "simulaciones/kodiak",
+   "ruta": "simulaciones/kodiak/",
+   "titulo": "Kodiak 3D",
+   "resumen": "El puerto espacial de Alaska: el cohete de Astra que se fue de lado y el que sí llegó a la órbita en 2021.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "kodiak",
+    "alaska",
+    "astra",
+    "rocket",
+    "3",
+    "athena",
+    "isla",
+    "lanzamiento",
+    "despegue",
+    "puerto",
+    "espacial"
+   ]
+  },
+  {
    "id": "simulaciones/kourou",
    "ruta": "simulaciones/kourou/",
    "titulo": "Kourou 3D",
@@ -4932,6 +5018,54 @@
     "puerto espacial",
     "despegue",
     "soyuz"
+   ]
+  },
+  {
+   "id": "simulaciones/mahia",
+   "ruta": "simulaciones/mahia/",
+   "titulo": "Māhia 3D",
+   "resumen": "El primer puerto espacial privado que llegó a la órbita, en una península de Nueva Zelanda, con el Electron que mandó la CAPSTONE a la Luna.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "mahia",
+    "nueva",
+    "zelanda",
+    "rocket",
+    "lab",
+    "electron",
+    "capstone",
+    "peter",
+    "beck",
+    "launch",
+    "complex",
+    "1",
+    "lanzamiento",
+    "despegue"
+   ]
+  },
+  {
+   "id": "simulaciones/naro",
+   "ruta": "simulaciones/naro/",
+   "titulo": "Naro 3D",
+   "resumen": "Recorrido 3D del centro espacial de Corea del Sur, en una isla del sur del país, con el despegue del cohete Nuri sobre el mapa real.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "naro",
+    "nuri",
+    "corea",
+    "del",
+    "sur",
+    "kslv",
+    "kari",
+    "cohete",
+    "lanzamiento",
+    "despegue"
    ]
   },
   {
@@ -4979,6 +5113,50 @@
      "cuatro",
      "ratsat primer cohete privado 2008"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/palmachim",
+   "ruta": "simulaciones/palmachim/",
+   "titulo": "Palmachim 3D",
+   "resumen": "El puerto espacial que lanza al revés que casi todos: hacia el oeste, sobre el Mediterráneo. Con el despegue del Shavit y el Ofek‑1.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "palmachim",
+    "israel",
+    "shavit",
+    "ofek",
+    "ofeq",
+    "mediterraneo",
+    "retrograda",
+    "lanzamiento",
+    "despegue"
+   ]
+  },
+  {
+   "id": "simulaciones/plesetsk",
+   "ruta": "simulaciones/plesetsk/",
+   "titulo": "Plesetsk 3D",
+   "resumen": "El cosmódromo secreto del norte de Rusia, uno de los que más cohetes ha lanzado en la historia, con el despegue de una Soyuz‑2.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "plesetsk",
+    "rusia",
+    "cosmodromo",
+    "angara",
+    "soyuz",
+    "glonass",
+    "arcangel",
+    "mirny",
+    "secreto",
+    "lanzamiento",
+    "despegue"
    ]
   },
   {
@@ -5293,6 +5471,51 @@
      "pera",
      "forma de la tierra"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/semnan",
+   "ruta": "simulaciones/semnan/",
+   "titulo": "Semnan 3D",
+   "resumen": "El puerto espacial del desierto de Irán, con el despegue del Safir que puso en órbita el satélite Omid en 2009.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "semnan",
+    "iran",
+    "safir",
+    "omid",
+    "simorgh",
+    "imam",
+    "jomeini",
+    "desierto",
+    "lanzamiento",
+    "despegue"
+   ]
+  },
+  {
+   "id": "simulaciones/sohae",
+   "ruta": "simulaciones/sohae/",
+   "titulo": "Sohae 3D",
+   "resumen": "La estación de lanzamiento de Corea del Norte junto al mar Amarillo, con el despegue del Unha‑3 de diciembre de 2012.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "sohae",
+    "corea",
+    "del",
+    "norte",
+    "unha",
+    "kwangmyongsong",
+    "chollima",
+    "tongchang",
+    "ri",
+    "lanzamiento",
+    "despegue"
    ]
   },
   {
@@ -5798,6 +6021,31 @@
    ]
   },
   {
+   "id": "simulaciones/taiyuan",
+   "ruta": "simulaciones/taiyuan/",
+   "titulo": "Taiyuan 3D",
+   "resumen": "El puerto chino de las órbitas polares, a 1 500 m de altura en las montañas de Shanxi, con el despegue del Long March 6A.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "taiyuan",
+    "china",
+    "shanxi",
+    "fengyun",
+    "long",
+    "march",
+    "6a",
+    "4c",
+    "orbita",
+    "polar",
+    "cohete",
+    "lanzamiento",
+    "despegue"
+   ]
+  },
+  {
    "id": "simulaciones/tanegashima",
    "ruta": "simulaciones/tanegashima/",
    "titulo": "Tanegashima 3D",
@@ -5821,6 +6069,29 @@
     "kaguya",
     "puerto espacial",
     "despegue"
+   ]
+  },
+  {
+   "id": "simulaciones/tierra/aristarco",
+   "ruta": "simulaciones/tierra/aristarco/",
+   "titulo": "Aristarco: qué tan lejos está el Sol · La Tierra",
+   "resumen": "Hace 2 300 años Aristarco usó la media luna y un eclipse para saber qué tan lejos y qué tan grandes son la Luna y el Sol. Repite sus dos mediciones.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "aristarco",
+    "grecia",
+    "media",
+    "luna",
+    "distancia",
+    "sol",
+    "eclipse",
+    "angulo",
+    "triangulo",
+    "tamano"
    ]
   },
   {
@@ -6122,6 +6393,32 @@
    ]
   },
   {
+   "id": "simulaciones/tierra/gravity-probe-b",
+   "ruta": "simulaciones/tierra/gravity-probe-b/",
+   "titulo": "Gravity Probe B: la Tierra tuerce el espacio · La Tierra",
+   "resumen": "Cuatro de las esferas más redondas que se han hecho, girando en el espacio, para saber si la Tierra arrastra el espacio al girar.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "gravity",
+    "probe",
+    "b",
+    "einstein",
+    "relatividad",
+    "giroscopio",
+    "esfera",
+    "arrastre",
+    "marco",
+    "geodesico",
+    "im",
+    "pegasi",
+    "stanford"
+   ]
+  },
+  {
    "id": "simulaciones/tierra/guayaquil-escala",
    "ruta": "simulaciones/tierra/guayaquil-escala/",
    "titulo": "El sistema solar del tamaño de Guayaquil",
@@ -6150,6 +6447,29 @@
      "tamanos",
      "pelota"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/tierra/luz-zodiacal",
+   "ruta": "simulaciones/tierra/luz-zodiacal/",
+   "titulo": "La luz zodiacal: polvo que brilla · La Tierra",
+   "resumen": "Un resplandor en forma de pirámide que sale del horizonte al anochecer. Es luz del Sol en el polvo que flota entre los planetas, y desde Ecuador se ve muy bien.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "luz",
+    "zodiacal",
+    "polvo",
+    "interplanetario",
+    "falsa",
+    "aurora",
+    "anochecer",
+    "oeste",
+    "ecliptica",
+    "juno"
    ]
   },
   {
@@ -6283,6 +6603,31 @@
    ]
   },
   {
+   "id": "simulaciones/tierra/precesion",
+   "ruta": "simulaciones/tierra/precesion/",
+   "titulo": "La Tierra cabecea como un trompo · La Tierra",
+   "resumen": "El eje de la Tierra gira despacio, como un trompo. Por eso la Estrella Polar cambia: viaja 13 000 años atrás y adelante y mira cuál toca.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "precesion",
+    "equinoccios",
+    "trompo",
+    "eje",
+    "estrella",
+    "polar",
+    "thuban",
+    "vega",
+    "hiparco",
+    "26000",
+    "anos",
+    "norte"
+   ]
+  },
+  {
    "id": "simulaciones/tierra/saltos",
    "ruta": "simulaciones/tierra/saltos/",
    "titulo": "Saltos desde el borde del espacio",
@@ -6322,6 +6667,51 @@
      "tuyo",
      "altura peso velocidad sonido"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/tierra/zodiaco",
+   "ruta": "simulaciones/tierra/zodiaco/",
+   "titulo": "El zodiaco tiene trece constelaciones · La Tierra",
+   "resumen": "El Sol pasa cada año delante de trece constelaciones, no doce. Elige un día y mira cuál está detrás de verdad.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "tierra",
+    "zodiaco",
+    "ofiuco",
+    "constelaciones",
+    "signo",
+    "horoscopo",
+    "cumpleanos",
+    "ecliptica",
+    "escorpio",
+    "trece"
+   ]
+  },
+  {
+   "id": "simulaciones/uchinoura",
+   "ruta": "simulaciones/uchinoura/",
+   "titulo": "Uchinoura 3D",
+   "resumen": "El puerto de los cohetes sólidos de Japón, en las colinas de Kagoshima: de aquí salieron el primer satélite japonés en 1970 y la Hayabusa en 2003. Con los dos despegues.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "uchinoura",
+    "ohsumi",
+    "lambda",
+    "japon",
+    "hayabusa",
+    "epsilon",
+    "jaxa",
+    "kagoshima",
+    "cohete",
+    "solido",
+    "lanzamiento"
    ]
   },
   {
@@ -6386,6 +6776,31 @@
    ]
   },
   {
+   "id": "simulaciones/wallops",
+   "ruta": "simulaciones/wallops/",
+   "titulo": "Wallops 3D",
+   "resumen": "La isla de Virginia que lanza cohetes desde 1945: la noche en que la LADEE salió a la Luna, el Antares y el Electron.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "wallops",
+    "virginia",
+    "nasa",
+    "antares",
+    "cygnus",
+    "ladee",
+    "minotaur",
+    "electron",
+    "neutron",
+    "rocket",
+    "lab",
+    "lanzamiento",
+    "despegue"
+   ]
+  },
+  {
    "id": "simulaciones/wenchang",
    "ruta": "simulaciones/wenchang/",
    "titulo": "Wenchang 3D",
@@ -6412,6 +6827,34 @@
     "tianwen",
     "despegue",
     "puerto espacial"
+   ]
+  },
+  {
+   "id": "simulaciones/xichang",
+   "ruta": "simulaciones/xichang/",
+   "titulo": "Xichang 3D",
+   "resumen": "El puerto chino entre montañas de donde salió la Chang’e 1, la primera nave china a la Luna, con su despegue sobre el mapa real.",
+   "mundo": "tierra",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "xichang",
+    "china",
+    "sichuan",
+    "chang",
+    "e",
+    "1",
+    "beidou",
+    "long",
+    "march",
+    "3b",
+    "intelsat",
+    "708",
+    "luna",
+    "cohete",
+    "lanzamiento",
+    "despegue"
    ]
   },
   {
@@ -6532,6 +6975,30 @@
      "foto",
      "earthrise anders camara fotografia amanecer tierra"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/luna/camara-apolo",
+   "ruta": "simulaciones/luna/camara-apolo/",
+   "titulo": "La cámara que fotografió la Luna · La Luna",
+   "resumen": "Arma la Hasselblad de los astronautas, descubre para qué eran las crucecitas de las fotos, y toma la tuya apuntando con el pecho.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "camara",
+    "apolo",
+    "hasselblad",
+    "foto",
+    "cruces",
+    "reseau",
+    "lente",
+    "pelicula",
+    "astronauta",
+    "aldrin",
+    "armstrong"
    ]
   },
   {
@@ -7098,6 +7565,29 @@
    ]
   },
   {
+   "id": "simulaciones/luna/motor-ascenso",
+   "ruta": "simulaciones/luna/motor-ascenso/",
+   "titulo": "El motor que tenía que encender · La Luna",
+   "resumen": "Para volver de la Luna había un solo motor y ningún plan B. Ármalo, enciéndelo y despega.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "motor",
+    "ascenso",
+    "modulo",
+    "lunar",
+    "apolo",
+    "despegue",
+    "aerozine",
+    "hipergolico",
+    "eagle",
+    "subida"
+   ]
+  },
+  {
    "id": "simulaciones/luna/nacimiento",
    "ruta": "simulaciones/luna/nacimiento/",
    "titulo": "Cómo nació la Luna: el choque con Theia",
@@ -7229,6 +7719,28 @@
      "a13",
      "accidente lovell"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/luna/sismografo",
+   "ruta": "simulaciones/luna/sismografo/",
+   "titulo": "El sismógrafo del Apolo: la Luna suena · La Luna",
+   "resumen": "Los astronautas dejaron sismógrafos en la Luna. Golpéala tú y mira por qué tiembla más de una hora, y qué hay en su centro.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "sismografo",
+    "alsep",
+    "apolo",
+    "sismo",
+    "lunar",
+    "temblor",
+    "nucleo",
+    "interior",
+    "campana"
    ]
   },
   {
@@ -7973,6 +8485,29 @@
      "cartero",
      "relevo"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/marte/paralaje-1672",
+   "ruta": "simulaciones/marte/paralaje-1672/",
+   "titulo": "Medir el sistema solar con Marte, 1672 · Marte",
+   "resumen": "En 1672 Cassini y Richer miraron Marte a la vez desde París y desde Cayena. Con esa diferencia diminuta midieron, por primera vez bastante bien, la distancia al Sol.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "paralaje",
+    "1672",
+    "cassini",
+    "richer",
+    "cayena",
+    "paris",
+    "unidad",
+    "astronomica",
+    "distancia",
+    "sol"
    ]
   },
   {
@@ -14689,6 +15224,83 @@
    ]
   },
   {
+   "id": "simulaciones/telescopios/hooker",
+   "ruta": "simulaciones/telescopios/hooker/",
+   "titulo": "El telescopio Hooker: el que agrandó el universo · Telescopios",
+   "resumen": "Con este espejo Edwin Hubble encontró una estrella que latía en Andrómeda y descubrió que el universo es enorme y crece. Búscala tú.",
+   "mundo": "mas-alla",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "telescopios",
+    "hooker",
+    "monte",
+    "wilson",
+    "hubble",
+    "cefeida",
+    "andromeda",
+    "leavitt",
+    "lemaitre",
+    "expansion",
+    "universo",
+    "betelgeuse",
+    "interferometro",
+    "100",
+    "pulgadas"
+   ]
+  },
+  {
+   "id": "simulaciones/telescopios/merz-quito",
+   "ruta": "simulaciones/telescopios/merz-quito/",
+   "titulo": "El telescopio Merz del Observatorio de Quito · Telescopios",
+   "resumen": "En el parque La Alameda hay un telescopio alemán de 1875 que todavía funciona. Muévelo dentro de su cúpula y mira por el ocular.",
+   "mundo": "mas-alla",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "telescopios",
+    "merz",
+    "quito",
+    "observatorio",
+    "astronomico",
+    "la",
+    "alameda",
+    "ecuador",
+    "telescopio",
+    "refractor",
+    "menten",
+    "epn",
+    "cupula",
+    "ocular"
+   ]
+  },
+  {
+   "id": "simulaciones/telescopios/yerkes",
+   "ruta": "simulaciones/telescopios/yerkes/",
+   "titulo": "Yerkes: el telescopio de lente más grande · Telescopios",
+   "resumen": "Una lente de un metro al final de un tubo de 19 metros y un piso entero que sube y baja. Descubre por qué nadie hizo una más grande.",
+   "mundo": "mas-alla",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "telescopios",
+    "yerkes",
+    "refractor",
+    "lente",
+    "40",
+    "pulgadas",
+    "wisconsin",
+    "chicago",
+    "telescopio",
+    "hale",
+    "piso",
+    "elevador"
+   ]
+  },
+  {
    "id": "ss433",
    "ruta": "ss433/",
    "titulo": "SS 433: chorros en sacacorchos · Más allá",
@@ -15600,6 +16212,34 @@
    "ids": [
     "simulaciones/wenchang",
     "simulaciones/luna"
+   ]
+  },
+  {
+   "claves": [
+    "horoscopo",
+    "signo zodiacal",
+    "ofiuco"
+   ],
+   "dato": "El Sol pasa delante de trece constelaciones, no doce: la que falta en el horóscopo es Ofiuco.",
+   "ids": [
+    "simulaciones/tierra/zodiaco"
+   ]
+  },
+  {
+   "claves": [
+    "uchinoura",
+    "rocket lab",
+    "nueva zelanda",
+    "noruega",
+    "corea del sur",
+    "alaska"
+   ],
+   "dato": "Hay puertos espaciales en lugares inesperados: Alaska, el Ártico de Noruega, una península de Nueva Zelanda y una isla de Corea del Sur.",
+   "ids": [
+    "simulaciones/mahia",
+    "simulaciones/andoya",
+    "simulaciones/naro",
+    "simulaciones/kodiak"
    ]
   }
  ]

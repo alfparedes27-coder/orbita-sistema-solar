@@ -33,6 +33,9 @@ a.item:hover{border-color:var(--sol)}
 .st{font:600 10px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ok)}
 .item b{font:600 18px/1.25 var(--f-display)}
 .item span.d{font-size:13.5px;color:var(--dim)}
+/* imagen de cada tarjeta (idea M5): las miniaturas de datos/fotos, hechas con tools/fotos-linea.mjs */
+a.item.foto{grid-template-columns:132px 1fr;position:relative;padding:12px}a.item.foto .num{position:absolute;left:18px;top:17px;font-size:15px;padding:4px 7px;border-radius:7px;background:rgba(4,6,12,.78);z-index:1}a.item.foto img{grid-row:1/span 3;grid-column:1;width:132px;height:100%;min-height:83px;max-height:118px;object-fit:cover;border-radius:10px;background:#101828;display:block}a.item.foto .st,a.item.foto b,a.item.foto .d{grid-column:2}a.item.foto .st{align-self:end}
+@media (max-width:480px){a.item.foto{grid-template-columns:104px 1fr;gap:3px 12px}a.item.foto img{width:104px;min-height:96px}}
 .item.empty{background:none;border-style:dashed}
 .item.empty .num,.item.empty .st{color:var(--faint)}
 .filtros{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;z-index:2;padding:10px 0;background:linear-gradient(var(--void) 80%,transparent)}
@@ -46,7 +49,7 @@ a.item:hover{border-color:var(--sol)}
 </head>
 <body>
 <main>
-  <a class="back" href="../">← Volver al sistema solar</a>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="back" href="../">← Volver al sistema solar</a><a class="back" href="../pasaporte/">Mi pasaporte</a></div>
   <header>
     <span class="kind">Casos hipotéticos con física real</span>
     <h1>Simulaciones</h1>
@@ -2177,8 +2180,158 @@ a.item:hover{border-color:var(--sol)}
       <b>El internet por el fondo del mar</b>
       <span class="d">Sigue los cables que llegan a Manta y Salinas, y desarma uno capa por capa.</span>
     </a>
-    <div class="item empty">
+    <a class="item" href="naro/">
       <span class="num">347</span>
+      <span class="st">Nuevo</span>
+      <b>Naro: el cohete hecho en Corea del Sur</b>
+      <span class="d">Mira despegar el Nuri desde una isla del sur de Corea, sobre el mapa real.</span>
+    </a>
+    <a class="item" href="uchinoura/">
+      <span class="num">348</span>
+      <span class="st">Nuevo</span>
+      <b>Uchinoura: un cohete delgado como un poste</b>
+      <span class="d">El primer satélite de Japón, al quinto intento, y la salida de la Hayabusa.</span>
+    </a>
+    <a class="item" href="taiyuan/">
+      <span class="num">349</span>
+      <span class="st">Nuevo</span>
+      <b>Taiyuan: el puerto de las montañas</b>
+      <span class="d">A 1 500 metros de altura, casi todo sale hacia el sur para pasar por los dos polos.</span>
+    </a>
+    <a class="item" href="xichang/">
+      <span class="num">350</span>
+      <span class="st">Nuevo</span>
+      <b>Xichang: de este valle salió la Chang’e 1</b>
+      <span class="d">La primera nave china a la Luna, entre montañas.</span>
+    </a>
+    <a class="item" href="wallops/">
+      <span class="num">351</span>
+      <span class="st">Nuevo</span>
+      <b>Wallops: la isla de los cohetes</b>
+      <span class="d">Cohetes desde 1945, y la noche en que la LADEE salió a la Luna.</span>
+    </a>
+    <a class="item" href="kodiak/">
+      <span class="num">352</span>
+      <span class="st">Nuevo</span>
+      <b>Kodiak: el cohete que se fue de lado</b>
+      <span class="d">El puerto espacial de Alaska y la primera órbita de Astra.</span>
+    </a>
+    <a class="item" href="plesetsk/">
+      <span class="num">353</span>
+      <span class="st">Nuevo</span>
+      <b>Plesetsk: el cosmódromo secreto</b>
+      <span class="d">Nadie lo reconocía, pero unos estudiantes ingleses lo descubrieron escuchando satélites.</span>
+    </a>
+    <a class="item" href="palmachim/">
+      <span class="num">354</span>
+      <span class="st">Nuevo</span>
+      <b>Palmachim: el puerto que lanza al revés</b>
+      <span class="d">Hacia el oeste, contra el giro de la Tierra. Mira salir el Ofek‑1.</span>
+    </a>
+    <a class="item" href="semnan/">
+      <span class="num">355</span>
+      <span class="st">Nuevo</span>
+      <b>Semnan: un satélite llamado Esperanza</b>
+      <span class="d">El puerto espacial del desierto de Irán y el pequeño Omid.</span>
+    </a>
+    <a class="item" href="sohae/">
+      <span class="num">356</span>
+      <span class="st">Nuevo</span>
+      <b>Sohae: lo que se sabe de un lugar cerrado</b>
+      <span class="d">La estación de Corea del Norte, vista con satélites y radares.</span>
+    </a>
+    <a class="item" href="mahia/">
+      <span class="num">357</span>
+      <span class="st">Nuevo</span>
+      <b>Māhia: el puerto de Rocket Lab</b>
+      <span class="d">El primer puerto privado que llegó a la órbita, en Nueva Zelanda.</span>
+    </a>
+    <a class="item" href="andoya/">
+      <span class="num">358</span>
+      <span class="st">Nuevo</span>
+      <b>Andøya: a la órbita desde el Ártico</b>
+      <span class="d">El primer cohete que llegó a la órbita desde Europa continental.</span>
+    </a>
+    <a class="item" href="esrange/">
+      <span class="num">359</span>
+      <span class="st">Nuevo</span>
+      <b>Esrange: flota seis minutos y vuelve</b>
+      <span class="d">Cohetes que suben y bajan, y globos del tamaño de un estadio, en la nieve de Suecia.</span>
+    </a>
+    <a class="item" href="tierra/aristarco/">
+      <span class="num">360</span>
+      <span class="st">Nuevo</span>
+      <b>Aristarco: qué tan lejos está el Sol</b>
+      <span class="d">Con la media luna y un eclipse, hace 2 300 años. Repite su medida.</span>
+    </a>
+    <a class="item" href="marte/paralaje-1672/">
+      <span class="num">361</span>
+      <span class="st">Nuevo</span>
+      <b>Medir el sistema solar con Marte</b>
+      <span class="d">París y Cayena miran Marte a la vez, y por primera vez se sabe qué tan lejos está el Sol.</span>
+    </a>
+    <a class="item" href="tierra/precesion/">
+      <span class="num">362</span>
+      <span class="st">Nuevo</span>
+      <b>La Tierra cabecea como un trompo</b>
+      <span class="d">Viaja miles de años y mira qué estrella marca el norte.</span>
+    </a>
+    <a class="item" href="tierra/zodiaco/">
+      <span class="num">363</span>
+      <span class="st">Nuevo</span>
+      <b>Las trece del zodiaco</b>
+      <span class="d">Elige un cumpleaños y mira delante de qué constelación estaba el Sol de verdad.</span>
+    </a>
+    <a class="item" href="tierra/luz-zodiacal/">
+      <span class="num">364</span>
+      <span class="st">Nuevo</span>
+      <b>La luz zodiacal</b>
+      <span class="d">Una pirámide de luz al anochecer: es polvo entre los planetas.</span>
+    </a>
+    <a class="item" href="luna/sismografo/">
+      <span class="num">365</span>
+      <span class="st">Nuevo</span>
+      <b>La Luna suena como una campana</b>
+      <span class="d">Golpéala y mira por qué tiembla más de una hora.</span>
+    </a>
+    <a class="item" href="luna/camara-apolo/">
+      <span class="num">366</span>
+      <span class="st">Nuevo</span>
+      <b>La cámara del Apolo</b>
+      <span class="d">Arma la Hasselblad y toma tu foto apuntando con el pecho.</span>
+    </a>
+    <a class="item" href="tierra/gravity-probe-b/">
+      <span class="num">367</span>
+      <span class="st">Nuevo</span>
+      <b>Gravity Probe B</b>
+      <span class="d">Cuatro esferas casi perfectas para saber si la Tierra arrastra el espacio.</span>
+    </a>
+    <a class="item" href="luna/motor-ascenso/">
+      <span class="num">368</span>
+      <span class="st">Nuevo</span>
+      <b>El motor que tenía que encender</b>
+      <span class="d">Para volver de la Luna había uno solo y sin repuesto. Ármalo y despega.</span>
+    </a>
+    <a class="item" href="telescopios/merz-quito/">
+      <span class="num">369</span>
+      <span class="st">Nuevo</span>
+      <b>El telescopio Merz de Quito</b>
+      <span class="d">Un telescopio de 1875 que todavía funciona, en el parque La Alameda.</span>
+    </a>
+    <a class="item" href="telescopios/yerkes/">
+      <span class="num">370</span>
+      <span class="st">Nuevo</span>
+      <b>Yerkes: la lente más grande</b>
+      <span class="d">Un tubo de 19 metros, un piso que sube y baja, y por qué no hay una lente mayor.</span>
+    </a>
+    <a class="item" href="telescopios/hooker/">
+      <span class="num">371</span>
+      <span class="st">Nuevo</span>
+      <b>Hooker: el que agrandó el universo</b>
+      <span class="d">Busca la estrella que late en Andrómeda, como Hubble en 1923.</span>
+    </a>
+    <div class="item empty">
+      <span class="num">372</span>
       <span class="st">Próxima</span>
       <b>Aquí irá la siguiente simulación</b>
       <span class="d">Las nuevas simulaciones se irán sumando a esta lista.</span>
@@ -2194,7 +2347,9 @@ a.item:hover{border-color:var(--sol)}
   const lista = document.querySelector('.list'), vacio = lista.querySelector('.item.empty');
   const items = [...lista.querySelectorAll('a.item')].map((a, i) => {
     const r = 'simulaciones/' + a.getAttribute('href').split(/[?#]/)[0], p = P[r] || {}, t = (p.resumen || '') + ' ' + a.textContent, h = a.getAttribute('href');
-    const tit = (a.querySelector('b') || a).textContent.trim(), tipo = /^Minijuego/i.test(p.resumen || '') || /^(Aterriza|Aluniza|Pilota|Atrapa|Acóplate|Baja el|Mochilas)/.test(tit) ? 'juego' : /^taller\/|transportes\//.test(h) ? 'taller' : /Recorrido 3D|cosmódromo|Puerto Espacial|base espacial/i.test(t) ? 'lugar' : 'sim';
+    const tit = (a.querySelector('b') || a).textContent.trim(), tipo = /^Minijuego/i.test(p.resumen || '') || /^(Aterriza|Aluniza|Pilota|Atrapa|Acóplate|Baja el|Mochilas)/.test(tit) ? 'juego' : /^taller\/|transportes\//.test(h) ? 'taller' : /^(naro|uchinoura|taiyuan|xichang|wallops|kodiak|plesetsk|palmachim|semnan|sohae|mahia|andoya|esrange)\//.test(h) || /Recorrido 3D|cosmódromo|Puerto Espacial|base espacial/i.test(t) ? 'lugar' : 'sim';
+    // imagen: «simulaciones/x/#y» → datos/fotos/simulaciones-x-y.webp; si esa no existe, la de la página
+    const nom = u => '../datos/fotos/' + u.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') + '.webp', f = new Image(), base = nom(r), con = nom('simulaciones/' + h); f.alt = ''; f.loading = 'lazy'; f.decoding = 'async'; f.width = 360; f.height = 225; f.onerror = () => { if (f.dataset.b){ f.remove(); a.classList.remove('foto'); } else { f.dataset.b = 1; f.src = base; } }; f.src = con; a.classList.add('foto'); a.prepend(f);
     return { a, i, mundo: p.mundo || 'otros', tipo };
   });
   const TIPOS = [['todos', 'Todo'], ['juego', 'Minijuegos'], ['taller', 'Objetos para armar'], ['lugar', 'Lugares en 3D'], ['sim', 'Simulaciones'], ['nuevas', 'Las 20 más nuevas']];

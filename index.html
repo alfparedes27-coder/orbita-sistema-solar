@@ -184,6 +184,9 @@ button{cursor:pointer}
 .z-guayana .ecu,.z-japon .ecu{stroke-width:.07}.z-guayana .cland,.z-japon .cland{stroke-width:.05}.z-guayana .cbord,.z-japon .cbord{stroke-width:.06}.z-guayana .city text,.z-japon .city text{stroke-width:.2px}.z-guayana .city circle,.z-japon .city circle{stroke-width:.1}
 .z-rusia .ecu{stroke-width:.14}.z-rusia .cland{stroke-width:.1}.z-rusia .cbord{stroke-width:.12}.z-rusia .city text{stroke-width:.4px}.z-rusia .city circle{stroke-width:.2}
 .z-china .ecu{stroke-width:.25}.z-china .cland{stroke-width:.2}.z-china .city text{stroke-width:.9px}.z-china .city circle{stroke-width:.35}
+.zoomed .far{display:none}.zoomed .ecu-ring{display:none}.z-virginia .c-virginia,.z-alaska .c-alaska,.z-nueva-zelanda .c-nueva-zelanda,.z-corea-sur .c-corea-sur,.z-corea-norte .c-corea-norte,.z-israel .c-israel,.z-iran .c-iran,.z-noruega .c-noruega,.z-suecia .c-suecia,.z-rusia-norte .c-rusia-norte{display:inline}
+.smgen .ecu{fill:#1a2639;fill-opacity:1;filter:none;stroke-width:.05}
+.smchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.smchips button{border:1px solid var(--line-strong);background:rgba(255,181,71,.06);color:var(--ink);border-radius:99px;padding:8px 13px;font:500 13px/1 var(--f-body);cursor:pointer}.smchips button:hover,.smchips button:focus-visible{border-color:var(--sol);color:var(--sol)}
 .smtabs{display:flex;gap:4px;justify-content:center}.smtabs button{border:1px solid var(--line-strong);background:none;color:var(--dim);border-radius:99px;padding:7px 14px;font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.smtabs button[aria-selected="true"]{border-color:var(--sol);color:var(--sol);background:rgba(255,181,71,.1)}
 .eqline{fill:none;stroke:#8fa6cc;stroke-width:.25;stroke-dasharray:1.2 .8;opacity:.8}
 .zoomed .cland:not(.nbz){stroke-width:.15}.nbz{stroke-width:.2}
@@ -201,6 +204,12 @@ button{cursor:pointer}
 .sall{align-self:flex-start;font-size:12px;color:var(--dim)}
 .sall:hover{color:var(--sol)}
 @media (max-width:720px){.sbody{grid-template-columns:1fr}.smap{padding:0 10px 4px}.smap svg{max-height:46vh}.slist{padding:4px 16px 16px}}
+#sem-btn{display:flex;align-items:center;gap:8px;margin-top:9px;padding:8px 11px;border-radius:99px;border:1px solid var(--sol);background:rgba(255,181,71,.1);color:var(--ink);font:600 13px/1 var(--f-display);cursor:pointer;pointer-events:auto}#sem-btn[hidden]{display:none}#sem-btn b{min-width:19px;padding:3px 5px;border-radius:99px;background:var(--sol);color:var(--sol-ink);font:700 11.5px/1 var(--f-body);text-align:center}
+.sky-on #sem-btn{display:none}
+#semodal{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) var(--gutR) max(16px,env(safe-area-inset-bottom,0px)) var(--gutL);background:rgba(2,4,9,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#semodal[hidden]{display:none}#semodal .vcard{width:min(620px,100%)}
+.sembody{overflow:auto;padding:0 16px 18px;-webkit-overflow-scrolling:touch}.sembody h4{margin:18px 0 8px;font:600 13px/1.2 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--sol)}
+.suc{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}.suc>i{font-style:normal;font-size:21px;grid-row:span 3}.suc b{font:600 16.5px/1.25 var(--f-display)}.suc small{display:block;color:var(--dim);font-size:13px}.suc p{margin:3px 0 0;font-size:14.5px;line-height:1.42;color:var(--ink)}.suc .ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.suc .ac>*{border:1px solid var(--line-strong);background:none;color:var(--ink);border-radius:99px;padding:8px 13px;font:500 13px/1 var(--f-body);text-decoration:none;cursor:pointer}.suc .ac>*:hover{border-color:var(--sol);color:var(--sol)}
+.noche{display:flex;flex-wrap:wrap;gap:8px}.noche button{text-align:left;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);border-radius:12px;padding:9px 12px;color:var(--ink);font:500 13px/1.35 var(--f-body);cursor:pointer}.noche b{display:block;font:600 15px var(--f-display)}
 #vmodal{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) var(--gutR) max(16px,env(safe-area-inset-bottom,0px)) var(--gutL);background:rgba(2,4,9,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .vcard{width:min(880px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--panel-solid)}
 .vhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px 16px 12px;position:relative}
@@ -306,6 +315,7 @@ button{cursor:pointer}
     <div id="clock" class="panel">
       <div id="date-big">—</div>
       <div id="date-sub"><span id="time-utc">00:00 UTC</span><span id="scale-chip" class="chip" hidden></span><span id="prec" class="chip"><i></i><em style="font-style:normal">Posiciones reales</em></span></div>
+      <button id="sem-btn" type="button" hidden><span>Esta semana en el cielo</span><b id="sem-n"></b></button>
     </div>
     <div class="brand"><b>Órbita</b><span>Sistema Solar 3D</span></div>
     <div id="puertas">
@@ -424,11 +434,13 @@ button{cursor:pointer}
     </div>
   </div>
 
+  <div id="semodal" hidden><div class="vcard panel" role="dialog" aria-modal="true" aria-labelledby="sem-t"><div class="vhead"><div><div class="kind" id="sem-k"></div><h3 id="sem-t">Esta semana en el cielo</h3></div><button class="close" id="sem-x" type="button" aria-label="Cerrar">×</button></div><div class="sembody" id="sem-b"></div></div></div>
+
   <div id="toast" class="panel" role="status"><b id="t-title"></b><span id="t-sub"></span></div>
   <div id="loading"><div><b>Órbita</b><span id="load-msg">Calculando posiciones…</span></div></div>
 </div>
 
-<script src="datos/catalogo.js"></script>
+<!-- el catálogo del buscador (datos/catalogo.js) se pide después de dibujar los planetas: ver cargaIR (idea M4) -->
 <script src="nav.js"></script>
 <script src="vendor/astronomy-engine/astronomy.browser.min.js"></script>
 <script>/* Abierto como archivo local (doble clic) no se pueden pedir archivos: se carga una copia incrustada de datos y texturas. */
@@ -1240,7 +1252,11 @@ uniform float uRingSh; uniform vec3 uRingC; uniform vec3 uRingN; uniform float u
 uniform sampler2D uBump; uniform float uHasBump; uniform float uTwi; uniform vec3 uCap;
 varying vec3 vE; varying vec3 vNo;
 varying vec3 vLocal; varying vec3 vN; varying vec3 vW;
+uniform sampler2D uLup; uniform mat3 uLupM; uniform vec3 uLupT; uniform float uIzq;
 ${NOISE}
+// lupa (idea M10): detalle de un recorte fino sobre el mapa de siempre. Se usa solo la diferencia con su propia versión borrosa, así el color no cambia
+float lupa(vec3 P){ if (uLupT.x <= 0.) return 1.; float d = dot(P, uLupM[0]); if (d <= .1) return 1.; vec2 q = vec2(dot(P, uLupM[1]), dot(P, uLupM[2]))/(d*uLupT.x) + .5, e = min(q, 1. - q); float m = min(e.x, e.y); if (m <= 0.) return 1.;
+  vec3 k = vec3(.3, .55, .15); float a = dot(texture2D(uLup, q).rgb, k), b = dot(textureLod(uLup, q, uLupT.y).rgb, k); return b < .03 ? 1. : mix(1., clamp((a + .03)/(b + .03), .35, 1.9), smoothstep(0., .12, m)*uLupT.z); }
 // fracción del disco del Sol que se ve desde vW cuando una esfera (centro o.xyz, radio o.w) se pone delante
 float occVis(vec4 o){
   if (o.w <= 0.) return 1.;
@@ -1301,8 +1317,8 @@ void main(){
   } else { // rocoso / helado
     float n2 = snoise(Q*uFreq*5.)*.5+.5;
     if (uHasSurf > .5){ // mapa real (Marte: 0° E en el borde izquierdo; Luna: cara visible al centro), con grano fino para que no se vea liso de cerca
-      vec2 uv = vec2(uFeat == 1 ? fract(lon/6.2831853) : lon/6.2831853 + .5, lat/3.1415927 + .5);
-      col = texture2D(uSurf, uv).rgb*(.93 + .14*n2)*(uFeat == 1 ? 1.08 : uFeat == 4 ? .92 : 1.12);
+      vec2 uv = vec2(uFeat == 1 || uIzq > .5 ? fract(lon/6.2831853) : lon/6.2831853 + .5, lat/3.1415927 + .5);
+      col = texture2D(uSurf, uv).rgb*(.93 + .14*n2)*(uFeat == 1 ? 1.08 : uFeat == 4 ? .92 : 1.12)*lupa(P);
     } else { // superficie procedural, mientras llega el mapa
     float n = fbm(Q*uFreq);
     col = mix(uC1, uC2, smoothstep(-.45,.45,n));
@@ -1457,24 +1473,24 @@ void main(){ vLocal = position; vec4 wp = modelMatrix*vec4(position,1.); vW = wp
 }`;
 
 // texturas: archivos .webp del sitio (en local, la copia incrustada). Mapas reales: NASA/USGS y Solar System Scope (CC BY 4.0).
-function texFile(file, embedKey, onload){
+const TARDE = []; // imágenes que se piden después del primer cuadro: primero se ve la Tierra (idea M4)
+function texFile(file, embedKey, onload, tarde){
   const img = new Image(); const tex = new THREE.Texture(img);
   img.onload = () => { tex.needsUpdate = true; poke(); onload && onload(); };
   tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.wrapS = THREE.RepeatWrapping;
-  if (EMBED){ if (EMBED.tex[embedKey]) img.src = EMBED.tex[embedKey]; }
-  else img.src = TEX_DIR + file;
+  const pon = () => { if (EMBED){ if (EMBED.tex[embedKey]) img.src = EMBED.tex[embedKey]; } else img.src = TEX_DIR + file; }; if (tarde) TARDE.push(pon); else pon();
   return tex;
 }
 const earthTex = texFile('tierra-dia.webp', 'tierra'), landTex = texFile('tierra-mascara.png', 'mascara');
 // Marte y la Luna: mientras el mapa descarga se ve la superficie procedural (nunca una esfera negra)
 const surfReady = { marte:{value:0}, luna:{value:0} };
-const moonTex = texFile('luna.webp', 'luna', () => { surfReady.luna.value = 1; }), marsTex = texFile('marte.webp', 'marte', () => { surfReady.marte.value = 1; });
-const hasNight = { value: 0 }, nightTex = texFile('tierra-noche.webp', 'noche', () => { hasNight.value = 1; });
+const moonTex = texFile('luna.webp', 'luna', () => { surfReady.luna.value = 1; }, true), marsTex = texFile('marte.webp', 'marte', () => { surfReady.marte.value = 1; }, true);
+const hasNight = { value: 0 }, nightTex = texFile('tierra-noche.webp', 'noche', () => { hasNight.value = 1; }, true);
 const SURF = { marte: marsTex, luna: moonTex };
 // Relieve de la Luna (altímetro LOLA de la LRO, el mismo mapa que usa simulaciones/luna): solo cambia cómo cae la luz, la esfera sigue lisa.
 // Exagerado unas 8 veces para que se vea desde lejos. Marte y Mercurio no tienen todavía mapa de alturas en el sitio.
 const bumpReady = { luna:{value:0} };
-const BUMP = { luna: texFile('luna-relieve.jpg', 'relieve', () => { bumpReady.luna.value = 1; }) };
+const BUMP = { luna: texFile('luna-relieve.jpg', 'relieve', () => { bumpReady.luna.value = 1; }, true) };
 // cuánto crepúsculo da el aire de cada mundo (0 = sin aire): ilustrativo, ordenado por lo denso del aire que ilumina el borde
 const TWI = { tierra:1, venus:.8, marte:.35, titan:.6 };
 // Mapas reales de los demás mundos: se piden en segundo plano, después del primer cuadro, y mientras tanto se ve la superficie procedural.
@@ -1547,6 +1563,8 @@ const ATMO = {
 };
 const atmoGeo = new THREE.SphereGeometry(1, 64, 32);
 
+// mapas cuya longitud 0 está en el borde izquierdo y no en el centro. Comprobado con rasgos conocidos: Pele en Ío, Pwyll en Europa, Osiris en Ganímedes, Valhalla en Calisto, el corazón de Plutón y Shangri‑La en Titán
+const MAPA_IZQ = new Set(['io', 'europa', 'ganimedes', 'calisto', 'pluton', 'titan']);
 function makeBodyMesh(b){
   const sh = b.shade; if (!sh) return null;
   const atm = ATM[b.id] || ['#000000', 0];
@@ -1557,7 +1575,8 @@ function makeBodyMesh(b){
       uMap:{value:earthTex}, uLand:{value:landTex}, uAtm:{value:lin(atm[0])}, uAtmK:{value:atm[1]}, uSeed:{value:(b.id.length*7.31)%10},
       uOcc:{value:[0,1,2,3].map(() => new THREE.Vector4(0,0,0,0))}, uRingSh:{value:b.rings==='saturn' ? 1 : 0}, uRingC:{value:new THREE.Vector3()}, uRingN:{value:new THREE.Vector3(0,1,0)}, uRingR:{value:1},
       uRingTex:ringTex, uHasRingTex:hasRingTex, uBump:{value:BUMP[b.id] || earthTex}, uHasBump:bumpReady[b.id] || {value:0}, uTwi:{value:TWI[b.id] || 0}, uCap:{value:new THREE.Vector3(b.id==='marte' ? 1 : 0, 1.6, 1.6)}, uSunR:{value:695700/AU_KM}, uRed:{value:b.id==='luna' ? 1 : 0},
-      uSurf:{value:SURF[b.id] || earthTex}, uHasSurf:surfReady[b.id] || {value:0}, uNightMap:{value:nightTex}, uHasNight:b.id==='tierra' ? hasNight : {value:0} }
+      uSurf:{value:SURF[b.id] || earthTex}, uHasSurf:surfReady[b.id] || {value:0}, uNightMap:{value:nightTex}, uHasNight:b.id==='tierra' ? hasNight : {value:0},
+      uLup:{value:earthTex}, uLupM:{value:new THREE.Matrix3()}, uLupT:{value:new THREE.Vector3()}, uIzq:{value:MAPA_IZQ.has(b.id) ? 1 : 0} }
   });
   const g = new THREE.Group(); g.matrixAutoUpdate = false;
   const mesh = new THREE.Mesh(b.kind==='moon' ? smallGeo : sphereGeo, mat); g.add(mesh);
@@ -1809,7 +1828,7 @@ scene.add(sunGlow);
 const skyFade = { value: 1 }, mwFade = { value: 1 };
 const skyScene = new THREE.Scene(), overlayScene = new THREE.Scene();
 const skyGroup = new THREE.Group(); skyScene.add(skyGroup);
-const mwTex = texFile('via-lactea.jpg', 'vialactea');
+const mwTex = texFile('via-lactea.jpg', 'vialactea', null, true);
 const mwSphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.ShaderMaterial({
   side:THREE.BackSide, depthTest:false, depthWrite:false, transparent:true, blending:THREE.AdditiveBlending,
   uniforms:{ uMap:{value:mwTex}, uFade:mwFade, uObl:{value:OBL} },
@@ -1910,7 +1929,7 @@ const astNivel = () => { let n = null; try { n = localStorage.getItem('orbita-as
 function astPinta(){ const e = document.getElementById('ast-n'); if (!e) return; e.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(!!AST && i === AST.nivel))); const x = document.getElementById('ast-e'); x.textContent = astCarga || (AST ? `Se ven ${fmt(AST.cuantos)} de ${fmt(AST.info.total)}. Todos son reales: toca un punto y te dice cuál es.` : ''); }
 async function astPon(n, guarda){ if (!AST) return; try { await AST.pon(n); if (guarda) try { localStorage.setItem('orbita-asteroides', n); } catch {} } catch (e){ astCarga = 'No se pudo descargar. Revisa la conexión.'; console.warn('asteroides', e); } astPinta(); poke(); }
 if (EMBED) swarms = enjambresAlAzar();
-else import('./modelos/asteroides.js').then(async m => { const A = m.crearAsteroides({ THREE, scene, camera, DPR, uT:beltUniforms.uT, uOrigin:beltUniforms.uOrigin, nJ:PLANETS[4].rate[3]/36525*DEG, nN:PLANETS[7].rate[3]/36525*DEG, avisa:(k, n) => { astCarga = k < 0 ? '' : `Descargando ${m.NIVEL[n][0].replace('Todos: ', '')} (${m.NIVEL[n][1]})…`; astPinta(); poke(); } }); await A.pon(0); AST = A; astPinta(); poke(); const n = astNivel(); if (n) setTimeout(() => astPon(n), 1500); })
+else new Promise(ok => setTimeout(ok, 1500)).then(() => import('./modelos/asteroides.js')).then(async m => { const A = m.crearAsteroides({ THREE, scene, camera, DPR, uT:beltUniforms.uT, uOrigin:beltUniforms.uOrigin, nJ:PLANETS[4].rate[3]/36525*DEG, nN:PLANETS[7].rate[3]/36525*DEG, avisa:(k, n) => { astCarga = k < 0 ? '' : `Descargando ${m.NIVEL[n][0].replace('Todos: ', '')} (${m.NIVEL[n][1]})…`; astPinta(); poke(); } }); await A.pon(0); AST = A; astPinta(); poke(); const n = astNivel(); if (n) setTimeout(() => astPon(n), 1500); })
   .catch(e => { console.warn('asteroides reales', e); swarms = enjambresAlAzar(); poke(); });
 
 // nube de Oort (2 000 – 100 000 UA) y modelo de la Vía Láctea con el Sol en su lugar real
@@ -2821,6 +2840,9 @@ const SIMS = {
       desc:'El puerto espacial de Europa, a 5° del ecuador: la plataforma del Ariane 6 con su torre móvil de 90 m, la del Vega‑C, la del Ariane 5 que lanzó el telescopio James Webb y la de la Soyuz. Mira despegar el primer Ariane 64 sobre el mapa real.' },
   ],
   japon: [
+    { id:'uchinoura', path:'simulaciones/uchinoura/', title:'Centro Espacial de Uchinoura',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'De estas colinas salió en 1970 el primer satélite japonés, al quinto intento y en un cohete más delgado que un poste. Y en 2003, la Hayabusa. Mira los dos despegues.' },
     { id:'tanegashima', path:'simulaciones/tanegashima/', title:'Centro Espacial de Tanegashima',
       kind:'Recorrido 3D · lugares reales · despegue',
       desc:'El puerto espacial principal de Japón, en una isla al sur de Kyushu: las plataformas del H3 y del H‑IIA, el edificio de montaje de 81 m y la torre de Osaki. Mira despegar el H3 con la sonda MMX, que va a traer un pedazo de Fobos, una luna de Marte.' },
@@ -2861,12 +2883,68 @@ const SIMS = {
       desc:'Abre su antena de 12 metros, mira cómo barre la Tierra en 12 días y cómo nota que una ciudad baja unos centímetros.' },
   ],
   china: [
+    { id:'xichang', path:'simulaciones/xichang/', title:'Centro de Lanzamiento de Xichang',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'Un puerto metido en un valle. De aquí salió en 2007 la Chang’e 1, la primera nave china a la Luna.' },
+    { id:'taiyuan', path:'simulaciones/taiyuan/', title:'Centro de Lanzamiento de Taiyuan',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'A 1 500 m de altura, entre montañas. Casi todo sale hacia el sur, para pasar por encima de los dos polos.' },
     { id:'wenchang', path:'simulaciones/wenchang/', title:'Puerto espacial de Wenchang',
       kind:'Recorrido 3D · lugares reales · despegues',
       desc:'En la isla tropical de Hainan, el puerto de los cohetes más grandes de China: de aquí salen las sondas a la Luna y a Marte, y la torre blanca que espera a los astronautas. Mira salir a la Chang’e 6 y al Long March 10B, cuya primera etapa cayó en una red sobre un barco.' },
     { id:'jiuquan', path:'simulaciones/jiuquan/', title:'Centro de Lanzamiento de Jiuquan',
       kind:'Recorrido 3D · lugares reales · despegue',
       desc:'El puerto espacial más grande y antiguo de China, en el desierto de Gobi: la plataforma de las Shenzhou con astronautas, las de los cohetes privados y el sitio del primer satélite chino (1970). Mira despegar una Shenzhou hacia la estación Tiangong.' },
+  ],
+  'virginia': [
+    { id:'wallops', path:'simulaciones/wallops/', title:'Wallops: la isla de los cohetes',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'Aquí se lanzan cohetes desde 1945, antes de que existiera la NASA. Mira salir de noche la LADEE hacia la Luna.' },
+  ],
+  'alaska': [
+    { id:'kodiak', path:'simulaciones/kodiak/', title:'Puerto espacial de Kodiak',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'En una isla de Alaska: el cohete que se fue de lado y el que tres meses después sí llegó a la órbita.' },
+  ],
+  'nueva-zelanda': [
+    { id:'mahia', path:'simulaciones/mahia/', title:'Māhia: el puerto de Rocket Lab',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'El primer puerto espacial privado que llegó a la órbita. De aquí salió en 2022 la CAPSTONE, una nave del tamaño de un microondas, hacia la Luna.' },
+  ],
+  'corea-sur': [
+    { id:'naro', path:'simulaciones/naro/', title:'Centro Espacial Naro',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'Mira despegar el Nuri, el primer cohete orbital hecho por completo en Corea del Sur.' },
+  ],
+  'corea-norte': [
+    { id:'sohae', path:'simulaciones/sohae/', title:'Estación de Sohae',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'Un lugar que casi nadie de afuera puede visitar: lo que se sabe de él viene de satélites y radares.' },
+  ],
+  'israel': [
+    { id:'palmachim', path:'simulaciones/palmachim/', title:'Base de Palmachim',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'El puerto que lanza al revés: hacia el oeste, contra el giro de la Tierra.' },
+  ],
+  'iran': [
+    { id:'semnan', path:'simulaciones/semnan/', title:'Centro Espacial de Semnan',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'Un puerto en el desierto. De aquí salió en 2009 el Omid, un satélite de 27 kilos.' },
+  ],
+  'noruega': [
+    { id:'andoya', path:'simulaciones/andoya/', title:'Puerto espacial de Andøya',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'El 5 de septiembre de 2026 salió de esta isla del Ártico el primer cohete que llegó a la órbita desde Europa continental.' },
+  ],
+  'suecia': [
+    { id:'esrange', path:'simulaciones/esrange/', title:'Esrange, en la nieve de Kiruna',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'Cohetes que suben, flotan seis minutos sin peso y vuelven en paracaídas. Y globos gigantes.' },
+  ],
+  'rusia-norte': [
+    { id:'plesetsk', path:'simulaciones/plesetsk/', title:'Cosmódromo de Plesetsk',
+      kind:'Recorrido 3D · lugares reales · despegue',
+      desc:'Fue secreto hasta 1983, pero unos estudiantes ingleses ya lo habían descubierto escuchando satélites. Mira despegar una Soyuz‑2.' },
   ],
 };
 // regiones del mapa: nombre, texto, datos del mapa proyectado y lugares que aparecen al acercarse
@@ -2881,8 +2959,28 @@ const COUNTRY = {
   japon:{ name:'Japón', area:'Asia Oriental', view:'asia', path:'jpn', box:'jb', blurb:'El puerto espacial principal de Japón está en Tanegashima, una isla al sur de Kyushu. Allí despegan los cohetes H3 de la agencia JAXA, como el que lanzó en octubre de 2026 la sonda MMX hacia las lunas de Marte. Japón tiene otro, más pequeño, en Uchinoura.' },
   india:{ name:'India', area:'Asia del Sur', view:'asia', path:'ind', box:'inb', blurb:'India lanza desde Sriharikota, una isla al norte de Chennai. Llegó a la órbita con su propio cohete en 1980, después de una falla el año anterior. De allí salieron la Chandrayaan‑3, que en 2023 se posó cerca del polo sur de la Luna, y la Mangalyaan, que llegó a Marte al primer intento.' },
   china:{ name:'China', area:'Asia Oriental', view:'asia', path:'chn', box:'chb', blurb:'Jiuquan es el puerto espacial más antiguo (1958) y más grande de China: unos 2 800 km² en el desierto de Gobi. De allí salió el primer satélite chino en 1970 y de allí salen todos los astronautas chinos. Es también el que más cohetes lanza en China. En la otra punta, en la isla de Hainan, está Wenchang (2016): de allí salen los cohetes más grandes, rumbo a la Luna, a Marte y a la estación Tiangong.' },
+  'virginia':{ name:'Virginia', area:'Estados Unidos', view:'america', blurb:'En una isla de la costa de Virginia está Wallops. Desde allí se han lanzado miles de cohetes de ciencia, y también naves hacia la Estación Espacial y la Luna.' },
+  'alaska':{ name:'Alaska', area:'Estados Unidos', view:'pacifico', blurb:'La isla Kodiak está al sur de Alaska. Hacia el sur solo hay océano, así que es buen lugar para lanzar satélites que pasan por los polos.' },
+  'nueva-zelanda':{ name:'Nueva Zelanda', area:'Oceanía', view:'pacifico', blurb:'En la península de Māhia hay poca gente, pocos barcos y pocos aviones: por eso se puede lanzar muy seguido. Hasta el 28 de diciembre de 2026 habían salido 91 cohetes.' },
+  'corea-sur':{ name:'Corea del Sur', area:'Asia Oriental', view:'asia', blurb:'El Centro Espacial Naro está en una isla de la costa sur. En 2022 Corea del Sur llegó a la órbita con un cohete hecho entero en el país.' },
+  'corea-norte':{ name:'Corea del Norte', area:'Asia Oriental', view:'asia', blurb:'La estación de Sohae está en la costa oeste, cerca de China. Las Naciones Unidas le prohíben a Corea del Norte estos lanzamientos, porque la misma tecnología sirve para misiles.' },
+  'israel':{ name:'Israel', area:'Asia Occidental', view:'asia', blurb:'Desde la base de Palmachim, junto al Mediterráneo, los cohetes salen hacia el oeste para no pasar sobre otros países.' },
+  'iran':{ name:'Irán', area:'Asia Occidental', view:'asia', blurb:'El Centro Espacial de Semnan está en el desierto, al este de Teherán. Irán puso en órbita su primer satélite en 2009.' },
+  'noruega':{ name:'Noruega', area:'Norte de Europa', view:'asia', blurb:'Andøya es una isla más al norte que el círculo polar. Allí en verano el sol no se pone y en invierno se ven auroras.' },
+  'suecia':{ name:'Suecia', area:'Norte de Europa', view:'asia', blurb:'Esrange está cerca de Kiruna, en un lugar casi sin gente: lo que sube puede caer sobre la nieve sin peligro.' },
+  'rusia-norte':{ name:'Rusia europea', area:'Norte de Rusia', view:'asia', blurb:'Plesetsk está en el bosque del norte, a unos 800 km de Moscú. Es uno de los lugares del mundo desde donde más cohetes se han lanzado.' },
 };
-const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas','california','guayana'] }, asia:{ name:'Europa y Asia', regions:['kazajistan','rusia','china','japon','india'] } };
+const VIEWS = { america:{ name:'América', regions:['ecuador','florida','texas','california','guayana','virginia'] }, asia:{ name:'Europa y Asia', regions:['rusia-norte','kazajistan','rusia','china','japon','india','corea-sur','corea-norte','israel','iran','noruega','suecia'] }, pacifico:{ name:'Pacífico', regions:['alaska','nueva-zelanda'] } };
+// lugares agregados después: su contorno, sus vecinos y sus rótulos vienen ya proyectados en mapa-sims.json («nuevas»)
+const SM_GEN = key => smMap.nuevas && smMap.nuevas[key];
+const SM_LBL = { virginia:[1,.2], 'corea-sur':[1,.9], 'corea-norte':[1,-.1], israel:[-1,.6], iran:[0,.5], noruega:[-1,.5], suecia:[1,.9], 'rusia-norte':[0,.42], alaska:[0,1.25], 'nueva-zelanda':[-1,.5] };
+function smGen(key){
+  const c = COUNTRY[key], N = SM_GEN(key), [[a0,b0],[a1,b1]] = N.b, cx = (a0+a1)/2, cy = (b0+b1)/2, w = Math.max(a1-a0, b1-b0), rr = Math.max(9, Math.min(w*.62, 46)), [ld, ly] = SM_LBL[key], fs = w*.034;
+  return `${key === 'iran' || key === 'rusia-norte' || key === 'alaska' ? '' : `<circle class="ecu-ring" cx="${cx}" cy="${cy}" r="${rr}"/>`}<path class="cland c-${key} city" d="${N.vec}" style="stroke-width:${w*.002}"/>
+    <path class="ecu" id="sm-${key}" d="${N.d}" tabindex="0" role="button" aria-label="${c.name}: ver simulaciones"><title>${c.name}</title></path><circle class="ecu-hit" id="sm-hit-${key}" cx="${cx}" cy="${cy}" r="${Math.min(rr, 40)}" style="pointer-events:${w < 34 ? 'all' : 'none'}"/>
+    <text class="ecu-lbl far" style="font-size:10px;letter-spacing:.1em" x="${ld > 0 ? a1+4 : ld < 0 ? a0-4 : cx}" y="${b0+(b1-b0)*ly+3}" text-anchor="${ld > 0 ? 'start' : ld < 0 ? 'end' : 'middle'}">${c.name.toUpperCase()}</text>
+    <g class="city c-${key}">${N.lab.map(([n,x,y,t,dx=1,dy=0]) => t === 1 ? `<text class="mlbl" x="${x}" y="${y}" style="font-size:${fs*.8}px;stroke:none">${n}</text>` : `<circle cx="${x}" cy="${y}" r="${fs*(t ? .42 : .26)}" style="stroke-width:${fs*.16}px${t ? '' : ';fill:#cfd8ea;stroke:none'}"/><text x="${x+Math.sign(dx)*fs*.7}" y="${y+fs*(.35+dy*.9)}" text-anchor="${dx < 0 ? 'end' : 'start'}" style="font-size:${fs*(t ? 1.25 : .9)}px;stroke-width:${fs*.24}px${t ? ';fill:var(--sol)' : ''}">${n}</text>`).join('')}</g>`;
+}
 const simCount = () => Object.values(SIMS).reduce((n,a)=>n+a.length,0);
 const simHref = x => SIM_BASE + x.path;
 let smReturn = null, smResume = false, smAnim = 0, smBuilt = false, smMap = null;
@@ -2902,8 +3000,8 @@ async function buildSimMap(){
 function drawView(view){
   smView = view;
   document.querySelectorAll('.smtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === view)));
-  const M = view === 'asia' ? smMap.asia : smMap;
-  const region = key => {
+  const M = view === 'asia' ? smMap.asia : view === 'pacifico' ? smMap.pacifico : smMap;
+  const region = key => { if (SM_GEN(key)) return smGen(key);
     const c = COUNTRY[key], [[a0,b0],[a1,b1]] = M[c.box], cx = (a0+a1)/2, cy = (b0+b1)/2, rr = Math.max(a1-a0, b1-b0) * (key==='kazajistan' ? .58 : .62);
     return `<circle class="ecu-ring" cx="${cx}" cy="${cy}" r="${rr}"/>
     <path class="ecu" id="sm-${key}" d="${M[c.path]}" tabindex="0" role="button" aria-label="${c.name}: ver simulaciones"><title>${c.name}</title></path>
@@ -2920,7 +3018,7 @@ function drawView(view){
     html = base + `
     <text class="mlbl" x="150" y="400">Océano Pacífico</text><text class="mlbl" x="420" y="250">Océano Atlántico</text>
     <text class="mlbl" x="185" y="128">Estados Unidos</text><text class="mlbl" x="345" y="430">América del Sur</text>
-    ${region('ecuador')}${region('florida')}${region('texas')}${region('california')}${region('guayana')}
+    ${region('ecuador')}${region('florida')}${region('texas')}${region('california')}${region('guayana')}${region('virginia')}
     <g class="city c-guayana">
       <circle cx="${M.labgf.csg[0]}" cy="${M.labgf.csg[1]}" r=".22"/><text x="${M.labgf.csg[0]-.4}" y="${M.labgf.csg[1]-.35}" text-anchor="end" style="font-size:.6px">Puerto espacial de Kourou</text><text x="${M.labgf.csg[0]-.4}" y="${M.labgf.csg[1]+.3}" text-anchor="end" style="font-size:.45px;fill:var(--sol)">Ariane 6 · Vega‑C</text>
       ${[['kou','Kourou',.4,.55],['cay','Cayena',.4,.2],['slm','Saint‑Laurent',.4,-.3]].map(([k,n,dx,dy])=>`<circle cx="${M.labgf[k][0]}" cy="${M.labgf[k][1]}" r=".15" style="fill:#cfd8ea;stroke:none"/><text x="${M.labgf[k][0]+dx}" y="${M.labgf[k][1]+dy}" style="font-size:.5px">${n}</text>`).join('')}
@@ -2942,14 +3040,16 @@ function drawView(view){
       <circle cx="${L.cape[0]}" cy="${L.cape[1]}" r=".42"/><text x="${L.cape[0]+.8}" y="${L.cape[1]+.3}" style="font-size:.95px">Cabo Cañaveral</text><text x="${L.cape[0]+.8}" y="${L.cape[1]+1.4}" style="font-size:.75px;fill:var(--sol)">NASA · SpaceX</text>
       ${[['orl','Orlando'],['tpa','Tampa'],['mia','Miami']].map(([k,n])=>`<circle cx="${L[k][0]}" cy="${L[k][1]}" r=".28" style="fill:#cfd8ea;stroke:none"/><text x="${L[k][0]+(k==='orl'?-.5:.6)}" y="${L[k][1]+(k==='orl'?-.6:.3)}" ${k==='orl'?'text-anchor="end"':''} style="font-size:.85px">${n}</text>`).join('')}
       <text class="mlbl" x="${L.cape[0]+3}" y="${L.cape[1]+5}" style="font-size:.8px">Océano Atlántico</text><text class="mlbl" x="${L.tpa[0]-7}" y="${L.tpa[1]+5}" style="font-size:.8px">Golfo de México</text></g>`;
+  } else if (view === 'pacifico') {
+    html = base + `<text class="mlbl" x="250" y="270">Océano Pacífico</text><text class="mlbl" x="95" y="430">Australia</text><text class="mlbl" x="440" y="120">América del Norte</text>${region('alaska')}${region('nueva-zelanda')}`;
   } else {
     const L = M.lab, c = (k, n, o={}) => `<circle cx="${L[k][0]}" cy="${L[k][1]}" r="${o.r||.9}" ${o.dim?'style="fill:#cfd8ea;stroke:none"':''}/><text x="${L[k][0]+(o.dx??1.6)}" y="${L[k][1]+(o.dy??.9)}" ${o.end?'text-anchor="end"':''} style="font-size:${o.fs||2.6}px${o.col?';fill:'+o.col:''}">${n}</text>`;
     html = base + `
     <text class="mlbl" x="170" y="150">Europa</text><text class="mlbl" x="410" y="190">Asia</text><text class="mlbl" x="250" y="470">África</text><text class="mlbl" x="455" y="430">Océano Índico</text>
-    ${region('india')}${region('rusia')}${region('china')}${region('japon')}${region('kazajistan')}
+    ${region('india')}${region('rusia')}${region('rusia-norte')}${region('china')}${region('japon')}${region('kazajistan')}${region('iran')}${region('noruega')}${region('suecia')}${region('corea-norte')}${region('corea-sur')}${region('israel')}
     <g class="city c-japon">
       ${c('tng','Centro Espacial de Tanegashima',{r:.25,col:'var(--sol)',fs:.75,dx:-.45,dy:.25,end:1})}
-      ${c('kag','Kagoshima',{dim:1,r:.18,fs:.6,dx:-.4,dy:.2,end:1})}${c('uch','Uchinoura (JAXA)',{dim:1,r:.18,fs:.6,dx:.4,dy:-.2})}${c('fuk','Fukuoka',{dim:1,r:.18,fs:.6,dx:-.4,dy:.2,end:1})}
+      ${c('kag','Kagoshima',{dim:1,r:.18,fs:.6,dx:-.4,dy:.2,end:1})}${c('uch','Uchinoura · 1962',{r:.25,col:'var(--sol)',fs:.75,dx:.45,dy:.25})}${c('fuk','Fukuoka',{dim:1,r:.18,fs:.6,dx:-.4,dy:.2,end:1})}
       <text class="mlbl" x="${L.fuk[0]+3}" y="${L.fuk[1]+3}" style="font-size:.7px">Kyushu</text><text class="mlbl" x="${L.tng[0]-4}" y="${L.tng[1]+3}" style="font-size:.6px">Océano Pacífico</text></g>
     <g class="city c-india">
       ${c('shar','Sriharikota',{r:1,col:'var(--sol)',fs:4.2,dx:2,dy:0})}<text x="${L.shar[0]+2}" y="${L.shar[1]-4.2}" style="font-size:2.7px">ISRO · 1971</text>
@@ -2962,6 +3062,7 @@ function drawView(view){
     <g class="city c-china">
       ${c('jsl','Jiuquan',{r:.95,col:'var(--sol)',fs:4,dx:1.9,dy:.2})}<text x="${L.jsl[0]+1.9}" y="${L.jsl[1]+3.6}" style="font-size:2.7px">Desierto de Gobi · 1958</text>
       ${c('wen','Wenchang',{r:.95,col:'var(--sol)',fs:4,dx:3,dy:1.6})}<text x="${L.wen[0]+3}" y="${L.wen[1]+5}" style="font-size:2.7px">Hainan · 2016</text>
+      ${c('taiy','Taiyuan',{r:.95,col:'var(--sol)',fs:3.2,dx:-1.9,dy:2.4,end:1})}${c('xich','Xichang',{r:.95,col:'var(--sol)',fs:3.2,dx:-1.9,dy:1,end:1})}
       ${c('pek','Pekín',{dim:1,r:.6,fs:2.8})}${c('can','Cantón',{dim:1,r:.6,fs:2.8,dx:-1.6,end:1})}${c('lan','Lanzhou',{dim:1,r:.6,fs:2.8})}</g>
     <g class="city c-kazajistan">
       ${c('cosmo','Cosmódromo de Baikonur',{r:1.1,col:'var(--sol)',fs:2.9})}${c('baik','Ciudad de Baikonur',{dim:1,r:.6,fs:2.1,dy:2.4})}
@@ -2988,11 +3089,13 @@ function showSimIntro(){
   $('sm-title').textContent = 'Elige un lugar de la Tierra';
   $('sm-kind').textContent = 'Tierra · simulaciones con física real';
   $('sm-hint').hidden = false; $('sm-svg').setAttribute('class', '');
-  const asia = smView === 'asia';
-  $('sm-hint').innerHTML = asia ? 'Toca <b style="color:var(--sol)">Kazajistán</b>, <b style="color:var(--sol)">Rusia</b>, <b style="color:var(--sol)">China</b>, <b style="color:var(--sol)">Japón</b> o <b style="color:var(--sol)">India</b> en el mapa' : 'Toca <b style="color:var(--sol)">Ecuador</b>, <b style="color:var(--sol)">Florida</b>, <b style="color:var(--sol)">Texas</b>, <b style="color:var(--sol)">California</b> o la <b style="color:var(--sol)">Guayana Francesa</b> en el mapa';
+  const asia = smView === 'asia', V = VIEWS[smView];
+  $('sm-hint').innerHTML = 'Toca un lugar que parpadea en el mapa, o su nombre en la lista';
   $('sm-list').innerHTML = (asia
-    ? `<h4>Europa y Asia</h4><p>En <b style="color:var(--ink)">Kazajistán</b> está Baikonur, el primer cosmódromo del mundo: de allí salieron el Sputnik y Yuri Gagarin. En <b style="color:var(--ink)">Rusia</b>, en el Lejano Oriente, está Vostochny, el cosmódromo nuevo, en <b style="color:var(--ink)">China</b>, Jiuquan, de donde salen todos sus astronautas, y Wenchang, el de las sondas a la Luna; en <b style="color:var(--ink)">Japón</b>, Tanegashima; y en <b style="color:var(--ink)">India</b>, Sriharikota, de donde salió la Chandrayaan‑3. El puerto de Europa, Kourou, está en Sudamérica: búscalo en la pestaña «América». Toca un país que parpadea.</p>`
-    : `<h4>América</h4><p>Hay simulaciones en <b style="color:var(--ink)">Ecuador</b>, en <b style="color:var(--ink)">Florida</b>, en <b style="color:var(--ink)">Texas</b> y en <b style="color:var(--ink)">California</b> (Estados Unidos), los lugares que parpadean en el mapa. Toca uno para ver qué puedes simular allí. El puerto espacial de Europa también está aquí, en la <b style="color:var(--ink)">Guayana Francesa</b>. Para Baikonur, Vostochny, Jiuquan, Wenchang, Tanegashima y Sriharikota, gira el globo con la pestaña «Europa y Asia».</p>`) + `
+    ? `<h4>Europa y Asia</h4><p>De aquí salieron el Sputnik y Yuri Gagarin, desde Baikonur, en <b style="color:var(--ink)">Kazajistán</b>. Hay puertos en la nieve, en el desierto y entre montañas. El puerto de Europa, Kourou, está en Sudamérica: búscalo en la pestaña «América».</p>`
+    : smView === 'pacifico' ? `<h4>Pacífico</h4><p>Dos puertos espaciales con mucho mar alrededor: uno en el hielo de <b style="color:var(--ink)">Alaska</b> y otro en <b style="color:var(--ink)">Nueva Zelanda</b>.</p>`
+    : `<h4>América</h4><p>Aquí están <b style="color:var(--ink)">Ecuador</b>, los puertos de Estados Unidos y también el de Europa, en la <b style="color:var(--ink)">Guayana Francesa</b>. Para los demás, gira el globo con las pestañas.</p>`) + `
+    <div class="smchips">${V.regions.map(k => `<button type="button" data-k="${k}">${COUNTRY[k].name}</button>`).join('')}</div>
     <h4>En órbita</h4>
     ${simTile('simulaciones/estaciones/iss/', '<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M3 6v12M6 6v12M18 6v12M21 6v12M6 12h3M15 12h3"/>', 'Estaciones espaciales · órbita real', 'Estación Espacial Internacional', 'Dónde está ahora, recorrido por dentro de sus 18 módulos (cabinas, caminata espacial, laboratorios) y su armado con el despegue de cada pieza.', '')}
     ${simTile('simulaciones/estaciones/mir/', '<circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>', 'Estaciones espaciales · 1986 – 2001', 'Mir', 'Su órbita año por año, por dentro con el traje Orlan, el incendio y el choque de 1997, la caída al Pacífico y su armado con cada Protón.', '')}
@@ -3002,14 +3105,15 @@ function showSimIntro(){
     ${simTile('simulaciones/estaciones/prototipos/', '<rect x="6" y="8" width="12" height="8" rx="4"/><path d="M6 10 3 6M6 14l-3 4M18 10l3-4M18 14l3 4"/>', 'Estaciones espaciales · volaron vacías', 'Prototipos: MOL, Genesis I y II, Haven Demo', 'Las naves de prueba: una estación espía de 1966, dos que se inflaron en órbita y el ensayo de la primera estación privada.', '')}
     <div class="sempty">Iremos sumando más países y más simulaciones.</div>
     <a class="sall" href="${SIM_BASE}simulaciones/" target="${SIM_TARGET}" rel="noopener">Ver la lista de todas las simulaciones ↗</a>`;
+  $('sm-list').querySelectorAll('.smchips button').forEach(b => b.onclick = () => pickCountry(b.dataset.k));
 }
 function pickCountry(key){
   const c = COUNTRY[key], list = SIMS[key] || [];
   if (c.view !== smView) drawView(c.view);
-  const [[x0,y0],[x1,y1]] = (c.view === 'asia' ? smMap.asia : smMap)[c.box];
+  const [[x0,y0],[x1,y1]] = SM_GEN(key) ? SM_GEN(key).b : (c.view === 'asia' ? smMap.asia : smMap)[c.box];
   const cx = (x0+x1)/2 + (key==='ecuador'?2:0), cy = (y0+y1)/2 + (key==='texas'?6:0), w = Math.max(x1-x0, y1-y0)*(key==='kazajistan'?1.12:1.35);
   animViewBox([cx-w/2, cy-w/2, w, w]);
-  $('sm-svg').setAttribute('class', 'zoomed z-' + key); $('sm-hint').hidden = true;
+  $('sm-svg').setAttribute('class', 'zoomed z-' + key + (SM_GEN(key) ? ' smgen' : '')); if (SM_GEN(key)) $('sm-' + key).style.cssText = `fill:var(--sol);fill-opacity:.95;stroke-width:${w*.002}`; $('sm-hint').hidden = true;
   $('sm-kind').textContent = c.area + ' · ' + list.length + (list.length===1 ? ' simulación' : ' simulaciones');
   $('sm-title').textContent = c.name;
   $('sm-list').innerHTML = `<p>${c.blurb}</p>` + list.map(x=>`
@@ -3018,7 +3122,7 @@ function pickCountry(key){
       <span class="vtxt"><span class="vk">${x.kind}</span><b>${x.title}</b><span>${x.desc}</span></span></a>`).join('') + `
     <div class="sempty">Aquí aparecerán las próximas simulaciones de ${c.name}.</div>
     <button class="btn" type="button" id="sm-back">← Volver al mapa de América</button>`;
-  $('sm-back').onclick = () => { animViewBox([0,0,600,600]); showSimIntro(); $('sm-' + key).focus(); };
+  $('sm-back').onclick = () => { $('sm-' + key).style.cssText = ''; animViewBox([0,0,600,600]); showSimIntro(); $('sm-' + key).focus(); };
   $('sm-back').textContent = '← Volver al mapa de ' + VIEWS[c.view].name;
   $('sm-list').querySelector('.vtile')?.focus();
 }
@@ -3199,6 +3303,7 @@ async function openMoonSims(){
 // enlaces de regreso desde las simulaciones: reabren el lugar desde el que se entró
 //   …/#sims  ·  …/#sims=florida (ecuador, florida, texas, california, guayana, kazajistan, rusia, china, japon, india)  ·  …/#marte  ·  …/#marte=m2020  ·  …/#luna  ·  …/#luna=a11
 { const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.has('semana')) setTimeout(() => semAbre(), 900);
   if (hp.has('sims') || hp.has('marte') || hp.has('luna')) setTimeout(async () => {
     try {
       if (hp.has('sims')) { await openSims(); const k = hp.get('sims'); if (k && COUNTRY[k]) pickCountry(k); }
@@ -3549,6 +3654,25 @@ function placeObj(obj, rel, basis, sx, sy, sz){
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
+// Lupa de mapas (idea M10): al acercarse a un mundo y quedarse quieto, se pide al CDS de Estrasburgo (hips2fits) un recorte fino de lo que se mira.
+// [nombre en el CDS, corrimiento de longitud de ese mapa, metros por punto, de quién es]. Europa y Ganímedes vienen allí corridos 180°. Si no contesta, sigue el mapa normal.
+const LUPAS = { luna:['Moon/LROC-WAC-100m', 0, 100, 'LRO · NASA'], mercurio:['Mercury/MESSENGER-MDIS-LOI-166m', 0, 166, 'MESSENGER · NASA'], marte:['Mars/Tianwen1-MoRIC', 0, 76, 'Tianwen‑1 · NAOC'], io:['Io/Galileo-SSI-1km', 0, 1000, 'Galileo · NASA'], europa:['Europa/Voyager-GalileoSSI-500m', 180, 500, 'Voyager y Galileo · NASA'], ganimedes:['Ganymede/VoyagerGalileo-SSI-1km', 180, 1000, 'Voyager y Galileo · NASA'], calisto:['Callisto/Voyager-Galileo-simp-1km', 0, 1000, 'Voyager y Galileo · NASA'], pluton:['Pluto/NewHorizons-Jul2017-300m', 0, 300, 'New Horizons · NASA'] };
+const LUP = { b:null, dir:new THREE.Vector3(), t:0, clave:'', n:0, falla:0, dicho:{} }, lupV = new THREE.Vector3(), lupI = new THREE.Matrix4();
+function lupaPaso(){
+  const b = st.focus, L = b && LUPAS[b.id]; if (LUP.b && LUP.b !== b){ LUP.b.obj.children[0].material.uniforms.uLupT.value.set(0, 0, 0); LUP.b = null; LUP.clave = ''; LUP.n++; }
+  if (!L || !b.obj || !b.obj.visible || EMBED || LUP.falla > 2 || st.mode === 'sky' || SM_NO()) return; const u = b.obj.children[0].material.uniforms; if (u.uHasSurf.value < .5) return;
+  lupV.copy(camera.position).applyMatrix4(lupI.copy(b.obj.matrix).invert()); const d = lupV.length(); if (d > 3.4 || d < 1.001){ if (u.uLupT.value.x){ u.uLupT.value.set(0, 0, 0); LUP.clave = ''; } return; }
+  lupV.divideScalar(d); const q = performance.now(); if (lupV.distanceTo(LUP.dir) > .004*Math.max(.1, d - 1)){ LUP.dir.copy(lupV); LUP.t = q; return; } if (q - LUP.t < 450) return;
+  const la = Math.asin(lupV.y), lo = Math.atan2(-lupV.z, lupV.x), fov = Math.min(70, Math.max(1, 2*(d - 1)*Math.tan(camera.fov/2*DEG)*Math.max(1, camera.aspect)/DEG*1.25)), k = [b.id, (la/fov*900).toFixed(0), (lo/fov*900).toFixed(0), Math.log2(fov).toFixed(0)].join(); if (k === LUP.clave) return; LUP.clave = k; LUP.b = b;
+  const px = innerWidth < 800 ? 1024 : 1536, n = ++LUP.n, im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => { if (n !== LUP.n) return; const t = new THREE.Texture(im); t.anisotropy = 4; t.needsUpdate = true; const v = u.uLup.value; u.uLup.value = t; if (v !== earthTex) v.dispose(); const c = Math.cos(la), s = Math.sin(la), C = Math.cos(lo), S = Math.sin(lo); u.uLupM.value.set(c*C, -S, -s*C, s, 0, c, -c*S, -C, s*S);
+    const base = u.uSurf.value.image ? u.uSurf.value.image.width : 1024; u.uLupT.value.set(2*Math.tan(fov/2*DEG), Math.min(9, Math.max(1.5, Math.log2(360/base/(fov/px)) + .6)), 1); LUP.falla = 0; poke(); if (!LUP.dicho[b.id]){ LUP.dicho[b.id] = 1; toast('Mapa fino de ' + b.name, `Hasta ${L[2] < 1000 ? L[2] + ' metros' : '1 kilómetro'} por punto. ${L[3]}, servido por el CDS de Estrasburgo.`); } };
+  im.onerror = () => { if (n === LUP.n){ LUP.falla++; LUP.clave = ''; } };
+  im.src = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent('CDS/P/' + L[0])}&projection=TAN&coordsys=icrs&format=jpg&width=${px}&height=${px}&fov=${fov.toFixed(3)}&ra=${((lo/DEG + L[1] + 720) % 360).toFixed(4)}&dec=${(la/DEG).toFixed(4)}`;
+}
+const SM_NO = () => window.__liviano && window.__liviano.tope < 1;
+setInterval(() => { if (!document.hidden) lupaPaso(); }, 250);
+
 let last = performance.now(), uiT = 0;
 const proj = new THREE.Vector3();
 // Con el tiempo en pausa y sin tocar nada, no hay nada que redibujar: se deja descansar a la GPU (batería en portátiles y celulares).
@@ -3876,14 +4000,17 @@ const OTROS = { tierra:'mundo planeta azul', luna:'satelite natural', marte:'pla
 let astIdx = null; function astBusca(q){ if (!AST || q.length < 3) return []; if (!astIdx){ AST.busca('ceres').then(() => { astIdx = true; const i = document.querySelector('.nv-q input'); if (i && i.value) i.dispatchEvent(new Event('input', { bubbles:true })); }); return []; }
   return AST.buscaYa(q).map(([n, t]) => ({ id:'ast:' + n, k:'obj', t:t || `Asteroide ${fmt(n)}`, d:n > 0xF00000 ? 'Más allá de Neptuno' : `Asteroide número ${fmt(n)}`, tipo:'Asteroide', m:'asteroides', color:'#ffd27a', p:[String(n), t || ''], peso:-.02, ir:async () => { if (st.mode === 'sky') exitSky(); toast(t || 'Asteroide ' + fmt(n), 'Buscando su órbita…'); const o = await AST.hallar(n); if (o) astElige(o, true); else toast('No está en el catálogo', 'Ese número todavía no existe.'); } })); }
 { const a = $('lt-btn'); a.href = simHref({ path:SIM_LOCAL ? 'linea-de-tiempo/' + (location.protocol === 'file:' ? 'index.html' : '') : 'linea-de-tiempo/' }); a.target = SIM_TARGET; }
-const IR = OrbitaNav.crear({
+let IR = { abrir:() => cargaIR(true), cerrar(){} }, irPide = null;
+const armaIR = () => window.__ir = IR = OrbitaNav.crear({
   boton: $('ir-btn'), url: r => simHref({ path:r }), destino: SIM_TARGET,
   alAbrir: () => { stopSpeak(); },
   acciones: [
     { id:'cielo', t:'Ver el cielo desde la Tierra', corto:'Ver el cielo', d:'Planetas, estrellas y constelaciones desde Ecuador', p:['cielo','noche','constelaciones','estrellas','planetario','horizonte','quito guayaquil cuenca galapagos'], ico:'cielo', atajo:true, ir:() => enterSky() },
-    { id:'sims', t:'Mapa de lanzamientos', d:'Ecuador, Florida, Texas, California, Guayana Francesa, Kazajistán, Rusia, China, Japón e India: toca un lugar', m:'tierra', p:['mapa','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur','kourou','tanegashima','vandenberg','wenchang','sriharikota','india','chandrayaan','mangalyaan','aditya','spadex','nisar'], ir:() => openSims() },
+    { id:'sims', t:'Mapa de lanzamientos', d:'Los puertos espaciales del mundo, de Ecuador al Ártico: toca un lugar', m:'tierra', p:['mapa','corea','iran','israel','noruega','suecia','alaska','virginia','nueva zelanda','plesetsk','uchinoura','naro','taiyuan','xichang','wallops','kodiak','mahia','andoya','esrange','semnan','sohae','palmachim','lanzamiento','cohetes','plataformas','vostochny','jiuquan','baikonur','kourou','tanegashima','vandenberg','wenchang','sriharikota','india','chandrayaan','mangalyaan','aditya','spadex','nisar'], ir:() => openSims() },
     { id:'marte', t:'Mapa de aterrizajes en Marte', d:'Dónde se posó cada nave', m:'marte', p:['mapa','aterrizaje','amartizaje'], ir:() => openMarsSims() },
     { id:'luna', t:'Mapa de alunizajes', d:'La cara visible con cada lugar de llegada', m:'luna', p:['mapa','alunizaje','aterrizaje'], ir:() => openMoonSims() },
+    { id:'semana', t:'Esta semana en el cielo', corto:'Esta semana', d:'Qué se ve de noche: planetas, Luna, eclipses y estrellas fugaces', p:['semana','esta noche','que se ve hoy','oposicion','lluvia de estrellas','conjuncion','luna llena'], ico:'momentos', atajo:true, ir:() => semAbre() },
+    { id:'pasaporte', t:'Mi pasaporte espacial', corto:'Pasaporte', d:'Un sello por cada mundo que visitas', p:['pasaporte','sellos','visitas','progreso','coleccion'], ico:'ruta', atajo:true, ir:() => { location.href = simHref({ path:'pasaporte/' }); } },
     { id:'hoy', t:'Volver a hoy', d:'Pone el reloj del mapa en este momento', p:['ahora','fecha','reloj','hoy'], ir:() => $('now').click() }
   ],
   vistas: [
@@ -3901,7 +4028,21 @@ const IR = OrbitaNav.crear({
   alBuscar: q => { if (!/ecl?ip/.test(q)) return astBusca(q); if (!ECL) renderEclipses(); const y = (q.match(/\b(19|20)\d\d\b/) || [])[0];
     return (y ? ECL.filter(x => dateOf(x.jd).getUTCFullYear() === +y) : ECL.filter(x => x.jd >= jdOf(new Date())).slice(0, 8)).map(x => ({ id:'ecl:' + x.jd, k:'eclipse', t:ECL_NAME[x.type][x.kind] || 'Eclipse', d:fmtUTC(x.jd), tipo:fmtUTC(x.jd), m:x.type === 'sol' ? 'sol' : 'luna', p:[String(dateOf(x.jd).getUTCFullYear()), x.type === 'sol' ? 'solar' : 'lunar'], ir:() => runEclipse(x) })); }
 });
-window.__ir = IR;
+// la puerta «Ir a…» se arma cuando los planetas ya se ven, o antes si alguien la toca (idea M4)
+function cargaIR(abre){ irPide ||= new Promise(ok => { const c = document.createElement('script'); c.src = 'datos/catalogo.js'; c.onload = c.onerror = ok; document.head.append(c); }).then(() => { $('ir-btn').removeEventListener('click', irToque); armaIR(); }); if (abre) irPide.then(() => IR.abrir('')); return irPide; }
+const irToque = () => cargaIR(true); $('ir-btn').addEventListener('click', irToque);
+
+// «Esta semana en el cielo» (idea M8): semana.js calcula; aquí solo se muestra. Se arma cuando el mapa ya está listo
+let SEM = null; const semZona = () => sky.place.id === 'geo' ? undefined : sky.place.id === 'galapagos' ? 'Pacific/Galapagos' : 'America/Guayaquil', semF = (f, o) => f.toLocaleString('es-EC', { timeZone:semZona(), ...o });
+async function semCalcula(){ if (EMBED) return null; const [m, j, u] = await Promise.all([import('./semana.js'), fetch('simulaciones/jupiter/sombras/eventos.json').then(r => r.json()).catch(() => ({})), fetch('simulaciones/jupiter/eclipses-mutuos/eventos.json').then(r => r.json()).catch(() => ({}))]); const p = sky.place.lat === undefined ? PLACES[0] : sky.place; SEM = { ...m.semana(Astronomy, { desde:new Date(), lat:p.lat, lon:p.lon, jup:j.eventos || [], mut:u.eventos || [] }), lugar:p }; $('sem-n').textContent = SEM.dias.length || ''; $('sem-btn').hidden = false; return SEM; }
+function semPinta(){ const dia = f => semF(f, { weekday:'long', day:'numeric', month:'long' }), hora = f => semF(f, { hour:'numeric', minute:'2-digit' }), fila = (x, i, g) => `<div class="suc"><i aria-hidden="true">${x.ic}</i><div><b>${x.t}</b><small>${g ? semF(x.f, { day:'numeric', month:'long' }) : dia(x.f)}${x.dia ? '' : ' · ' + hora(x.f)}</small><p>${x.d}</p><div class="ac">${x.ver ? `<button type="button" data-v="${g}${i}">${x.ecl ? 'Ver el eclipse' : x.ver === 'tierra' || x.ver === 'sol' ? 'Verlo en el mapa' : 'Ver el cielo a esa hora'}</button>` : ''}${x.ir ? `<a href="${simHref({ path:x.ir })}" target="${SIM_TARGET}">Saber más</a>` : ''}</div></div></div>`;
+  $('sem-k').textContent = 'Desde ' + SEM.lugar.n; $('sem-b').innerHTML = `<h4>Esta noche, a simple vista</h4>${SEM.hoy.length ? `<div class="noche">${SEM.hoy.map((h, i) => `<button type="button" data-h="${i}"><b>${h.n}</b>${h.a - h.de < 9e5 ? 'un ratito' : `de ${hora(h.de)} a ${hora(h.a)}`}<br>hacia el ${h.rumbo}</button>`).join('')}</div>` : '<p>Esta noche no hay planetas brillantes a buena altura.</p>'}<h4>En los próximos siete días</h4>${SEM.dias.map((x, i) => fila(x, i, '')).join('') || '<p>Semana tranquila. Buen momento para mirar la Vía Láctea.</p>'}<h4>Lo que viene después</h4>${SEM.luego.slice(0, 9).map((x, i) => fila(x, i, 'l')).join('')}<p style="color:var(--dim);font-size:13px;margin-top:14px">Calculado en tu aparato para ${SEM.lugar.n}. El lugar se cambia en «Ver el cielo». Las horas de las estrellas fugaces son aproximadas.</p>`; }
+const semCierra = () => { $('semodal').hidden = true; if (location.hash === '#semana') history.replaceState(null, '', location.pathname + location.search); $('sem-btn').focus(); };
+async function semAbre(){ if (!SEM || SEM.lugar !== sky.place && sky.place.lat !== undefined) await semCalcula(); if (!SEM) return toast('No disponible aquí', 'Esta lista necesita la versión en línea.'); semPinta(); $('semodal').hidden = false; $('sem-b').scrollTop = 0; $('sem-x').focus(); }
+function semVe(f, id, ecl){ semCierra(); if (ecl){ if (!ECL) renderEclipses(); const j = jdOf(f), x = ECL.reduce((a, b) => Math.abs(b.jd - j) < Math.abs(a.jd - j) ? b : a); if (Math.abs(x.jd - j) < 1) return runEclipse(x); } if (st.mode === 'sky') exitSky(); st.jd = jdOf(f); st.playing = false; syncSpeed(); computeAll(st.jd); updateClock(); if (id === 'tierra' || id === 'sol') flyTo(byId[id]); else enterSky(byId[id]); }
+$('sem-btn').onclick = semAbre; $('sem-x').onclick = semCierra; $('semodal').onclick = e => { if (e.target.id === 'semodal') semCierra(); }; $('semodal').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') semCierra(); });
+$('sem-b').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.h){ const h = SEM.hoy[+b.dataset.h]; return semVe(h.mf, h.id); } const k = b.dataset.v, x = k[0] === 'l' ? SEM.luego[+k.slice(1)] : SEM.dias[+k]; semVe(x.f, x.ver, x.ecl); };
+setTimeout(() => semCalcula().catch(e => console.warn('semana', e)), 3200);
 
 // arranque
 syncSpeed();
@@ -3910,6 +4051,7 @@ setCamDistance(4.2);
 camera.position.set(0.9, -3.6, 2.1);
 updateClock();
 requestAnimationFrame(t=>{ last = t; frame(t); setTimeout(runDeferred, 0); });
+deferred.unshift(() => { for (const f of TARDE.splice(0)) f(); }); setTimeout(() => cargaIR(), 1800);
 deferred.push(loadRealMaps, () => { prefetchSimMap().catch(()=>{}); });
 setTimeout(()=>$('loading').classList.add('done'), 250);
 window.sim = { get AST(){ return AST; }, astPon, astElige, openSims, closeSims, pickCountry, enterSky, exitSky, sky, runEclipse, computeEclipses, renderEclipses, galaxy, oort, openVideo, closeVideo, VIDEOS, select, swarms, camera, setCamDistance, st, bodies, byId, S, computeAll, runEvent, EVENTS, flyTo, craftState, planetPos, sampleState };

@@ -26,6 +26,19 @@ SITES = {
     'simulaciones/tanegashima/edificios-osm.bin': ['30.39,130.96,30.415,130.99'],
     'simulaciones/wenchang/edificios-osm.bin': ['19.575,110.905,19.665,110.98'],
     'simulaciones/sriharikota/edificios-osm.bin': ['13.64,80.17,13.79,80.27'],
+    'simulaciones/naro/edificios-osm.bin': ['34.425,127.515,34.445,127.545'],
+    'simulaciones/uchinoura/edificios-osm.bin': ['31.24,131.065,31.26,131.095'],
+    'simulaciones/taiyuan/edificios-osm.bin': ['38.84,111.57,38.88,111.62'],
+    'simulaciones/xichang/edificios-osm.bin': ['28.235,102.015,28.26,102.045'],
+    'simulaciones/wallops/edificios-osm.bin': ['37.82,-75.51,37.865,-75.465'],
+    'simulaciones/kodiak/edificios-osm.bin': ['57.42,-152.37,57.45,-152.31'],
+    'simulaciones/plesetsk/edificios-osm.bin': ['62.915,40.43,62.94,40.59', '62.88,40.83,62.895,40.87'],
+    'simulaciones/palmachim/edificios-osm.bin': ['31.875,34.67,31.90,34.705'],
+    'simulaciones/semnan/edificios-osm.bin': ['35.225,53.905,35.265,53.965'],
+    'simulaciones/sohae/edificios-osm.bin': ['39.645,124.69,39.675,124.75'],
+    'simulaciones/mahia/edificios-osm.bin': ['-39.27,177.85,-39.25,177.88'],
+    'simulaciones/andoya/edificios-osm.bin': ['69.10,15.57,69.12,15.61', '69.285,15.99,69.30,16.04'],
+    'simulaciones/esrange/edificios-osm.bin': ['67.875,21.04,67.905,21.14'],
 }
 
 def empaquetar(doc):

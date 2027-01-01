@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La luz zodiacal: polvo que brilla · La Tierra</title>
+<meta name="description" content="Un resplandor en forma de pirámide que sale del horizonte al anochecer. Es luz del Sol en el polvo que flota entre los planetas, y desde Ecuador se ve muy bien.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="La luz zodiacal: polvo que brilla"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=tierra">← La Tierra</a>
+  <div class="title panel"><div class="kick">Se ve sin telescopio, lejos de la ciudad</div><h1>La luz zodiacal</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="cielo">1 · Cómo se ve</button>
+    <button class="chip" data-v="polvo">2 · De dónde sale</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="luz.js"></script>
+</body>
+</html>

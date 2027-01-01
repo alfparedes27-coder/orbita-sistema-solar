@@ -32,3 +32,5 @@ window.luzRoja = v => { pon(v ?? !lee()); aplica(); return lee(); };
 aplica(); if (!document.body) addEventListener('DOMContentLoaded', aplica);
 addEventListener('storage', e => { if (e.key === K) aplica(); });
 })();
+/* La puerta «Ir a…» y el pasaporte van en puerta.js (ideas M6 y M7). */
+(function(){ const s = document.currentScript; if (!s) return; const e = document.createElement('script'); e.src = new URL('puerta.js', s.src).href; e.async = true; document.head.append(e); })();

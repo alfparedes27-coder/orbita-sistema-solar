@@ -358,6 +358,34 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/taller/paracaidas-perseverance/` (`#arma`, `#mensaje`, `#tuyo`): **las franjas usan una regla propia (A = 1 … Z = 26 en 7 cifras), no la del paracaídas real**; la página lo dice y enlaza la foto del JPL.
 - `simulaciones/taller/motor-f1/` (`#arma`, `#enciende`, `#ondas`): El motor del Saturno V. Once piezas, dos toneladas y media por segundo y una bomba adentro.
 - `simulaciones/taller/motor-ionico/` (`#arma`, `#enciende`, `#carrera`): El motor de iones. Lanza átomos a 40 km por segundo y le gana la carrera a un cohete.
+- `simulaciones/naro/`: Naro: el cohete hecho en Corea del Sur. Mira despegar el Nuri desde una isla del sur de Corea, sobre el mapa real.
+- `simulaciones/uchinoura/`: Uchinoura: un cohete delgado como un poste. El primer satélite de Japón, al quinto intento, y la salida de la Hayabusa.
+- `simulaciones/taiyuan/`: Taiyuan: el puerto de las montañas. A 1 500 metros de altura, casi todo sale hacia el sur para pasar por los dos polos.
+- `simulaciones/xichang/`: Xichang: de este valle salió la Chang’e 1. La primera nave china a la Luna, entre montañas.
+- `simulaciones/wallops/`: Wallops: la isla de los cohetes. Cohetes desde 1945, y la noche en que la LADEE salió a la Luna.
+- `simulaciones/kodiak/`: Kodiak: el cohete que se fue de lado. El puerto espacial de Alaska y la primera órbita de Astra.
+- `simulaciones/plesetsk/`: Plesetsk: el cosmódromo secreto. Nadie lo reconocía, pero unos estudiantes ingleses lo descubrieron escuchando satélites.
+- `simulaciones/palmachim/`: Palmachim: el puerto que lanza al revés. Hacia el oeste, contra el giro de la Tierra. Mira salir el Ofek‑1.
+- `simulaciones/semnan/`: Semnan: un satélite llamado Esperanza. El puerto espacial del desierto de Irán y el pequeño Omid.
+- `simulaciones/sohae/`: Sohae: lo que se sabe de un lugar cerrado. La estación de Corea del Norte, vista con satélites y radares.
+- `simulaciones/mahia/`: Māhia: el puerto de Rocket Lab. El primer puerto privado que llegó a la órbita, en Nueva Zelanda.
+- `simulaciones/andoya/`: Andøya: a la órbita desde el Ártico. El primer cohete que llegó a la órbita desde Europa continental.
+- `simulaciones/esrange/`: Esrange: flota seis minutos y vuelve. Cohetes que suben y bajan, y globos del tamaño de un estadio, en la nieve de Suecia.
+- `simulaciones/tierra/aristarco/` (`#angulo`, `#sombra`): Aristarco: qué tan lejos está el Sol. Con la media luna y un eclipse, hace 2 300 años. Repite su medida.
+- `simulaciones/marte/paralaje-1672/` (`#dos`, `#cuenta`): Medir el sistema solar con Marte. París y Cayena miran Marte a la vez, y por primera vez se sabe qué tan lejos está el Sol.
+- `simulaciones/tierra/precesion/` (`#trompo`, `#polar`): La Tierra cabecea como un trompo. Viaja miles de años y mira qué estrella marca el norte.
+- `simulaciones/tierra/zodiaco/`: Las trece del zodiaco. Elige un cumpleaños y mira delante de qué constelación estaba el Sol de verdad.
+- `simulaciones/tierra/luz-zodiacal/` (`#cielo`, `#polvo`): La luz zodiacal. Una pirámide de luz al anochecer: es polvo entre los planetas.
+- `simulaciones/luna/sismografo/` (`#golpe`, `#dentro`): La Luna suena como una campana. Golpéala y mira por qué tiembla más de una hora.
+- `simulaciones/luna/camara-apolo/` (`#arma`, `#foto`): La cámara del Apolo. Arma la Hasselblad y toma tu foto apuntando con el pecho.
+- `simulaciones/tierra/gravity-probe-b/` (`#orbita`, `#bola`): Gravity Probe B. Cuatro esferas casi perfectas para saber si la Tierra arrastra el espacio.
+- `simulaciones/luna/motor-ascenso/` (`#arma`, `#sube`): El motor que tenía que encender. Para volver de la Luna había uno solo y sin repuesto. Ármalo y despega.
+- `simulaciones/telescopios/merz-quito/` (`#cupula`, `#ocular`): El telescopio Merz de Quito. Un telescopio de 1875 que todavía funciona, en el parque La Alameda.
+- `simulaciones/telescopios/yerkes/` (`#cupula`, `#lente`): Yerkes: la lente más grande. Un tubo de 19 metros, un piso que sube y baja, y por qué no hay una lente mayor.
+- `simulaciones/telescopios/hooker/` (`#cupula`, `#cefeida`, `#crece`): Hooker: el que agrandó el universo. Busca la estrella que late en Andrómeda, como Hubble en 1923.
+- `semana.js` + `#semana` en el mapa (M8): lo que se ve en el cielo en los próximos días desde el lugar elegido. `pasaporte/` (M7): un sello por mundo; lee «orbita-visitas», que anota `simulaciones/comun/puerta.js`. Ese mismo archivo pone el botón «Ir a…» junto a cada «← volver» (M6) y lo carga `liviano.js`.
+- `simulaciones/sitio/puerto.js`: arma un puerto espacial completo con datos (lugares, cohete por etapas, torre y despegue). Los trece puertos de enero de 2027 son una página corta (`puerto.js` en su carpeta) que lo usa.
+- `simulaciones/telescopios/cupula.js`: cúpula, montura ecuatorial, tubo y mandos de los telescopios históricos. `simulaciones/comun/centra.js`: centra la escena en el hueco que dejan los paneles.
 - `simulaciones/taller/x-15/` (`#arma`, `#vuela`, `#timones`): El avión que tocó el espacio. Elige ángulo y motor y mira hasta dónde llega el X‑15.
 - `simulaciones/taller/lk/` (`#arma`, `#baja`, `#compara`): La nave lunar que esperó. El módulo soviético para un solo cosmonauta, junto al del Apolo.
 - `simulaciones/taller/canadarm2/` (`#arma`, `#mueve`, `#camina`, `#mano`): El brazo que camina. Mueve los 17 metros del Canadarm2 y hazlo andar por la Estación.
