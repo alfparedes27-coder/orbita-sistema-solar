@@ -90,6 +90,9 @@ def sonda():
             except Exception as e: di('NO', k, repr(e)[:200])
     os.makedirs('simulaciones/sondas', exist_ok=True); json.dump(dict(fuente='NASA/JPL Horizons', v=out, orb=orb), open('simulaciones/sondas/rutas.json', 'w'), separators=(',', ':')); open('datos/tanteo.txt', 'w').write('\n'.join(LOG))
 
+def dart():
+    t = horizons(COMMAND="'-135'", OBJ_DATA="'NO'", MAKE_EPHEM="'YES'", EPHEM_TYPE="'VECTORS'", CENTER="'500@10'", START_TIME="'2021-11-24 08:00'", STOP_TIME="'2022-09-26 22:00'", STEP_SIZE="'60'", REF_PLANE="'ECLIPTIC'", OUT_UNITS="'AU-D'", CSV_FORMAT="'YES'", VEC_TABLE="'2'"); open('datos/dart.txt', 'w').write(t)
+
 # ---------------- relieve: cuadrados encajados, cada uno la mitad del anterior, 1025 x 1025 alturas
 R_ = dict(luna=1737400., marte=3396190.); N = 1024
 def capas():
