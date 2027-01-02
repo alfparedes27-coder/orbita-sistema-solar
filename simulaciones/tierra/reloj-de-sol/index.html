@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="../../comun/liviano.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Un reloj de sol para Ecuador · La Tierra</title>
+<meta name="description" content="Un reloj de sol que sí funciona en Ecuador: pruébalo, descarga la plantilla y ármalo con cartón y un palito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../cometas/comun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Un reloj de sol para Ecuador"></canvas>
+<div class="top">
+  <a class="back panel" href="../../../#ver=tierra">← La Tierra</a>
+  <div class="title panel"><div class="kick">La Tierra · para armar en casa</div><h1>Tu reloj de sol</h1></div>
+  <div class="views panel" id="views">
+    <button class="chip" data-v="reloj">1 · Arma y prueba</button>
+  </div>
+</div>
+<div class="msg panel" id="msg" hidden></div>
+<div class="ctl panel" id="ctl"></div>
+<div class="card panel" id="card"><div class="chead"><b id="ckick"></b><button class="mini" id="mini" aria-label="Minimizar">–</button></div><div class="body" id="body"></div></div>
+<div id="labels"></div>
+
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="reloj-de-sol.js"></script>
+</body>
+</html>

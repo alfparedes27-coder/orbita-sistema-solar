@@ -358,6 +358,20 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/taller/paracaidas-perseverance/` (`#arma`, `#mensaje`, `#tuyo`): **las franjas usan una regla propia (A = 1 … Z = 26 en 7 cifras), no la del paracaídas real**; la página lo dice y enlaza la foto del JPL.
 - `simulaciones/taller/motor-f1/` (`#arma`, `#enciende`, `#ondas`): El motor del Saturno V. Once piezas, dos toneladas y media por segundo y una bomba adentro.
 - `simulaciones/taller/motor-ionico/` (`#arma`, `#enciende`, `#carrera`): El motor de iones. Lanza átomos a 40 km por segundo y le gana la carrera a un cohete.
+- `simulaciones/tierra/auroras/` (`#escudo`, `#cielo`): Auroras y el escudo de la Tierra. Sube la fuerza de la tormenta del Sol y mira cómo bajan las auroras.
+- `simulaciones/tierra/crateres/`: Los cráteres de la Tierra. Los golpes más grandes y famosos en un globo, con su tamaño y su edad.
+- `simulaciones/tierra/pendulo/` (`#foucault`, `#coriolis`): El péndulo de Foucault y Coriolis. Un péndulo que delata el giro de la Tierra. En Quito no gira.
+- `simulaciones/tierra/atmosfera/`: Las capas de la atmósfera. Sube desde el Malecón de Guayaquil hasta la Estación Espacial.
+- `simulaciones/tierra/gps/` (`#burbujas`, `#einstein`): Cómo funciona el GPS. Cuatro satélites y la relatividad de Einstein para saber dónde estás.
+- `simulaciones/tierra/reloj-de-sol/`: Un reloj de sol para Ecuador. Pruébalo, descarga la plantilla y ármalo con cartón y un palito.
+- `simulaciones/tierra/cielo-borrado/`: El cielo que borran las luces. Sube las luces de la ciudad y mira cómo desaparece la Vía Láctea.
+- `simulaciones/tierra/eclipse-2027/` (`#sombra`, `#lugar`): El eclipse total del 2 de agosto de 2027. La sombra cruza España, África y Arabia. Míralo desde cada ciudad.
+- `simulaciones/tierra/eclipse-ecuador-2028/` (`#sombra`, `#lugar`): El anillo de Sol sobre Ecuador, 2028. 26 de enero de 2028: a qué hora y cuánto se tapa en tu ciudad.
+- `simulaciones/tierra/cielo-nacimiento/`: El cielo del día en que naciste. Pon una fecha y un lugar: qué estrellas, planetas y Luna había.
+- `simulaciones/tierra/pueblos/`: Las constelaciones de otros pueblos. Las mismas estrellas con las figuras de 26 pueblos.
+- `simulaciones/tierra/tres-sistemas/`: Tolomeo, Copérnico y Kepler. ¿Quién acierta dónde estará Marte? Compara sus errores.
+- `simulaciones/tierra/fotografia-noche/`: Cómo fotografiar la noche. Mueve las perillas de una cámara y mira qué foto sale.
+- `simulaciones/comun/kit.js`: piezas para páginas nuevas (bóveda del cielo, Vía Láctea, horizonte, gravedad entre cuerpos, lienzo plano, órbitas). `simulaciones/tierra/eclipse.js`: motor de eclipses de Sol; una página nueva de eclipse es una fecha y una lista de lugares.
 - `simulaciones/naro/`: Naro: el cohete hecho en Corea del Sur. Mira despegar el Nuri desde una isla del sur de Corea, sobre el mapa real.
 - `simulaciones/uchinoura/`: Uchinoura: un cohete delgado como un poste. El primer satélite de Japón, al quinto intento, y la salida de la Hayabusa.
 - `simulaciones/taiyuan/`: Taiyuan: el puerto de las montañas. A 1 500 metros de altura, casi todo sale hacia el sur para pasar por los dos polos.
