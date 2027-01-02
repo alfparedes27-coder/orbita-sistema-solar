@@ -143,7 +143,7 @@ def muestra(u, lat, lon, R, paso, bandas=1):
     k = max(1, paso/px); c0, c1 = int(max(0, np.floor(c.min()) - 2*k - 2)), int(min(d.width, np.ceil(c.max()) + 2*k + 3)); f0, f1 = int(max(0, np.floor(f.min()) - 2*k - 2)), int(min(d.height, np.ceil(f.max()) + 2*k + 3))
     sal = np.full((bandas,) + lat.shape, np.nan, 'f4')
     if c1 - c0 < 4 or f1 - f0 < 4: return sal
-    so = 3 if k > 1.5 else 1; W = max(2, min(c1 - c0, int(round((c1 - c0)/k*so)))); H = max(2, min(f1 - f0, int(round((f1 - f0)/k*so))))
+    so = 3 if 1.5 < k <= 5 else 1; W = max(2, min(c1 - c0, int(round((c1 - c0)/k*so)))); H = max(2, min(f1 - f0, int(round((f1 - f0)/k*so))))
     for bi in range(bandas):
         for z in range(4):
             try: A = d.read(min(bi, d.count - 1) + 1, window=Window(c0, f0, c1 - c0, f1 - f0), out_shape=(H, W)).astype('f4'); break
@@ -165,8 +165,11 @@ def junta(S, lat, lon, R, paso, bandas=1, igualar=False):
     from scipy.ndimage import distance_transform_edt, gaussian_filter
     B = None
     for u in S:
+        if 'LOLAKaguya' in str(u) and paso > 130 or 'global_ldem_118m' in str(u).lower() and paso < 50 or paso > 300 and any(x in str(u) for x in ('NAC_DTM', 'mars2020', 'MSL_')): continue   # cada fuente solo donde aporta
+        t0 = time.time()
         try: A = muestra(u, lat, lon, R, paso, bandas)
         except Exception as e: di('NO', u, repr(e)[:200]); continue
+        di('   ', str(u).split('/')[-1], round(time.time() - t0), 's')
         if B is None: B = A; continue
         ok = np.isfinite(A).all(0)
         if igualar: ok &= A[0] > 1
