@@ -1,0 +1,11 @@
+abre Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif ('deg', 0, 0) (0.003374120830641, 0.003374120830641) -32768.0 (1.0,) (0.0,)
+reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
+reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
+reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
+reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
+NO https://planetarymaps.usgs.gov/mosaic/Mars/HRSC_MOLA_Blend/Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif UnboundLocalError("cannot access local variable 'A' where it is not associated with a value")
+FALLA jezero Traceback (most recent call last):
+  File "/home/runner/work/orbita-sistema-solar/orbita-sistema-solar/tools/hornear_relieve_y_sondas.py", line 240, in relieve
+    h = rellena(junta(S, la, lo, R, paso)[0]).astype('f8')
+                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
