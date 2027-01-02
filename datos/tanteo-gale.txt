@@ -1,81 +1,94 @@
+páginas [['https://planetarymaps.usgs.gov/mosaic/Mars/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif'], ['https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif', 'https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars/MSL/MSL_Gale_HiRISE-LRGB_78quads_sharp_cog.tif']]
 abre Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif ('deg', 0, 0) (0.003374120830641, 0.003374120830641) -32768.0 (1.0,) (0.0,)
 directo Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 (854272, 213388, 1) None 854272 5692552396 11384250520
-    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 23 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 24 s
 abre Mars_Viking_MDIM21_ClrMosaic_global_232m.tif ('eqc', 0.0, 0.0) (231.5417872, 231.5417872) 0.0 (1.0, 1.0, 1.0) (0.0, 0.0, 0.0)
 directo Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 (2212629, 92160, 1) None 2212629 2125579029 4248853269
 directo Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 2 (4248945429, 92160, 1) None 4248945429 6372311829 8495586069
 directo Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 3 (8495678229, 92160, 1) None 8495678229 10619044629 12742318869
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 49 s
-gale 0 4096000 m; paso 4000.0 alturas -5468.3 13822.7 centro -4498.5 430 KB 75 s
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 58 s
+gale 0 4096000 m; paso 4000.0 alturas -5468.3 13822.7 centro -4498.5 430 KB 84 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 19 s
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 42 s
-gale 1 2048000 m; paso 2000.0 alturas -4542.3 3642.6 centro -4497.3 477 KB 64 s
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 50 s
+gale 1 2048000 m; paso 2000.0 alturas -4542.3 3642.6 centro -4497.3 477 KB 72 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 19 s
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 42 s
-gale 2 1024000 m; paso 1000.0 alturas -4623.8 3447.5 centro -4500.2 518 KB 64 s
-    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 16 s
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 31 s
-gale 3 512000 m; paso 500.0 alturas -4669.9 2111.0 centro -4501.1 545 KB 49 s
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 50 s
+gale 2 1024000 m; paso 1000.0 alturas -4623.8 3447.5 centro -4500.2 518 KB 72 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 15 s
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 36 s
+gale 3 512000 m; paso 500.0 alturas -4669.9 2111.0 centro -4501.1 545 KB 55 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 6 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 15 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 4 256000 m; paso 250.0 alturas -4681.8 1422.1 centro -4503.7 529 KB 25 s
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+abre MSL_Gale_DEM_Mosaic_1m_v3.tif ('eqc', 0.0, 0.0) (1.0, 1.0) -32767.0 (1.0,) (0.0,)
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 98 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 0.02
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 18 s
+abre MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif ('eqc', 0.0, 0.0) (0.25, 0.25) 0.0 (1.0,) (0.0,)
+directo MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 1 (4480837, 180000, 1) None 4480837 25204480837 50404300837
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 10 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 0.05
+gale 4 256000 m; paso 250.0 alturas -4681.8 1422.1 centro -4487.7 530 KB 136 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 4 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 8 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 5 128000 m; paso 125.0 alturas -4686.1 808.3 centro -4501.1 454 KB 15 s
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 0 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 0.09
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 10 s
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 19 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 0.19
+gale 5 128000 m; paso 125.0 alturas -4686.1 808.3 centro -4487.3 471 KB 37 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 2 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 4 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 6 64000 m; paso 62.5 alturas -4634.2 488.6 centro -4501.1 359 KB 10 s
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 1 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 0.38
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 6 s
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 37 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 0.69
+gale 6 64000 m; paso 62.5 alturas -4611.5 488.6 centro -4486.9 467 KB 49 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 1 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 0.89
     Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 3 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 7 32000 m; paso 31.25 alturas -4634.4 122.3 centro -4501.1 292 KB 7 s
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 36 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 0.99
+gale 7 32000 m; paso 31.25 alturas -4617.2 122.4 centro -4494.1 560 KB 45 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
-    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 8 16000 m; paso 15.62 alturas -4559.6 -3077.2 centro -4501.1 251 KB 5 s
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 1 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 1.0
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 2 s
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 28 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 0.99
+gale 8 16000 m; paso 15.62 alturas -4543.6 -3038.8 centro -4498.1 562 KB 36 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 1 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 1.0
     Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 9 8000 m; paso 7.81 alturas -4538.9 -4236.6 centro -4501.1 216 KB 4 s
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 26 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 0.98
+gale 9 8000 m; paso 7.81 alturas -4525.8 -4212.8 centro -4494.0 565 KB 33 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 0 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 1 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 1.0
     Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 10 4000 m; paso 3.91 alturas -4534.7 -4461.0 centro -4501.1 187 KB 3 s
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 26 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 1.0
+gale 10 4000 m; paso 3.91 alturas -4518.1 -4472.6 centro -4488.1 586 KB 32 s
     Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 0 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 0 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 1.0
     Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 11 2000 m; paso 1.95 alturas -4527.9 -4479.0 centro -4501.1 161 KB 3 s
-    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 0 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_10m.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif RasterioIOError('HTTP response code: 404')
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 26 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 1.0
+gale 11 2000 m; paso 1.95 alturas -4517.1 -4478.4 centro -4489.5 507 KB 32 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
+bajado /tmp/MSL_Gale_DEM_Mosaic_1m_v3.tif 3868256546
+    MSL_Gale_DEM_Mosaic_1m_v3.tif'] 0 s
+   entra MSL_Gale_DEM_Mosaic_1m_v3.tif'] cubre 1.0
     Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif RasterioIOError('HTTP response code: 404')
-NO https://planetarymaps.usgs.gov/mosaic/MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif RasterioIOError('HTTP response code: 404')
-gale 12 1000 m; paso 0.98 alturas -4519.0 -4482.0 centro -4501.1 139 KB 2 s
+    MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif 26 s
+   entra MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif cubre 1.0
+gale 12 1000 m; paso 0.98 alturas -4515.0 -4487.1 centro -4493.5 423 KB 31 s
