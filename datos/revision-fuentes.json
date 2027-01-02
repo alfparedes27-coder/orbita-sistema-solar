@@ -1,15 +1,24 @@
 {
  "fecha": "2027-01-02",
- "enlaces": 2166,
- "articulos": 160,
+ "enlaces": 2176,
+ "articulos": 162,
  "articulosQueNoExisten": [],
  "mapaMarte": {
   "estado": 200,
   "tipo": "image/jpeg",
   "permiso": "*",
-  "ms": 1282
+  "ms": 942
  },
- "rotos": [],
+ "rotos": [
+  {
+   "u": "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express",
+   "codigo": 404,
+   "rotulo": "ESA · Monte Olimpo",
+   "en": [
+    "simulaciones/marte/vuelo"
+   ]
+  }
+ ],
  "doi": {
   "10.1126/science.abb3363": {
    "titulo": "Cygnus X-1 contains a 21–solar mass black hole—Implications for massive star winds",
@@ -634,7 +643,8 @@
    "año": 2010,
    "rotulo": "Colaprete y otros (2010): el agua que levantó LCROSS",
    "en": [
-    "simulaciones/luna/base"
+    "simulaciones/luna/base",
+    "simulaciones/luna/polo-sur"
    ]
   },
   "10.1126/science.266.5192.1835": {
@@ -671,6 +681,24 @@
    "rotulo": "Canup (2004), Icarus",
    "en": [
     "simulaciones/luna/nacimiento"
+   ]
+  },
+  "10.1016/j.icarus.2010.10.030": {
+   "titulo": "Illumination conditions of the lunar polar regions using LOLA topography",
+   "autor": "Mazarico",
+   "año": 2011,
+   "rotulo": "Mazarico y otros (2011): la luz en los polos de la Luna",
+   "en": [
+    "simulaciones/luna/polo-sur"
+   ]
+  },
+  "10.1073/pnas.1802345115": {
+   "titulo": "Direct evidence of surface exposed water ice in the lunar polar regions",
+   "autor": "Li",
+   "año": 2018,
+   "rotulo": "Li y otros (2018): hielo a la vista en los polos",
+   "en": [
+    "simulaciones/luna/polo-sur"
    ]
   },
   "10.1029/JB087iS01p0A117": {
