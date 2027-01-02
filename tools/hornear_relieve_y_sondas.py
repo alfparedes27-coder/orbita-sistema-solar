@@ -137,7 +137,7 @@ def directo(u, d, b, c0, f0, W0, H0, H, W):
     from concurrent.futures import ThreadPoolExecutor
     global POOL
     if (u, b) not in DIR:
-        of = lambda y: int(d.get_tag_item(f'BLOCK_OFFSET_0_{y}', ns='TIFF', bidx=b) or -1); pix = d.count if d.interleaving is not None and 'pixel' in str(d.interleaving).lower() else 1; rb = d.width*pix*np.dtype(d.dtypes[b - 1]).itemsize
+        of = lambda y: int(d.get_tag_item(f'BLOCK_OFFSET_0_{y}', 'TIFF', bidx=b) or -1); pix = d.count if d.interleaving is not None and 'pixel' in str(d.interleaving).lower() else 1; rb = d.width*pix*np.dtype(d.dtypes[b - 1]).itemsize
         a, m, z = of(0), of(d.height//2), of(d.height - 1); DIR[u, b] = (a, rb, pix) if d.compression is None and d.block_shapes[b - 1] == (1, d.width) and a > 0 and m - a == rb*(d.height//2) and z - a == rb*(d.height - 1) else None; di('directo', u.split('/')[-1], b, DIR[u, b], d.compression, a, m, z)
     if not DIR[u, b]: return None
     o0, rb, pix = DIR[u, b]; t = np.dtype(d.dtypes[b - 1]); ys = np.minimum(f0 + ((np.arange(H) + .5)*H0/H).astype(int), d.height - 1); xs = np.minimum(((np.arange(W) + .5)*W0/W).astype(int), W0 - 1)*pix + (b - 1 if pix > 1 else 0)
