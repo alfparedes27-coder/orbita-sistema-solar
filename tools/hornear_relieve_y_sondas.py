@@ -130,6 +130,27 @@ def abre(u):
         ABIERTOS[u] = (d, 'deg' if deg else 'polo' if 'tereographic' in w else 'eqc', par('standard_parallel_1') if not c.get('lat_ts') else c['lat_ts'], par('central_meridian'))
         di('abre', u.split('/')[-1], ABIERTOS[u][1:], d.res, d.nodata, d.scales, d.offsets)
     return ABIERTOS[u]
+POOL = None; DIR = {}
+def directo(u, d, b, c0, f0, W0, H0, H, W):
+    """TIFF sin comprimir, un renglón por tira: pide solo los bytes que hacen falta, muchos a la vez. None si el archivo no es así"""
+    import numpy as np, urllib3
+    from concurrent.futures import ThreadPoolExecutor
+    global POOL
+    if (u, b) not in DIR:
+        of = lambda y: int(d.get_tag_item(f'BLOCK_OFFSET_0_{y}', ns='TIFF', bidx=b) or -1); pix = d.count if d.interleaving is not None and 'pixel' in str(d.interleaving).lower() else 1; rb = d.width*pix*np.dtype(d.dtypes[b - 1]).itemsize
+        a, m, z = of(0), of(d.height//2), of(d.height - 1); DIR[u, b] = (a, rb, pix) if d.compression is None and d.block_shapes[b - 1] == (1, d.width) and a > 0 and m - a == rb*(d.height//2) and z - a == rb*(d.height - 1) else None; di('directo', u.split('/')[-1], b, DIR[u, b], d.compression, a, m, z)
+    if not DIR[u, b]: return None
+    o0, rb, pix = DIR[u, b]; t = np.dtype(d.dtypes[b - 1]); ys = np.minimum(f0 + ((np.arange(H) + .5)*H0/H).astype(int), d.height - 1); xs = np.minimum(((np.arange(W) + .5)*W0/W).astype(int), W0 - 1)*pix + (b - 1 if pix > 1 else 0)
+    POOL = POOL or urllib3.PoolManager(maxsize=48, retries=urllib3.Retry(8, backoff_factor=.6, status_forcelist=(429, 500, 502, 503, 504)), headers=UA, timeout=60); A = np.zeros((H, W), 'f4')
+    def una(k):
+        a = o0 + int(ys[k])*rb + c0*pix*t.itemsize; n = W0*pix*t.itemsize
+        for z in range(6):
+            q = POOL.request('GET', u, headers={**UA, 'Range': f'bytes={a}-{a + n - 1}'})
+            if q.status == 206 and len(q.data) == n: A[k] = np.frombuffer(q.data, t)[xs]; return
+            time.sleep(1 + z)
+        raise OSError(f'renglón {ys[k]}: {q.status}')
+    with ThreadPoolExecutor(40) as E: list(E.map(una, range(H)))
+    return A
 def muestra(u, lat, lon, R, paso, bandas=1):
     """valores de la fuente u en lat/lon (grados), suavizados al tamaño paso (m). NaN donde no hay"""
     import numpy as np, rasterio
@@ -143,10 +164,13 @@ def muestra(u, lat, lon, R, paso, bandas=1):
     k = max(1, paso/px); c0, c1 = int(max(0, np.floor(c.min()) - 2*k - 2)), int(min(d.width, np.ceil(c.max()) + 2*k + 3)); f0, f1 = int(max(0, np.floor(f.min()) - 2*k - 2)), int(min(d.height, np.ceil(f.max()) + 2*k + 3))
     sal = np.full((bandas,) + lat.shape, np.nan, 'f4')
     if c1 - c0 < 4 or f1 - f0 < 4: return sal
-    so = 3 if 1.5 < k <= 5 else 1; W = max(2, min(c1 - c0, int(round((c1 - c0)/k*so)))); H = max(2, min(f1 - f0, int(round((f1 - f0)/k*so))))
+    so = 3 if k > 1.5 else 1; W = max(2, min(c1 - c0, int(round((c1 - c0)/k*so)))); H = max(2, min(f1 - f0, int(round((f1 - f0)/k*so))))
     for bi in range(bandas):
         for z in range(4):
-            try: A = d.read(min(bi, d.count - 1) + 1, window=Window(c0, f0, c1 - c0, f1 - f0), out_shape=(H, W)).astype('f4'); break
+            try:
+                A = directo(u, d, min(bi, d.count - 1) + 1, c0, f0, c1 - c0, f1 - f0, H, W) if u[0] == 'h' else None
+                if A is None: A = d.read(min(bi, d.count - 1) + 1, window=Window(c0, f0, c1 - c0, f1 - f0), out_shape=(H, W)).astype('f4')
+                break
             except Exception as e: di('reintento', u.split('/')[-1], repr(e)[:120]); time.sleep(4)
         nd = d.nodata; mal = ~np.isfinite(A) | (A < -3e4) | (A > 3e4)
         if nd is not None and np.isfinite(nd): mal |= A == nd
