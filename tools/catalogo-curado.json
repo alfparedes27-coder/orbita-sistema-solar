@@ -87,6 +87,11 @@
       "orden": 17
     },
     {
+      "id": "laboratorio",
+      "nombre": "Laboratorio: prueba tú",
+      "orden": 18
+    },
+    {
       "id": "inicio",
       "nombre": "Mapa del sistema solar",
       "orden": 0
@@ -245,7 +250,10 @@
     "simulaciones/telescopios/merz-quito": "mas-alla",
     "simulaciones/telescopios/yerkes": "mas-alla",
     "simulaciones/telescopios/hooker": "mas-alla",
-    "pasaporte": "inicio"
+    "pasaporte": "inicio",
+    "simulaciones/laboratorio": "laboratorio",
+    "simulaciones/telescopios/arma-telescopio": "mas-alla",
+    "simulaciones/telescopios/messier": "mas-alla"
   },
   "paginas": {
     "simulaciones": {
@@ -11983,6 +11991,227 @@
         "destiny",
         "spacelab",
         "pantallas"
+      ]
+    },
+    "simulaciones/laboratorio": {
+      "palabras": [
+        "laboratorio",
+        "experimento",
+        "armar",
+        "construir",
+        "probar",
+        "jugar"
+      ]
+    },
+    "simulaciones/laboratorio/arma-sistema": {
+      "palabras": [
+        "armar",
+        "sistema",
+        "solar",
+        "gravedad",
+        "tres",
+        "cuerpos",
+        "orbitas",
+        "dos",
+        "soles",
+        "jugar",
+        "crear",
+        "simulador"
+      ]
+    },
+    "simulaciones/laboratorio/canon-newton": {
+      "palabras": [
+        "newton",
+        "cañon",
+        "orbita",
+        "velocidad",
+        "escape",
+        "caer",
+        "bala",
+        "montaña"
+      ]
+    },
+    "simulaciones/laboratorio/arma-cohete": {
+      "palabras": [
+        "cohete",
+        "etapas",
+        "combustible",
+        "carga",
+        "tsiolkovski",
+        "armar",
+        "lanzar",
+        "metano",
+        "hidrogeno",
+        "queroseno"
+      ]
+    },
+    "simulaciones/laboratorio/planifica-viaje": {
+      "palabras": [
+        "ventana",
+        "lanzamiento",
+        "viaje",
+        "trayectoria",
+        "marte",
+        "jupiter",
+        "fecha",
+        "lambert",
+        "transferencia",
+        "planificar"
+      ]
+    },
+    "simulaciones/laboratorio/cuanto-tardas": {
+      "palabras": [
+        "cuanto",
+        "tarda",
+        "tiempo",
+        "viaje",
+        "distancia",
+        "pie",
+        "carro",
+        "avion",
+        "luz",
+        "velocidad"
+      ]
+    },
+    "simulaciones/laboratorio/carrera-motores": {
+      "palabras": [
+        "motor",
+        "ionico",
+        "vela",
+        "solar",
+        "nuclear",
+        "quimico",
+        "carrera",
+        "saturno",
+        "propulsion"
+      ]
+    },
+    "simulaciones/laboratorio/ciudad-giratoria": {
+      "palabras": [
+        "oneill",
+        "cilindro",
+        "habitat",
+        "gravedad",
+        "artificial",
+        "giro",
+        "ciudad",
+        "espacial",
+        "colonia",
+        "coriolis"
+      ]
+    },
+    "simulaciones/y-si/sin-luna": {
+      "palabras": [
+        "sin",
+        "luna",
+        "mareas",
+        "eje",
+        "noche",
+        "hipotetico"
+      ]
+    },
+    "simulaciones/y-si/anillos-tierra": {
+      "palabras": [
+        "anillos",
+        "tierra",
+        "cielo",
+        "roche",
+        "sombra",
+        "hipotetico"
+      ]
+    },
+    "simulaciones/y-si/sin-sol": {
+      "palabras": [
+        "sin",
+        "sol",
+        "oscuridad",
+        "frio",
+        "congelar",
+        "ocho",
+        "minutos",
+        "gravedad",
+        "luz",
+        "hipotetico"
+      ]
+    },
+    "simulaciones/y-si/agujero-negro": {
+      "palabras": [
+        "agujero",
+        "negro",
+        "cruza",
+        "errante",
+        "visitante",
+        "orbitas",
+        "expulsado",
+        "hipotetico"
+      ]
+    },
+    "simulaciones/y-si/jupiter-estrella": {
+      "palabras": [
+        "jupiter",
+        "estrella",
+        "enana",
+        "roja",
+        "segundo",
+        "sol",
+        "noche",
+        "hipotetico"
+      ]
+    },
+    "simulaciones/y-si/tierra-quieta": {
+      "palabras": [
+        "tierra",
+        "quieta",
+        "parar",
+        "girar",
+        "rotacion",
+        "viento",
+        "oceanos",
+        "polos",
+        "hipotetico"
+      ]
+    },
+    "simulaciones/y-si/marte-verde": {
+      "palabras": [
+        "terraformar",
+        "marte",
+        "verde",
+        "atmosfera",
+        "respirar",
+        "calentar",
+        "oxigeno",
+        "hipotetico"
+      ]
+    },
+    "simulaciones/telescopios/arma-telescopio": {
+      "palabras": [
+        "telescopio",
+        "ocular",
+        "aumento",
+        "binoculares",
+        "dobson",
+        "reflector",
+        "refractor",
+        "comprar",
+        "hubble",
+        "webb",
+        "saturno",
+        "luna"
+      ]
+    },
+    "simulaciones/telescopios/messier": {
+      "palabras": [
+        "messier",
+        "m31",
+        "m42",
+        "m13",
+        "cumulo",
+        "nebulosa",
+        "galaxia",
+        "catalogo",
+        "ngc",
+        "distancia",
+        "virgo"
       ]
     }
   },

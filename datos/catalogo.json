@@ -89,6 +89,11 @@
    "orden": 17
   },
   {
+   "id": "laboratorio",
+   "nombre": "Laboratorio: prueba tú",
+   "orden": 18
+  },
+  {
    "id": "inicio",
    "nombre": "Mapa del sistema solar",
    "orden": 0
@@ -16010,6 +16015,32 @@
    ]
   },
   {
+   "id": "simulaciones/telescopios/arma-telescopio",
+   "ruta": "simulaciones/telescopios/arma-telescopio/",
+   "titulo": "Arma tu telescopio · Telescopios",
+   "resumen": "Elige el telescopio, el ocular y a dónde apuntar, y mira qué se ve: desde tu ojo hasta el Webb.",
+   "mundo": "mas-alla",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "telescopios",
+    "arma",
+    "telescopio",
+    "ocular",
+    "aumento",
+    "binoculares",
+    "dobson",
+    "reflector",
+    "refractor",
+    "comprar",
+    "hubble",
+    "webb",
+    "saturno",
+    "luna"
+   ]
+  },
+  {
    "id": "simulaciones/telescopios/hooker",
    "ruta": "simulaciones/telescopios/hooker/",
    "titulo": "El telescopio Hooker: el que agrandó el universo · Telescopios",
@@ -16060,6 +16091,30 @@
     "epn",
     "cupula",
     "ocular"
+   ]
+  },
+  {
+   "id": "simulaciones/telescopios/messier",
+   "ruta": "simulaciones/telescopios/messier/",
+   "titulo": "Los 110 objetos de Messier en 3D · Más allá",
+   "resumen": "Cúmulos, nebulosas y galaxias del catálogo de Messier, cada uno a su distancia real y con su foto.",
+   "mundo": "mas-alla",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "telescopios",
+    "messier",
+    "m31",
+    "m42",
+    "m13",
+    "cumulo",
+    "nebulosa",
+    "galaxia",
+    "catalogo",
+    "ngc",
+    "distancia",
+    "virgo"
    ]
   },
   {
@@ -16479,6 +16534,48 @@
    ]
   },
   {
+   "id": "simulaciones/y-si/agujero-negro",
+   "ruta": "simulaciones/y-si/agujero-negro/",
+   "titulo": "¿Y si un agujero negro cruzara el sistema solar? · Simulación hipotética",
+   "resumen": "Simulación hipotética: elige la masa, la distancia y la velocidad, y mira qué planetas se salvan.",
+   "mundo": "y-si",
+   "tipo": "simulacion",
+   "padre": "simulaciones/y-si",
+   "palabras": [
+    "simulaciones",
+    "y",
+    "si",
+    "agujero",
+    "negro",
+    "cruza",
+    "errante",
+    "visitante",
+    "orbitas",
+    "expulsado",
+    "hipotetico"
+   ]
+  },
+  {
+   "id": "simulaciones/y-si/anillos-tierra",
+   "ruta": "simulaciones/y-si/anillos-tierra/",
+   "titulo": "¿Y si la Tierra tuviera anillos? · Simulación hipotética",
+   "resumen": "Simulación hipotética: cómo se verían unos anillos como los de Saturno desde Guayaquil, México, Madrid o el polo.",
+   "mundo": "y-si",
+   "tipo": "simulacion",
+   "padre": "simulaciones/y-si",
+   "palabras": [
+    "simulaciones",
+    "y",
+    "si",
+    "anillos",
+    "tierra",
+    "cielo",
+    "roche",
+    "sombra",
+    "hipotetico"
+   ]
+  },
+  {
    "id": "simulaciones/y-si/apophis-impacto",
    "ruta": "simulaciones/y-si/apophis-impacto/",
    "titulo": "¿Y si Apophis chocara? · Simulación hipotética",
@@ -16498,6 +16595,302 @@
     "meteorito",
     "extinción",
     "cráter"
+   ]
+  },
+  {
+   "id": "simulaciones/y-si/jupiter-estrella",
+   "ruta": "simulaciones/y-si/jupiter-estrella/",
+   "titulo": "¿Y si Júpiter fuera una estrella? · Simulación hipotética",
+   "resumen": "Simulación hipotética: Júpiter con ochenta veces más masa, la noche en la Tierra y las órbitas.",
+   "mundo": "y-si",
+   "tipo": "simulacion",
+   "padre": "simulaciones/y-si",
+   "palabras": [
+    "simulaciones",
+    "y",
+    "si",
+    "jupiter",
+    "estrella",
+    "enana",
+    "roja",
+    "segundo",
+    "sol",
+    "noche",
+    "hipotetico"
+   ]
+  },
+  {
+   "id": "simulaciones/y-si/marte-verde",
+   "ruta": "simulaciones/y-si/marte-verde/",
+   "titulo": "¿Y si convirtiéramos Marte en otra Tierra? · Simulación hipotética",
+   "resumen": "Simulación hipotética: cuánto aire falta, de dónde saldría y por qué con lo que hay en Marte no alcanza.",
+   "mundo": "y-si",
+   "tipo": "simulacion",
+   "padre": "simulaciones/y-si",
+   "palabras": [
+    "simulaciones",
+    "y",
+    "si",
+    "marte",
+    "verde",
+    "terraformar",
+    "atmosfera",
+    "respirar",
+    "calentar",
+    "oxigeno",
+    "hipotetico"
+   ]
+  },
+  {
+   "id": "simulaciones/y-si/sin-luna",
+   "ruta": "simulaciones/y-si/sin-luna/",
+   "titulo": "¿Y si no hubiera Luna? · Simulación hipotética",
+   "resumen": "Simulación hipotética: las mareas, la noche y el eje de la Tierra sin Luna, o con la Luna a la mitad de distancia.",
+   "mundo": "y-si",
+   "tipo": "simulacion",
+   "padre": "simulaciones/y-si",
+   "palabras": [
+    "simulaciones",
+    "y",
+    "si",
+    "sin",
+    "luna",
+    "mareas",
+    "eje",
+    "noche",
+    "hipotetico"
+   ]
+  },
+  {
+   "id": "simulaciones/y-si/sin-sol",
+   "ruta": "simulaciones/y-si/sin-sol/",
+   "titulo": "¿Y si el Sol desapareciera? · Simulación hipotética",
+   "resumen": "Simulación hipotética: los primeros 8 minutos y 20 segundos, y lo que sigue hasta que el aire se congela.",
+   "mundo": "y-si",
+   "tipo": "simulacion",
+   "padre": "simulaciones/y-si",
+   "palabras": [
+    "simulaciones",
+    "y",
+    "si",
+    "sin",
+    "sol",
+    "oscuridad",
+    "frio",
+    "congelar",
+    "ocho",
+    "minutos",
+    "gravedad",
+    "luz",
+    "hipotetico"
+   ]
+  },
+  {
+   "id": "simulaciones/y-si/tierra-quieta",
+   "ruta": "simulaciones/y-si/tierra-quieta/",
+   "titulo": "¿Y si la Tierra dejara de girar? · Simulación hipotética",
+   "resumen": "Simulación hipotética: el frenazo a 1 670 km/h y los mares que se mudan a los polos.",
+   "mundo": "y-si",
+   "tipo": "simulacion",
+   "padre": "simulaciones/y-si",
+   "palabras": [
+    "simulaciones",
+    "y",
+    "si",
+    "tierra",
+    "quieta",
+    "parar",
+    "girar",
+    "rotacion",
+    "viento",
+    "oceanos",
+    "polos",
+    "hipotetico"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio",
+   "ruta": "simulaciones/laboratorio/",
+   "titulo": "Laboratorio",
+   "resumen": "Laboratorio de Órbita: arma sistemas solares, cohetes, telescopios y viajes, y mira si funcionan.",
+   "mundo": "laboratorio",
+   "tipo": "indice",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "experimento",
+    "armar",
+    "construir",
+    "probar",
+    "jugar"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio/arma-cohete",
+   "ruta": "simulaciones/laboratorio/arma-cohete/",
+   "titulo": "Arma tu cohete · Laboratorio",
+   "resumen": "Elige etapas, combustible y carga, y lánzalo: ¿llega a la órbita, a la Luna o a Marte?",
+   "mundo": "laboratorio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/laboratorio",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "arma",
+    "cohete",
+    "etapas",
+    "combustible",
+    "carga",
+    "tsiolkovski",
+    "armar",
+    "lanzar",
+    "metano",
+    "hidrogeno",
+    "queroseno"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio/arma-sistema",
+   "ruta": "simulaciones/laboratorio/arma-sistema/",
+   "titulo": "Arma tu propio sistema solar · Laboratorio",
+   "resumen": "Pon soles, planetas, cometas y agujeros negros donde quieras y mira si aguantan o salen volando.",
+   "mundo": "laboratorio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/laboratorio",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "arma",
+    "sistema",
+    "armar",
+    "solar",
+    "gravedad",
+    "tres",
+    "cuerpos",
+    "orbitas",
+    "dos",
+    "soles",
+    "jugar",
+    "crear",
+    "simulador"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio/canon-newton",
+   "ruta": "simulaciones/laboratorio/canon-newton/",
+   "titulo": "El cañón de Newton · Laboratorio",
+   "resumen": "Dispara una bala cada vez más fuerte desde una montaña: cae, entra en órbita o se escapa.",
+   "mundo": "laboratorio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/laboratorio",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "canon",
+    "newton",
+    "cañon",
+    "orbita",
+    "velocidad",
+    "escape",
+    "caer",
+    "bala",
+    "montaña"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio/carrera-motores",
+   "ruta": "simulaciones/laboratorio/carrera-motores/",
+   "titulo": "Carrera de motores hasta Saturno · Laboratorio",
+   "resumen": "Cohete químico, nuclear, motor iónico y vela solar salen juntos hacia Saturno. ¿Quién llega primero?",
+   "mundo": "laboratorio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/laboratorio",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "carrera",
+    "motores",
+    "motor",
+    "ionico",
+    "vela",
+    "solar",
+    "nuclear",
+    "quimico",
+    "saturno",
+    "propulsion"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio/ciudad-giratoria",
+   "ruta": "simulaciones/laboratorio/ciudad-giratoria/",
+   "titulo": "Ciudades que giran en el espacio · Laboratorio",
+   "resumen": "Entra a un cilindro de 32 kilómetros donde el río sube por la pared y lanza una pelota que se tuerce.",
+   "mundo": "laboratorio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/laboratorio",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "ciudad",
+    "giratoria",
+    "oneill",
+    "cilindro",
+    "habitat",
+    "gravedad",
+    "artificial",
+    "giro",
+    "espacial",
+    "colonia",
+    "coriolis"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio/cuanto-tardas",
+   "ruta": "simulaciones/laboratorio/cuanto-tardas/",
+   "titulo": "¿Cuánto tardas en llegar? · Laboratorio",
+   "resumen": "A pie, en carro, en avión, en cohete o a la velocidad de la luz: cuánto se tarda en llegar a cada mundo.",
+   "mundo": "laboratorio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/laboratorio",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "cuanto",
+    "tardas",
+    "tarda",
+    "tiempo",
+    "viaje",
+    "distancia",
+    "pie",
+    "carro",
+    "avion",
+    "luz",
+    "velocidad"
+   ]
+  },
+  {
+   "id": "simulaciones/laboratorio/planifica-viaje",
+   "ruta": "simulaciones/laboratorio/planifica-viaje/",
+   "titulo": "Planifica un viaje a otro planeta · Laboratorio",
+   "resumen": "Elige destino, fecha y duración, y encuentra la ventana de lanzamiento con las posiciones reales.",
+   "mundo": "laboratorio",
+   "tipo": "simulacion",
+   "padre": "simulaciones/laboratorio",
+   "palabras": [
+    "simulaciones",
+    "laboratorio",
+    "planifica",
+    "viaje",
+    "ventana",
+    "lanzamiento",
+    "trayectoria",
+    "marte",
+    "jupiter",
+    "fecha",
+    "lambert",
+    "transferencia",
+    "planificar"
    ]
   }
  ],

@@ -6,7 +6,7 @@ const guarda = { lee(k, d){ try { return JSON.parse(localStorage.getItem('orbita
 try { sessionStorage.setItem('mundo', 'natural'); } catch {}   // dentro de un episodio, el mapa no vuelve a preguntar por dónde entrar
 const H = await (await fetch('../datos/historia.json', { cache:'no-cache' })).json(), CAT = window.ORBITA_CATALOGO, base = ir => ir.split(/[?#]/)[0];
 // listas y herramientas: no son episodios
-const NO = new Set(['.', 'capitulos', 'linea-de-tiempo', 'medidor', 'simulaciones', 'simulaciones/fichas', 'simulaciones/ciencia', 'simulaciones/spacex', 'simulaciones/tesla', 'simulaciones/estaciones', 'simulaciones/taller', 'simulaciones/y-si']);
+const NO = new Set(['.', 'capitulos', 'linea-de-tiempo', 'medidor', 'simulaciones', 'simulaciones/fichas', 'simulaciones/ciencia', 'simulaciones/spacex', 'simulaciones/tesla', 'simulaciones/estaciones', 'simulaciones/taller', 'simulaciones/y-si', 'simulaciones/laboratorio']);
 // Del Sol hacia afuera. g: grupos en orden, cada uno [nombre, regla sobre la página]; gana la primera temporada que la acepta.
 const m = (...w) => p => w.includes(p.mundo), c = re => p => re.test(p.id);
 const SITIOS = [
@@ -21,6 +21,7 @@ const SITIOS = [
  ['SpaceX y Tesla', 'Fábricas, cohetes que vuelven y autos.', 'simulaciones/spacex/falcon-heavy/', [['SpaceX', c(/^simulaciones\/spacex\//)], ['Tesla', c(/^simulaciones\/tesla\//)]]],
  ['Más allá del sistema solar', 'Estrellas, agujeros negros, galaxias y el borde del universo.', 'andromeda/', [['', m('mas-alla')]]],
  ['Ciencia de vanguardia', 'Átomos, aceleradores, fusión y detectores.', 'simulaciones/ciencia/lhc/', [['', c(/^simulaciones\/ciencia\//)]]],
+ ['Laboratorio', 'Arma algo, cámbiale los números y mira si funciona.', 'simulaciones/laboratorio/arma-cohete/', [['', m('laboratorio')]]],
  ['Naves, telescopios y museo', 'Las máquinas por dentro, los telescopios y las salas del JPL.', 'simulaciones/taller/merlin/', [['Museo JPL · NASA', c(/^simulaciones\/jpl/)], ['Taller de objetos', c(/^simulaciones\/taller\//)], ['Telescopios', c(/telescopios/)], ['Naves y más', () => true]]]
 ];
 const limpio = t => t.replace(/\s+·\s+(Simulaciones|Más allá|Taller( de objetos)?|SpaceX|Tesla|Starbase|Satélites|Cabo Cañaveral|Sol|Mercurio|Venus|La Luna|Marte|Júpiter|Saturno|Titán|Urano|Neptuno|Plutón|Estaciones|JPL|Telescopios|Pioneer 10|Europa Clipper|Simulación hipotética)$/, '');

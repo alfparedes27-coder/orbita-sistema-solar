@@ -358,6 +358,23 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/taller/paracaidas-perseverance/` (`#arma`, `#mensaje`, `#tuyo`): **las franjas usan una regla propia (A = 1 … Z = 26 en 7 cifras), no la del paracaídas real**; la página lo dice y enlaza la foto del JPL.
 - `simulaciones/taller/motor-f1/` (`#arma`, `#enciende`, `#ondas`): El motor del Saturno V. Once piezas, dos toneladas y media por segundo y una bomba adentro.
 - `simulaciones/taller/motor-ionico/` (`#arma`, `#enciende`, `#carrera`): El motor de iones. Lanza átomos a 40 km por segundo y le gana la carrera a un cohete.
+- `simulaciones/laboratorio/`: Laboratorio. Aquí se prueba: arma cohetes, viajes y sistemas solares.
+- `simulaciones/laboratorio/arma-sistema/`: Arma tu propio sistema solar. Pon soles, planetas y agujeros negros: ¿aguanta?
+- `simulaciones/laboratorio/canon-newton/`: El cañón de Newton. Dispara más fuerte hasta no caer nunca.
+- `simulaciones/laboratorio/arma-cohete/`: Arma tu cohete. Etapas, combustible y carga: ¿llega?
+- `simulaciones/laboratorio/planifica-viaje/`: Planifica un viaje a otro planeta. Encuentra la ventana de lanzamiento con posiciones reales.
+- `simulaciones/laboratorio/cuanto-tardas/`: ¿Cuánto tardas en llegar?. A pie, en carro, en avión o a la velocidad de la luz.
+- `simulaciones/laboratorio/carrera-motores/`: Carrera de motores hasta Saturno. Químico, nuclear, iónico y vela solar. ¿Quién gana?
+- `simulaciones/laboratorio/ciudad-giratoria/` (`#adentro`, `#pelota`): Ciudades que giran en el espacio. Un tubo de 32 km donde el río sube por la pared.
+- `simulaciones/y-si/sin-luna/`: ¿Y si no hubiera Luna?. Mareas, noche y eje de la Tierra. Hipotético.
+- `simulaciones/y-si/anillos-tierra/` (`#cielo`, `#espacio`): ¿Y si la Tierra tuviera anillos?. Vistos desde Guayaquil, Quito, México o Madrid. Hipotético.
+- `simulaciones/y-si/sin-sol/` (`#minutos`, `#frio`): ¿Y si el Sol desapareciera?. Los primeros 8 minutos y lo que sigue. Hipotético.
+- `simulaciones/y-si/agujero-negro/`: ¿Y si un agujero negro cruzara el sistema solar?. ¿Qué planetas se salvan? Hipotético.
+- `simulaciones/y-si/jupiter-estrella/` (`#noche`, `#orbitas`): ¿Y si Júpiter fuera una estrella?. Una segunda luz en la noche. Hipotético.
+- `simulaciones/y-si/tierra-quieta/` (`#golpe`, `#mares`): ¿Y si la Tierra dejara de girar?. El frenazo y los mares que se mudan. Hipotético.
+- `simulaciones/y-si/marte-verde/`: ¿Y si convirtiéramos Marte en otra Tierra?. Cuánto aire falta y de dónde saldría. Hipotético.
+- `simulaciones/telescopios/arma-telescopio/`: Arma tu telescopio. Qué se ve con cada uno, del ojo al Webb.
+- `simulaciones/telescopios/messier/` (`#cerca`, `#lejos`): Los 110 objetos de Messier. Cada uno a su distancia real, con su foto.
 - `simulaciones/luna/dia-lunar/`: Vive un día lunar. 29 días y medio de amanecer a amanecer, con la Tierra quieta en el cielo.
 - `simulaciones/luna/base/`: Arma tu base lunar. Paneles, baterías, reactor y suelo encima: ¿aguanta la noche?
 - `simulaciones/marte/mmx/` (`#viaje`, `#fobos`): MMX, rumbo a Fobos. La nave japonesa que va a traer un pedazo de una luna de Marte.
