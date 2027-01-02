@@ -107,7 +107,7 @@ LUGARES = dict(
   apolo11=dict(m='luna', lat=.67416, lon=23.47314, km=2048, n=12, dem=[LROC + 'DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11.TIF']),
   tycho=dict(m='luna', lat=-43.31, lon=-11.2, km=2048, n=11, dem=[LROC + 'DATA/SDP/NAC_DTM/TYCHOPK/NAC_DTM_TYCHOPK.TIF']),
   jezero=dict(m='marte', lat=18.4447, lon=77.4508, km=4096, n=13, dem=[USGS + 'mars2020_trn/CTX/JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif', USGS + 'mars2020_trn/HiRISE/JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif'], img=[USGS + 'mars2020_trn/HiRISE/JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif']),
-  gale=dict(m='marte', lat=-4.5895, lon=137.4417, km=4096, n=13, dem=[USGS + 'MSL/MSL_Gale_DEM_Mosaic_10m.tif', USGS + 'MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif'], img=[USGS + 'MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif', USGS + 'MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif']),
+  gale=dict(m='marte', lat=-4.5895, lon=137.4417, km=4096, n=13, pag=('mars_msl_gale_merged_dem_1m', 'mars_msl_gale_merged_orthophoto_mosaic_25cm')),
   polosur=dict(m='luna', lat=-90, lon=0, km=512, n=3, dem=[P20], sinimg=True),
   shackleton=dict(m='luna', lat=-89.45, lon=222.7, km=512, n=9, dem=[P20, P5], sinimg=True))
 # rectángulos en latitud y longitud para volar: puntos por grado
@@ -234,6 +234,9 @@ def relieve(cuales=None):
         for k, L in LUGARES.items():
             if cuales and k not in cuales: continue
             try:
+                if 'pag' in L:
+                    import re
+                    U = [sorted(set(re.findall(r'https?://[^"\' <>]+?\.tif\b', baja('https://astrogeology.usgs.gov/search/map/' + x).decode('utf8', 'replace'))), key=len) for x in L['pag']]; di('páginas', U); L['dem'], L['img'] = U[0][:1], U[1][:1]
                 R = R_[L['m']]; S = ([] if k in ('polosur', 'shackleton') else G[L['m']]['dem']) + L['dem']; I = G[L['m']]['img'] + L.get('img', []); pad = None; niv = []
                 for n in range(L['n']):
                     T = L['km']*1000/2**n; e = (np.arange(N + 1)/N - .5)*T; x, y = np.meshgrid(e, -e); la, lo = azi(x, y, L['lat'], L['lon'], R); paso = T/N; t = time.time()
