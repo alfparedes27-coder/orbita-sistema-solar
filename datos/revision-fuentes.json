@@ -1,61 +1,15 @@
 {
  "fecha": "2027-01-02",
- "enlaces": 2169,
+ "enlaces": 2166,
  "articulos": 160,
- "articulosQueNoExisten": [
-  "10.1016/0032-0633(93)90039-7",
-  "10.1016/0083-6656(73)90015-0"
- ],
+ "articulosQueNoExisten": [],
  "mapaMarte": {
   "estado": 200,
   "tipo": "image/jpeg",
   "permiso": "*",
-  "ms": 916
+  "ms": 1282
  },
- "rotos": [
-  {
-   "u": "https://www.esa.int/Science_Exploration/Space_Science/Gaia",
-   "codigo": 404,
-   "rotulo": "ESA · Gaia, mapa del cielo",
-   "en": [
-    "simulaciones/tierra/cielo-borrado",
-    "simulaciones/tierra/fotografia-noche",
-    "simulaciones/tierra/pueblos"
-   ]
-  },
-  {
-   "u": "https://www.esa.int/Space_Safety/Planetary_Defence/Asteroid_2024_YR4",
-   "codigo": 404,
-   "rotulo": "ESA · 2024 YR4",
-   "en": [
-    "simulaciones/asteroides/2024-yr4"
-   ]
-  },
-  {
-   "u": "https://www.gps.gov/systems/gps/space/",
-   "codigo": 404,
-   "rotulo": "GPS.gov · Cuántos satélites hay",
-   "en": [
-    "simulaciones/tierra/gps"
-   ]
-  },
-  {
-   "u": "https://www.nasa.gov/mission_pages/station/expeditions/expedition30/tryanny.html",
-   "codigo": 404,
-   "rotulo": "NASA · La tiranía de la ecuación del cohete",
-   "en": [
-    "simulaciones/laboratorio/arma-cohete"
-   ]
-  },
-  {
-   "u": "https://www.nasa.gov/reference/space-shuttle/",
-   "codigo": 404,
-   "rotulo": "NASA · Manual de prensa: la bodega y el brazo",
-   "en": [
-    "simulaciones/cabo-canaveral/orbitador"
-   ]
-  }
- ],
+ "rotos": [],
  "doi": {
   "10.1126/science.abb3363": {
    "titulo": "Cygnus X-1 contains a 21–solar mass black hole—Implications for massive star winds",
@@ -1088,8 +1042,10 @@
     "simulaciones/saturno/titan-mares"
    ]
   },
-  "10.1016/0032-0633(93)90039-7": {
-   "error": 404,
+  "10.1016/0032-0633(93)90048-7": {
+   "titulo": "The life, death and afterlife of a raindrop on Titan",
+   "autor": "Lorenz",
+   "año": 1993,
    "rotulo": "Lorenz (1993): cómo cae la lluvia en Titán",
    "en": [
     "simulaciones/saturno/titan-mares"
@@ -1311,9 +1267,11 @@
     "simulaciones/tierra/precesion"
    ]
   },
-  "10.1016/0083-6656(73)90015-0": {
-   "error": 404,
-   "rotulo": "Gingerich (1973): Copérnico y Tolomeo, comparados",
+  "10.1016/0083-6656(75)90050-1": {
+   "titulo": "“Crisis” versus Aesthetic in the Copernican revolution",
+   "autor": "Gingerich",
+   "año": 1975,
+   "rotulo": "Gingerich (1975): Copérnico no acertaba más que Tolomeo",
    "en": [
     "simulaciones/tierra/tres-sistemas"
    ]
