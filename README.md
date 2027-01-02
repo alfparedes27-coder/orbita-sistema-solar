@@ -358,6 +358,9 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/taller/paracaidas-perseverance/` (`#arma`, `#mensaje`, `#tuyo`): **las franjas usan una regla propia (A = 1 … Z = 26 en 7 cifras), no la del paracaídas real**; la página lo dice y enlaza la foto del JPL.
 - `simulaciones/taller/motor-f1/` (`#arma`, `#enciende`, `#ondas`): El motor del Saturno V. Once piezas, dos toneladas y media por segundo y una bomba adentro.
 - `simulaciones/taller/motor-ionico/` (`#arma`, `#enciende`, `#carrera`): El motor de iones. Lanza átomos a 40 km por segundo y le gana la carrera a un cohete.
+- `simulaciones/sondas/` (`#mapa`, `#hoy`, `#orbitas`): Todas las sondas lejanas. 69 naves en su sitio real, con todo su camino. Mira cuáles trabajan hoy.
+- `simulaciones/luna/polo-sur/` (`#luces`, `#pie`, `#hielo`): El polo sur de la Luna. Un año de luces y sombras sobre el relieve real, y dónde puede haber hielo.
+- `simulaciones/marte/vuelo/` (`#valles`, `#olimpo`): Vuela por Marte. Pilota sobre Valles Marineris y el monte Olimpo con el relieve real.
 - `simulaciones/laboratorio/por-dentro/`: Planetas por dentro. Corta 16 mundos por la mitad y baja capa por capa.
 - `simulaciones/laboratorio/`: Laboratorio. Aquí se prueba: arma cohetes, viajes y sistemas solares.
 - `simulaciones/laboratorio/arma-sistema/`: Arma tu propio sistema solar. Pon soles, planetas y agujeros negros: ¿aguanta?

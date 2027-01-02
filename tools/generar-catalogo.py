@@ -201,7 +201,7 @@ def main():
             dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d not in ('tools', 'node_modules'))
             for a in sorted(archivos):
                 r = os.path.join(base, a)[2:].replace(os.sep, '/')
-                if r.endswith(('.html', '.js', '.mjs', '.css', '.json', '.webp', '.jpg', '.png', '.svg', '.bin', '.glb', '.woff2', '.mp3', '.webmanifest')) and r not in ('datos/incrustado.js', 'mapa/archivos.json', 'sw.js'):
+                if r.endswith(('.html', '.js', '.mjs', '.css', '.json', '.webp', '.jpg', '.png', '.svg', '.bin', '.glb', '.woff2', '.mp3', '.webmanifest')) and r not in ('datos/incrustado.js', 'mapa/archivos.json', 'sw.js') and 'relieve/datos/' not in r:   # el relieve fino pesa decenas de MB: se pide por internet
                     lista.append(r[:-10] if r.endswith('/index.html') else r)
         with open('mapa/archivos.json', 'w', encoding='utf-8') as fh:
             json.dump(lista, fh, ensure_ascii=False, separators=(',', ':'))

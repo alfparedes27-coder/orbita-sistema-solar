@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generado": "2027-01-01",
+ "generado": "2027-01-02",
  "nota": "Archivo generado por tools/generar-catalogo.py. No editar a mano: edita tools/catalogo-curado.json y vuelve a generarlo.",
  "mundos": [
   {
@@ -8153,6 +8153,30 @@
    ]
   },
   {
+   "id": "simulaciones/luna/polo-sur",
+   "ruta": "simulaciones/luna/polo-sur/",
+   "titulo": "El polo sur de la Luna · La Luna",
+   "resumen": "Un año de luces y sombras sobre el relieve real del polo sur, los cráteres donde nunca entra el Sol y el borde donde casi siempre es de día.",
+   "mundo": "luna",
+   "tipo": "simulacion",
+   "padre": "simulaciones/luna",
+   "palabras": [
+    "simulaciones",
+    "luna",
+    "polo",
+    "sur",
+    "shackleton",
+    "hielo",
+    "agua",
+    "sombra",
+    "eterna",
+    "luz",
+    "cresta",
+    "cabeus",
+    "artemis"
+   ]
+  },
+  {
    "id": "simulaciones/luna/reentrada",
    "ruta": "simulaciones/luna/reentrada/",
    "titulo": "La reentrada del Apolo · de la Luna al mar",
@@ -9314,6 +9338,28 @@
      "vida",
      "experimento gas perclorato biologia"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/marte/vuelo",
+   "ruta": "simulaciones/marte/vuelo/",
+   "titulo": "Vuela por Valles Marineris y el monte Olimpo · Marte",
+   "resumen": "Pilota sobre el cañón más largo y el volcán más alto del sistema solar, con el relieve medido desde la órbita.",
+   "mundo": "marte",
+   "tipo": "simulacion",
+   "padre": "simulaciones/marte",
+   "palabras": [
+    "simulaciones",
+    "marte",
+    "vuelo",
+    "volar",
+    "valles",
+    "marineris",
+    "canon",
+    "olimpo",
+    "volcan",
+    "piloto",
+    "relieve"
    ]
   },
   {
@@ -12600,6 +12646,33 @@
      "senal",
      "2003"
     ]
+   ]
+  },
+  {
+   "id": "simulaciones/sondas",
+   "ruta": "simulaciones/sondas/",
+   "titulo": "Todas las sondas lejanas · Sistema solar",
+   "resumen": "Cada nave que mandamos lejos, en su sitio real y con todo su camino. Mira cuáles siguen trabajando y cuánto tarda su señal.",
+   "mundo": "naves",
+   "tipo": "simulacion",
+   "padre": "simulaciones",
+   "palabras": [
+    "simulaciones",
+    "sondas",
+    "naves",
+    "voyager",
+    "pioneer",
+    "juice",
+    "clipper",
+    "lucy",
+    "psyche",
+    "hera",
+    "marte",
+    "trabajando",
+    "hoy",
+    "distancia",
+    "senal",
+    "rutas"
    ]
   },
   {
