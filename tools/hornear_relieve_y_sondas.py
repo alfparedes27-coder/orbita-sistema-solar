@@ -192,7 +192,7 @@ def relieve(cuales=None):
     import numpy as np, rasterio
     from scipy.ndimage import zoom
     D0 = 'simulaciones/relieve/datos/'; os.makedirs(D0, exist_ok=True); G = capas()
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_TIMEOUT='120', GDAL_HTTP_MAX_RETRY='5', GDAL_HTTP_RETRY_DELAY='3', GDAL_HTTP_USERAGENT=UA['User-Agent'], GDAL_CACHEMAX='2048', VSI_CACHE='TRUE', CPL_VSIL_CURL_CACHE_SIZE='200000000'):
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', GDAL_HTTP_TIMEOUT='120', GDAL_HTTP_MAX_RETRY='5', GDAL_HTTP_RETRY_DELAY='3', GDAL_HTTP_USERAGENT=UA['User-Agent'], GDAL_CACHEMAX=2 << 30, VSI_CACHE='TRUE', CPL_VSIL_CURL_CACHE_SIZE='200000000'):
         for k, L in LUGARES.items():
             if cuales and k not in cuales: continue
             try:
@@ -216,5 +216,5 @@ def relieve(cuales=None):
                 lo, la = np.meshgrid(L['lon'] + (np.arange(nx)+.5)/L['ppd'], L['lat'] - (np.arange(ny)+.5)/L['ppd']); foto(junta(G['marte']['img'], la, lo, R, paso, 3), f'{D0}{k}.webp', False)
                 json.dump(dict(tipo='grados', mundo='marte', R=R, lon=L['lon'], lat=L['lat'], ppd=L['ppd'], nx=nx, ny=ny, b=b, q=q), open(f'{D0}{k}.json', 'w')); di(k, round(time.time() - t), 's')
             except Exception as e: import traceback; di('FALLA', k, traceback.format_exc()[-900:])
-    open('datos/tanteo-relieve.txt', 'w').write('\n'.join(LOG))
+    open('datos/tanteo-' + (cuales or ['todo'])[0] + '.txt', 'w').write('\n'.join(LOG))
 if __name__ == '__main__': a = sys.argv[1].split(':'); globals()[a[0]](*([a[1].split(',')] if len(a) > 1 else []))
