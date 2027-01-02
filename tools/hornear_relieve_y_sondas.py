@@ -97,21 +97,29 @@ def capas():
     return dict(
       luna=dict(dem=[USGS + 'Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif', USGS + 'LolaKaguya_Topo/Lunar_LRO_LOLAKaguya_DEMmerge_60N60S_512ppd.tif'], img=[USGS + 'Lunar_LRO_LROC-WAC_Mosaic_global_100m_June2013.tif']),
       marte=dict(dem=[USGS + 'Mars/HRSC_MOLA_Blend/Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif'], img=[USGS + 'Mars_Viking_MDIM21_ClrMosaic_global_232m.tif']))
+PG = 'https://pgda.gsfc.nasa.gov/data/'; PD = GEO + 'lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/'
+P20 = [PG + 'LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF', PD + 'jp2/ldem_80s_20m.jp2']; P5 = [PG + 'LOLA_5mpp/Site01/Site01_final_adj_5mpp_surf.tif', PD + 'jp2/ldem_875s_5m.jp2']
 LUGARES = dict(
   apolo17=dict(m='luna', lat=20.1908, lon=30.7717, km=2048, n=12, dem=[LROC + 'DATA/SDP/NAC_DTM/APOLLO17/NAC_DTM_APOLLO17.TIF']),
   apolo11=dict(m='luna', lat=.67416, lon=23.47314, km=2048, n=12, dem=[LROC + 'DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11.TIF']),
   tycho=dict(m='luna', lat=-43.31, lon=-11.2, km=2048, n=11, dem=[LROC + 'DATA/SDP/NAC_DTM/TYCHOPK/NAC_DTM_TYCHOPK.TIF']),
   jezero=dict(m='marte', lat=18.4447, lon=77.4508, km=4096, n=13, dem=[USGS + 'mars2020_trn/CTX/JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif', USGS + 'mars2020_trn/HiRISE/JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif'], img=[USGS + 'mars2020_trn/HiRISE/JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif']),
   gale=dict(m='marte', lat=-4.5895, lon=137.4417, km=4096, n=13, dem=[USGS + 'MSL/MSL_Gale_DEM_Mosaic_10m.tif', USGS + 'MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif'], img=[USGS + 'MSL/MSL_Gale_Orthophoto_Mosaic_10m_v3.tif', USGS + 'MSL/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif']),
-  polosur=dict(m='luna', lat=-90, lon=0, km=512, n=3, dem=['https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF'], sinimg=True),
-  shackleton=dict(m='luna', lat=-89.45, lon=222.7, km=64, n=6, dem=['https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF', 'https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/87S/ldem_87s_5mpp.tif'], sinimg=True))
+  polosur=dict(m='luna', lat=-90, lon=0, km=512, n=3, dem=[P20], sinimg=True),
+  shackleton=dict(m='luna', lat=-89.45, lon=222.7, km=512, n=9, dem=[P20, P5], sinimg=True))
 # rectángulos en latitud y longitud para volar: puntos por grado
 CAMPOS = dict(valles=dict(m='marte', lon=-100, lat=0, w=72, h=18, ppd=64), vallesfino=dict(m='marte', lon=-80, lat=-4, w=16, h=12, ppd=256), olimpo=dict(m='marte', lon=-142, lat=27, w=16, h=16, ppd=128), caldera=dict(m='marte', lon=-135, lat=20, w=4, h=4, ppd=256))
 ABIERTOS = {}
 def abre(u):
-    import rasterio
+    import rasterio, subprocess
+    if isinstance(u, list):   # archivo que no se deja leer por pedazos: se baja entero; si falla, la copia del PDS
+        for x in u:
+            f = '/tmp/' + x.split('/')[-1]
+            if os.path.exists(f) or subprocess.run(['curl', '-fsSL', '--retry', '4', '--retry-delay', '20', '-A', UA['User-Agent'], '-o', f, x]).returncode == 0: di('bajado', f, os.path.getsize(f)); return abre(f)
+            di('NO bajó', x)
+        raise OSError('no se pudo bajar')
     if u not in ABIERTOS:
-        d = rasterio.open('/vsicurl/' + u); c = d.crs.to_dict() if d.crs else {}; w = d.crs.to_wkt() if d.crs else ''
+        d = rasterio.open(u if u[0] == '/' else '/vsicurl/' + u); c = d.crs.to_dict() if d.crs else {}; w = d.crs.to_wkt() if d.crs else ''
         deg = d.res[0] < .05 and d.bounds.right <= 361
         import re
         def par(n, z=0):
@@ -124,7 +132,7 @@ def muestra(u, lat, lon, R, paso, bandas=1):
     import numpy as np, rasterio
     from rasterio.windows import Window
     from scipy.ndimage import map_coordinates
-    d, tipo, sp, lc = abre(u); g = np.pi/180
+    d, tipo, sp, lc = abre(u); u = str(u); g = np.pi/180
     if tipo == 'deg': x = (lon + 180) % 360 - 180; y = lat; px = d.res[0]*g*R
     elif tipo == 'eqc': x = R*np.cos(sp*g)*((lon - lc + 180) % 360 - 180)*g; y = R*lat*g; px = d.res[0]
     else: r = 2*R*np.tan((90 + lat)*g/2); x = r*np.sin(lon*g); y = r*np.cos(lon*g); px = d.res[0]
@@ -167,7 +175,7 @@ def junta(S, lat, lon, R, paso, bandas=1, igualar=False):
                 s = 24; m = gaussian_filter(a, s)/np.maximum(.01, gaussian_filter(ok.astype('f4'), s)); a = B[b]*np.clip(a/np.maximum(8, .5*m + .5*a[ok].mean()), .3, 2)
             else: a = a + np.nanmedian((B[b] - A[b])[ok])*(1 if abs(np.nanmedian((B[b] - A[b])[ok])) > 0 else 0)
             B[b] = np.where(ok, np.where(np.isfinite(B[b]), B[b]*(1 - w) + a*w, a), B[b])
-        di('   entra', u.split('/')[-1], 'cubre', round(float(ok.mean()), 2))
+        di('   entra', str(u).split('/')[-1], 'cubre', round(float(ok.mean()), 2))
     return B
 def rellena(a):
     import numpy as np
