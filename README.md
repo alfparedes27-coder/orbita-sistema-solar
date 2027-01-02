@@ -358,6 +358,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/taller/paracaidas-perseverance/` (`#arma`, `#mensaje`, `#tuyo`): **las franjas usan una regla propia (A = 1 … Z = 26 en 7 cifras), no la del paracaídas real**; la página lo dice y enlaza la foto del JPL.
 - `simulaciones/taller/motor-f1/` (`#arma`, `#enciende`, `#ondas`): El motor del Saturno V. Once piezas, dos toneladas y media por segundo y una bomba adentro.
 - `simulaciones/taller/motor-ionico/` (`#arma`, `#enciende`, `#carrera`): El motor de iones. Lanza átomos a 40 km por segundo y le gana la carrera a un cohete.
+- `simulaciones/laboratorio/por-dentro/`: Planetas por dentro. Corta 16 mundos por la mitad y baja capa por capa.
 - `simulaciones/laboratorio/`: Laboratorio. Aquí se prueba: arma cohetes, viajes y sistemas solares.
 - `simulaciones/laboratorio/arma-sistema/`: Arma tu propio sistema solar. Pon soles, planetas y agujeros negros: ¿aguanta?
 - `simulaciones/laboratorio/canon-newton/`: El cañón de Newton. Dispara más fuerte hasta no caer nunca.
@@ -407,6 +408,7 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/tierra/pueblos/`: Las constelaciones de otros pueblos. Las mismas estrellas con las figuras de 26 pueblos.
 - `simulaciones/tierra/tres-sistemas/`: Tolomeo, Copérnico y Kepler. ¿Quién acierta dónde estará Marte? Compara sus errores.
 - `simulaciones/tierra/fotografia-noche/`: Cómo fotografiar la noche. Mueve las perillas de una cámara y mira qué foto sale.
+- `mapa/extras.js`: herramientas del mapa principal (fechas históricas, pilotar, cine, música, postal e instalar); se bajan solo al usarlas. `mapa/lunas.js`: las lunas que faltaban (461 en total). `sw.js` y `manifest.webmanifest`: uso sin internet; `mapa/archivos.json` lo rehace `tools/generar-catalogo.py`. Enlaces: `#piloto`, `#musica`, `#cine`, `#fechas`, `#instalar`, `#postal=…`.
 - `simulaciones/comun/kit.js`: piezas para páginas nuevas (bóveda del cielo, Vía Láctea, horizonte, gravedad entre cuerpos, lienzo plano, órbitas). `simulaciones/tierra/eclipse.js`: motor de eclipses de Sol; una página nueva de eclipse es una fecha y una lista de lugares.
 - `simulaciones/naro/`: Naro: el cohete hecho en Corea del Sur. Mira despegar el Nuri desde una isla del sur de Corea, sobre el mapa real.
 - `simulaciones/uchinoura/`: Uchinoura: un cohete delgado como un poste. El primer satélite de Japón, al quinto intento, y la salida de la Hayabusa.

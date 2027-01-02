@@ -1,0 +1,46 @@
+{
+ "name": "Órbita: simulador del sistema solar",
+ "short_name": "Órbita",
+ "description": "El sistema solar en 3D con posiciones reales y cientos de simulaciones.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#04060d",
+ "theme_color": "#04060d",
+ "icons": [
+  {
+   "src": "mapa/icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "mapa/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "mapa/icono-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Esta semana en el cielo",
+   "url": "./#semana"
+  },
+  {
+   "name": "Por capítulos",
+   "url": "./capitulos/"
+  },
+  {
+   "name": "Laboratorio",
+   "url": "./simulaciones/laboratorio/"
+  }
+ ]
+}

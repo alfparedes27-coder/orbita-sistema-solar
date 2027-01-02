@@ -195,6 +195,16 @@ def main():
         # la misma información como script: nav.js la carga así para que también funcione al abrir el archivo local
         with open('datos/catalogo.js', 'w', encoding='utf-8') as fh:
             fh.write('window.ORBITA_CATALOGO=' + json.dumps(salida, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        # lista para «Guardar todo» (usar Órbita sin internet): mapa/extras.js
+        lista = ['./']
+        for base, dirs, archivos in os.walk('.'):
+            dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d not in ('tools', 'node_modules'))
+            for a in sorted(archivos):
+                r = os.path.join(base, a)[2:].replace(os.sep, '/')
+                if r.endswith(('.html', '.js', '.mjs', '.css', '.json', '.webp', '.jpg', '.png', '.svg', '.bin', '.glb', '.woff2', '.mp3', '.webmanifest')) and r not in ('datos/incrustado.js', 'mapa/archivos.json', 'sw.js'):
+                    lista.append(r[:-10] if r.endswith('/index.html') else r)
+        with open('mapa/archivos.json', 'w', encoding='utf-8') as fh:
+            json.dump(lista, fh, ensure_ascii=False, separators=(',', ':'))
         print('Escrito datos/catalogo.json y datos/catalogo.js')
 
 

@@ -5,6 +5,7 @@
 <script src="simulaciones/comun/liviano.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="mapa/icono-192.png"><meta name="theme-color" content="#04060d">
 <meta name="description" content="Simulador 3D del sistema solar con efemérides reales de JPL: planetas, lunas, cometas, naves espaciales, eclipses y el cielo desde Ecuador.">
 </head>
 
@@ -145,6 +146,7 @@ button{cursor:pointer}
 #datein{height:38px;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel-solid);padding:0 10px;font:500 13px/1 var(--f-data)}
 .spacer{flex:1}
 #rate-note{font:400 12px/1.2 var(--f-data);color:var(--dim)}
+#fh-btn{border:1px solid var(--line-strong);border-radius:8px;background:none;color:inherit;font:inherit;padding:6px 8px;cursor:pointer;white-space:nowrap}
 .scrub{display:flex;align-items:center;gap:10px;font:400 11px/1 var(--f-data);color:var(--faint)}
 #scrub{flex:1;min-width:0;accent-color:var(--sol);height:20px}
 .zoom{position:absolute;right:var(--gutR);bottom:calc(var(--bot) + 6px);display:flex;flex-direction:column;gap:6px}
@@ -350,6 +352,16 @@ button{cursor:pointer}
       <div id="ecl-list"><p class="note">Calculando eclipses…</p></div>
       <p class="note">Cálculo con Astronomy Engine (Don Cross), que reproduce los catálogos de eclipses de la NASA. Las horas están en UTC; en Ecuador continental resta 5 horas.</p>
     </div>
+    <div class="tabpane" id="pane-mas" hidden><style>#pane-mas .hh{display:block;width:100%;text-align:left;padding:13px 14px;margin:7px 0;border:1px solid var(--line-strong);border-radius:12px;background:rgba(255,255,255,.03);color:inherit;font:400 13px/1.45 var(--f-body);text-decoration:none;cursor:pointer}#pane-mas .hh b{display:block;font:600 15px var(--f-display);margin-bottom:3px}</style>
+      <button type="button" class="hh" data-x="piloto"><b>Pilotar una nave</b>Viaja por el mapa con gravedad de verdad y combustible contado.</button>
+      <button type="button" class="hh" data-x="fechas"><b>Seis mil años</b>Salta a un eclipse, un encuentro o un descubrimiento, de 3000 a. C. a 3000 d. C.</button>
+      <button type="button" class="hh" data-x="musica"><b>La música de las órbitas</b>Cada planeta suena según su velocidad.</button>
+      <button type="button" class="hh" data-x="cine"><b>Cámara de cine</b>Graba un recorrido y descárgalo como video.</button>
+      <button type="button" class="hh" data-x="postal"><b>Postal</b>Un enlace o una foto con esta fecha y esta vista exactas.</button>
+      <button type="button" class="hh" data-x="instalar"><b>Usarla sin internet</b>Instálala en el teléfono y guarda todo para un viaje.</button>
+      <a class="hh" id="mas-dentro" href="simulaciones/laboratorio/por-dentro/"><b>Planetas por dentro</b>Corta un mundo por la mitad y baja capa por capa.</a>
+      <a class="hh" id="mas-lab" href="simulaciones/laboratorio/"><b>Laboratorio</b>Arma cohetes, viajes, telescopios y sistemas solares.</a>
+    </div>
     <div class="tabpane" id="pane-layers" hidden>
       <label class="layer"><input type="checkbox" id="L-real"><span><b>Tamaño real</b><small>Planetas y lunas a escala verdadera. Desde lejos se vuelven puntos: así de vacío es el espacio.</small></span></label>
       <label class="layer"><input type="checkbox" id="L-orbits" checked><span><b>Órbitas</b><small>Elipses calculadas con los elementos orbitales de JPL.</small></span></label>
@@ -404,10 +416,10 @@ button{cursor:pointer}
       <select id="speed" aria-label="Velocidad del tiempo"></select>
       <span id="rate-note"></span>
       <span class="spacer"></span>
-      <input type="date" id="datein" aria-label="Ir a una fecha" min="1800-01-01" max="2200-12-31">
+      <input type="date" id="datein" aria-label="Ir a una fecha" min="0001-01-01" max="3000-12-31">
       <button class="tbtn" id="now" type="button" title="Volver a hoy (H)">Hoy</button>
     </div>
-    <div class="scrub"><span>1800</span><input type="range" id="scrub" min="0" max="100000" step="1" aria-label="Línea de tiempo 1800–2200"><span>2200</span></div>
+    <div class="scrub"><button type="button" id="fh-btn" title="Fechas históricas">3000 a. C.</button><input type="range" id="scrub" min="0" max="100000" step="1" aria-label="Línea de tiempo, de 3000 a. C. a 3000 d. C."><span>3000</span></div>
   </footer>
 
   <div id="smodal" hidden>
@@ -461,7 +473,14 @@ const OBL = 23.4392911*DEG;                                    // oblicuidad J20
 const jdOf = d => d.getTime()/86400000 + 2440587.5;
 const dateOf = jd => new Date((jd - 2440587.5)*86400000);
 const jdISO = s => jdOf(new Date(s));
-const MINJD = jdISO('1800-01-01T00:00:00Z'), MAXJD = jdISO('2200-12-31T00:00:00Z');
+const MINJD = jdISO('-002999-01-01T00:00:00Z'), MAXJD = jdISO('3000-12-31T00:00:00Z');   // 3000 a. C. a 3000 d. C.
+// línea de tiempo con tres tramos: 3000 a. C.–1800 (20 %), 1800–2200 (60 %, con más detalle) y 2200–3000 (20 %)
+const TRAMOS = [[0, MINJD], [20000, jdISO('1800-01-01T00:00:00Z')], [80000, jdISO('2200-12-31T00:00:00Z')], [100000, MAXJD]];
+const barraAJd = x => { let i = 0; while (i < 2 && x > TRAMOS[i + 1][0]) i++; const [a, b] = TRAMOS[i], [c, d] = TRAMOS[i + 1]; return b + (d - b)*(x - a)/(c - a); };
+const jdABarra = j => { let i = 0; while (i < 2 && j > TRAMOS[i + 1][1]) i++; const [a, b] = TRAMOS[i], [c, d] = TRAMOS[i + 1]; return Math.round(a + (c - a)*(j - b)/(d - b)); };
+// antes del 15 oct. 1582 las fechas se dan en el calendario juliano, como en los libros de historia. Año astronómico 0 = 1 a. C.
+function fechaCal(jd){ if (jd >= 2299160.5){ const d = dateOf(jd); return { y:d.getUTCFullYear(), m:d.getUTCMonth(), d:d.getUTCDate(), jul:false }; } const c = Math.floor(jd + .5) + 32082, d = Math.floor((4*c + 3)/1461), e = c - Math.floor(1461*d/4), m = Math.floor((5*e + 2)/153); return { d:e - Math.floor((153*m + 2)/5) + 1, m:(m + 2) % 12, y:d - 4800 + Math.floor(m/10), jul:true }; }
+const anoTxt = y => y > 0 ? String(y) : `${1 - y} a. C.`;
 const PREC_LO = jdISO('1800-01-01T00:00:00Z'), PREC_HI = jdISO('2050-12-31T00:00:00Z');
 
 const V = {
@@ -504,7 +523,19 @@ function posFromM(a, e, i, om, w, M){
 // cuerpo pequeño con tiempo de perihelio (JPL SBDB)
 function posSmall(el, t){ const n = K_GAUSS/Math.pow(Math.abs(el.a), 1.5); return posFromM(el.a, el.e, el.i, el.om, el.w, n*(t - el.tp)); }
 // planeta: elementos aproximados de JPL (Standish, válidos 1800–2050)
+// Fuera de 1700–2300: la otra tabla de JPL (Standish), válida de 3000 a. C. a 3000 d. C. Columnas: a, e, I, L, ϖ, Ω y sus cambios por siglo; b, c, s, f corrigen a los gigantes.
+const LARGO = {
+  mercurio:[[.38709843,.20563661,7.00559432,252.25166724,77.45771895,48.33961819],[0,.00002123,-.00590158,149472.67486623,.15940013,-.12214182]],
+  venus:[[.72332102,.00676399,3.39777545,181.97970850,131.76755713,76.67261496],[-.00000026,-.00005107,.00043494,58517.81560260,.05679648,-.27274174]],
+  tierra:[[1.00000018,.01673163,-.00054346,100.46691572,102.93005885,-5.11260389],[-.00000003,-.00003661,-.01337178,35999.37306329,.31795260,-.24123856]],
+  marte:[[1.52371243,.09336511,1.85181869,-4.56813164,-23.91744784,49.71320984],[.00000097,.00009149,-.00724757,19140.29934243,.45223625,-.26852431]],
+  jupiter:[[5.20248019,.04853590,1.29861416,34.33479152,14.27495244,100.29282654],[-.00002864,.00018026,-.00322699,3034.90371757,.18199196,.13024619],[-.00012452,.06064060,-.35635438,38.35125]],
+  saturno:[[9.54149883,.05550825,2.49424102,50.07571329,92.86136063,113.63998702],[-.00003065,-.00032044,.00451969,1222.11494724,.54179478,-.25015002],[.00025899,-.13434469,.87320147,38.35125]],
+  urano:[[19.18797948,.04685740,.77298127,314.20276625,172.43404441,73.96250215],[-.00020455,-.00001550,-.00180155,428.49512595,.09266985,.05739699],[.00058331,-.97731848,.17689245,7.67025]],
+  neptuno:[[30.06952752,.00895439,1.77005520,304.22289287,46.68158724,131.78635853],[.00006447,.00000818,.00022400,218.46515314,.01009938,-.00606302],[-.00041348,.68346318,-.10162547,7.67025]]
+};
 function planetElements(p, t){
+  if ((t < 2341972 || t > 2561118) && LARGO[p.id]){ const [A, B, C] = LARGO[p.id], T = (t - J2000)/36525, v = A.map((x, k) => x + B[k]*T); if (C){ const f = C[3]*T*DEG; v[3] += C[0]*T*T + C[1]*Math.cos(f) + C[2]*Math.sin(f); } return { a:v[0], e:v[1], i:v[2], L:v[3], vp:v[4], om:v[5] }; }
   const T = (t - J2000)/36525, v = p.el.map((x,k)=>x + p.rate[k]*T);
   return { a:v[0], e:v[1], i:v[2], L:v[3], vp:v[4], om:v[5] };
 }
@@ -2313,6 +2344,25 @@ function animBinary(b){
 }
 // simulaciones que se abren desde la ficha: [cuerpos, carpeta, icono, categoría, título, descripción]. «@» = nombre del cuerpo
 const SIM_TILES = [
+  ['tierra', 'simulaciones/tierra/eclipse-ecuador-2028/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', '26 de enero de 2028', 'Un anillo de Sol sobre Ecuador', 'A qué hora y cuánto se tapa el Sol en tu ciudad.'],
+  ['tierra', 'simulaciones/tierra/auroras/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Auroras y el escudo de la Tierra', 'Sube la tormenta del Sol y mira bajar las auroras.'],
+  ['tierra', 'simulaciones/tierra/atmosfera/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Sube por el aire', 'Del Malecón de Guayaquil a la Estación Espacial.'],
+  ['luna', 'simulaciones/luna/dia-lunar/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Vive un día lunar', '29 días y medio de amanecer a amanecer.'],
+  ['luna', 'simulaciones/luna/base/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Tú la diseñas', 'Arma tu base lunar', '¿Aguanta la noche de dos semanas?'],
+  ['marte fobos', 'simulaciones/marte/mmx/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'En viaje ahora', 'MMX va a Fobos', 'La nave japonesa que traerá un pedazo de una luna de Marte.'],
+  ['marte', 'simulaciones/marte/agua/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Marte con agua', 'Llena el lago de Jezero y mira cómo se fue el aire.'],
+  ['marte', 'simulaciones/marte/sobrevive/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Juego', 'Sobrevive en Marte', '540 soles hasta poder volver.'],
+  ['venus', 'simulaciones/venus/rosa/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'La rosa de Venus', 'La flor que dibuja cada ocho años.'],
+  ['venus', 'simulaciones/venus/globos-vega/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Vega 1 y 2 · 1985', 'Flotar en las nubes de Venus', 'Los primeros en volar en otro mundo.'],
+  ['venus', 'simulaciones/venus/volcanes/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Venus está vivo', 'Los volcanes que cambiaron en 1991.'],
+  ['europa jupiter', 'simulaciones/jupiter/europa/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Europa: baja al océano', '29 km de hielo y un mar sin luz.'],
+  ['jupiter', 'simulaciones/jupiter/migracion/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Los planetas cambiaron de lugar', 'Cómo los gigantes desordenaron todo.'],
+  ['titan saturno', 'simulaciones/saturno/titan-mares/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Navega en Titán', 'Un mar de metano a 179 grados bajo cero.'],
+  ['japeto saturno', 'simulaciones/saturno/tres-lunas/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Tres lunas raras de Saturno', 'Jápeto, Hiperión y dos que se cambian de carril.'],
+  ['neptuno urano', 'simulaciones/neptuno/diamantes/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'Lluvia de diamantes', 'Dentro de Urano y Neptuno.'],
+  ['pluton neptuno sedna', 'simulaciones/pluton/planeta-nueve/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Hipotético', '¿Existe el Planeta Nueve?', 'Las pistas y las dudas.'],
+  ['ceres', 'simulaciones/asteroides/ceres-gauss/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', '1801 · juego', 'Encuentra a Ceres como Gauss', 'Con tres miradas, halla su órbita.'],
+  ['sol', 'simulaciones/sol/final/', '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', 'Simulación 3D', 'El último capítulo del Sol', 'Qué planetas se traga y cuáles sobreviven.'],
   ['marte', 'simulaciones/marte/rebote/', '<circle cx="17" cy="15" r="4"/><path d="M2 20c2-14 6-14 7 0 1.5-7 3-8 4.500-4M2 21h20"/>', 'Simulación · 1997 y 2004', 'Caer rebotando en Marte', 'La Pathfinder, el Spirit y el Opportunity dentro de su pelota de bolsas de aire: la caída, los rebotes y cómo se abren. Y suéltala tú.'],
   ['tierra', 'simulaciones/hangar/', '<path d="M6 21V9l2-4 2 4v12zM14 21V7l2.5-5L19 7v14zM3 21h18"/>', '3D a escala · 1942 a hoy', 'Hangar de cohetes a escala', '34 cohetes juntos y a la misma escala, del V‑2 al Starship. Ordénalos, compara dos y mira cuál despega más rápido.'],
   ['marte', 'simulaciones/marte/retrogrado/', '<path d="M2 14c6 2 13 2 15-2s-5-6-8-3 3 7 13 6"/><circle cx="12" cy="8" r="1.3" fill="currentColor"/>', 'Simulación · 19 feb. 2027', 'Por qué Marte camina hacia atrás', 'La Tierra rebasa a Marte y él parece retroceder entre las estrellas. Míralo desde arriba y en el cielo real de Leo.'],
@@ -2584,6 +2634,7 @@ function select(b){
   const acts = [];
   acts.push(`<button class="btn pri" type="button" id="c-go">${st.focus===b ? 'Centrado' : 'Viajar aquí'}</button>`);
   if (VOICE) acts.push(`<button class="btn" type="button" id="c-say" aria-pressed="false">Escuchar</button>`);
+  if (/^(sol|mercurio|venus|tierra|luna|marte|jupiter|saturno|urano|neptuno|pluton|io|europa|ganimedes|titan|encelado)$/.test(b.id)) acts.push(`<a class="btn" href="${simHref({ path:'simulaciones/laboratorio/por-dentro/' })}#${b.id}" target="${SIM_TARGET}">Ver por dentro</a>`);
   if (b.id==='tierra') acts.push(`<button class="btn" type="button" id="c-sky">Ver el cielo desde aquí</button>`);
   if (b.id==='tierra') acts.push(`<button type="button" class="vtile" id="c-sims" style="margin:6px 0 0">
       <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2.5 4.5 6 4.5 10.5L12 17l-4.5-4.5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9" r="1.6"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 19.5l2 2.5 2-2.5"/></svg></span>
@@ -3408,7 +3459,7 @@ $('play').onclick = () => { st.playing = !st.playing; syncSpeed(); };
 $('rev').onclick = () => { st.dir *= -1; syncSpeed(); };
 $('now').onclick = () => { st.jd = jdOf(new Date()); st.speed = 5; syncSpeed(); };
 $('datein').onchange = e => { if (!e.target.value) return; const t = jdISO(e.target.value + 'T00:00:00Z'); if (isFinite(t)) st.jd = Math.min(MAXJD, Math.max(MINJD, t)); };
-$('scrub').oninput = e => { st.jd = MINJD + (MAXJD - MINJD)*(+e.target.value/100000); };
+$('scrub').oninput = e => { st.jd = barraAJd(+e.target.value); };
 $('zin').onclick = () => { if (st.mode==='sky'){ sky.fov = Math.max(6, sky.fov*0.75); return; } setCamDistance(Math.max(controls.minDistance, camera.position.length()*0.6)); };
 $('zout').onclick = () => { if (st.mode==='sky'){ sky.fov = Math.min(110, sky.fov/0.75); return; } setCamDistance(Math.min(controls.maxDistance, camera.position.length()/0.6)); };
 
@@ -3726,6 +3777,7 @@ function drawCloseup(t, fpx){
   renderer.clearDepth(); renderer.render(cuScene, cuCam);
   renderer.toneMapping = tm; renderer.outputColorSpace = cs;
 }
+const GANCHOS = [], TRAS = [];   // mapa/extras.js: antes y después de dibujar cada cuadro
 let wake = performance.now() + 4000;
 const poke = () => { wake = performance.now() + 1500; };
 for (const ev of ['pointerdown','pointermove','pointerup','wheel','keydown','change','click','touchstart','touchmove','resize','input']) addEventListener(ev, poke, {passive:true, capture:true});
@@ -3767,8 +3819,8 @@ function frame(now){
     controls.update();
   }
   // en el celular la ficha tapa la mitad de abajo: el objeto enfocado se dibuja más arriba
-  const esLj = !sm && st.focus.kind==='nstar', wantOff = !sm && innerWidth < innerHeight && !$('card').hidden;
-  if (wantOff) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*(esLj ? .13 : .2), innerWidth, innerHeight);
+  const esLj = !sm && st.focus.kind==='nstar', wantOff = !sm && innerWidth < innerHeight && (!$('card').hidden || document.body.classList.contains('mx-on'));
+  if (wantOff) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*(esLj ? .13 : document.body.classList.contains('mx-on') ? .18 : .2), innerWidth, innerHeight);
   else if (esLj && innerWidth >= innerHeight && innerWidth < 1700 && !$('card').hidden) camera.setViewOffset(innerWidth, innerHeight, Math.min(170, innerWidth*.16), 0, innerWidth, innerHeight);
   else if (camera.view && camera.view.enabled) camera.clearViewOffset();
   const dSun = V.len(V.add(O, [camera.position.x, camera.position.y, camera.position.z])); st.dSun = dSun;
@@ -3952,6 +4004,7 @@ function frame(now){
   if (st.sel && st.sel.scr && st.sel.scr.on && mkCol[bodies.indexOf(st.sel)*4+3] + (st.sel.scr.rad > 2 ? 1 : 0) > 0.02){ reticle.hidden = false; const s = Math.max(30, st.sel.scr.rad*2 + 16); reticle.style.width = reticle.style.height = s+'px'; reticle.style.margin = (-s/2)+'px 0 0 '+(-s/2)+'px'; reticle.style.transform = `translate(${st.sel.scr.x.toFixed(1)}px,${st.sel.scr.y.toFixed(1)}px)`; }
   else reticle.hidden = true;
 
+  for (const g of GANCHOS) g(t, O, dt, now);
   renderer.autoClear = false; renderer.clear();
   renderer.render(skyScene, camera); renderer.render(scene, camera);
   if (sm) renderer.render(overlayScene, camera);
@@ -3962,6 +4015,7 @@ function frame(now){
     const lejos = V.len(V.sub(focusPos(st.focus), O)), d = camP.length();
     if (LJ.mod && lejos < d*1e-3 && d < 3e7){ const q = LJ.mod.dibujar(st.focus, { jd:t, dt, fpx, W, H, anda:st.playing, cielo:LJ.cielo }); LJ.vis = q.vis; LJ.px = q.px; LJ.cajas = q.cajas || []; } else { if (LJ.mod) LJ.mod.quitar(); if (!LJ.mod) ljCargar(); }
   } else if (LJ.mod) LJ.mod.quitar();
+  for (const g of TRAS) g(now);
 
   if (now - uiT > 120){ uiT = now; updateClock(); }
   updateCard(false);
@@ -3970,14 +4024,14 @@ function frame(now){
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function updateClock(){
   const d = dateOf(st.jd), y = d.getUTCFullYear();
-  $('date-big').textContent = `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${y}`;
+  const fc = fechaCal(st.jd); $('date-big').textContent = `${fc.d} ${MONTHS[fc.m]} ${anoTxt(fc.y)}`; $('date-big').title = fc.jul ? 'Calendario juliano, como en los libros de historia' : '';
   $('time-utc').textContent = d.toISOString().slice(11,16) + ' UTC';
   const hi = st.jd >= PREC_LO && st.jd <= PREC_HI;
   $('prec').classList.toggle('proj', !hi);
   $('prec').querySelector('em').textContent = hi ? 'Posiciones reales' : 'Proyección kepleriana';
-  $('prec').title = hi ? 'Planetas con la teoría VSOP87 del Observatorio de París; naves con datos de JPL' : 'Fuera de 1800–2050 las órbitas de cometas, asteroides y naves se extrapolan';
-  if (document.activeElement !== $('scrub')) $('scrub').value = Math.round((st.jd - MINJD)/(MAXJD - MINJD)*100000);
-  if (document.activeElement !== $('datein')) $('datein').value = d.toISOString().slice(0,10);
+  $('prec').title = hi ? 'Planetas con la teoría VSOP87 del Observatorio de París; naves con datos de JPL' : 'Fuera de 1800–2050 las órbitas de cometas, asteroides y naves se extrapolan. Los planetas, de 3000 a. C. a 3000 d. C., con una tabla de JPL hecha para ese rango';
+  if (document.activeElement !== $('scrub')) $('scrub').value = jdABarra(st.jd);
+  if (document.activeElement !== $('datein')) $('datein').value = y > 0 ? d.toISOString().slice(0,10) : '';
   if (st.mode === 'sky') $('sky-dir').textContent = `Mirando al ${CARDN[Math.round(sky.az/45) % 8]} · ${Math.round(sky.alt)}° sobre el horizonte`;
   const chip = $('scale-chip'), far = st.mode !== 'sky' && st.dSun > 300;
   chip.hidden = !far; if (far) chip.textContent = 'A ' + fmtDist(st.dSun) + ' del Sol';
@@ -4011,11 +4065,19 @@ const armaIR = () => window.__ir = IR = OrbitaNav.crear({
     { id:'luna', t:'Mapa de alunizajes', d:'La cara visible con cada lugar de llegada', m:'luna', p:['mapa','alunizaje','aterrizaje'], ir:() => openMoonSims() },
     { id:'semana', t:'Esta semana en el cielo', corto:'Esta semana', d:'Qué se ve de noche: planetas, Luna, eclipses y estrellas fugaces', p:['semana','esta noche','que se ve hoy','oposicion','lluvia de estrellas','conjuncion','luna llena'], ico:'momentos', atajo:true, ir:() => semAbre() },
     { id:'pasaporte', t:'Mi pasaporte espacial', corto:'Pasaporte', d:'Un sello por cada mundo que visitas', p:['pasaporte','sellos','visitas','progreso','coleccion'], ico:'ruta', atajo:true, ir:() => { location.href = simHref({ path:'pasaporte/' }); } },
+    { id:'fechas', t:'Fechas históricas', corto:'Fechas', d:'Salta a eclipses, encuentros y descubrimientos de hace miles de años', p:['historia','antes de cristo','tales','colon','1969','pasado','futuro','ano'], ir:() => extra('fechas') },
+    { id:'piloto', t:'Pilotar una nave por el mapa', corto:'Pilotar', d:'Gravedad de verdad y combustible contado', p:['piloto','volar','nave','manejar','gravedad','juego'], ir:() => extra('piloto') },
+    { id:'cine', t:'Grabar un recorrido en video', corto:'Grabar', d:'La cámara se mueve sola y tú descargas el video', p:['cine','video','grabar','pelicula','descargar'], ir:() => extra('cine') },
+    { id:'musica', t:'La música de las órbitas', corto:'Música', d:'Cada planeta suena según su velocidad', p:['musica','sonido','notas','kepler','armonia'], ir:() => extra('musica') },
+    { id:'postal', t:'Hacer una postal', corto:'Postal', d:'Un enlace o una foto con la fecha y la vista exactas', p:['postal','compartir','foto','captura','enlace','regalo'], ir:() => extra('postal') },
+    { id:'dentro', t:'Planetas por dentro', d:'Corta un mundo y baja capa por capa', p:['interior','nucleo','manto','capas','corte','por dentro'], ir:() => { location.href = simHref({ path:'simulaciones/laboratorio/por-dentro/' }); } },
+    { id:'instalar', t:'Instalar Órbita y usarla sin internet', corto:'Instalar', d:'Queda como una aplicación en el teléfono o la computadora', p:['instalar','aplicacion','app','sin internet','offline','descargar'], ir:() => extra('instalar') },
     { id:'hoy', t:'Volver a hoy', d:'Pone el reloj del mapa en este momento', p:['ahora','fecha','reloj','hoy'], ir:() => $('now').click() }
   ],
   vistas: [
     { id:'momentos', t:'Momentos', d:'Sobrevuelos, cometas y visitantes en su fecha', p:['eventos','historia','fechas'], el:$('pane-events') },
     { id:'eclipses', t:'Eclipses', d:'De Sol y de Luna, 1990–2060', p:['eclipse','eclipse solar','eclipse lunar'], el:$('pane-ecl'), al:abrirEclipses },
+    { id:'herramientas', t:'Herramientas', d:'Pilotar, grabar, música, postal, fechas y laboratorio', p:['pilotar','grabar','musica','postal','instalar','laboratorio','fechas'], el:$('pane-mas') },
     { id:'capas', t:'Capas', d:'Órbitas, nombres, cinturones, constelaciones…', p:['orbitas','nombres','constelaciones','cinturon de kuiper','nube de oort','heliopausa','troyanos','tamaño real'], el:$('pane-layers'), media:true }
   ],
   items: [
@@ -4054,6 +4116,14 @@ requestAnimationFrame(t=>{ last = t; frame(t); setTimeout(runDeferred, 0); });
 deferred.unshift(() => { for (const f of TARDE.splice(0)) f(); }); setTimeout(() => cargaIR(), 1800);
 deferred.push(loadRealMaps, () => { prefetchSimMap().catch(()=>{}); });
 setTimeout(()=>$('loading').classList.add('done'), 250);
+// herramientas del mapa (mapa/extras.js): se bajan solo cuando hacen falta
+window.__mapa = { THREE, renderer, camera, controls, scene, V, S, st, sky, byId, bodies, dispR, POLE, NODE, posFromM, planetPos, toast, flyTo, select, setReal, syncSpeed, setCamDistance, SPEEDS, computeAll, updateClock, enterSky, exitSky, jdOf, dateOf, fechaCal, anoTxt, MONTHS, MINJD, MAXJD, J2000, AU_KM, DEG, TAU, K_GAUSS, MU, poke, GANCHOS, TRAS, $, glowTexture, aCasa, PLACES };
+let EX = null; const extraMod = () => EX ||= import('./mapa/extras.js').then(m => m.arma(window.__mapa)).catch(e => { console.warn('extras', e); EX = null; return null; });
+const extra = k => extraMod().then(m => m ? m.abre(k) : toast('No disponible aquí', 'Esta herramienta necesita la versión en línea.'));
+$('fh-btn').onclick = () => extra('fechas'); $('pane-mas').onclick = e => { const b = e.target.closest('[data-x]'); if (b){ IR.cerrar(); extra(b.dataset.x); } }; $('mas-dentro').href = simHref({ path:'simulaciones/laboratorio/por-dentro/' }); $('mas-lab').href = simHref({ path:'simulaciones/laboratorio/' });
+{ const k = new URLSearchParams(location.hash.slice(1)); if (k.has('postal')) extraMod().then(m => m && m.lee(k)); for (const h of ['fechas', 'piloto', 'cine', 'musica', 'instalar']) if (k.has(h)) setTimeout(() => extra(h), 1500); }
+GANCHOS.push(() => { if (!EX && ['saturno', 'urano', 'neptuno'].includes((st.focus.parentBody || st.focus).id)) extraMod(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 4000));
 window.sim = { get AST(){ return AST; }, astPon, astElige, openSims, closeSims, pickCountry, enterSky, exitSky, sky, runEclipse, computeEclipses, renderEclipses, galaxy, oort, openVideo, closeVideo, VIDEOS, select, swarms, camera, setCamDistance, st, bodies, byId, S, computeAll, runEvent, EVENTS, flyTo, craftState, planetPos, sampleState };
 </script>
 
