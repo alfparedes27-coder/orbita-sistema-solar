@@ -1,0 +1,23 @@
+abre LDEM_80S_20MPP_ADJ.TIF ('polo', -90, 0.0) (20.0, 20.0) nan (1.0,) (0.0,)
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+NO https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF UnboundLocalError("cannot access local variable 'A' where it is not associated with a value")
+FALLA polosur Traceback (most recent call last):
+  File "/home/runner/work/orbita-sistema-solar/orbita-sistema-solar/tools/hornear_relieve_y_sondas.py", line 202, in relieve
+    h = rellena(junta(S, la, lo, R, paso)[0]).astype('f8')
+                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
+
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+reintento LDEM_80S_20MPP_ADJ.TIF RasterioIOError('Read failed. See previous exception for details.')
+NO https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF UnboundLocalError("cannot access local variable 'A' where it is not associated with a value")
+NO https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/87S/ldem_87s_5mpp.tif RasterioIOError('HTTP response code: 403')
+FALLA shackleton Traceback (most recent call last):
+  File "/home/runner/work/orbita-sistema-solar/orbita-sistema-solar/tools/hornear_relieve_y_sondas.py", line 202, in relieve
+    h = rellena(junta(S, la, lo, R, paso)[0]).astype('f8')
+                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
