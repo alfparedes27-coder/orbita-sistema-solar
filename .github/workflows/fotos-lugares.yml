@@ -2,12 +2,14 @@ name: Miniaturas de los lugares con mapa de satélite
 # Desde los chats no cargan las fotos de satélite: aquí sí. Rehace la miniatura de cada puerto espacial y lugar con mapa real.
 on:
   workflow_dispatch:
+    inputs:
+      lugares: { description: 'Carpetas separadas por espacios (vacío = todas)', default: '' }
 permissions:
   contents: write
 jobs:
   fotos:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Preparar el navegador
@@ -17,9 +19,9 @@ jobs:
           sudo apt-get install -y imagemagick webp >/dev/null
           echo "PLAYWRIGHT_DESDE=$RUNNER_TEMP/pw/node_modules/playwright/index.js" >> "$GITHUB_ENV"
       - name: Tomar las fotos
-        env: { ESPERA: 45 }
+        env: { ESPERA: 40, LUGARES: '${{ inputs.lugares }}' }
         run: |
-          R=""; for d in $(grep -l 'sitio/sitio.css' simulaciones/*/index.html | xargs -n1 dirname); do rm -f "datos/fotos/$(echo "$d" | tr '/' '-').webp"; R="$R,$d/"; done
+          R=""; for d in ${LUGARES:-$(grep -l 'sitio/sitio.css' simulaciones/*/index.html | xargs -n1 dirname)}; do [ -f "$d/index.html" ] || continue; rm -f "datos/fotos/$(echo "$d" | tr '/' '-').webp"; R="$R,$d/"; done
           node tools/fotos-linea.mjs "--rutas=${R#,}"
       - name: Guardar
         run: |
