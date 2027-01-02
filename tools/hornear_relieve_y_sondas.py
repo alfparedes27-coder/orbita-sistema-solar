@@ -236,7 +236,7 @@ def relieve(cuales=None):
             try:
                 if 'pag' in L:
                     import re
-                    U = [sorted(set(re.findall(r'https?://[^"\' <>]+?\.tif\b', baja('https://astrogeology.usgs.gov/search/map/' + x).decode('utf8', 'replace'))), key=len) for x in L['pag']]; di('páginas', U); L['dem'], L['img'] = U[0][:1], U[1][:1]
+                    U = [sorted(set(re.findall(r'https?://[^"\' <>]+?\.tif\b', baja('https://astrogeology.usgs.gov/search/map/' + x).decode('utf8', 'replace'))), key=len) for x in L['pag']]; di('páginas', U); L['dem'], L['img'] = [U[0][:1]], U[1][:1]
                 R = R_[L['m']]; S = ([] if k in ('polosur', 'shackleton') else G[L['m']]['dem']) + L['dem']; I = G[L['m']]['img'] + L.get('img', []); pad = None; niv = []
                 for n in range(L['n']):
                     T = L['km']*1000/2**n; e = (np.arange(N + 1)/N - .5)*T; x, y = np.meshgrid(e, -e); la, lo = azi(x, y, L['lat'], L['lon'], R); paso = T/N; t = time.time()
