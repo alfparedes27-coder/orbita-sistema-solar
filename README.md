@@ -358,6 +358,25 @@ Simulador del sistema solar en 3D hecho en una sola página HTML, pensado para a
 - `simulaciones/taller/paracaidas-perseverance/` (`#arma`, `#mensaje`, `#tuyo`): **las franjas usan una regla propia (A = 1 … Z = 26 en 7 cifras), no la del paracaídas real**; la página lo dice y enlaza la foto del JPL.
 - `simulaciones/taller/motor-f1/` (`#arma`, `#enciende`, `#ondas`): El motor del Saturno V. Once piezas, dos toneladas y media por segundo y una bomba adentro.
 - `simulaciones/taller/motor-ionico/` (`#arma`, `#enciende`, `#carrera`): El motor de iones. Lanza átomos a 40 km por segundo y le gana la carrera a un cohete.
+- `simulaciones/luna/dia-lunar/`: Vive un día lunar. 29 días y medio de amanecer a amanecer, con la Tierra quieta en el cielo.
+- `simulaciones/luna/base/`: Arma tu base lunar. Paneles, baterías, reactor y suelo encima: ¿aguanta la noche?
+- `simulaciones/marte/mmx/` (`#viaje`, `#fobos`): MMX, rumbo a Fobos. La nave japonesa que va a traer un pedazo de una luna de Marte.
+- `simulaciones/marte/agua/` (`#planeta`, `#jezero`, `#aire`): Marte con agua. Llena el lago de Jezero y mira cómo el Sol se llevó el aire.
+- `simulaciones/marte/sobrevive/`: Sobrevive en Marte. Un juego: reparte las tareas durante 540 soles.
+- `simulaciones/venus/rosa/`: La rosa de Venus. La flor de cinco pétalos que dibuja cada ocho años.
+- `simulaciones/venus/globos-vega/` (`#flotar`, `#viaje`): Los globos Vega en las nubes de Venus. Dos globos soviéticos flotaron dos días allá en 1985.
+- `simulaciones/venus/volcanes/` (`#donde`, `#boca`): Venus está vivo. Los volcanes que cambiaron en 1991 y se notaron en 2023.
+- `simulaciones/jupiter/europa/` (`#baja`, `#marea`): Europa: un océano bajo el hielo. Perfora 29 km de hielo y baja hasta el fondo.
+- `simulaciones/jupiter/migracion/`: Los planetas cambiaron de lugar. Cómo los gigantes se movieron y desparramaron el hielo.
+- `simulaciones/saturno/titan-mares/`: Navegar en los mares de Titán. Mueve el barco, sube el viento y mira qué flota.
+- `simulaciones/saturno/tres-lunas/` (`#japeto`, `#hiperion`, `#jano`): Tres lunas raras de Saturno. Jápeto de dos colores, Hiperión sin orden y dos que se cambian de carril.
+- `simulaciones/neptuno/diamantes/` (`#baja`, `#laser`): Lluvia de diamantes. Dentro de Urano y Neptuno, y el experimento que lo sugiere.
+- `simulaciones/pluton/planeta-nueve/`: ¿Existe el Planeta Nueve?. Las órbitas que lo sugieren y las que no encajan. Hipotético.
+- `simulaciones/cometas/fabrica/`: Fabrica un cometa. Elige hielo, polvo y órbita, y mira sus dos colas.
+- `simulaciones/asteroides/ceres-gauss/`: Encuentra Ceres como Gauss. Con tres miradas, halla la órbita del planeta que se perdió.
+- `simulaciones/asteroides/2024-yr4/`: 2024 YR4: cómo sube y baja un riesgo. Por qué el riesgo sube antes de caer a cero.
+- `simulaciones/sol/final/`: El último capítulo del Sol. De hoy a enana blanca: qué planetas se traga.
+- `simulaciones/cabo-canaveral/orbitador/` (`#bodega`, `#cabina`): El transbordador por dentro. Saca el Hubble con el brazo y siéntate en la cabina.
 - `simulaciones/tierra/auroras/` (`#escudo`, `#cielo`): Auroras y el escudo de la Tierra. Sube la fuerza de la tormenta del Sol y mira cómo bajan las auroras.
 - `simulaciones/tierra/crateres/`: Los cráteres de la Tierra. Los golpes más grandes y famosos en un globo, con su tamaño y su edad.
 - `simulaciones/tierra/pendulo/` (`#foucault`, `#coriolis`): El péndulo de Foucault y Coriolis. Un péndulo que delata el giro de la Tierra. En Quito no gira.
