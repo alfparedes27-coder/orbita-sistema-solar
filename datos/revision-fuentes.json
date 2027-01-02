@@ -1,21 +1,58 @@
 {
- "fecha": "2027-01-01",
- "enlaces": 2046,
- "articulos": 105,
- "articulosQueNoExisten": [],
+ "fecha": "2027-01-02",
+ "enlaces": 2169,
+ "articulos": 160,
+ "articulosQueNoExisten": [
+  "10.1016/0032-0633(93)90039-7",
+  "10.1016/0083-6656(73)90015-0"
+ ],
  "mapaMarte": {
   "estado": 200,
   "tipo": "image/jpeg",
   "permiso": "*",
-  "ms": 1312
+  "ms": 916
  },
  "rotos": [
   {
-   "u": "https://www.nasa.gov/commercial-crew-program/",
+   "u": "https://www.esa.int/Science_Exploration/Space_Science/Gaia",
    "codigo": 404,
-   "rotulo": "",
+   "rotulo": "ESA · Gaia, mapa del cielo",
    "en": [
-    "simulaciones/cabo-canaveral/starliner"
+    "simulaciones/tierra/cielo-borrado",
+    "simulaciones/tierra/fotografia-noche",
+    "simulaciones/tierra/pueblos"
+   ]
+  },
+  {
+   "u": "https://www.esa.int/Space_Safety/Planetary_Defence/Asteroid_2024_YR4",
+   "codigo": 404,
+   "rotulo": "ESA · 2024 YR4",
+   "en": [
+    "simulaciones/asteroides/2024-yr4"
+   ]
+  },
+  {
+   "u": "https://www.gps.gov/systems/gps/space/",
+   "codigo": 404,
+   "rotulo": "GPS.gov · Cuántos satélites hay",
+   "en": [
+    "simulaciones/tierra/gps"
+   ]
+  },
+  {
+   "u": "https://www.nasa.gov/mission_pages/station/expeditions/expedition30/tryanny.html",
+   "codigo": 404,
+   "rotulo": "NASA · La tiranía de la ecuación del cohete",
+   "en": [
+    "simulaciones/laboratorio/arma-cohete"
+   ]
+  },
+  {
+   "u": "https://www.nasa.gov/reference/space-shuttle/",
+   "codigo": 404,
+   "rotulo": "NASA · Manual de prensa: la bodega y el brazo",
+   "en": [
+    "simulaciones/cabo-canaveral/orbitador"
    ]
   }
  ],
@@ -310,6 +347,15 @@
     "red-cosmica"
    ]
   },
+  "10.1080/0025570X.1999.11996710": {
+   "titulo": "The Discovery of Ceres: How Gauss Became Famous",
+   "autor": "Teets",
+   "año": 1999,
+   "rotulo": "Teets y Whitehead (1999): cómo Ceres hizo famoso a Gauss",
+   "en": [
+    "simulaciones/asteroides/ceres-gauss"
+   ]
+  },
   "10.1038/374785a0": {
    "titulo": "Bulk density of asteroid 243 Ida from the orbit of its satellite Dactyl",
    "autor": "Belton",
@@ -436,6 +482,15 @@
     "simulaciones/cometas/borrelly"
    ]
   },
+  "10.1086/149761": {
+   "titulo": "A theory of dust comets. 1. Model and equations",
+   "autor": "Finson",
+   "año": 1968,
+   "rotulo": "Finson y Probstein (1968): por qué la cola de polvo se curva",
+   "en": [
+    "simulaciones/cometas/fabrica"
+   ]
+  },
   "10.1093/mnras/197.3.633": {
    "titulo": "The long-term motion of comet Halley",
    "autor": "Yeomans",
@@ -490,6 +545,24 @@
     "simulaciones/jupiter/calisto"
    ]
   },
+  "10.1038/s41550-025-02718-0": {
+   "titulo": "Europa’s ice thickness and subsurface structure characterized by the Juno microwave radiometer",
+   "autor": "Levin",
+   "año": 2025,
+   "rotulo": "Levin y otros (2025): el grosor del hielo, medido por Juno",
+   "en": [
+    "simulaciones/jupiter/europa"
+   ]
+  },
+  "10.1126/science.289.5483.1340": {
+   "titulo": "Galileo Magnetometer Measurements: A Stronger Case for a Subsurface Ocean at Europa",
+   "autor": "Kivelson",
+   "año": 2000,
+   "rotulo": "Kivelson y otros (2000): la señal del océano, con la Galileo",
+   "en": [
+    "simulaciones/jupiter/europa"
+   ]
+  },
   "10.1038/384537a0": {
    "titulo": "Discovery of Ganymede's magnetic field by the Galileo spacecraft",
    "autor": "Kivelson",
@@ -508,6 +581,78 @@
     "simulaciones/jupiter/io"
    ]
   },
+  "10.1038/nature03539": {
+   "titulo": "Origin of the orbital architecture of the giant planets of the Solar System",
+   "autor": "Tsiganis",
+   "año": 2005,
+   "rotulo": "Tsiganis y otros (2005): cómo llegaron los gigantes a su sitio",
+   "en": [
+    "simulaciones/jupiter/migracion"
+   ]
+  },
+  "10.1038/nature03676": {
+   "titulo": "Origin of the cataclysmic Late Heavy Bombardment period of the terrestrial planets",
+   "autor": "Gomes",
+   "año": 2005,
+   "rotulo": "Gomes y otros (2005): la lluvia de rocas",
+   "en": [
+    "simulaciones/jupiter/migracion"
+   ]
+  },
+  "10.1038/nature10201": {
+   "titulo": "A low mass for Mars from Jupiter’s early gas-driven migration",
+   "autor": "Walsh",
+   "año": 2011,
+   "rotulo": "Walsh y otros (2011): la gran virada de Júpiter",
+   "en": [
+    "simulaciones/jupiter/migracion"
+   ]
+  },
+  "10.1063/1.3128863": {
+   "titulo": "The colonization of space",
+   "autor": "O'Neill",
+   "año": 1974,
+   "rotulo": "O'Neill (1974): la colonización del espacio, en Physics Today",
+   "en": [
+    "simulaciones/laboratorio/ciudad-giratoria"
+   ]
+  },
+  "10.1016/0031-9201(81)90046-7": {
+   "titulo": "Preliminary reference Earth model",
+   "autor": "Dziewonski",
+   "año": 1981,
+   "rotulo": "PREM: la Tierra por dentro (Dziewonski y Anderson, 1981)",
+   "en": [
+    "simulaciones/laboratorio/por-dentro"
+   ]
+  },
+  "10.1126/science.abi7730": {
+   "titulo": "Seismic detection of the martian core",
+   "autor": "Stähler",
+   "año": 2021,
+   "rotulo": "Stähler y otros (2021): el núcleo de Marte, con InSight",
+   "en": [
+    "simulaciones/laboratorio/por-dentro"
+   ]
+  },
+  "10.1002/2017GL073160": {
+   "titulo": "Comparing Jupiter interior structure models to\n                    <i>Juno</i>\n                    gravity measurements and the role of a dilute core",
+   "autor": "Wahl",
+   "año": 2017,
+   "rotulo": "Wahl y otros (2017): el núcleo diluido de Júpiter, con Juno",
+   "en": [
+    "simulaciones/laboratorio/por-dentro"
+   ]
+  },
+  "10.1038/s41550-021-01448-3": {
+   "titulo": "A diffuse core in Saturn revealed by ring seismology",
+   "autor": "Mankovich",
+   "año": 2021,
+   "rotulo": "Mankovich y Fuller (2021): el núcleo de Saturno, con sus anillos",
+   "en": [
+    "simulaciones/laboratorio/por-dentro"
+   ]
+  },
   "10.1016/j.icarus.2016.05.011": {
    "titulo": "Coordinates of anthropogenic features on the Moon",
    "autor": "Wagner",
@@ -520,6 +665,24 @@
     "simulaciones/luna/paseo"
    ]
   },
+  "10.1126/sciadv.aaz1334": {
+   "titulo": "First measurements of the radiation dose on the lunar surface",
+   "autor": "Zhang",
+   "año": 2020,
+   "rotulo": "Zhang y otros (2020): la radiación medida por Chang’e 4",
+   "en": [
+    "simulaciones/luna/base"
+   ]
+  },
+  "10.1126/science.1186986": {
+   "titulo": "Detection of Water in the LCROSS Ejecta Plume",
+   "autor": "Colaprete",
+   "año": 2010,
+   "rotulo": "Colaprete y otros (2010): el agua que levantó LCROSS",
+   "en": [
+    "simulaciones/luna/base"
+   ]
+  },
   "10.1126/science.266.5192.1835": {
    "titulo": "The Clementine Mission to the Moon: Scientific Overview",
    "autor": "Nozette",
@@ -527,6 +690,15 @@
    "rotulo": "Nozette 1994 · La misión Clementine (Science)",
    "en": [
     "simulaciones/luna/clementine"
+   ]
+  },
+  "10.1016/j.icarus.2016.08.012": {
+   "titulo": "The global surface temperatures of the Moon as measured by the Diviner Lunar Radiometer Experiment",
+   "autor": "Williams",
+   "año": 2017,
+   "rotulo": "Williams y otros (2017): la temperatura de toda la Luna, con Diviner",
+   "en": [
+    "simulaciones/luna/dia-lunar"
    ]
   },
   "10.1126/science.1197135": {
@@ -572,6 +744,42 @@
    "rotulo": "Carruthers 1972 · Lo que vio la cámara (Science)",
    "en": [
     "simulaciones/luna/telescopio-apolo-16"
+   ]
+  },
+  "10.1126/science.aaa3630": {
+   "titulo": "Strong water isotopic anomalies in the martian atmosphere: Probing current and ancient reservoirs",
+   "autor": "Villanueva",
+   "año": 2015,
+   "rotulo": "Villanueva y otros (2015): cuánta agua perdió Marte",
+   "en": [
+    "simulaciones/marte/agua"
+   ]
+  },
+  "10.1126/science.abl4051": {
+   "titulo": "Perseverance rover reveals an ancient delta-lake system and flood deposits at Jezero crater, Mars",
+   "autor": "Mangold",
+   "año": 2021,
+   "rotulo": "Mangold y otros (2021): el lago y el delta de Jezero",
+   "en": [
+    "simulaciones/marte/agua"
+   ]
+  },
+  "10.1016/j.icarus.2018.05.030": {
+   "titulo": "Loss of the Martian atmosphere to space: Present-day loss rates determined from MAVEN observations and integrated loss through time",
+   "autor": "Jakosky",
+   "año": 2018,
+   "rotulo": "Jakosky y otros (2018): el aire que se fue, según MAVEN",
+   "en": [
+    "simulaciones/marte/agua"
+   ]
+  },
+  "10.1073/pnas.2409983121": {
+   "titulo": "Liquid water in the Martian mid-crust",
+   "autor": "Wright",
+   "año": 2024,
+   "rotulo": "Wright y otros (2024): agua líquida muy abajo, según InSight",
+   "en": [
+    "simulaciones/marte/agua"
    ]
   },
   "10.1364/AO.53.001808": {
@@ -637,6 +845,15 @@
     "simulaciones/marte/maraton"
    ]
   },
+  "10.1038/ngeo2916": {
+   "titulo": "An ongoing satellite–ring cycle of Mars and the origins of Phobos and Deimos",
+   "autor": "Hesselbrock",
+   "año": 2017,
+   "rotulo": "Hesselbrock y Minton (2017): lunas y anillos de Marte que se repiten",
+   "en": [
+    "simulaciones/marte/mmx"
+   ]
+  },
   "10.1126/science.1073722": {
    "titulo": "Distribution of Hydrogen in the Near Surface of Mars: Evidence for Subsurface Ice Deposits",
    "autor": "Boynton",
@@ -644,6 +861,24 @@
    "rotulo": "Boynton 2002 · Hidrógeno en el suelo de Marte (Science)",
    "en": [
     "simulaciones/marte/odyssey"
+   ]
+  },
+  "10.1126/science.1244797": {
+   "titulo": "Mars’ Surface Radiation Environment Measured with the Mars Science Laboratory’s Curiosity Rover",
+   "autor": "Hassler",
+   "año": 2014,
+   "rotulo": "Hassler y otros (2014): la radiación en Marte, con Curiosity",
+   "en": [
+    "simulaciones/marte/sobrevive"
+   ]
+  },
+  "10.1007/s11214-020-00782-8": {
+   "titulo": "Mars Oxygen ISRU Experiment (MOXIE)",
+   "autor": "Hecht",
+   "año": 2021,
+   "rotulo": "Hecht y otros (2021) y MOXIE: oxígeno hecho en Marte",
+   "en": [
+    "simulaciones/marte/sobrevive"
    ]
   },
   "10.1029/2010JE003633": {
@@ -682,6 +917,33 @@
     "simulaciones/mercurio/caos"
    ]
   },
+  "10.1038/s41550-017-0219-9": {
+   "titulo": "Formation of diamonds in laser-compressed hydrocarbons at planetary interior conditions",
+   "autor": "Kraus",
+   "año": 2017,
+   "rotulo": "Kraus y otros (2017): diamantes en un laboratorio, con láser",
+   "en": [
+    "simulaciones/neptuno/diamantes"
+   ]
+  },
+  "10.1126/sciadv.abo0617": {
+   "titulo": "Diamond formation kinetics in shock-compressed C─H─O samples recorded by small-angle x-ray scattering and x-ray diffraction",
+   "autor": "He",
+   "año": 2022,
+   "rotulo": "He y otros (2022): con oxígeno se forman mejor",
+   "en": [
+    "simulaciones/neptuno/diamantes"
+   ]
+  },
+  "10.1038/s41550-023-02147-x": {
+   "titulo": "Diamond precipitation dynamics from hydrocarbons at icy planet interior conditions",
+   "autor": "Frost",
+   "año": 2024,
+   "rotulo": "Frost y otros (2024): también a menos presión",
+   "en": [
+    "simulaciones/neptuno/diamantes"
+   ]
+  },
   "10.1038/s41586-019-0909-9": {
    "titulo": "The seventh inner moon of Neptune",
    "autor": "Showalter",
@@ -716,6 +978,24 @@
    "rotulo": "Ortiz 2012 · Makemake tapando una estrella (Nature)",
    "en": [
     "simulaciones/pluton/makemake"
+   ]
+  },
+  "10.3847/0004-6256/151/2/22": {
+   "titulo": "EVIDENCE FOR A DISTANT GIANT PLANET IN THE SOLAR SYSTEM",
+   "autor": "Batygin",
+   "año": 2016,
+   "rotulo": "Batygin y Brown (2016): la propuesta",
+   "en": [
+    "simulaciones/pluton/planeta-nueve"
+   ]
+  },
+  "10.3847/PSJ/abe53e": {
+   "titulo": "No Evidence for Orbital Clustering in the Extreme Trans-Neptunian Objects",
+   "autor": "Napier",
+   "año": 2021,
+   "rotulo": "Napier y otros (2021): quizás es solo dónde se buscó",
+   "en": [
+    "simulaciones/pluton/planeta-nueve"
    ]
   },
   "10.1086/422095": {
@@ -790,6 +1070,76 @@
     "simulaciones/saturno/rea-anillos"
    ]
   },
+  "10.1002/2013GL058618": {
+   "titulo": "The bathymetry of a Titan sea",
+   "autor": "Mastrogiuseppe",
+   "año": 2014,
+   "rotulo": "Mastrogiuseppe y otros (2014): la profundidad de Ligeia",
+   "en": [
+    "simulaciones/saturno/titan-mares"
+   ]
+  },
+  "10.1016/j.icarus.2013.04.004": {
+   "titulo": "Wind driven capillary-gravity waves on Titan’s lakes: Hard to detect or non-existent?",
+   "autor": "Hayes",
+   "año": 2013,
+   "rotulo": "Hayes y otros (2013): olas en los lagos de Titán",
+   "en": [
+    "simulaciones/saturno/titan-mares"
+   ]
+  },
+  "10.1016/0032-0633(93)90039-7": {
+   "error": 404,
+   "rotulo": "Lorenz (1993): cómo cae la lluvia en Titán",
+   "en": [
+    "simulaciones/saturno/titan-mares"
+   ]
+  },
+  "10.1126/science.1177132": {
+   "titulo": "Formation of Iapetus’ Extreme Albedo Dichotomy by Exogenically Triggered Thermal Ice Migration",
+   "autor": "Spencer",
+   "año": 2010,
+   "rotulo": "Spencer y Denk (2010): por qué Jápeto tiene dos colores",
+   "en": [
+    "simulaciones/saturno/tres-lunas"
+   ]
+  },
+  "10.1016/0019-1035(84)90032-0": {
+   "titulo": "The chaotic rotation of Hyperion",
+   "autor": "Wisdom",
+   "año": 1984,
+   "rotulo": "Wisdom, Peale y Mignard (1984): el giro caótico de Hiperión",
+   "en": [
+    "simulaciones/saturno/tres-lunas"
+   ]
+  },
+  "10.1111/j.1365-2966.2008.13022.x": {
+   "titulo": "Distant future of the Sun and Earth revisited",
+   "autor": "SchrÃ¶der",
+   "año": 2008,
+   "rotulo": "Schröder y Smith (2008): el futuro lejano del Sol y de la Tierra",
+   "en": [
+    "simulaciones/sol/final"
+   ]
+  },
+  "10.1098/rsos.150571": {
+   "titulo": "Post-main-sequence planetary system evolution",
+   "autor": "Veras",
+   "año": 2016,
+   "rotulo": "Veras (2016): qué les pasa a los planetas",
+   "en": [
+    "simulaciones/sol/final"
+   ]
+  },
+  "10.1038/nature15527": {
+   "titulo": "A disintegrating minor planet transiting a white dwarf",
+   "autor": "Vanderburg",
+   "año": 2015,
+   "rotulo": "Vanderburg y otros (2015): planetas hechos pedazos junto a una estrella muerta",
+   "en": [
+    "simulaciones/sol/final"
+   ]
+  },
   "10.1051/0004-6361/201731831": {
    "titulo": "Solar-wind predictions for the Parker Solar Probe\norbit",
    "autor": "Venzmer",
@@ -862,6 +1212,15 @@
     "simulaciones/telescopios/spitzer"
    ]
   },
+  "10.1007/s11214-012-9908-y": {
+   "titulo": "Science Objectives and Rationale for the Radiation Belt Storm Probes Mission",
+   "autor": "Mauk",
+   "año": 2012,
+   "rotulo": "Mauk y otros (2013): las sondas Van Allen",
+   "en": [
+    "simulaciones/tierra/auroras"
+   ]
+  },
   "10.1098/rstl.1798.0022": {
    "titulo": "XXI. Experiments to determine the density of the earth",
    "autor": "",
@@ -869,6 +1228,51 @@
    "rotulo": "Cavendish 1798 · El experimento, contado por él (Royal Society)",
    "en": [
     "simulaciones/tierra/cavendish"
+   ]
+  },
+  "10.1126/sciadv.1600377": {
+   "titulo": "The new world atlas of artificial night sky brightness",
+   "autor": "Falchi",
+   "año": 2016,
+   "rotulo": "Falchi y otros (2016): el nuevo atlas del brillo del cielo",
+   "en": [
+    "simulaciones/tierra/cielo-borrado"
+   ]
+  },
+  "10.1126/science.abq7781": {
+   "titulo": "Citizen scientists report global rapid reductions in the visibility of stars from 2011 to 2022",
+   "autor": "Kyba",
+   "año": 2023,
+   "rotulo": "Kyba y otros (2023): las estrellas que se pierden cada año",
+   "en": [
+    "simulaciones/tierra/cielo-borrado"
+   ]
+  },
+  "10.1051/0004-6361:20078357": {
+   "titulo": "Validation of the new Hipparcos reduction",
+   "autor": "van Leeuwen",
+   "año": 2007,
+   "rotulo": "Van Leeuwen (2007): distancias de Hipparcos",
+   "en": [
+    "simulaciones/tierra/cielo-nacimiento"
+   ]
+  },
+  "10.1126/sciadv.abm2434": {
+   "titulo": "A Late Paleocene age for Greenland’s Hiawatha impact structure",
+   "autor": "Kenny",
+   "año": 2022,
+   "rotulo": "Kenny y otros (2022): la edad de Hiawatha",
+   "en": [
+    "simulaciones/tierra/crateres"
+   ]
+  },
+  "10.12942/lrr-2003-1": {
+   "titulo": "Relativity in the Global Positioning System",
+   "autor": "Ashby",
+   "año": 2003,
+   "rotulo": "Ashby (2003): relatividad en el GPS",
+   "en": [
+    "simulaciones/tierra/gps"
    ]
   },
   "10.1103/PhysRevLett.106.221101": {
@@ -907,6 +1311,13 @@
     "simulaciones/tierra/precesion"
    ]
   },
+  "10.1016/0083-6656(73)90015-0": {
+   "error": 404,
+   "rotulo": "Gingerich (1973): Copérnico y Tolomeo, comparados",
+   "en": [
+    "simulaciones/tierra/tres-sistemas"
+   ]
+  },
   "10.1007/s10569-017-9805-5": {
    "titulo": "Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015",
    "autor": "Archinal",
@@ -925,6 +1336,15 @@
     "simulaciones/venus/akatsuki"
    ]
   },
+  "10.1126/science.231.4744.1407": {
+   "titulo": "The VEGA Venus Balloon Experiment",
+   "autor": "Sagdeev",
+   "año": 1986,
+   "rotulo": "Sagdeev y otros (1986): el experimento de los globos VEGA",
+   "en": [
+    "simulaciones/venus/globos-vega"
+   ]
+  },
   "10.1126/science.139.3558.908": {
    "titulo": "Mariner II: Preliminary Reports on Measurements of Venus: Microwave Radiometers",
    "autor": "Barath",
@@ -941,6 +1361,114 @@
    "rotulo": "Colin 1980 · El programa Pioneer Venus (JGR)",
    "en": [
     "simulaciones/venus/pioneer-venus"
+   ]
+  },
+  "10.1126/science.abm7735": {
+   "titulo": "Surface changes observed on a Venusian volcano during the Magellan mission",
+   "autor": "Herrick",
+   "año": 2023,
+   "rotulo": "Herrick y Hensley (2023): una boca que cambió en ocho meses",
+   "en": [
+    "simulaciones/venus/volcanes"
+   ]
+  },
+  "10.1126/science.1186785": {
+   "titulo": "Recent Hotspot Volcanism on Venus from VIRTIS Emissivity Data",
+   "autor": "Smrekar",
+   "año": 2010,
+   "rotulo": "Smrekar y otros (2010): lava reciente, por su calor",
+   "en": [
+    "simulaciones/venus/volcanes"
+   ]
+  },
+  "10.3847/1538-4357/ac739e": {
+   "titulo": "An Isolated Stellar-mass Black Hole Detected through Astrometric Microlensing*",
+   "autor": "Sahu",
+   "año": 2022,
+   "rotulo": "Sahu y otros (2022): un agujero negro suelto, a 5 000 años luz",
+   "en": [
+    "simulaciones/y-si/agujero-negro"
+   ]
+  },
+  "10.1093/mnras/stac3140": {
+   "titulo": "A Sun-like star orbiting a black hole",
+   "autor": "El-Badry",
+   "año": 2022,
+   "rotulo": "Gaia BH1, el más cercano que se conoce (El‑Badry y otros, 2023)",
+   "en": [
+    "simulaciones/y-si/agujero-negro"
+   ]
+  },
+  "10.1016/j.epsl.2024.118991": {
+   "titulo": "Evidence suggesting that earth had a ring in the Ordovician",
+   "autor": "Tomkins",
+   "año": 2024,
+   "rotulo": "Tomkins y otros (2024): quizás la Tierra tuvo un anillo",
+   "en": [
+    "simulaciones/y-si/anillos-tierra"
+   ]
+  },
+  "10.1051/0004-6361/201731107": {
+   "titulo": "The EBLM project",
+   "autor": "von Boetticher",
+   "año": 2017,
+   "rotulo": "von Boetticher y otros (2017): la estrella más chica, del tamaño de Saturno",
+   "en": [
+    "simulaciones/y-si/jupiter-estrella"
+   ]
+  },
+  "10.1038/s41550-018-0529-6": {
+   "titulo": "Inventory of CO2 available for terraforming Mars",
+   "autor": "Jakosky",
+   "año": 2018,
+   "rotulo": "Jakosky y Edwards (2018): con lo que hay en Marte no alcanza",
+   "en": [
+    "simulaciones/y-si/marte-verde"
+   ]
+  },
+  "10.1126/sciadv.adn4650": {
+   "titulo": "Feasibility of keeping Mars warm with nanoparticles",
+   "autor": "Ansari",
+   "año": 2024,
+   "rotulo": "Ansari y otros (2024): calentarlo con polvo de metal",
+   "en": [
+    "simulaciones/y-si/marte-verde"
+   ]
+  },
+  "10.1038/352489a0": {
+   "titulo": "Making Mars habitable",
+   "autor": "McKay",
+   "año": 1991,
+   "rotulo": "McKay y otros (1991): hacer habitable a Marte",
+   "en": [
+    "simulaciones/y-si/marte-verde"
+   ]
+  },
+  "10.1038/361615a0": {
+   "titulo": "Stabilization of the Earth's obliquity by the Moon",
+   "autor": "Laskar",
+   "año": 1993,
+   "rotulo": "Laskar y otros (1993): la Luna sostiene el eje de la Tierra",
+   "en": [
+    "simulaciones/y-si/sin-luna"
+   ]
+  },
+  "10.1016/j.icarus.2011.10.013": {
+   "titulo": "Obliquity variations of a moonless Earth",
+   "autor": "Lissauer",
+   "año": 2012,
+   "rotulo": "Lissauer y otros (2012): quizás no tanto",
+   "en": [
+    "simulaciones/y-si/sin-luna"
+   ]
+  },
+  "10.3847/2041-8213/aa920c": {
+   "titulo": "Gravitational Waves and Gamma-Rays from a Binary Neutron Star Merger: GW170817 and GRB 170817A",
+   "autor": "Abbott",
+   "año": 2017,
+   "rotulo": "LIGO y otros (2017): la gravedad viaja a la velocidad de la luz",
+   "en": [
+    "simulaciones/y-si/sin-sol"
    ]
   },
   "10.1038/s41586-020-03059-w": {
