@@ -105,7 +105,7 @@ P20 = [PG + 'LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF', PD + 'jp2/ldem_80s_20m.jp2']; P
 LUGARES = dict(
   apolo17=dict(m='luna', lat=20.1908, lon=30.7717, km=2048, n=12, dem=[[LROC + 'DATA/SDP/NAC_DTM/APOLLO17/NAC_DTM_APOLLO17.TIF']]),
   apolo11=dict(m='luna', lat=.67416, lon=23.47314, km=2048, n=12, dem=[[LROC + 'DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11.TIF']]),
-  tycho=dict(m='luna', lat=-43.31, lon=-11.2, km=2048, n=11, dem=[[LROC + 'DATA/SDP/NAC_DTM/TYCHOPK/NAC_DTM_TYCHOPK.TIF']]),
+  tycho=dict(m='luna', lat=-43.34195, lon=-11.35587, km=2048, n=11, dem=[[LROC + 'DATA/SDP/NAC_DTM/TYCHOPK/NAC_DTM_TYCHOPK.TIF']]),
   jezero=dict(m='marte', lat=18.4447, lon=77.4508, km=4096, n=13, dem=[USGS + 'mars2020_trn/CTX/JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif', USGS + 'mars2020_trn/HiRISE/JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif'], img=[USGS + 'mars2020_trn/HiRISE/JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif']),
   gale=dict(m='marte', lat=-4.5895, lon=137.4417, km=4096, n=13, pag=('mars_msl_gale_merged_dem_1m', 'mars_msl_gale_merged_orthophoto_mosaic_25cm')),
   polosur=dict(m='luna', lat=-90, lon=0, km=512, n=3, dem=[P20], sinimg=True),
