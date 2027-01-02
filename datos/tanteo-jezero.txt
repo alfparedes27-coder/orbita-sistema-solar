@@ -1,11 +1,105 @@
 abre Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif ('deg', 0, 0) (0.003374120830641, 0.003374120830641) -32768.0 (1.0,) (0.0,)
-reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
-reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
-reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
-reintento Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif TypeError("get_tag_item() got multiple values for keyword argument 'ns'")
-NO https://planetarymaps.usgs.gov/mosaic/Mars/HRSC_MOLA_Blend/Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif UnboundLocalError("cannot access local variable 'A' where it is not associated with a value")
-FALLA jezero Traceback (most recent call last):
-  File "/home/runner/work/orbita-sistema-solar/orbita-sistema-solar/tools/hornear_relieve_y_sondas.py", line 240, in relieve
-    h = rellena(junta(S, la, lo, R, paso)[0]).astype('f8')
-                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^
-TypeError: 'NoneType' object is not subscriptable
+directo Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 (854272, 213388, 1) None 854272 5692552396 11384250520
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 23 s
+abre Mars_Viking_MDIM21_ClrMosaic_global_232m.tif ('eqc', 0.0, 0.0) (231.5417872, 231.5417872) 0.0 (1.0, 1.0, 1.0) (0.0, 0.0, 0.0)
+directo Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 (2212629, 92160, 1) None 2212629 2125579029 4248853269
+directo Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 2 (4248945429, 92160, 1) None 4248945429 6372311829 8495586069
+directo Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 3 (8495678229, 92160, 1) None 8495678229 10619044629 12742318869
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 49 s
+jezero 0 4096000 m; paso 4000.0 alturas -6358.4 4505.7 centro -2566.8 444 KB 74 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 19 s
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 43 s
+jezero 1 2048000 m; paso 2000.0 alturas -5038.0 2845.9 centro -2572.8 460 KB 65 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 19 s
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 43 s
+jezero 2 1024000 m; paso 1000.0 alturas -5003.2 2067.3 centro -2574.9 525 KB 65 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 16 s
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 31 s
+jezero 3 512000 m; paso 500.0 alturas -4894.3 1541.4 centro -2573.2 539 KB 49 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 6 s
+abre JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif ('eqc', 0.0, 0.0) (20.0, 20.0) -3.4028226550889045e+38 (1.0,) (0.0,)
+directo JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 1 (9779, 6384, 1) None 9779 4836083 9656003
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 2 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 0.01
+abre JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif ('eqc', 0.0, 0.0) (1.0, 1.0) -3.4028226550889045e+38 (1.0,) (0.0,)
+directo JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 1 (172609, 85600, 1) None 172609 919859009 1839459809
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 3 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 0.0
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 15 s
+abre JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif ('eqc', 0.0, 0.0) (0.25, 0.25) 0.0 (1.0,) (0.0,)
+directo JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 1 (1032257, 85600, 1) None 1032257 3679777857 7358437857
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 7 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 0.0
+jezero 4 256000 m; paso 250.0 alturas -4276.2 783.3 centro -2564.9 493 KB 37 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 4 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 3 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 0.06
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 4 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 0.02
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 8 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 10 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 0.02
+jezero 5 128000 m; paso 125.0 alturas -3481.0 -206.1 centro -2566.0 417 KB 32 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 2 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 7 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 0.22
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 6 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 0.07
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 4 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 19 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 0.07
+jezero 6 64000 m; paso 62.5 alturas -2815.5 -1414.4 centro -2566.6 393 KB 41 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 7 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 0.87
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 12 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 0.28
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 3 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 35 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 0.28
+jezero 7 32000 m; paso 31.25 alturas -2733.7 -1513.6 centro -2566.9 467 KB 60 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 4 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 1.0
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 17 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 0.8
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 2 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 51 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 0.81
+jezero 8 16000 m; paso 15.62 alturas -2680.6 -1898.6 centro -2566.1 514 KB 78 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 2 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 1.0
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 17 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 1.0
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 50 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 1.0
+jezero 9 8000 m; paso 7.81 alturas -2647.9 -2397.4 centro -2565.2 532 KB 74 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 1 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 1 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 1.0
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 17 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 1.0
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 50 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 1.0
+jezero 10 4000 m; paso 3.91 alturas -2629.2 -2460.5 centro -2566.8 520 KB 72 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 0 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 1 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 1.0
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 11 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 1.0
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 50 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 1.0
+jezero 11 2000 m; paso 1.95 alturas -2606.8 -2544.9 centro -2570.0 452 KB 66 s
+    Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif 0 s
+    JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif 0 s
+   entra JEZ_ctx_B_soc_008_DTM_MOLAtopography_DeltaGeoid_20m_Eqc_latTs0_lon0.tif cubre 1.0
+    JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif 5 s
+   entra JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif cubre 1.0
+    Mars_Viking_MDIM21_ClrMosaic_global_232m.tif 1 s
+    JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif 49 s
+   entra JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif cubre 1.0
+jezero 12 1000 m; paso 0.98 alturas -2587.5 -2551.9 centro -2573.6 391 KB 60 s
