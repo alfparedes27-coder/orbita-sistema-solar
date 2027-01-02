@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: pip install --quiet rasterio numpy pillow
+      - run: pip install --quiet rasterio numpy pillow scipy
       - run: python3 tools/hornear_relieve_y_sondas.py "$QUE"
         env:
           QUE: ${{ inputs.que }}
